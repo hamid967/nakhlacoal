@@ -1,0 +1,13 @@
+[build]
+  # Install dependencies first so the build works even when node_modules
+  # hasn't been installed beforehand (e.g. CLI/agent deploys).
+  command = "bun install && bun run build"
+  publish = "dist"
+
+# Single-page app fallback: the site uses client-side routing (React Router),
+# so any path without a matching static file is served by index.html.
+# Rules in public/_redirects (e.g. /blog -> /articles) run before this one.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
