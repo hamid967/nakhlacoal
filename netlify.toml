@@ -1,8 +1,12 @@
 [build]
-  # Install dependencies first so the build works even when node_modules
-  # hasn't been installed beforehand (e.g. CLI/agent deploys).
-  command = "bun install && bun run build"
+  # npm is always available on Netlify's build image (bun is not guaranteed),
+  # and package-lock.json is kept in sync with package.json (see .npmrc).
+  command = "npm ci && npm run build"
   publish = "dist"
+
+[build.environment]
+  # Some build plugins (vite-imagetools, rollup-plugin-visualizer) need Node >= 22.
+  NODE_VERSION = "22"
 
 # Single-page app fallback: the site uses client-side routing (React Router),
 # so any path without a matching static file is served by index.html.
