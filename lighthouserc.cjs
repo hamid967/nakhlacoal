@@ -6,6 +6,9 @@ module.exports = {
     collect: {
       startServerCommand: 'npm run build && npm run preview -- --port 4173',
       startServerReadyPattern: 'Local:',
+      // The command above runs a full production build first (~60s on CI);
+      // the lhci default of 10s timed out before the preview server printed.
+      startServerReadyTimeout: 240000,
       url: [
         'http://localhost:4173/',
         'http://localhost:4173/products',

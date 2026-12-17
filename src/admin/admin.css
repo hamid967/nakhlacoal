@@ -9,6 +9,8 @@
   --a-text: #0F172A;        /* slate-900 */
   --a-text-muted: #64748B;  /* slate-500 */
   --a-soft: #F1F5F9;
+  --a-bg: var(--a-ivory);   /* alias: page bg (used by POS) */
+  --a-ember: #DC2626;       /* alert / unread badge */
 
   /* Accent — emerald */
   --a-palm: #047857;        /* gold */
@@ -44,6 +46,7 @@
   --a-text: #F8FAFC;         /* slate-50 */
   --a-text-muted: #94A3B8;   /* slate-400 */
   --a-soft: #1E293B;
+  --a-ember: #F87171;        /* alert / unread badge (dark) */
 
   /* Lighter emerald for contrast on dark */
   --a-palm: #10B981;         /* sand0 */

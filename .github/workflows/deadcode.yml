@@ -26,7 +26,7 @@ jobs:
 
       # 2. TypeScript: fail on unused locals via noUnusedLocals in tsconfig.app.json
       - name: TypeScript (noUnusedLocals)
-        run: bunx tsgo --noEmit
+        run: bunx tsc --noEmit -p tsconfig.app.json
 
       # 3. knip: report unused files / exports / deps.
       # Non-blocking for now — flip to `lint:unused:strict` once the existing

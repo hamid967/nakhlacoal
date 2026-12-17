@@ -1,0 +1,17 @@
+[build]
+  # npm is always available on Netlify's build image (bun is not guaranteed),
+  # and package-lock.json is kept in sync with package.json (see .npmrc).
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Some build plugins (vite-imagetools, rollup-plugin-visualizer) need Node >= 22.
+  NODE_VERSION = "22"
+
+# Single-page app fallback: the site uses client-side routing (React Router),
+# so any path without a matching static file is served by index.html.
+# Rules in public/_redirects (e.g. /blog -> /articles) run before this one.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
