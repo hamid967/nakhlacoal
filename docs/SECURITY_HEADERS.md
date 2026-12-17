@@ -31,7 +31,7 @@ Already handled by `vercel.json` at the repo root.
 ## 4. Nginx (self-host)
 
 ```nginx
-add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://api.whatsapp.com https://wa.me; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https: wss:; frame-src 'self' https://www.google.com https://www.youtube.com https://www.google.com/maps/; media-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" always;
+add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://api.whatsapp.com https://wa.me; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; connect-src 'self' https: wss:; frame-src 'self' https://www.google.com https://www.youtube.com https://www.google.com/maps/ https://www.googletagmanager.com https://recaptcha.google.com; media-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
 add_header X-Content-Type-Options "nosniff" always;
