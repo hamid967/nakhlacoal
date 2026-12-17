@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment overrides (the committed .env holds only public Supabase values)
+.env.local
+.env.*.local
