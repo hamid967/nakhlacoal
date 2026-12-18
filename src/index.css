@@ -39,6 +39,7 @@
     --gold-hi: 42 66% 71%;                /* #E6C985 gold-300 — highlight */
     --gold-lo: 40 62% 31%;                /* #7E5F1E gold-700 — text on light */
     --gold-ink: 40 62% 31%;               /* alias of gold-lo */
+    --palm: 160 40% 17%;                  /* #183F32 palm green — product-page accents */
 
     /* Ember — the single heat accent */
     --ember: 19 73% 45%;                  /* #C4531F */

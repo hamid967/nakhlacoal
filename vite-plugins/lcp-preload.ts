@@ -82,7 +82,10 @@ export function lcpPreload(opts: Options): Plugin {
       } catch {
         return;
       }
-      const tag = `<link rel="preload" as="image" type="${MIME[fmt]}" href="${href}"${srcsetAttr} fetchpriority="high" />`;
+      const link = `<link rel="preload" as="image" type="${MIME[fmt]}" href="${href}"${srcsetAttr} fetchpriority="high" />`;
+      // The hero photo is the LCP only on the home route. Inject the preload from an inline script
+      // guarded by the pathname so inner pages (e.g. the product page) don't download it for nothing.
+      const tag = `<script>if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend',${JSON.stringify(link)})}</script>`;
       if (html.includes(tag)) return;
       // Place it as early as possible (before scripts/styles) so the fetch starts first.
       const anchor = html.indexOf('<meta name="viewport"');
