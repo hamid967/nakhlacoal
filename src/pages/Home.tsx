@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
 import { StickyMobileCTA } from '@/components/StickyMobileCTA';
+import "@/components/alnakhla/alnakhla.css";
 import { SectionSkeleton } from '@/components/SectionSkeleton';
 // EditorialHero is above-the-fold → keep eager for fastest LCP.
 import { EditorialHero } from '@/components/editorial';
@@ -30,6 +31,9 @@ const TestimonialsSection = lazy(() =>
 const JournalPreviewSection = lazy(() =>
   import('@/components/editorial/JournalPreviewSection').then((m) => ({ default: m.JournalPreviewSection })),
 );
+const AlNakhlaFeatureSection = lazy(() =>
+  import('@/components/editorial/AlNakhlaFeatureSection').then((m) => ({ default: m.AlNakhlaFeatureSection })),
+);
 const FeatureCtaSection = lazy(() =>
   import('@/components/editorial/FeatureCtaSection').then((m) => ({ default: m.FeatureCtaSection })),
 );
@@ -37,6 +41,7 @@ const FeatureCtaSection = lazy(() =>
 /**
  * الصفحة الرئيسية — "Majlis Noir"
  *  1. Hero (dark)            — one h1, CTAs above the fold
+ *  1b. Al Nakhla incense charcoal (ivory) — AlNakhlaFeatureSection → /products/al-nakhla-coal
  *  2. Collections (dark)     — ProductShowcaseSection
  *  3. Origin (ivory)         — OriginStorySection
  *  4. Craft (dark)           — CraftProcessSection
@@ -64,6 +69,10 @@ function HomeInner() {
       <HomeIntro />
       <div className="bg-background text-foreground">
         <EditorialHero />
+
+        <Suspense fallback={<SectionSkeleton variant="band" />}>
+          <AlNakhlaFeatureSection />
+        </Suspense>
 
         <Suspense fallback={<SectionSkeleton variant="grid" />}>
           <ProductShowcaseSection />

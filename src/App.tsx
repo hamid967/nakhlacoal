@@ -24,6 +24,7 @@ import NotFound from '@/pages/NotFound';
 // Lazy-load everything else for a smaller initial bundle.
 const Products = lazy(() => import('@/pages/Products'));
 const ProductDetail = lazy(() => import('@/pages/ProductDetail'));
+const AlNakhlaProduct = lazy(() => import('@/pages/AlNakhlaProduct'));
 const Compare = lazy(() => import('@/pages/Compare'));
 const About = lazy(() => import('@/pages/About'));
 const Quality = lazy(() => import('@/pages/Quality'));
@@ -178,6 +179,7 @@ export default function App() {
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/auth/reset" element={<ResetPassword />} />
                   <Route path="/products" element={<Products />} />
+                  <Route path="/products/al-nakhla-coal" element={<AlNakhlaProduct />} />
                   <Route path="/products/:slug" element={<ProductDetail />} />
                   <Route path="/compare" element={<ProtectedRoute><Compare /></ProtectedRoute>} />
                   <Route path="/about" element={<About />} />
