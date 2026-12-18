@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, X, ShoppingCart, User, LogOut, ChevronDown } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
-import { ThemeToggle } from './ThemeToggle';
-import { OrderModal } from './OrderModal';
-import { QuoteBuilder } from './QuoteBuilder';
+import { BrandIcon } from '@/components/brand/BrandIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
-import { BrandLogo } from '@/components/BrandLogo';
+
+// Modals (and their PDF/forms dependencies) load only when first opened.
+const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
+const QuoteBuilder = lazy(() => import('./QuoteBuilder').then((m) => ({ default: m.QuoteBuilder })));
 
 type MegaItem = { to: string; titleAr: string; titleEn: string; descAr?: string; descEn?: string };
 
@@ -24,7 +25,6 @@ const navItems: NavEntry[] = [
     to: '/products',
     columns: [
       { to: '/products', titleAr: 'كل المنتجات', titleEn: 'All Products', descAr: 'تشكيلة فحم النخلة الكاملة', descEn: 'Full Palm Charcoal range' },
-      { to: '/compare', titleAr: 'مقارنة', titleEn: 'Compare', descAr: 'قارن المنتجات جنبًا إلى جنب', descEn: 'Compare side by side' },
       { to: '/catalog', titleAr: 'الكتالوج PDF', titleEn: 'Catalog PDF', descAr: 'كتالوج مطبوع للجملة', descEn: 'Printable wholesale catalog' },
       { to: '/wholesale', titleAr: 'الجملة', titleEn: 'Wholesale', descAr: 'أسعار وشروط الجملة', descEn: 'B2B pricing & terms' },
       { to: '/export', titleAr: 'التصدير', titleEn: 'Export', descAr: 'حلول التصدير الدولية', descEn: 'Global export solutions' },
@@ -69,6 +69,10 @@ export function LuxNav() {
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
   const isAr = i18n.language?.startsWith('ar');
@@ -85,26 +89,27 @@ export function LuxNav() {
   return (
     <>
       <nav
-        className={`fixed top-[var(--promo-h,32px)] inset-x-0 z-50 transition-all duration-500 lux-emerald-nav ${
-          scrolled ? 'py-3' : 'py-5'
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 lux-emerald-nav surface-dark ${
+          scrolled ? 'shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)]' : ''
         }`}
+        aria-label={isAr ? 'القائمة الرئيسية' : 'Main navigation'}
         onMouseLeave={scheduleClose}
       >
-        <div className="container flex items-center justify-between gap-6">
-          <Link to="/" className="group flex items-center gap-3 shrink-0" aria-label="Palm Charcoal">
-            <span className="relative">
-              <span className="absolute inset-0 rounded-full bg-gold/25 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-              <BrandLogo
-                eager
-                alt="فحم النخلة Palm Charcoal"
-                width={56}
-                height={56}
-                className={`relative w-auto transition-all duration-700 group-hover:scale-105 ${scrolled ? 'h-9 md:h-10' : 'h-11 md:h-12'}`}
-              />
-
-            </span>
-            <span className={`hidden sm:inline lux-emerald-wordmark font-bold transition-all duration-500 ${scrolled ? 'text-xl' : 'text-2xl xl:text-[1.65rem]'}`}>
-              فحم النخلة
+        <div className={`container flex items-center justify-between gap-6 transition-[height] duration-500 ${scrolled ? 'h-[60px]' : 'h-[var(--nav-h)]'}`}>
+          <Link to="/" className="group flex items-center gap-3 shrink-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : 'Palm Charcoal — Home'} data-brand-anchor>
+            <BrandIcon
+              name="palmMark"
+              size={scrolled ? 30 : 36}
+              color="hsl(var(--gold))"
+              className="transition-transform duration-700 group-hover:scale-105"
+            />
+            <span className="flex flex-col leading-none">
+              <span className={`lux-emerald-wordmark transition-all duration-500 ${scrolled ? 'text-xl' : 'text-[1.6rem]'}`}>
+                {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
+              </span>
+              <span className="mt-1 hidden text-[10px] font-medium uppercase tracking-[0.32em] text-gold sm:block" dir="ltr">
+                {isAr ? 'Palm Charcoal' : 'فحم النخلة'}
+              </span>
             </span>
           </Link>
 
@@ -157,21 +162,20 @@ export function LuxNav() {
             <AccountButton />
             <CartButton />
 
-            <ThemeToggle />
             <LanguageToggle compact />
             <button
               onClick={() => setOrderOpen(true)}
-              className="hidden md:inline-flex lux-emerald-cta font-arabic whitespace-nowrap"
+              className="hidden md:inline-flex btn-gold !min-h-10 !px-5 !py-2 !text-sm whitespace-nowrap ms-2"
             >
-              <span className="lux-cta-fill" aria-hidden="true" />
-              <span className="lux-cta-label">{t('nav.order')}</span>
+              {t('nav.order')}
             </button>
             <button
               className="lg:hidden lux-emerald-icon-btn w-11 h-11"
               onClick={() => setOpen(true)}
-              aria-label="Open menu"
+              aria-label={isAr ? 'فتح القائمة' : 'Open menu'}
+              aria-expanded={open}
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -185,7 +189,7 @@ export function LuxNav() {
           onMouseLeave={scheduleClose}
         >
           <div className="container pt-3">
-            <div className="lux-emerald-mega rounded-2xl p-6 shadow-2xl">
+            <div className="lux-emerald-mega rounded-sm p-6 shadow-2xl">
               {navItems.map((item) => {
                 if (item.type !== 'mega' || activeMega !== item.key) return null;
                 return (
@@ -193,13 +197,13 @@ export function LuxNav() {
                     {/* Eyebrow column */}
                     <div className="hidden md:flex flex-col justify-between border-e border-gold/25 pe-6">
                       <div>
-                        <div className="text-[10px] uppercase tracking-[0.32em] text-gold-hi/70 font-arabic mb-3">
+                        <div className="text-xs uppercase tracking-[0.28em] text-gold font-arabic mb-3">
                           {isAr ? 'القائمة' : 'Menu'}
                         </div>
                         <div className="lux-emerald-wordmark text-3xl xl:text-4xl">
                           {t(item.key)}
                         </div>
-                        <div className="mt-3 text-xs text-background/65 font-arabic leading-relaxed max-w-[22ch]">
+                        <div className="mt-3 text-sm text-dark-muted font-arabic leading-relaxed max-w-[24ch]">
                           {isAr
                             ? 'استكشف تشكيلتنا الفاخرة وخدمات الجملة والتصدير من فحم النخلة.'
                             : 'Explore our premium range, wholesale and export services from Palm Charcoal.'}
@@ -208,7 +212,7 @@ export function LuxNav() {
                       <Link
                         to={item.to}
                         onClick={() => setActiveMega(null)}
-                        className="mt-6 inline-flex items-center gap-2 text-xs tracking-[0.22em] uppercase text-gold-hi hover:text-gold transition-colors font-arabic"
+                        className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-gold-hi hover:text-gold transition-colors font-arabic"
                       >
                         {isAr ? 'عرض الكل ←' : 'View all →'}
                       </Link>
@@ -228,10 +232,10 @@ export function LuxNav() {
                         >
                           {({ isActive }) => (
                             <>
-                              <div className={`text-sm font-semibold font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-background group-hover:text-gold-hi'}`}>
+                              <div className={`text-sm font-semibold font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-dark-foreground group-hover:text-gold-hi'}`}>
                                 {isAr ? col.titleAr : col.titleEn}
                               </div>
-                              <div className="text-xs text-background/55 mt-1 font-arabic">
+                              <div className="text-[13px] text-dark-muted mt-1 font-arabic">
                                 {isAr ? col.descAr : col.descEn}
                               </div>
                             </>
@@ -245,7 +249,7 @@ export function LuxNav() {
                         <div className="text-sm font-semibold text-gold-hi font-arabic">
                           {isAr ? 'طلب عرض سعر' : 'Request a quote'}
                         </div>
-                        <div className="text-xs text-background/60 mt-1 font-arabic">
+                        <div className="text-[13px] text-dark-muted mt-1 font-arabic">
                           {isAr ? 'مخصّص للجملة والتصدير' : 'Tailored for B2B & export'}
                         </div>
                       </button>
@@ -266,22 +270,28 @@ export function LuxNav() {
       >
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
+          tabIndex={-1}
           className="absolute inset-0 bg-black/75"
           onClick={() => setOpen(false)}
         />
         <aside
-          className={`absolute top-0 ${isAr ? 'left-0' : 'right-0'} h-dvh w-[85vw] max-w-sm glass-card glass-dark glass-grain rounded-none ${
-            open ? 'translate-x-0' : isAr ? '-translate-x-full' : 'translate-x-full'
-          } transition-transform duration-500 ease-out p-8 overflow-y-auto shadow-2xl`}
-
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? 'القائمة' : 'Menu'}
+          className={`surface-dark absolute top-0 start-0 flex h-dvh w-[86vw] max-w-sm flex-col bg-dark text-dark-foreground border-e border-gold/20 ${
+            open ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
+          } transition-transform duration-500 ease-out p-6 overflow-y-auto shadow-2xl`}
         >
-          <div className="flex items-center justify-between mb-10">
-            <BrandLogo eager alt="Palm Charcoal" width={48} height={48} className="h-12 w-auto" />
+          <div className="flex items-center justify-between mb-6">
+            <span className="flex items-center gap-3">
+              <BrandIcon name="palmMark" size={34} color="hsl(var(--gold))" />
+              <span className="lux-emerald-wordmark text-2xl">{isAr ? 'فحم النخلة' : 'Palm Charcoal'}</span>
+            </span>
             <button
-              className="w-11 h-11 rounded-full border-luxe flex items-center justify-center text-gold"
+              className="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold"
               onClick={() => setOpen(false)}
-              aria-label="Close menu"
+              aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -293,25 +303,25 @@ export function LuxNav() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `block py-4 text-sm uppercase tracking-[0.22em] border-b border-gold/10 font-arabic ${
-                      isActive ? 'text-gold-hi' : 'text-foreground/80'
+                    `flex min-h-14 items-center border-b border-gold/10 font-display text-xl ${
+                      isActive ? 'text-gold-hi' : 'text-dark-foreground'
                     }`
                   }
                 >
                   {t(item.key)}
                 </NavLink>
                 {item.type === 'mega' && (
-                  <ul className="ps-3 pb-2">
+                  <ul className="ps-3 py-1">
                     {item.columns.map((col) => (
                       <li key={col.to}>
                         <NavLink
                           to={col.to}
                           end
                           className={({ isActive }) =>
-                            `block py-2 text-xs font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-foreground/60 hover:text-gold-ink'}`
+                            `flex min-h-11 items-center text-[15px] font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-dark-muted hover:text-gold-hi'}`
                           }
                         >
-                          • {isAr ? col.titleAr : col.titleEn}
+                          {isAr ? col.titleAr : col.titleEn}
                         </NavLink>
                       </li>
                     ))}
@@ -320,21 +330,23 @@ export function LuxNav() {
               </li>
             ))}
           </ul>
-          <div className="mt-8 space-y-3">
+          <div className="mt-auto space-y-3 pt-8">
             <button onClick={() => { setOpen(false); setOrderOpen(true); }} className="btn-gold w-full min-h-12">
               {t('nav.order')}
             </button>
             <button
               onClick={() => { setOpen(false); setQuoteOpen(true); }}
-              className="w-full min-h-12 rounded-full border border-gold/40 text-gold-ink font-arabic text-sm hover:bg-gold/5 transition"
+              className="btn-ghost-gold w-full"
             >
               {isAr ? 'طلب عرض سعر' : 'Request a quote'}
             </button>
           </div>
         </aside>
       </div>
-      <OrderModal open={orderOpen} onOpenChange={setOrderOpen} />
-      <QuoteBuilder open={quoteOpen} onOpenChange={setQuoteOpen} />
+      <Suspense fallback={null}>
+        {orderOpen && <OrderModal open={orderOpen} onOpenChange={setOrderOpen} />}
+        {quoteOpen && <QuoteBuilder open={quoteOpen} onOpenChange={setQuoteOpen} />}
+      </Suspense>
     </>
   );
 }
@@ -377,16 +389,18 @@ function AccountButton() {
 
 function CartButton() {
   const { count, setOpen } = useCart();
+  const { i18n } = useTranslation();
+  const isAr = i18n.language?.startsWith('ar');
   return (
     <button
       type="button"
       onClick={() => setOpen(true)}
-      aria-label="Cart"
+      aria-label={isAr ? 'السلة' : 'Cart'}
       className="relative lux-emerald-icon-btn w-11 h-11"
     >
       <ShoppingCart className="w-4 h-4" />
       {count > 0 && (
-        <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-[hsl(var(--gold-hi))] text-[10px] font-bold text-[hsl(var(--ink))] grid place-items-center">
+        <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-[hsl(var(--gold-hi))] text-[11px] font-bold text-[hsl(var(--dark))] grid place-items-center">
           {count}
         </span>
       )}

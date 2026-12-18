@@ -148,7 +148,7 @@ export default function AdminAnalytics() {
         </header>
 
         {loading ? (
-          <div className="flex items-center justify-center py-24"><Loader2 className="animate-spin text-gold" /></div>
+          <div className="flex items-center justify-center py-24"><Loader2 className="animate-spin text-gold-ink" /></div>
         ) : (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -230,7 +230,7 @@ function StatCard({ icon: Icon, label, value }: { icon: any; label: string; valu
     <div className="glass-card p-5 rounded-2xl border border-coal/10 bg-white/80 backdrop-blur shadow-sm">
       <div className="flex items-center justify-between">
         <span className="text-xs text-stone-500">{label}</span>
-        <Icon className="w-4 h-4 text-gold" />
+        <Icon className="w-4 h-4 text-gold-ink" />
       </div>
       <div className="mt-2 text-2xl font-serif text-coal">{value}</div>
     </div>

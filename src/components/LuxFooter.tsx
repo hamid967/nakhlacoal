@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Instagram, Linkedin, Mail, MapPin, Phone, Send, Check, Loader2 } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
+import { Mail, MapPin, Phone, Send, Check, Loader2, MessageCircle } from 'lucide-react';
+import { BrandIcon } from '@/components/brand/BrandIcon';
 import { brand } from '@/lib/brand';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -41,7 +41,7 @@ export function LuxFooter() {
 
   return (
     <footer
-      className="relative bg-dark text-dark-foreground pt-20 pb-10 overflow-hidden"
+      className="relative bg-dark text-dark-foreground pt-20 pb-24 md:pb-10 overflow-hidden"
       role="contentinfo"
     >
       <div
@@ -54,19 +54,19 @@ export function LuxFooter() {
         {/* Brand + Newsletter */}
         <div className="lg:col-span-5" dir={isAr ? 'rtl' : 'ltr'}>
           <Link to="/" className="inline-flex items-center gap-3 mb-6" aria-label="Palm Charcoal">
-            <BrandLogo alt="فحم النخلة Palm Charcoal" width={72} height={72} className="h-16 w-auto" />
-            <span className="font-editorial-bold text-gold-hi text-xl leading-none">
+            <BrandIcon name="palmMark" size={48} color="hsl(var(--gold))" />
+            <span className="font-display font-bold text-dark-foreground text-3xl leading-none">
               {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
             </span>
           </Link>
-          <p className="text-dark-foreground/70 max-w-md leading-relaxed text-sm">
+          <p className="text-dark-foreground/75 max-w-md leading-relaxed text-[15px]">
             {isAr
-              ? 'فحم سعودي فاخر من نخيل الجزيرة العربية — كربنة نقية، احتراق طويل، رماد شبه معدوم.'
-              : 'Premium Saudi charcoal from Arabian palm — pure carbon, long burn, near-zero ash.'}
+              ? 'فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد — للبيوت والمقاهي والجملة والتصدير.'
+              : "Premium hookah, incense and BBQ charcoal from Jeddah's historic Charcoal Souq — for homes, lounges, wholesale and export."}
           </p>
 
           <form onSubmit={subscribe} className="mt-8 max-w-md" noValidate>
-            <label htmlFor="footer-email" className="block text-[10px] uppercase tracking-[0.32em] text-gold mb-3">
+            <label htmlFor="footer-email" className="block text-[13px] font-semibold uppercase tracking-[0.2em] text-gold mb-3">
               {isAr ? 'انضم إلى النشرة' : 'Join the dispatch'}
             </label>
             <div className="flex gap-2">
@@ -80,15 +80,15 @@ export function LuxFooter() {
                   setEmail(e.target.value);
                   if (state === 'err') setState('idle');
                 }}
-                placeholder={isAr ? 'بريدك@الإلكتروني.com' : 'you@address.com'}
-                className="flex-1 h-11 px-4 bg-transparent border border-gold/40 text-dark-foreground text-sm placeholder:text-dark-foreground/40 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                placeholder="name@example.com"
+                className="flex-1 min-w-0 h-12 px-4 bg-transparent border border-gold/40 text-dark-foreground text-sm placeholder:text-dark-muted focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
                 dir="ltr"
                 aria-invalid={state === 'err'}
               />
               <button
                 type="submit"
                 disabled={state === 'loading'}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-gradient-to-br from-gold-hi to-gold-lo text-dark font-semibold text-xs uppercase tracking-[0.18em] hover:-translate-y-0.5 hover:shadow-glow-gold transition-all disabled:opacity-60"
+                className="btn-gold !min-h-12 !px-5 !py-0 h-12 disabled:opacity-60"
                 aria-label={isAr ? 'اشترك' : 'Subscribe'}
               >
                 {state === 'loading' ? (
@@ -115,8 +115,6 @@ export function LuxFooter() {
         <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-4 gap-10" dir={isAr ? 'rtl' : 'ltr'}>
           <FooterCol title={isAr ? 'الشركة' : 'Company'}>
             <FooterLink to="/about">{isAr ? 'عن فحم النخلة' : 'About'}</FooterLink>
-            <FooterLink to="/our-story">{isAr ? 'قصتنا' : 'Our Story'}</FooterLink>
-            <FooterLink to="/sustainability">{isAr ? 'الاستدامة' : 'Sustainability'}</FooterLink>
             <FooterLink to="/quality">{isAr ? 'الجودة' : 'Quality Lab'}</FooterLink>
             <FooterLink to="/trademarks">{isAr ? 'علاماتنا' : 'Trademarks'}</FooterLink>
           </FooterCol>
@@ -130,11 +128,10 @@ export function LuxFooter() {
           </FooterCol>
 
           <FooterCol title={isAr ? 'المعرفة' : 'Knowledge'}>
-            <FooterLink to="/journal">{isAr ? 'المدوّنة' : 'The Journal'}</FooterLink>
+            <FooterLink to="/articles">{isAr ? 'المدوّنة' : 'The Journal'}</FooterLink>
             <FooterLink to="/uses">{isAr ? 'الاستخدامات' : 'Uses'}</FooterLink>
             <FooterLink to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</FooterLink>
-            <FooterLink to="/verify-batch">{isAr ? 'تحقّق من الدفعة' : 'Verify Batch'}</FooterLink>
-            <FooterLink to="/track-order">{isAr ? 'تتبع الطلب' : 'Track Order'}</FooterLink>
+            <FooterLink to="/quote/track">{isAr ? 'تتبع عرض السعر' : 'Track a Quote'}</FooterLink>
           </FooterCol>
 
           <FooterCol title={isAr ? 'الدعم' : 'Support'}>
@@ -160,75 +157,62 @@ export function LuxFooter() {
             <a
               href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
               className="hover:text-gold-hi transition-colors"
-              dir="ltr"
             >
-              {brand.footer.phone}
+              <bdi dir="ltr">{brand.footer.phone}</bdi>
             </a>
           </ContactBit>
           <ContactBit icon={Mail} label={isAr ? 'البريد' : 'Email'}>
             <a
               href={`mailto:${brand.footer.email}`}
               className="hover:text-gold-hi transition-colors"
-              dir="ltr"
             >
-              {brand.footer.email}
+              <bdi dir="ltr">{brand.footer.email}</bdi>
             </a>
           </ContactBit>
         </div>
       </div>
 
-      {/* Legal / bottom bar */}
-      <div className="container relative mt-10 pt-6 border-t border-gold/10 flex flex-col md:flex-row items-center justify-between gap-4">
-        <p className="text-[11px] tracking-wider text-dark-foreground/55">
-          © {year} Palm Charcoal Co. — {t('footer.rights')} · CR 4030000000
+      {/* Legal / bottom bar — seller identity per the Saudi e-commerce law */}
+      <div className="container relative mt-10 pt-6 border-t border-gold/10 flex flex-col lg:flex-row items-center justify-between gap-5" dir={isAr ? 'rtl' : 'ltr'}>
+        <p className="text-[13px] leading-relaxed text-dark-muted text-center lg:text-start">
+          © {year} {isAr ? brand.legal.nameAr : `${brand.legal.nameEn} (${brand.legal.nameAr})`} — {t('footer.rights')}
+          <span className="mx-2 text-gold/40" aria-hidden>·</span>
+          {isAr ? 'السجل التجاري' : 'CR'} <bdi dir="ltr" className="tabular-nums">{brand.legal.cr}</bdi>
+          <span className="mx-2 text-gold/40" aria-hidden>·</span>
+          {isAr ? 'الرقم الضريبي' : 'VAT'} <bdi dir="ltr" className="tabular-nums">{brand.legal.vat}</bdi>
         </p>
 
-        <div className="flex items-center gap-5 text-dark-foreground/60">
+        <div className="flex items-center gap-1 text-dark-muted">
           <a
-            href={brand.social.instagram}
+            href={brand.footer.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="hover:text-gold-hi transition-colors"
+            aria-label={isAr ? 'واتساب' : 'WhatsApp'}
+            className="grid h-11 w-11 place-items-center hover:text-gold-hi transition-colors"
           >
-            <Instagram className="w-4 h-4" />
-          </a>
-          <a
-            href={brand.social.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="hover:text-gold-hi transition-colors"
-          >
-            <Linkedin className="w-4 h-4" />
+            <MessageCircle className="w-[18px] h-[18px]" />
           </a>
           <a
             href={`mailto:${brand.footer.email}`}
-            aria-label="Email"
-            className="hover:text-gold-hi transition-colors"
+            aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
+            className="grid h-11 w-11 place-items-center hover:text-gold-hi transition-colors"
           >
-            <Mail className="w-4 h-4" />
+            <Mail className="w-[18px] h-[18px]" />
           </a>
         </div>
 
-        <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.28em] text-dark-foreground/45">
-          <Link to="/privacy" className="hover:text-gold-hi transition-colors">
-            {isAr ? 'الخصوصية' : 'Privacy'}
-          </Link>
-          <span className="h-3 w-px bg-gold/20" />
-          <Link to="/terms" className="hover:text-gold-hi transition-colors">
-            {isAr ? 'الشروط' : 'Terms'}
-          </Link>
-          <span className="h-3 w-px bg-gold/20" />
-          <Link to="/refund-policy" className="hover:text-gold-hi transition-colors">
-            {isAr ? 'الاسترجاع' : 'Refunds'}
-          </Link>
-          <span className="h-3 w-px bg-gold/20" />
-          <Link to="/shipping-policy" className="hover:text-gold-hi transition-colors">
-            {isAr ? 'الشحن' : 'Shipping'}
-          </Link>
-        </div>
-
+        <nav aria-label={isAr ? 'السياسات' : 'Policies'} className="flex flex-wrap items-center justify-center text-[13px] text-dark-muted">
+          {[
+            ['/privacy', isAr ? 'الخصوصية' : 'Privacy'],
+            ['/terms', isAr ? 'الشروط' : 'Terms'],
+            ['/refund-policy', isAr ? 'الاسترجاع' : 'Refunds'],
+            ['/shipping-policy', isAr ? 'الشحن' : 'Shipping'],
+          ].map(([to, label]) => (
+            <Link key={to} to={to} className="inline-flex min-h-11 items-center px-3 hover:text-gold-hi transition-colors">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );
@@ -237,10 +221,10 @@ export function LuxFooter() {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold mb-5 font-body">
+      <h2 className="!font-body !text-[13px] !leading-normal font-semibold uppercase tracking-[0.2em] text-gold mb-3">
         {title}
       </h2>
-      <ul className="space-y-3">{children}</ul>
+      <ul>{children}</ul>
     </div>
   );
 }
@@ -250,7 +234,7 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
     <li>
       <Link
         to={to}
-        className="text-sm text-dark-foreground/70 hover:text-gold-hi transition-colors"
+        className="inline-flex min-h-11 items-center text-[15px] text-dark-foreground/80 hover:text-gold-hi transition-colors"
       >
         {children}
       </Link>
@@ -273,7 +257,7 @@ function ContactBit({
         <Icon className="w-3.5 h-3.5" />
       </span>
       <div>
-        <div className="text-[10px] uppercase tracking-[0.32em] text-gold-hi/70 mb-1">
+        <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-gold mb-1">
           {label}
         </div>
         <div className="text-sm text-dark-foreground/85 leading-relaxed">{children}</div>

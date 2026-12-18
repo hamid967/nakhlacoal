@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { articles as localArticles } from '@/data/articles';
+import { BrandIcon } from '@/components/brand/BrandIcon';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
@@ -18,49 +20,25 @@ type Article = {
   tags: string[] | null;
 };
 
-const FALLBACK: Article[] = [
-  {
-    id: 'j1',
-    slug: 'the-carbon-of-arabia',
-    title_ar: 'كربون الجزيرة العربية',
-    title_en: 'The Carbon of Arabia',
-    excerpt_ar: 'كيف تحوّل نخيل الوطن إلى وقود فاخر يشتعل ببطء ويهدأ برماد شبه معدوم.',
-    excerpt_en: 'How native palm wood becomes a premium fuel — slow-burning, near ash-free.',
-    hero_image: null,
-    reading_minutes: 5,
-    published_at: '2026-06-12T00:00:00Z',
-    tags: ['craft', 'origin'],
-  },
-  {
-    id: 'j2',
-    slug: 'shisha-grade-explained',
-    title_ar: 'ما يميّز فحم الشيشة الفاخر',
-    title_en: 'What Makes Shisha-Grade Charcoal',
-    excerpt_ar: 'كثافة، احتراق طويل، طعم محايد — المعايير التي نتّبعها في كل دفعة.',
-    excerpt_en: 'Density, long burn, neutral taste — the standards behind every batch.',
-    hero_image: null,
-    reading_minutes: 4,
-    published_at: '2026-05-30T00:00:00Z',
-    tags: ['shisha', 'quality'],
-  },
-  {
-    id: 'j3',
-    slug: 'sustainability-report',
-    title_ar: 'تقرير الاستدامة ٢٠٢٦',
-    title_en: 'Sustainability Report 2026',
-    excerpt_ar: 'مصادرنا، بصمتنا الكربونية، ومسار إعادة التشجير في المزارع السعودية.',
-    excerpt_en: 'Our sourcing, carbon footprint, and reforestation across Saudi farms.',
-    hero_image: null,
-    reading_minutes: 8,
-    published_at: '2026-05-01T00:00:00Z',
-    tags: ['sustainability'],
-  },
-];
+// Fallback = the real long-form articles shipped with the site (src/data/articles.ts),
+// so every card links to a page that exists.
+const FALLBACK: Article[] = localArticles.slice(0, 3).map((a) => ({
+  id: a.id,
+  slug: a.id,
+  title_ar: a.titleAr,
+  title_en: a.titleEn,
+  excerpt_ar: a.excerptAr,
+  excerpt_en: a.excerptEn,
+  hero_image: a.image ?? null,
+  reading_minutes: a.readMin,
+  published_at: a.date,
+  tags: a.keywords.slice(0, 2),
+}));
 
 function formatDate(iso: string | null, isAr: boolean) {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleDateString(isAr ? 'ar-SA' : 'en-GB', {
+    return new Date(iso).toLocaleDateString(isAr ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -108,23 +86,23 @@ export function JournalPreviewSection() {
             >
               <span id="journal-heading">
                 {isAr ? 'قصص من ' : 'Stories of '}
-                <span className="text-gold italic">
+                <span className="text-gold-ink italic">
                   {isAr ? 'الحرفة والنار.' : 'craft & fire.'}
                 </span>
               </span>
             </SectionHeader>
           </div>
-          <GhostCTA to="/journal">{isAr ? 'كل المقالات' : 'All Articles'}</GhostCTA>
+          <GhostCTA to="/articles">{isAr ? 'كل المقالات' : 'All Articles'}</GhostCTA>
         </div>
 
         <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
-          {items.map((a, i) => {
+          {items.map((a) => {
             const title = isAr ? a.title_ar : a.title_en;
             const excerpt = isAr ? a.excerpt_ar : a.excerpt_en;
             return (
               <li key={a.id}>
                 <Link
-                  to={`/journal/${a.slug}`}
+                  to={`/articles/${a.slug}`}
                   className="group relative block h-full bg-background border border-border/40 rounded-md overflow-hidden transition-all duration-500 hover:border-gold/50 hover:shadow-luxe hover:-translate-y-1"
                 >
                   <div className="relative aspect-[16/10] bg-dark overflow-hidden">
@@ -139,16 +117,17 @@ export function JournalPreviewSection() {
                     ) : (
                       <div
                         aria-hidden
-                        className="absolute inset-0 bg-gradient-to-br from-dark via-dark-2 to-dark-3 flex items-center justify-center text-gold/30 font-editorial-bold text-6xl"
+                        className="absolute inset-0 flex items-center justify-center"
+                        style={{ background: 'radial-gradient(80% 70% at 50% 110%, hsl(var(--ember) / 0.35), transparent 60%), linear-gradient(160deg, hsl(var(--dark-3)), hsl(var(--dark)))' }}
                       >
-                        {String(i + 1).padStart(2, '0')}
+                        <BrandIcon name="palmMark" size={56} color="hsl(var(--gold) / 0.55)" />
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent pointer-events-none" />
                   </div>
 
                   <div className="p-6" dir={isAr ? 'rtl' : 'ltr'}>
-                    <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.28em] text-gold-ink mb-4">
+                    <div className="flex items-center gap-3 text-[13px] text-gold-ink mb-4">
                       <time dateTime={a.published_at ?? ''}>
                         {formatDate(a.published_at, isAr)}
                       </time>
@@ -169,7 +148,7 @@ export function JournalPreviewSection() {
                         {excerpt}
                       </p>
                     ) : null}
-                    <div className="mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-gold-ink group-hover:text-gold transition-colors">
+                    <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold-ink transition-colors">
                       {isAr ? 'اقرأ المقال' : 'Read article'}
                       <ArrowUpRight
                         aria-hidden

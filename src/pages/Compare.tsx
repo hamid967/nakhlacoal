@@ -56,7 +56,7 @@ export default function Compare() {
               <div className="flex justify-end mb-4">
                 <button
                   onClick={clear}
-                  className="text-xs text-foreground/60 hover:text-gold-hi transition-colors uppercase tracking-[0.2em]"
+                  className="text-xs text-muted-foreground hover:text-gold-hi transition-colors uppercase tracking-[0.2em]"
                 >
                   {isAr ? 'مسح الكل' : 'Clear all'}
                 </button>
@@ -66,7 +66,7 @@ export default function Compare() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gold/15">
-                      <th className="p-4 text-start text-[10px] uppercase tracking-[0.25em] text-gold w-40">
+                      <th className="p-4 text-start text-[10px] uppercase tracking-[0.25em] text-gold-ink w-40">
                         {isAr ? 'المواصفة' : 'Spec'}
                       </th>
                       {selected.map((p) => (
@@ -74,7 +74,7 @@ export default function Compare() {
                           <div className="relative">
                             <button
                               onClick={() => remove(p.slug)}
-                              className="absolute top-0 end-0 text-foreground/50 hover:text-gold-hi"
+                              className="absolute top-0 end-0 text-muted-foreground hover:text-gold-hi"
                               aria-label="remove"
                             >
                               <X className="w-4 h-4" />
@@ -96,7 +96,7 @@ export default function Compare() {
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.key} className="border-b border-gold/10 last:border-0">
-                        <td className="p-4 text-[10px] uppercase tracking-[0.25em] text-foreground/60 align-top">
+                        <td className="p-4 text-[10px] uppercase tracking-[0.25em] text-muted-foreground align-top">
                           {row.label}
                         </td>
                         {selected.map((p) => (

@@ -102,7 +102,7 @@ export default function AdminInventory() {
         )}
 
         {loading ? (
-          <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-gold" /></div>
+          <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-gold-ink" /></div>
         ) : (
           <div className="space-y-4">
             {rows.map(r => (
@@ -149,7 +149,7 @@ function Editor({ row, onChange }: { row: Row; onChange: (patch: Partial<Row>) =
       <div className="md:col-span-2">
         <div className="flex items-center justify-between mb-2">
           <label className="font-medium">الشرائح السعرية</label>
-          <button onClick={addTier} className="text-gold text-xs flex items-center gap-1"><Plus className="w-3 h-3" /> شريحة</button>
+          <button onClick={addTier} className="text-gold-ink text-xs flex items-center gap-1"><Plus className="w-3 h-3" /> شريحة</button>
         </div>
         <div className="space-y-2">
           {row.tiers.map((t, i) => (

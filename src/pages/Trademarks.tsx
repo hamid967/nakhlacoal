@@ -76,7 +76,7 @@ export default function Trademarks() {
           {/* Index */}
           <aside className="lg:sticky lg:top-24 self-start">
             <h3 className="font-serif text-2xl text-emerald mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-gold" /> الفهرس
+              <FileText className="w-5 h-5 text-gold-ink" /> الفهرس
             </h3>
             <ol className="space-y-2 text-sm">
               {indexItems.map(({ i, t }) => (
@@ -87,7 +87,7 @@ export default function Trademarks() {
                   >
                     <span className="text-muted-foreground tabular-nums">{i + 1}.</span>
                     <span className="flex-1 text-foreground">{t.nameAr}</span>
-                    <span className="text-xs text-gold tabular-nums">{t.registrationNo}</span>
+                    <span className="text-xs text-gold-ink tabular-nums">{t.registrationNo}</span>
                   </button>
                 </li>
               ))}
@@ -122,13 +122,13 @@ export default function Trademarks() {
                       <h4 className="font-serif text-xl text-emerald">{t.nameAr}</h4>
                       <p className="text-xs text-muted-foreground">{t.nameEn}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-gold/15 text-gold whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-gold/15 text-gold-ink whitespace-nowrap">
                       <Shield className="w-3 h-3" /> {t.niceClass}
                     </span>
                   </div>
                   <dl className="text-xs grid grid-cols-2 gap-y-1.5 gap-x-3">
                     <dt className="text-muted-foreground">رقم التسجيل</dt>
-                    <dd className="font-mono text-gold">{t.registrationNo}</dd>
+                    <dd className="font-mono text-gold-ink">{t.registrationNo}</dd>
                     <dt className="text-muted-foreground">تاريخ الإيداع</dt>
                     <dd className="tabular-nums">{t.filedHijri}</dd>
                     <dt className="text-muted-foreground">انتهاء الحماية</dt>
@@ -188,7 +188,7 @@ export default function Trademarks() {
                   <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="p-2 rounded-full bg-rich-black/70 text-cream hover:bg-emerald"><ZoomOut className="w-4 h-4" /></button>
                   <button onClick={() => setZoom(1)} className="p-2 rounded-full bg-rich-black/70 text-cream hover:bg-emerald"><RotateCcw className="w-4 h-4" /></button>
                   <button onClick={() => setZoom((z) => Math.min(4, z + 0.25))} className="p-2 rounded-full bg-rich-black/70 text-cream hover:bg-emerald"><ZoomIn className="w-4 h-4" /></button>
-                  <span className="px-3 py-1.5 rounded-full bg-rich-black/70 text-gold text-xs tabular-nums">{Math.round(zoom * 100)}%</span>
+                  <span className="px-3 py-1.5 rounded-full bg-rich-black/70 text-gold-ink text-xs tabular-nums">{Math.round(zoom * 100)}%</span>
                 </div>
                 <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-rich-black/70 text-cream hover:bg-emerald"><ChevronLeft className="w-5 h-5" /></button>
                 <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-rich-black/70 text-cream hover:bg-emerald"><ChevronRight className="w-5 h-5" /></button>
@@ -197,7 +197,7 @@ export default function Trademarks() {
               <div className="p-6 bg-rich-black text-cream space-y-4 overflow-y-auto max-h-[80vh]">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="font-serif text-2xl text-gold">{current.nameAr}</h3>
+                    <h3 className="font-serif text-2xl text-gold-ink">{current.nameAr}</h3>
                     <p className="text-xs text-cream/60">{current.nameEn}</p>
                   </div>
                   <button onClick={() => { setActive(null); setZoom(1); }} className="p-1.5 rounded-full hover:bg-cream/10"><X className="w-4 h-4" /></button>
@@ -236,7 +236,7 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
       <span className="text-cream/50">{k}</span>
-      <span className={mono ? 'font-mono text-gold' : 'text-cream'}>{v}</span>
+      <span className={mono ? 'font-mono text-gold-ink' : 'text-cream'}>{v}</span>
     </div>
   );
 }

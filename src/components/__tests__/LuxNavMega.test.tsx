@@ -20,7 +20,6 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/components/OrderModal', () => ({ OrderModal: () => null }));
 vi.mock('@/components/QuoteBuilder', () => ({ QuoteBuilder: () => null }));
 vi.mock('@/components/LanguageToggle', () => ({ LanguageToggle: () => null }));
-vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 
 import { LuxNav } from '../LuxNav';
 
@@ -42,7 +41,7 @@ describe('LuxNav mega menu active states', () => {
   });
 
   it('marks the Products mega trigger active when on a child route', () => {
-    renderAt('/compare');
+    renderAt('/catalog');
     // The trigger button contains the text nav.products
     const trigger = screen.getByRole('button', { name: /nav\.products/i });
     const label = within(trigger).getByText('nav.products');
@@ -57,14 +56,14 @@ describe('LuxNav mega menu active states', () => {
   });
 
   it('applies is-active to the matching mega item link when opened', async () => {
-    const { container } = renderAt('/compare');
+    const { container } = renderAt('/catalog');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /nav\.products/i }));
     });
 
     const mega = container.querySelector('.lux-emerald-mega') as HTMLElement;
     expect(mega).toBeTruthy();
-    const compareLink = mega.querySelector('a[href="/compare"]') as HTMLElement;
+    const compareLink = mega.querySelector('a[href="/catalog"]') as HTMLElement;
     const productsLink = mega.querySelector('.lux-emerald-mega-item[href="/products"]') as HTMLElement;
 
     expect(compareLink.className).toMatch(/is-active/);
@@ -80,7 +79,7 @@ describe('LuxNav mega menu active states', () => {
 
     const mega = container.querySelector('.lux-emerald-mega') as HTMLElement;
     const wholesale = mega.querySelector('a[href="/wholesale"]') as HTMLElement;
-    const compare = mega.querySelector('a[href="/compare"]') as HTMLElement;
+    const compare = mega.querySelector('a[href="/catalog"]') as HTMLElement;
 
     expect(wholesale.className).toMatch(/is-active/);
     expect(compare.className).not.toMatch(/is-active/);

@@ -1,62 +1,59 @@
 import { useTranslation } from 'react-i18next';
-import qualityLab from '@/assets/design/quality-lab.jpg';
-import { ResponsiveImage } from './ResponsiveImage';
-import { SectionHeader, StatCard } from './primitives';
+import { SectionHeader, SectionLead } from './primitives';
 import { BrandIcon } from '@/components/brand/BrandIcon';
 import type { BrandIconName } from '@/lib/brandTokens';
+import { headlineSpecs, type Spec } from '@/data/specs';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+
+const ICONS: Record<Spec['key'], BrandIconName> = {
+  carbon: 'charcoalPiece',
+  moisture: 'labFlask',
+  burn: 'flame',
+  ash: 'qualityShield',
+};
 
 /**
- * القسم 5 — Quality Lab (Split screen)
- * مرجع الخطة: docs/DESIGN_PLAN.md §3.5
+ * Specs — "مواصفات تُقاس.. لا تُقال"
+ * Numbers come from one data source (src/data/specs.ts) and render LTR in <bdi>
+ * so "< 8%" never flips to "8%>" in Arabic.
  */
 export function QualityLabSection() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
 
-  const stats: Array<{ v: string; l: string; icon: BrandIconName }> = [
-    { v: '85%',  l: isAr ? 'كربون ثابت'    : 'Fixed carbon', icon: 'charcoalPiece' },
-    { v: '<8%',  l: isAr ? 'الرطوبة'       : 'Moisture',     icon: 'labFlask' },
-    { v: '4-5h', l: isAr ? 'مدة الاحتراق'  : 'Burn time',    icon: 'flame' },
-    { v: '<3%',  l: isAr ? 'الرماد'        : 'Ash content',  icon: 'qualityShield' },
-  ];
-
   return (
-    <section className="relative py-24 lg:py-32 bg-background overflow-hidden">
-      <div
-        className="container grid grid-cols-12 gap-8 lg:gap-16 items-center"
-        dir={isAr ? 'rtl' : 'ltr'}
-      >
-        <div className="col-span-12 lg:col-span-6 relative">
-          <ResponsiveImage
-            base="quality-lab"
-            fallback={qualityLab}
-            alt={isAr ? 'مختبر جودة الفحم' : 'Charcoal quality lab'}
-            className="w-full aspect-[4/3] object-cover shadow-luxe"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-          />
-          <div className="hidden lg:flex items-start gap-4 absolute -bottom-8 -right-8 bg-dark text-dark-foreground p-6 shadow-luxe max-w-[260px]">
-            <BrandIcon name="qualityShield" size="xl" color="hsl(var(--gold))" title="ISO" />
-            <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-gold">ISO 9001</p>
-              <p className="mt-2 text-sm text-dark-foreground/70">
-                {isAr ? 'كل دفعة تُختبر مخبريًا' : 'Every batch lab-tested'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-span-12 lg:col-span-6 space-y-10">
+    <section className="relative bg-background overflow-hidden">
+      <div className="container grid grid-cols-12 gap-10 lg:gap-16 items-center" dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="col-span-12 lg:col-span-5 space-y-6">
           <SectionHeader eyebrow={isAr ? 'الجودة' : 'Quality'} size="md">
             {isAr ? (
-              <>معايير <span className="italic text-jade">لا تقبل التنازل</span></>
+              <>مواصفات تُقاس<br /><span className="text-gold-ink">لا تُقال</span></>
             ) : (
-              <>Standards <span className="italic text-jade">without compromise</span></>
+              <>Measured,<br /><span className="italic text-gold-ink">not promised</span></>
             )}
           </SectionHeader>
+          <SectionLead>
+            {isAr
+              ? 'نفرز كل دفعة بالمقاس ونفحص رطوبتها ورمادها قبل التعبئة. اطلب بطاقة مواصفات الدفعة مع طلبك.'
+              : 'Every batch is sized and checked for moisture and ash before packing. Ask for the batch spec sheet with your order.'}
+          </SectionLead>
+          <Link to="/quality" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-gold-ink hover:underline underline-offset-4">
+            {isAr ? 'تفاصيل الجودة' : 'Quality details'} <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+          </Link>
+        </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10">
-            {stats.map((s) => (
-              <StatCard key={s.l} value={s.v} label={s.l} icon={<BrandIcon name={s.icon} size="lg" />} />
+        <div className="col-span-12 lg:col-span-7">
+          <div className="grid grid-cols-2 border-t border-s border-border">
+            {headlineSpecs.map((s) => (
+              <div key={s.key} className="border-b border-e border-border p-6 lg:p-8">
+                <BrandIcon name={ICONS[s.key]} size={30} color="hsl(var(--gold-ink))" />
+                <div className="mt-5 font-display text-4xl lg:text-5xl font-semibold text-foreground">
+                  <bdi dir="ltr" className="tabular-nums">{s.value}</bdi>
+                </div>
+                <div className="mt-2 text-[15px] font-semibold text-foreground">{isAr ? s.labelAr : s.labelEn}</div>
+                <div className="text-sm text-muted-foreground">{isAr ? s.noteAr : s.noteEn}</div>
+              </div>
             ))}
           </div>
         </div>

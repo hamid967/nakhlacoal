@@ -21,7 +21,6 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/components/OrderModal', () => ({ OrderModal: () => null }));
 vi.mock('@/components/QuoteBuilder', () => ({ QuoteBuilder: () => null }));
 vi.mock('@/components/LanguageToggle', () => ({ LanguageToggle: () => null }));
-vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 
 import { LuxNav } from '../LuxNav';
 
@@ -72,27 +71,27 @@ describe('LuxNav RTL behavior preserves NavLink active state', () => {
   it('mobile drawer in RTL still toggles is-active when path changes', () => {
     const a = renderAt('/wholesale', 'rtl');
     let drawer = a.container.querySelector('aside') as HTMLElement;
-    expect(drawer.className).toMatch(/left-0/); // RTL anchors drawer to the left
+    expect(drawer.className).toMatch(/start-0/); // drawer opens from the reading-start side (right in RTL)
     const wholesale = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
     expect(wholesale).toHaveAttribute('aria-current', 'page');
     expect(wholesale.className).toMatch(/text-gold-hi/);
     a.unmount();
 
-    const b = renderAt('/compare', 'rtl');
+    const b = renderAt('/catalog', 'rtl');
     drawer = b.container.querySelector('aside') as HTMLElement;
-    const compare = drawer.querySelector('a[href="/compare"]') as HTMLElement;
+    const compare = drawer.querySelector('a[href="/catalog"]') as HTMLElement;
     const wholesale2 = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
     expect(compare).toHaveAttribute('aria-current', 'page');
     expect(wholesale2).not.toHaveAttribute('aria-current');
   });
 
   it('mega menu under RTL applies is-active to the matching sub-link', async () => {
-    const { container } = renderAt('/compare', 'rtl');
+    const { container } = renderAt('/catalog', 'rtl');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /nav\.products/i }));
     });
     const mega = container.querySelector('.lux-emerald-mega') as HTMLElement;
-    const compare = mega.querySelector('a[href="/compare"]') as HTMLElement;
+    const compare = mega.querySelector('a[href="/catalog"]') as HTMLElement;
     expect(compare.className).toMatch(/is-active/);
     expect(compare).toHaveAttribute('aria-current', 'page');
   });

@@ -85,7 +85,7 @@ function Gauge({
           <Icon className="w-5 h-5 text-gold-hi/70 mb-1" />
           <span className="text-3xl font-display text-foreground">
             {progress.toFixed(progress < 10 ? 1 : 0)}
-            <span className="text-base text-foreground/60 ms-0.5">{suffix}</span>
+            <span className="text-base text-muted-foreground ms-0.5">{suffix}</span>
           </span>
         </div>
       </div>
@@ -433,9 +433,9 @@ export default function Quality() {
               >
                 <c.icon className="w-10 h-10 text-gold-hi mb-5" />
                 <h3 className="font-arabic font-bold text-xl mb-2">{c.name}</h3>
-                <p className="text-xs uppercase tracking-[0.25em] text-foreground/40 font-mono mb-4">{c.code}</p>
+                <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-mono mb-4">{c.code}</p>
                 <p className="text-sm text-foreground/70 font-arabic leading-relaxed line-clamp-3">{c.desc}</p>
-                <span className="inline-block mt-5 text-xs font-arabic text-jade">اضغط للعرض ←</span>
+                <span className="inline-block mt-5 text-xs font-arabic text-gold-ink">اضغط للعرض ←</span>
               </motion.button>
             ))}
           </div>
@@ -532,9 +532,9 @@ export default function Quality() {
                 </div>
                 <div className="flex-1 font-arabic">
                   <h4 className="font-bold mb-1">{f.t}</h4>
-                  <p className="text-sm text-foreground/60 leading-relaxed">{f.d}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{f.d}</p>
                 </div>
-                <Download className="w-5 h-5 text-foreground/40 group-hover:text-gold-hi transition-colors" />
+                <Download className="w-5 h-5 text-muted-foreground group-hover:text-gold-hi transition-colors" />
               </motion.a>
             ))}
           </div>

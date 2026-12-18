@@ -43,7 +43,7 @@ export function Certifications() {
                 <div className={`text-[12px] md:text-sm font-semibold text-foreground/90 leading-tight ${isAr ? 'font-arabic' : ''}`}>
                   {isAr ? it.ar : it.en}
                 </div>
-                <div className="text-[10px] md:text-[11px] text-foreground/55 mt-1 font-mono tracking-wider">
+                <div className="text-[10px] md:text-[11px] text-muted-foreground mt-1 font-mono tracking-wider">
                   {it.sub}
                 </div>
               </div>

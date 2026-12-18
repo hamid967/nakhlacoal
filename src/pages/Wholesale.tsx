@@ -130,22 +130,22 @@ export default function Wholesale() {
                         {isAr ? 'الأكثر طلبًا' : 'Most popular'}
                       </span>
                     )}
-                    <div className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
+                    <div className="text-xs uppercase tracking-[0.3em] text-gold-ink mb-4">
                       0{i + 1}
                     </div>
                     <h3 className={`text-xl md:text-2xl mb-1 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
                       {isAr ? tr.name.ar : tr.name.en}
                     </h3>
-                    <p className="text-sm text-foreground/60 mb-4">
+                    <p className="text-sm text-muted-foreground mb-4">
                       {isAr ? `من ${fmt(tr.minKg)} كجم` : `From ${fmt(tr.minKg)} kg`}
                     </p>
                     <p className={`text-2xl text-gold-hi mb-4 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                      {fmt(tr.pricePerKg)} <span className="text-sm text-foreground/60">{isAr ? 'ر.س / كجم' : 'SAR / kg'}</span>
+                      {fmt(tr.pricePerKg)} <span className="text-sm text-muted-foreground">{isAr ? 'ر.س / كجم' : 'SAR / kg'}</span>
                     </p>
                     <ul className="space-y-2">
                       {tr.perks.map((p, j) => (
                         <li key={j} className="flex items-start gap-2 text-sm text-foreground/75">
-                          <Check className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-gold-ink shrink-0 mt-0.5" />
                           <span className={isAr ? 'font-arabic' : ''}>{isAr ? p.ar : p.en}</span>
                         </li>
                       ))}
@@ -159,7 +159,7 @@ export default function Wholesale() {
           {/* Configurator */}
           <ScrollReveal delay={120} className="lg:col-span-5">
             <div className="sticky top-28 p-8 rounded-3xl border-luxe-strong bg-surface">
-              <div className="text-xs uppercase tracking-[0.3em] text-gold mb-2">
+              <div className="text-xs uppercase tracking-[0.3em] text-gold-ink mb-2">
                 {isAr ? 'التسعير الفوري' : 'Live pricing'}
               </div>
               <h3 className={`text-2xl mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
@@ -181,7 +181,7 @@ export default function Wholesale() {
                 className="w-full accent-[hsl(46_90%_55%)]"
                 dir="ltr"
               />
-              <div className="flex items-center justify-between mt-2 text-sm text-foreground/60">
+              <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
                 <span>{fmt(tier.minKg)}</span>
                 <span className="text-gold-hi font-bold">{fmt(effectiveQty)} {isAr ? 'كجم' : 'kg'}</span>
                 <span>{fmt(Math.max(tier.minKg * 10, 25000))}</span>
@@ -192,10 +192,10 @@ export default function Wholesale() {
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-foreground/70">{isAr ? 'السعر التقديري' : 'Estimated total'}</span>
                 <span className={`text-4xl text-gold-hi ${isAr ? 'font-arabic font-bold' : 'font-display font-bold'}`}>
-                  {fmt(total)} <span className="text-base text-foreground/60">{isAr ? 'ر.س' : 'SAR'}</span>
+                  {fmt(total)} <span className="text-base text-muted-foreground">{isAr ? 'ر.س' : 'SAR'}</span>
                 </span>
               </div>
-              <p className="text-xs text-foreground/50 mt-2">
+              <p className="text-xs text-muted-foreground mt-2">
                 {isAr ? '* الأسعار استرشادية وتشمل الفوترة الضريبية. تُحسم الأسعار النهائية في عرض السعر.' : '* Indicative prices, VAT included. Final pricing confirmed in the quote.'}
               </p>
 
@@ -217,7 +217,7 @@ export default function Wholesale() {
                   {isAr ? 'إنشاء عرض سعر رسمي' : 'Build a formal quote'}
                   <Arrow className="w-4 h-4" />
                 </Link>
-                <Link to="/contact" className="text-sm text-foreground/60 hover:text-gold-hi text-center underline-offset-4 hover:underline">
+                <Link to="/contact" className="text-sm text-muted-foreground hover:text-gold-hi text-center underline-offset-4 hover:underline">
                   {isAr ? 'أو راسلنا عبر النموذج' : 'Or contact us via form'}
                 </Link>
               </div>
@@ -233,7 +233,7 @@ export default function Wholesale() {
               <h2 className={`text-4xl md:text-5xl mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
                 {t('wholesale.register')}
               </h2>
-              <p className="text-foreground/60 mb-8 leading-relaxed">{t('wholesale.subtitle')}</p>
+              <p className="text-muted-foreground mb-8 leading-relaxed">{t('wholesale.subtitle')}</p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/contact" className="btn-gold">{t('wholesale.register')}</Link>
                 <button className="btn-ghost-gold">

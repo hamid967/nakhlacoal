@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Quote, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { SectionHeader, Eyebrow } from './primitives';
+import { SectionHeader } from './primitives';
 
 type Testimonial = {
   id: string;
@@ -14,43 +14,11 @@ type Testimonial = {
   rating: number | null;
 };
 
-const FALLBACK: Testimonial[] = [
-  {
-    id: 'f1',
-    author_name: 'الشيف عبدالله الحربي',
-    author_role: 'رئيس طهاة — فندق فاخر بجدة',
-    quote_ar: 'فحم النخلة يعطي نكهة عميقة وحرارة ثابتة لا تجدها في أي فحم آخر. أصبح جزءاً أساسياً من مطبخنا.',
-    quote_en:
-      'Palm Charcoal delivers a deep flavor and steady heat unmatched by any other. It is now essential in our kitchen.',
-    avatar_url: null,
-    rating: 5,
-  },
-  {
-    id: 'f2',
-    author_name: 'Salma Al-Otaibi',
-    author_role: 'Restaurant Group Owner — Riyadh',
-    quote_ar: 'استدامة حقيقية وجودة موثوقة. عملاؤنا يلاحظون الفرق منذ أول شواية.',
-    quote_en:
-      'Real sustainability and consistent quality. Our guests notice the difference from the first grill.',
-    avatar_url: null,
-    rating: 5,
-  },
-  {
-    id: 'f3',
-    author_name: 'Ahmed R.',
-    author_role: 'Wholesale Distributor — GCC',
-    quote_ar: 'شحن دقيق، توثيق كامل، وفحم يحترق طويلاً برماد شبه معدوم. شراكة طويلة الأمد.',
-    quote_en:
-      'Precise shipping, full documentation, long burn, near-zero ash. A long-term partnership.',
-    avatar_url: null,
-    rating: 5,
-  },
-];
-
 export function TestimonialsSection() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
-  const [items, setItems] = useState<Testimonial[]>(FALLBACK);
+  // Only real, published testimonials are shown — no placeholder quotes.
+  const [items, setItems] = useState<Testimonial[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,9 +36,11 @@ export function TestimonialsSection() {
     };
   }, []);
 
+  if (items.length === 0) return null;
+
   return (
     <section
-      className="relative bg-background py-24 lg:py-32"
+      className="relative bg-background"
       aria-labelledby="testimonials-heading"
     >
       <div className="container">
@@ -81,10 +51,9 @@ export function TestimonialsSection() {
             dir={isAr ? 'rtl' : 'ltr'}
           >
             <span id="testimonials-heading">
-              {isAr ? 'يحكيها عملاؤنا،' : 'Told by those'}
-              <br />
-              <span className="text-gold italic">
-                {isAr ? 'حول العالم.' : 'who cook with fire.'}
+              {isAr ? 'بشهادة ' : 'In our '}
+              <span className={isAr ? 'text-gold-ink' : 'text-gold-ink italic'}>
+                {isAr ? 'شركائنا' : "partners' words"}
               </span>
             </span>
           </SectionHeader>
@@ -96,7 +65,7 @@ export function TestimonialsSection() {
             return (
               <li
                 key={t.id}
-                className="group relative bg-surface border border-border/40 rounded-md p-8 transition-all duration-500 hover:border-gold/50 hover:shadow-luxe"
+                className="group relative bg-surface border border-border/40 rounded-sm p-8 transition-all duration-500 hover:border-gold/50 hover:shadow-luxe"
                 dir={isAr ? 'rtl' : 'ltr'}
               >
                 <Quote
@@ -104,12 +73,12 @@ export function TestimonialsSection() {
                   className="absolute top-6 end-6 w-8 h-8 text-gold/25 group-hover:text-gold/60 transition-colors"
                 />
                 {t.rating ? (
-                  <div className="flex gap-0.5 mb-5" aria-label={`${t.rating}/5`}>
+                  <div className="flex gap-0.5 mb-5" role="img" aria-label={isAr ? `التقييم ${t.rating} من 5` : `Rated ${t.rating} out of 5`}>
                     {Array.from({ length: t.rating }).map((_, i) => (
                       <Star
                         key={i}
                         aria-hidden
-                        className="w-3.5 h-3.5 fill-gold text-gold"
+                        className="w-3.5 h-3.5 fill-gold text-gold-ink"
                       />
                     ))}
                   </div>
@@ -119,11 +88,11 @@ export function TestimonialsSection() {
                 </blockquote>
                 <footer className="pt-5 border-t border-border/50">
                   <div className="font-semibold text-foreground text-sm">
-                    {t.author_name}
+                    <bdi>{t.author_name}</bdi>
                   </div>
                   {t.author_role ? (
                     <div className="text-xs text-muted-foreground mt-0.5">
-                      {t.author_role}
+                      <bdi>{t.author_role}</bdi>
                     </div>
                   ) : null}
                 </footer>
@@ -132,16 +101,6 @@ export function TestimonialsSection() {
           })}
         </ul>
 
-        <div className="mt-14 pt-8 border-t border-border/50 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-[10px] uppercase tracking-[0.32em] text-muted-foreground/80">
-          <Eyebrow>{isAr ? 'شراكات موثوقة' : 'Trusted Partners'}</Eyebrow>
-          <span>ISO 9001</span>
-          <span className="h-px w-6 bg-border" />
-          <span>ZATCA</span>
-          <span className="h-px w-6 bg-border" />
-          <span>SASO</span>
-          <span className="h-px w-6 bg-border" />
-          <span>{isAr ? 'وزارة التجارة' : 'MoC Registered'}</span>
-        </div>
       </div>
     </section>
   );

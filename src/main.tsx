@@ -2,43 +2,31 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 
-import "@fontsource/cormorant-garamond/400.css";
+// Typography system (self-hosted, CSP font-src 'self'):
+//   Display  — Amiri (Arabic) + Cormorant Garamond (Latin)
+//   Body/UI  — IBM Plex Sans Arabic + IBM Plex Sans
+// Fontsource CSS uses unicode-range, so only the needed subsets download.
+import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
+import "@fontsource/ibm-plex-sans-arabic/700.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/amiri/400.css";
+import "@fontsource/amiri/700.css";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/700.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
-import "@fontsource/karla/300.css";
-import "@fontsource/karla/400.css";
-import "@fontsource/karla/500.css";
-import "@fontsource/karla/700.css";
-// Editorial pair — Syne × Plus Jakarta Sans (+ Amiri for Arabic display italic)
-import "@fontsource/syne/500.css";
-import "@fontsource/syne/600.css";
-import "@fontsource/syne/700.css";
-import "@fontsource/syne/800.css";
-import "@fontsource/plus-jakarta-sans/300.css";
-import "@fontsource/plus-jakarta-sans/400.css";
-import "@fontsource/plus-jakarta-sans/500.css";
-import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700.css";
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/400-italic.css";
-import "@fontsource/amiri/700.css";
-// Editorial pair (P1) — DM Serif Display × Fira Sans for the broken-grid layout
-import "@fontsource/dm-serif-display/400.css";
-import "@fontsource/dm-serif-display/400-italic.css";
-import "@fontsource/fira-sans/300.css";
-import "@fontsource/fira-sans/400.css";
-import "@fontsource/fira-sans/500.css";
-import "@fontsource/fira-sans/600.css";
-import "@fontsource/fira-sans/700.css";
 
 import "./i18n";
 import App from "./App.tsx";
 import "./index.css";
 import ErrorBoundary from "./components/ErrorBoundary";
-import DevErrorPanel from "./components/DevErrorPanel";
+import { lazy, Suspense } from "react";
 import { initWebVitals } from "./lib/webVitals";
+
+// Developer-only error overlay — never shipped to visitors.
+const DevErrorPanel = import.meta.env.DEV ? lazy(() => import("./components/DevErrorPanel")) : null;
 
 initWebVitals();
 
@@ -72,7 +60,11 @@ createRoot(document.getElementById("root")!).render(
         }}
       >
         <App />
-        <DevErrorPanel />
+        {DevErrorPanel && (
+          <Suspense fallback={null}>
+            <DevErrorPanel />
+          </Suspense>
+        )}
       </BrowserRouter>
     </HelmetProvider>
   </ErrorBoundary>

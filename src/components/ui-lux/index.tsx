@@ -193,8 +193,8 @@ export function Stat({
     size === 'lg' ? 'text-6xl md:text-7xl' : size === 'sm' ? 'text-2xl' : 'text-3xl md:text-4xl';
   return (
     <div>
-      <div className={cx(num, 'font-bold text-jade font-display leading-none')}>{value}</div>
-      <div className="text-[11px] uppercase tracking-[0.2em] text-foreground/60 mt-2 font-arabic">
+      <div className={cx(num, 'font-bold text-gold-ink font-display leading-none')}>{value}</div>
+      <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-2 font-arabic">
         {label}
       </div>
     </div>
@@ -247,7 +247,7 @@ export function ProductCard({
             <h3 className={cx('text-base md:text-lg mb-1', isAr ? 'font-arabic font-bold' : 'font-display font-bold')}>
               {name}
             </h3>
-            {tag && <p className="text-xs text-foreground/60 font-arabic">{tag}</p>}
+            {tag && <p className="text-xs text-muted-foreground font-arabic">{tag}</p>}
           </div>
           <span className="w-9 h-9 rounded-full bg-dark text-background flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
             <Arrow className="w-3.5 h-3.5" />
@@ -282,7 +282,7 @@ export function TestimonialCard({
             ))}
           </span>
           {meta && (
-            <span className="text-[11px] font-arabic px-2.5 py-1 rounded-full bg-jade/10 text-jade border border-jade/20">
+            <span className="text-[11px] font-arabic px-2.5 py-1 rounded-full bg-jade/10 text-gold-ink border border-jade/20">
               {meta}
             </span>
           )}
@@ -296,7 +296,7 @@ export function TestimonialCard({
           </span>
           <div>
             <div className="text-sm font-bold font-arabic">{name}</div>
-            <div className="text-xs text-foreground/60 font-arabic">{role}</div>
+            <div className="text-xs text-muted-foreground font-arabic">{role}</div>
           </div>
         </figcaption>
       </figure>
@@ -348,7 +348,7 @@ export function CtaBand({
 }
 
 /* ---------- Page hero (compact, for inner pages) ---------- */
-import { SectionChip, PalmCorner } from './PageHero';
+import { PageHero } from '@/components/PageHero';
 export { SectionChip, PalmCorner } from './PageHero';
 
 export function PageIntro({
@@ -362,27 +362,6 @@ export function PageIntro({
   lead?: ReactNode;
   number?: string | number;
 }) {
-  const { isAr } = useDir();
-  return (
-    <section className="relative pt-28 md:pt-36 pb-12 md:pb-16 overflow-hidden">
-      <PalmCorner position="top-left" />
-      <PalmCorner position="top-right" />
-      <div className="container relative max-w-5xl mx-auto text-center">
-        {number !== undefined ? (
-          <div className="flex justify-center"><SectionChip number={number} label={eyebrow} /></div>
-        ) : (
-          eyebrow && <span className="eyebrow mb-5">{eyebrow}</span>
-        )}
-        <h1 className={cx('text-4xl md:text-6xl leading-tight mt-4', isAr ? 'font-arabic font-bold' : 'font-display font-bold')}>
-          {title}
-        </h1>
-        {lead && (
-          <p className="mt-5 text-base md:text-lg text-foreground/75 leading-relaxed font-arabic">
-            {lead}
-          </p>
-        )}
-      </div>
-    </section>
-  );
+  return <PageHero eyebrow={eyebrow} title={title} subtitle={lead} number={number} align="center" />;
 }
 

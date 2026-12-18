@@ -74,12 +74,12 @@ export default function ProductReviews({ productId, isAr }: { productId: string;
   return (
     <section className="mt-16 pt-10 border-t border-border/60">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold">
+        <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold-ink">
           {isAr ? 'المراجعات' : 'Reviews'}
         </h2>
         {reviews.length > 0 && (
           <div className="flex items-center gap-2" dir="ltr">
-            <div className="flex text-gold">
+            <div className="flex text-gold-ink">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className={`w-4 h-4 ${i < Math.round(avg) ? 'fill-current' : ''}`} />
               ))}
@@ -96,7 +96,7 @@ export default function ProductReviews({ productId, isAr }: { productId: string;
           {reviews.slice(0, 5).map((r) => (
             <div key={r.id} className="p-4 border border-border/60 rounded">
               <div className="flex items-center justify-between mb-2">
-                <div className="flex text-gold" dir="ltr">
+                <div className="flex text-gold-ink" dir="ltr">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'fill-current' : ''}`} />
                   ))}
@@ -116,7 +116,7 @@ export default function ProductReviews({ productId, isAr }: { productId: string;
           <div className="flex gap-1 mb-3" dir="ltr">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" onClick={() => setRating(n)}>
-                <Star className={`w-6 h-6 text-gold ${n <= rating ? 'fill-current' : ''}`} />
+                <Star className={`w-6 h-6 text-gold-ink ${n <= rating ? 'fill-current' : ''}`} />
               </button>
             ))}
           </div>

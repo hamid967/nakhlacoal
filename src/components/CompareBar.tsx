@@ -19,7 +19,7 @@ export function CompareBar() {
           <span className="text-xs uppercase tracking-[0.2em] hidden sm:inline">
             {isAr ? 'مقارنة' : 'Compare'}
           </span>
-          <span className="text-xs text-foreground/60">({items.length}/4)</span>
+          <span className="text-xs text-muted-foreground">({items.length}/4)</span>
         </div>
 
         <div className="flex-1 flex gap-2 overflow-x-auto">
@@ -48,7 +48,7 @@ export function CompareBar() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={clear}
-            className="text-xs text-foreground/60 hover:text-gold-hi transition-colors"
+            className="text-xs text-muted-foreground hover:text-gold-hi transition-colors"
           >
             {isAr ? 'مسح' : 'Clear'}
           </button>

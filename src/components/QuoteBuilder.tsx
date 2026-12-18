@@ -178,7 +178,7 @@ export function QuoteForm({ initialSlug, compact = false }: { initialSlug?: stri
 
             </div>
             <div className="col-span-3 sm:col-span-2 flex items-center justify-between gap-1">
-              <div className="text-sm font-semibold text-gold whitespace-nowrap">{fmt(line.lineTotal)} ر.س</div>
+              <div className="text-sm font-semibold text-gold-ink whitespace-nowrap">{fmt(line.lineTotal)} ر.س</div>
               {computed.items.length > 1 && (
                 <Button aria-label="حذف المنتج" size="icon" variant="ghost" onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))}>
                   <Trash2 className="size-4" />
@@ -197,7 +197,7 @@ export function QuoteForm({ initialSlug, compact = false }: { initialSlug?: stri
       <div className="rounded-lg border bg-gold/5 p-4 space-y-1 text-sm">
         <div className="flex justify-between"><span>الإجمالي قبل الضريبة</span><span>{fmt(computed.subtotal)} ر.س</span></div>
         <div className="flex justify-between text-muted-foreground"><span>الضريبة (15%)</span><span>{fmt(computed.vat)} ر.س</span></div>
-        <div className="flex justify-between text-base font-bold text-gold border-t pt-2 mt-2"><span>الإجمالي</span><span>{fmt(computed.total)} ر.س</span></div>
+        <div className="flex justify-between text-base font-bold text-gold-ink border-t pt-2 mt-2"><span>الإجمالي</span><span>{fmt(computed.total)} ر.س</span></div>
       </div>
 
       {/* Customer */}
@@ -237,7 +237,7 @@ export function QuoteForm({ initialSlug, compact = false }: { initialSlug?: stri
             }
           }}
           variant="outline"
-          className="flex-1 border-gold/40 text-gold hover:bg-gold/10"
+          className="flex-1 border-gold/40 text-gold-ink hover:bg-gold/10"
         >
           <Download className="size-4 ms-1" /> تصدير PDF
         </Button>
@@ -260,7 +260,7 @@ export function QuoteBuilder({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto glass-card !border-gold/30" dir="rtl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <FileText className="size-5 text-gold" />
+            <FileText className="size-5 text-gold-ink" />
             عرض سعر فوري
           </DialogTitle>
           <DialogDescription>

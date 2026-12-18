@@ -14,7 +14,7 @@ const mdComponents = {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="text-gold underline decoration-gold/40 underline-offset-2 hover:decoration-gold transition font-medium break-all"
+      className="text-gold-ink underline decoration-gold/40 underline-offset-2 hover:decoration-gold transition font-medium break-all"
     >
       {children}
     </a>
@@ -613,7 +613,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
         <div className="absolute inset-x-0 top-[57px] bottom-0 z-10 bg-background/98 backdrop-blur-sm border-t border-gold/25 flex flex-col font-arabic animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between px-3 py-2 border-b border-gold/20">
             <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5 text-gold" /> محادثاتي السابقة
+              <History className="w-3.5 h-3.5 text-gold-ink" /> محادثاتي السابقة
             </p>
             <div className="flex items-center gap-1">
               <button onClick={startNewThread} className="text-[11px] px-2 py-1 rounded-md bg-gold text-dark font-semibold hover:bg-gold/90 inline-flex items-center gap-1">
@@ -676,7 +676,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
                         <summary className="cursor-pointer select-none px-2 py-1 flex items-center gap-1.5 hover:bg-gold/10 rounded-lg">
                           <span>{meta.icon}</span>
                           <span className="font-semibold text-foreground">{meta.label}</span>
-                          <CheckCircle2 className="w-3 h-3 text-gold ms-auto" />
+                          <CheckCircle2 className="w-3 h-3 text-gold-ink ms-auto" />
                         </summary>
                         <pre className="px-2 pb-2 pt-1 text-[10px] leading-tight overflow-x-auto text-muted-foreground whitespace-pre-wrap break-all">
 {JSON.stringify(t.result, null, 2).slice(0, 800)}
@@ -722,7 +722,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
           </div>
         );})}
         {submitting && (
-          <div className="flex items-center gap-2 text-xs text-gold">
+          <div className="flex items-center gap-2 text-xs text-gold-ink">
             <CheckCircle2 className="w-3.5 h-3.5 animate-pulse" /> جارٍ حفظ وإرسال الطلب...
           </div>
         )}
@@ -760,7 +760,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
         <div className="border-t border-gold/30 bg-gradient-to-b from-gold/10 to-gold/5 p-3 space-y-3 font-arabic max-h-[55%] overflow-y-auto">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-gold" /> مراجعة نهائية للطلب
+              <CheckCircle2 className="w-3.5 h-3.5 text-gold-ink" /> مراجعة نهائية للطلب
             </p>
             <button onClick={() => setReviewMode(false)} className="text-[10px] text-muted-foreground hover:text-foreground underline">تعديل</button>
           </div>
@@ -805,7 +805,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
                 </div>
                 <div className="flex justify-between gap-2 border-t border-gold/30 pt-1 text-[12px]">
                   <dt className="text-foreground font-bold">الإجمالي شامل الضريبة</dt>
-                  <dd className="font-bold text-gold">{formatSAR(liveQuote.total)}</dd>
+                  <dd className="font-bold text-gold-ink">{formatSAR(liveQuote.total)}</dd>
                 </div>
                 <div className="flex justify-between gap-2 text-[10px]">
                   <dt className="text-muted-foreground">مدة التجهيز المتوقعة</dt>
@@ -885,7 +885,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
                 <div className="flex items-center justify-between font-arabic flex-wrap gap-1">
                   <span className="text-muted-foreground">السعر اللحظي</span>
                   <span className="font-semibold text-foreground text-end">
-                    {formatSAR(liveQuote.pricePerKg)} / كجم · إجمالي <span className="text-gold">{formatSAR(liveQuote.total)}</span>
+                    {formatSAR(liveQuote.pricePerKg)} / كجم · إجمالي <span className="text-gold-ink">{formatSAR(liveQuote.total)}</span>
                     <span className="block text-[9px] text-muted-foreground text-end">شامل ضريبة القيمة المضافة</span>
                   </span>
                 </div>
@@ -894,7 +894,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
                 <p key={idx} className="text-destructive">• {i}</p>
               ))}
               {liveQuote.notes.map((n, idx) => (
-                <p key={idx} className="text-[10px] text-gold">💡 {n}</p>
+                <p key={idx} className="text-[10px] text-gold-ink">💡 {n}</p>
               ))}
             </div>
           )}
@@ -985,7 +985,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
       <div className="border-t border-gold/20 p-2 glass-strip">
         {streaming && (
           <div className="flex items-center gap-1.5 px-1 pb-1.5 text-[11px] text-muted-foreground font-arabic">
-            <Loader2 className="w-3 h-3 animate-spin text-gold" />
+            <Loader2 className="w-3 h-3 animate-spin text-gold-ink" />
             المساعد يكتب الرد…
           </div>
         )}

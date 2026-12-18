@@ -2,17 +2,25 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
 import { LuxNav } from './LuxNav';
 import { LuxFooter } from './LuxFooter';
-import { PromoBanner } from './PromoBanner';
-import { TaglineStrip } from './TaglineStrip';
-import { ImageDiagnostics } from './ImageDiagnostics';
+import { useTranslation } from 'react-i18next';
 
 // Lazy-load the floating AI/WhatsApp widget — heavy and not LCP-critical.
+// Developer image diagnostics: dev builds or ?debug only, never for visitors.
+const ImageDiagnostics = lazy(() =>
+  import('./ImageDiagnostics').then((m) => ({ default: m.ImageDiagnostics })),
+);
+const showDiagnostics =
+  import.meta.env.DEV ||
+  (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug'));
+
 const WhatsAppFab = lazy(() =>
   import('./WhatsAppFab').then((m) => ({ default: m.WhatsAppFab })),
 );
 
 export function Layout() {
   const { pathname } = useLocation();
+  const { i18n } = useTranslation();
+  const isAr = i18n.language?.startsWith('ar');
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
@@ -23,11 +31,11 @@ export function Layout() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[200] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg"
       >
-        تخطَّ إلى المحتوى
+        {isAr ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
       </a>
-      <PromoBanner />
       <LuxNav />
-      <TaglineStrip />
+      {/* Spacer for the fixed nav */}
+      <div aria-hidden className="h-[var(--nav-h)]" />
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
@@ -35,7 +43,11 @@ export function Layout() {
       <Suspense fallback={null}>
         <WhatsAppFab />
       </Suspense>
-      <ImageDiagnostics />
+      {showDiagnostics && (
+        <Suspense fallback={null}>
+          <ImageDiagnostics />
+        </Suspense>
+      )}
     </div>
   );
 }

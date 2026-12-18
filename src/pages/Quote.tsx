@@ -145,11 +145,11 @@ export default function Quote() {
         {/* Hero */}
         <section className="container max-w-6xl px-4 mb-10">
           <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/40 bg-gold/5 text-gold text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/40 bg-gold/5 text-gold-ink text-xs font-semibold">
               <Sparkles className="size-3.5" /> عرض سعر فوري
             </div>
             <h1 className="text-3xl md:text-5xl font-bold font-arabic">
-              احسب طلبك في دقيقة <span className="text-gold">واحدة</span>
+              احسب طلبك في دقيقة <span className="text-gold-ink">واحدة</span>
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               اختر المنتجات، أدخل الكميات، واحصل على إجمالي شامل الضريبة فوراً — مع إمكانية إرساله مباشرة لفريق المبيعات عبر واتساب أو البريد.
@@ -162,12 +162,12 @@ export default function Quote() {
           {/* Form */}
           <div className="lg:col-span-2 glass-card rounded-2xl border border-gold/20 p-5 md:p-7">
             <div className="flex items-center gap-2 mb-5 pb-4 border-b border-gold/10">
-              <FileText className="size-5 text-gold" />
+              <FileText className="size-5 text-gold-ink" />
               <h2 className="text-lg font-bold">منشئ عرض السعر</h2>
             </div>
             {validSku ? (
               <div className="mb-3 text-xs text-muted-foreground">
-                المنتج المطلوب: <span className="font-mono text-gold">{validSku}</span>
+                المنتج المطلوب: <span className="font-mono text-gold-ink">{validSku}</span>
               </div>
             ) : null}
             <QuoteForm initialSlug={validSlug} />
@@ -175,7 +175,7 @@ export default function Quote() {
             {/* Formal request form — persists to backend for sales follow-up */}
             <div className="mt-8 pt-6 border-t border-gold/10">
               <div className="flex items-center gap-2 mb-4">
-                <Send className="size-5 text-gold" />
+                <Send className="size-5 text-gold-ink" />
                 <div>
                   <h3 className="text-base font-bold">إرسال طلب رسمي لعرض السعر</h3>
                   <p className="text-xs text-muted-foreground">
@@ -191,7 +191,7 @@ export default function Quote() {
           <aside className="space-y-4">
             <div className="glass-card rounded-2xl border border-gold/30 p-5 bg-gradient-to-br from-gold/10 via-transparent to-transparent">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="size-5 text-gold" />
+                <Sparkles className="size-5 text-gold-ink" />
                 <h3 className="font-bold">مساعد فحم النخلة</h3>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
@@ -219,16 +219,16 @@ export default function Quote() {
               </div>
 
               <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
-                <li className="flex items-start gap-2"><span className="text-gold mt-0.5">●</span> توصية فورية حسب الاستخدام</li>
-                <li className="flex items-start gap-2"><span className="text-gold mt-0.5">●</span> أسعار الجملة والتدرّج الكمّي</li>
-                <li className="flex items-start gap-2"><span className="text-gold mt-0.5">●</span> تحويل المحادثة إلى طلب جاهز</li>
+                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> توصية فورية حسب الاستخدام</li>
+                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> أسعار الجملة والتدرّج الكمّي</li>
+                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> تحويل المحادثة إلى طلب جاهز</li>
               </ul>
             </div>
 
             {/* Live price summary */}
             <div className="glass-card rounded-2xl border border-gold/20 p-5">
               <h3 className="font-bold flex items-center gap-2 mb-3">
-                <Calculator className="size-4 text-gold" /> ملخص السعر المباشر
+                <Calculator className="size-4 text-gold-ink" /> ملخص السعر المباشر
               </h3>
               {live && live.count > 0 ? (
                 <>
@@ -244,7 +244,7 @@ export default function Quote() {
                     <div className="flex justify-between"><span className="text-muted-foreground">قبل الضريبة</span><span className="tabular-nums">{fmt(live.subtotal)} ر.س</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">ضريبة 15%</span><span className="tabular-nums">{fmt(live.vat)} ر.س</span></div>
                     <div className="flex justify-between text-sm font-bold pt-1 border-t border-gold/30 mt-1">
-                      <span>الإجمالي</span><span className="text-gold tabular-nums">{fmt(live.total)} ر.س</span>
+                      <span>الإجمالي</span><span className="text-gold-ink tabular-nums">{fmt(live.total)} ر.س</span>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 mt-4">
@@ -264,7 +264,7 @@ export default function Quote() {
 
             <div className="glass-card rounded-2xl border p-5 space-y-3">
               <h3 className="font-bold flex items-center gap-2">
-                <Clock className="size-4 text-gold" /> تفضّل بالتواصل المباشر
+                <Clock className="size-4 text-gold-ink" /> تفضّل بالتواصل المباشر
               </h3>
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
@@ -282,7 +282,7 @@ export default function Quote() {
                 href={`tel:+${WHATSAPP_NUMBER}`}
                 className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
               >
-                <Phone className="size-5 text-gold" />
+                <Phone className="size-5 text-gold-ink" />
                 <div>
                   <div className="text-sm font-semibold">اتصال مباشر</div>
                   <div className="text-xs text-muted-foreground" dir="ltr">+966 54 006 0085</div>
@@ -292,7 +292,7 @@ export default function Quote() {
                 href={`mailto:${ORDER_EMAIL}`}
                 className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
               >
-                <Mail className="size-5 text-gold" />
+                <Mail className="size-5 text-gold-ink" />
                 <div>
                   <div className="text-sm font-semibold">البريد الإلكتروني</div>
                   <div className="text-xs text-muted-foreground" dir="ltr">{ORDER_EMAIL}</div>

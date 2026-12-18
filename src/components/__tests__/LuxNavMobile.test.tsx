@@ -15,7 +15,6 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/components/OrderModal', () => ({ OrderModal: () => null }));
 vi.mock('@/components/QuoteBuilder', () => ({ QuoteBuilder: () => null }));
 vi.mock('@/components/LanguageToggle', () => ({ LanguageToggle: () => null }));
-vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 
 import { LuxNav } from '../LuxNav';
 
@@ -60,15 +59,15 @@ describe('LuxNav mobile drawer NavLink active states', () => {
     const a = renderAt('/wholesale');
     let drawer = getDrawer(a.container);
     const wholesale = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
-    const compare = drawer.querySelector('a[href="/compare"]') as HTMLElement;
+    const compare = drawer.querySelector('a[href="/catalog"]') as HTMLElement;
     expect(wholesale).toHaveAttribute('aria-current', 'page');
     expect(wholesale.className).toMatch(/text-gold-hi/);
     expect(compare).not.toHaveAttribute('aria-current');
     a.unmount();
 
-    const b = renderAt('/compare');
+    const b = renderAt('/catalog');
     drawer = getDrawer(b.container);
-    const compare2 = drawer.querySelector('a[href="/compare"]') as HTMLElement;
+    const compare2 = drawer.querySelector('a[href="/catalog"]') as HTMLElement;
     const wholesale2 = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
     expect(compare2).toHaveAttribute('aria-current', 'page');
     expect(wholesale2).not.toHaveAttribute('aria-current');

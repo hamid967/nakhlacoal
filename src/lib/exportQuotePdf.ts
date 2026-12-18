@@ -1,7 +1,6 @@
 // Brand-styled PDF export for quote payloads.
 // Uses html2canvas to render an off-screen RTL invoice card, then embeds it in jsPDF (A4).
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+// html2canvas + jsPDF (~950 KB) are imported on demand inside exportQuoteToPdf.
 import logoUrl from '@/assets/palm-charcoal-logo.png';
 import { products } from '@/data/products';
 
@@ -94,12 +93,14 @@ function buildHtml(p: QuotePdfPayload): string {
     <!-- Footer -->
     <div style="margin-top:36px;padding-top:16px;border-top:1px solid #ece7d4;font-size:10px;color:#6b6754;text-align:center;line-height:1.7;">
       عرض السعر صالح لمدة 7 أيام من تاريخ الإصدار. الأسعار تشمل ضريبة القيمة المضافة (15%).<br/>
+      شركة فحم النخلة · س.ت 7011423162 · الرقم الضريبي 314632743400003<br/>
       للتواصل: +966 54 006 0085 · nakhlacoal@gmail.com · alnakhlacoal.com
     </div>
   </div>`;
 }
 
 export async function exportQuoteToPdf(payload: QuotePdfPayload, filename = 'palm-charcoal-quote.pdf') {
+  const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;z-index:-1;';
   host.innerHTML = buildHtml(payload);

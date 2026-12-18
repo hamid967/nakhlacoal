@@ -50,7 +50,7 @@ export function ResponsiveImage({
     v.map((x) => `${x.url} ${x.width}w`).join(', ');
 
   return (
-    <picture>
+    <picture className="contents">
       {webp.length > 0 && (
         <source type="image/webp" srcSet={toSrcSet(webp)} sizes={sizes} />
       )}

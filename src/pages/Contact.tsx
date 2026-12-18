@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { waLink } from '@/lib/brand';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
@@ -23,19 +24,40 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', country: '', message: '' });
 
+  // No contact table exists yet, so the enquiry is delivered where sales actually
+  // answers: a prefilled WhatsApp message (opened synchronously from the submit
+  // gesture, so pop-up blockers allow it). Nothing is silently discarded.
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const result = schema.safeParse(form);
     if (!result.success) {
-      toast({ title: 'Please complete required fields', variant: 'destructive' });
+      toast({
+        title: isAr ? 'أكمل الحقول المطلوبة' : 'Please complete the required fields',
+        variant: 'destructive',
+      });
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      toast({ title: t('contact.sent'), description: t('contact.sentDesc') });
-      setForm({ name: '', email: '', phone: '', company: '', country: '', message: '' });
-      setSubmitting(false);
-    }, 800);
+    const lines = [
+      isAr ? 'رسالة جديدة من نموذج التواصل — فحم النخلة' : 'New enquiry from the Palm Charcoal contact form',
+      `${isAr ? 'الاسم' : 'Name'}: ${form.name}`,
+      `${isAr ? 'البريد' : 'Email'}: ${form.email}`,
+      form.phone && `${isAr ? 'الجوال' : 'Phone'}: ${form.phone}`,
+      form.company && `${isAr ? 'الشركة' : 'Company'}: ${form.company}`,
+      form.country && `${isAr ? 'الدولة' : 'Country'}: ${form.country}`,
+      '',
+      form.message,
+    ].filter((l): l is string => typeof l === 'string');
+    const href = waLink(lines.join('\n'));
+    const win = window.open(href, '_blank');
+    if (win) win.opener = null;
+    else window.location.href = href;
+    toast({
+      title: isAr ? 'جاهزة للإرسال عبر واتساب' : 'Ready to send on WhatsApp',
+      description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : 'Tap Send in WhatsApp to deliver your message to our sales team.',
+    });
+    setForm({ name: '', email: '', phone: '', company: '', country: '', message: '' });
+    setSubmitting(false);
   };
 
   return (
@@ -67,7 +89,7 @@ export default function Contact() {
             <ScrollReveal delay={100}>
               <form
                 onSubmit={onSubmit}
-                className="rounded-3xl border-luxe glass-luxe p-8 md:p-12 space-y-6"
+                className="rounded-sm border border-border bg-surface shadow-luxe p-8 md:p-12 space-y-6"
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <Field id="name" label={t('contact.name')} value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
@@ -79,7 +101,7 @@ export default function Contact() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="message" className="block text-xs uppercase tracking-[0.2em] text-foreground/50 mb-2">
+                  <label htmlFor="message" className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
                     {t('contact.message')}
                   </label>
                   <textarea
@@ -89,7 +111,7 @@ export default function Contact() {
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     placeholder={t('contact.messagePlaceholder')}
-                    className="w-full bg-surface-3 border-luxe rounded-2xl px-5 py-4 text-sm placeholder:text-foreground/40 focus:outline-none focus:border-gold/50 resize-none"
+                    className="w-full bg-background border border-border rounded-sm px-4 py-3 text-[15px] placeholder:text-muted-foreground focus:outline-none focus:border-gold-ink focus:ring-2 focus:ring-gold/25 resize-none"
                   />
                 </div>
                 <button type="submit" disabled={submitting} className="btn-gold w-full md:w-auto !px-10">
@@ -107,13 +129,13 @@ export default function Contact() {
 
 function InfoBlock({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
   return (
-    <div className="p-6 rounded-2xl bg-surface border-luxe">
+    <div className="p-6 rounded-sm bg-surface border border-border">
       <div className="flex items-center gap-4">
         <span className="w-11 h-11 rounded-full border-luxe-strong flex items-center justify-center bg-gold/5">
           <Icon className="w-4 h-4 text-gold-hi" />
         </span>
         <div>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-foreground/40 mb-1">{label}</p>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-1">{label}</p>
           <p className="text-sm text-foreground/85">{value}</p>
         </div>
       </div>
@@ -126,7 +148,7 @@ function Field({
 }: { id: string; label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-xs uppercase tracking-[0.2em] text-foreground/50 mb-2">{label}</label>
+      <label htmlFor={id} className="block text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">{label}</label>
       <input
         id={id}
         type={type}
@@ -134,7 +156,7 @@ function Field({
         value={value}
         maxLength={255}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-surface-3 border-luxe rounded-full px-5 py-3 text-sm placeholder:text-foreground/40 focus:outline-none focus:border-gold/50"
+        className="w-full h-12 bg-background border border-border rounded-sm px-4 text-[15px] placeholder:text-muted-foreground focus:outline-none focus:border-gold-ink focus:ring-2 focus:ring-gold/25"
       />
     </div>
   );

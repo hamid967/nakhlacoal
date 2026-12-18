@@ -370,7 +370,7 @@ export default function ProductDetail() {
               {/* Story */}
               {story ? (
                 <div className="mt-12 pt-10 border-t border-border/60">
-                  <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold mb-4">
+                  <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold-ink mb-4">
                     {isAr ? 'قصة المنتج' : 'The Story'}
                   </h2>
                   <p className="text-base leading-[1.75] text-foreground/80 whitespace-pre-line">{story}</p>

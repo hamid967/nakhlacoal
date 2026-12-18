@@ -59,7 +59,7 @@ export default function Faq() {
         { cat: 'product', q: 'What is the calorific value and moisture content?', a: 'Calorific value between 7,200-7,800 kcal/kg, moisture below 6%, and volatiles under 15%. Each batch is stamped with a lab reference number.' },
         { cat: 'product', q: 'Is the product food-safe?', a: 'Yes — complies with SASO and international EN 1860-2 standards for BBQ charcoal, and free from accelerants or binders.' },
 
-        { cat: 'orders', q: 'How can I place an order or request a quote?', a: 'Use /quote for an instant estimate, or WhatsApp +966 540 060 095. Wholesale quotes are issued within one business hour.' },
+        { cat: 'orders', q: 'How can I place an order or request a quote?', a: 'Use /quote for an instant estimate, or WhatsApp +966 54 006 0085. Wholesale quotes are issued within one business hour.' },
         { cat: 'orders', q: 'What are delivery times inside Saudi Arabia?', a: 'Jeddah & Makkah: 24-48h. Riyadh & Dammam: 2-4 business days. Other cities: 3-5 days via trusted logistics partners.' },
         { cat: 'orders', q: 'Is there a minimum order quantity?', a: 'Retail starts at a single 10 kg carton. Wholesale from 500 kg, and export containers from 20 tons.' },
         { cat: 'orders', q: 'What payment methods do you accept?', a: 'Bank transfer, Mada, Apple Pay, major credit cards, and net terms for approved corporate accounts.' },
@@ -114,7 +114,7 @@ export default function Faq() {
         <div className="max-w-4xl mx-auto">
           {/* Search */}
           <div className="relative mb-6">
-            <Search className="absolute top-1/2 -translate-y-1/2 start-4 w-5 h-5 text-foreground/40" aria-hidden />
+            <Search className="absolute top-1/2 -translate-y-1/2 start-4 w-5 h-5 text-muted-foreground" aria-hidden />
             <label htmlFor="faq-search" className="sr-only">
               {isAr ? 'ابحث في الأسئلة' : 'Search questions'}
             </label>
@@ -160,7 +160,7 @@ export default function Faq() {
 
           <div>
             {filtered.length === 0 && (
-              <p className="text-center text-foreground/60 py-10">
+              <p className="text-center text-muted-foreground py-10">
                 {isAr ? 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.' : 'No matching questions. Try another keyword.'}
               </p>
             )}
@@ -179,7 +179,7 @@ export default function Faq() {
                     >
                       <span
                         className={`mt-1 shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
-                          isOpen ? 'bg-jade text-background border-jade rotate-45' : 'border-foreground/15 text-jade group-hover:border-jade/50'
+                          isOpen ? 'bg-jade text-background border-jade rotate-45' : 'border-foreground/15 text-gold-ink group-hover:border-jade/50'
                         }`}
                         aria-hidden
                       >

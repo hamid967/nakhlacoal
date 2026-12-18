@@ -83,7 +83,7 @@ export default function Quotes() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
-                <Archive className="size-6 text-gold" /> عروضي المحفوظة
+                <Archive className="size-6 text-gold-ink" /> عروضي المحفوظة
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
                 تُحفظ العروض محلياً على جهازك (ومرتبطة بحسابك عند تسجيل الدخول).
@@ -121,7 +121,7 @@ export default function Quotes() {
                       <div className="text-xs text-muted-foreground" dir="ltr">{q.customer.phone}</div>
                     </div>
                     <div className="text-end">
-                      <div className="text-lg font-bold text-gold">{fmt(q.total)} ر.س</div>
+                      <div className="text-lg font-bold text-gold-ink">{fmt(q.total)} ر.س</div>
                       <div className="text-[11px] text-muted-foreground">
                         {new Date(q.createdAt).toLocaleString('ar-SA')}
                       </div>
@@ -145,7 +145,7 @@ export default function Quotes() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-gold/40 text-gold hover:bg-gold/10"
+                      className="border-gold/40 text-gold-ink hover:bg-gold/10"
                       onClick={async () => {
                         try {
                           toast.loading('جارٍ إنشاء PDF…', { id: q.id });

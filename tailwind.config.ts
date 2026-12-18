@@ -18,16 +18,16 @@ export default {
     },
     extend: {
       fontFamily: {
-        // Palm Charcoal typography per redesign brief §4
-        display:          ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        body:             ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        sans:             ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        // "Majlis Noir" typography — display serif + Plex body (self-hosted)
+        display:          ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
+        body:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        sans:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
         arabic:           ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        // Legacy aliases retained so existing components keep compiling; all resolve to Manrope + IBM Plex Arabic.
-        editorial:        ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        'editorial-bold': ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        'editorial-sans': ['"Manrope"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        amiri:            ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        // Legacy aliases kept so existing components compile; mapped onto the new system.
+        editorial:        ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
+        'editorial-bold': ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
+        'editorial-sans': ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        amiri:            ['"Amiri"', '"Cormorant Garamond"', 'Georgia', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -74,6 +74,8 @@ export default {
           DEFAULT: "hsl(var(--dark))",
           2: "hsl(var(--dark-2))",
           foreground: "hsl(var(--dark-foreground))",
+          muted: "hsl(var(--dark-muted))",
+          line: "hsl(var(--dark-line))",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",

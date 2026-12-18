@@ -45,18 +45,18 @@ export function ProductCard(props: ProductCardProps) {
       <Link
         to={props.to}
         className={
-          'group relative overflow-hidden bg-jade transition-[transform,box-shadow] duration-base ease-brand hover:-translate-y-1 hover:shadow-luxe focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
+          'group relative overflow-hidden bg-dark-2 border border-gold/25 transition-[transform,box-shadow] duration-base ease-brand hover:-translate-y-1 hover:shadow-luxe focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
           (props.className ?? '')
         }
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-jade to-dark transition-opacity duration-slow ease-brand group-hover:opacity-90" />
+        <div className="absolute inset-0 transition-opacity duration-slow ease-brand group-hover:opacity-90" style={{ background: 'radial-gradient(120% 90% at 100% 100%, hsl(var(--ember) / 0.28), transparent 60%), linear-gradient(160deg, hsl(var(--dark-3)), hsl(var(--dark)))' }} />
         <div className="absolute inset-0 p-brand-lg flex flex-col justify-between">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold">{props.eyebrow}</p>
+          <p className="eyebrow">{props.eyebrow}</p>
           <div>
             <h3 className="font-editorial-bold text-2xl leading-tight text-dark-foreground">
               {props.title}
             </h3>
-            <ArrowUpRight className="mt-brand-sm h-5 w-5 text-gold transition-transform duration-base ease-brand-in group-hover:translate-x-1 group-hover:-translate-y-1" />
+            <ArrowUpRight className="mt-brand-sm h-5 w-5 text-gold-ink transition-transform duration-base ease-brand-in rtl:-scale-x-100 group-hover:-translate-y-1" />
           </div>
         </div>
       </Link>
@@ -65,7 +65,7 @@ export function ProductCard(props: ProductCardProps) {
 
   const overlayClass =
     props.overlay === 'right'
-      ? 'bg-gradient-to-r from-dark via-dark/40 to-transparent'
+      ? 'bg-gradient-to-r rtl:bg-gradient-to-l from-dark via-dark/50 to-transparent'
       : isHero
         ? 'bg-gradient-to-t from-dark via-dark/20 to-transparent'
         : 'bg-gradient-to-t from-dark/90 via-dark/30 to-transparent';
@@ -89,8 +89,8 @@ export function ProductCard(props: ProductCardProps) {
       />
       <div className={'absolute inset-0 transition-opacity duration-slow ease-brand ' + overlayClass + ' group-hover:opacity-90'} />
       {isHero ? (
-        <div className="absolute bottom-0 left-0 right-0 p-8 lg:p-12">
-          <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-gold-ink font-editorial-sans font-medium">
+        <div className="absolute bottom-0 inset-x-0 p-8 lg:p-12">
+          <p className="eyebrow inline-flex items-center gap-2">
             <span className="h-px w-8 bg-gold/60" />
             {props.eyebrow}
           </p>
@@ -98,24 +98,24 @@ export function ProductCard(props: ProductCardProps) {
             {props.title}
           </h3>
           {props.description ? (
-            <p className="mt-2 text-dark-foreground/70 text-sm max-w-xs">
+            <p className="mt-2 text-dark-foreground/80 text-[15px] max-w-xs">
               {props.description}
             </p>
           ) : null}
         </div>
       ) : props.overlay === 'right' ? (
-        <div className="absolute inset-y-0 left-0 p-6 lg:p-8 flex flex-col justify-center max-w-xs">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold">{props.eyebrow}</p>
+        <div className="absolute inset-y-0 start-0 p-6 lg:p-8 flex flex-col justify-center max-w-xs">
+          <p className="eyebrow">{props.eyebrow}</p>
           <h3 className="mt-1 font-editorial-bold text-3xl text-dark-foreground">
             {props.title}
           </h3>
           {props.description ? (
-            <p className="mt-2 text-dark-foreground/70 text-sm">{props.description}</p>
+            <p className="mt-2 text-dark-foreground/80 text-[15px]">{props.description}</p>
           ) : null}
         </div>
       ) : (
         <div className="absolute bottom-0 p-6">
-          <p className="text-xs uppercase tracking-[0.24em] text-gold">{props.eyebrow}</p>
+          <p className="eyebrow">{props.eyebrow}</p>
           <h3 className="mt-1 font-editorial-bold text-2xl text-dark-foreground">
             {props.title}
           </h3>

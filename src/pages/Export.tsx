@@ -83,7 +83,7 @@ export default function ExportPage() {
               <div className="p-7 rounded-2xl bg-surface border-luxe text-center hover:border-luxe-strong transition-all duration-700">
                 <s.icon className="w-7 h-7 text-gold-hi mx-auto mb-3" />
                 <div className={`text-3xl text-gold-hi mb-1.5 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>{s.value}</div>
-                <p className="text-xs uppercase tracking-[0.2em] text-foreground/50">{s.label}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{s.label}</p>
               </div>
             </ScrollReveal>
           ))}
@@ -106,7 +106,7 @@ export default function ExportPage() {
               <ScrollReveal key={tt.label} delay={i * 60}>
                 <div className="glass-card p-5 rounded-2xl text-center h-full">
                   <tt.icon className="w-5 h-5 text-gold-hi mx-auto mb-2.5" />
-                  <div className="text-[10px] uppercase tracking-[0.2em] text-foreground/50 mb-1">{tt.label}</div>
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1">{tt.label}</div>
                   <div className="text-sm font-bold text-gold-hi">{tt.value}</div>
                 </div>
               </ScrollReveal>
@@ -144,7 +144,7 @@ export default function ExportPage() {
               <h2 className={`text-3xl md:text-5xl mt-3 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
                 <span className="text-gold-metal">{isAr ? 'احصل على عرض سعر تصدير' : 'Request an Export Quote'}</span>
               </h2>
-              <p className="mt-4 text-sm text-foreground/65">
+              <p className="mt-4 text-sm text-muted-foreground">
                 {isAr ? 'يتم الرد خلال 24 ساعة عمل — بالعربية أو الإنجليزية.' : 'Response within 1 business day — Arabic or English.'}
               </p>
             </div>
@@ -176,7 +176,7 @@ export default function ExportPage() {
               <textarea rows={4} value={form.notes} onChange={onChange('notes')} className="lux-input resize-none" />
             </Field>
             <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
-              <p className="text-[11px] text-foreground/50 inline-flex items-center gap-1.5">
+              <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5" /> {isAr ? 'سيتم فتح البريد والواتساب جاهزَين بالطلب.' : 'Email & WhatsApp open pre-filled with your inquiry.'}
               </p>
               <button type="submit" className="btn-gold">
@@ -189,7 +189,7 @@ export default function ExportPage() {
             <Link to="/export/guide" className="block text-xs uppercase tracking-[0.22em] text-gold-hi hover:text-gold transition">
               {isAr ? 'دليل التصدير الكامل (Incoterms · Packaging · HS) →' : 'Full Export Protocol (Incoterms · Packaging · HS) →'}
             </Link>
-            <Link to="/contact" className="block text-xs uppercase tracking-[0.22em] text-foreground/55 hover:text-gold-hi transition">
+            <Link to="/contact" className="block text-xs uppercase tracking-[0.22em] text-muted-foreground hover:text-gold-hi transition">
               {isAr ? 'أو تواصل معنا مباشرة →' : 'Or contact us directly →'}
             </Link>
           </div>
@@ -202,7 +202,7 @@ export default function ExportPage() {
 function Field({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-[11px] uppercase tracking-[0.18em] text-foreground/60 mb-1.5">{label}</span>
+      <span className="block text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1.5">{label}</span>
       {children}
     </label>
   );

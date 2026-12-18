@@ -12,24 +12,27 @@ i18n
       en: { translation: en },
       ar: { translation: ar },
     },
-    lng: typeof window !== 'undefined' ? (localStorage.getItem('palm-lang') || 'ar') : 'ar',
+    // No explicit `lng`: the detector decides. `?lang=en|ar` (used by hreflang and
+    // shared links) wins, then the visitor's saved choice; Arabic is the default.
+    // The detector guards storage access, so blocked storage can't white-screen the app.
     fallbackLng: 'ar',
     supportedLngs: ['en', 'ar'],
     interpolation: { escapeValue: false },
     detection: {
-      order: ['localStorage'],
+      order: ['querystring', 'localStorage'],
+      lookupQuerystring: 'lang',
       caches: ['localStorage'],
       lookupLocalStorage: 'palm-lang',
     },
   });
 
 const applyDir = (lng: string) => {
-  const dir = lng === 'ar' ? 'rtl' : 'ltr';
+  const dir = lng?.startsWith('ar') ? 'rtl' : 'ltr';
   document.documentElement.lang = lng;
   document.documentElement.dir = dir;
 };
 
-applyDir(i18n.language || 'en');
+applyDir(i18n.resolvedLanguage || i18n.language || 'ar');
 i18n.on('languageChanged', applyDir);
 
 export default i18n;
