@@ -17,6 +17,7 @@ import { markIntroSeen, shouldPlayIntro, type IntroMode } from './shouldPlayIntr
 import { introLayout } from './layout';
 import { PalmMark } from './PalmMark';
 import { IntroFallback } from './IntroFallback';
+import { BrandLogo } from '@/components/BrandLogo';
 import type { IntroScene3DProps } from './IntroScene3D';
 import './intro.css';
 
@@ -197,9 +198,6 @@ function IntroOverlay({ mode, onDone }: { mode: Exclude<IntroMode, 'none'>; onDo
     '--pc-wm-top': `${layout.wordmarkTopPct}%`,
   } as CSSProperties;
 
-  const nameAr = <span className="pc-wm__name pc-wm__name--ar" lang="ar">فحم النخلة</span>;
-  const nameEn = <span className="pc-wm__name pc-wm__name--en" lang="en">PALM CHARCOAL</span>;
-
   return (
     <div
       className="pc-intro"
@@ -234,8 +232,12 @@ function IntroOverlay({ mode, onDone }: { mode: Exclude<IntroMode, 'none'>; onDo
         )}
         <div className="pc-intro__vignette" aria-hidden="true" />
         <div className="pc-wm" key={visual} aria-hidden="true">
-          <p className="pc-wm__primary">{isAr ? nameAr : nameEn}</p>
-          <p className="pc-wm__secondary">{isAr ? nameEn : nameAr}</p>
+          {/* Payoff is the real registered mark (palm-charcoal-logo.png), not a
+              typeset reconstruction — the PNG already bakes in both the Arabic
+              and English wordmark, so one image serves both languages. */}
+          <span className="pc-wm__logo">
+            <BrandLogo eager alt="" className="pc-wm__logo-img" width={168} height={168} />
+          </span>
           <span className="pc-wm__rule">
             <i />
           </span>
