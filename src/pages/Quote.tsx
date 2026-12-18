@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { SEO } from '@/components/SEO';
 import { useSearchParams } from 'react-router-dom';
 import { FileText, Sparkles, MessageCircle, Phone, Mail, Clock, Calculator, Copy, Check, Send } from 'lucide-react';
 import { z } from 'zod';
@@ -132,14 +132,11 @@ export default function Quote() {
 
   return (
     <>
-      <Helmet>
-        <title>عرض سعر فوري | فحم النخلة — Palm Charcoal</title>
-        <meta
-          name="description"
-          content="احصل على عرض سعر فوري لأنواع الفحم الفاخر مع مساعد فحم النخلة الذكي. شامل الضريبة، التسعير الجملة، وإرسال مباشر عبر واتساب."
-        />
-        <link rel="canonical" href="https://alnakhlacoal.com/quote" />
-      </Helmet>
+      <SEO
+        title="عرض سعر فوري | فحم النخلة — Palm Charcoal"
+        description="احصل على عرض سعر فوري لأنواع الفحم الفاخر مع مساعد فحم النخلة الذكي. شامل الضريبة، التسعير الجملة، وإرسال مباشر عبر واتساب."
+        path="/quote"
+      />
 
       <div dir="rtl" className="min-h-dvh pt-24 pb-16">
         {/* Hero */}
