@@ -10,6 +10,12 @@ type Options = {
   candidates: string[];
   /** Format priority. Default: ['avif','webp','jpg','png']. */
   formats?: Array<'avif' | 'webp' | 'jpg' | 'png'>;
+  /**
+   * Responsive mode: base name whose width variants (`<base>-<w>-<hash>.<fmt>`)
+   * form an imagesrcset, plus the matching `sizes`. Lets phones preload the
+   * 640w file instead of the 1920w one (no double download).
+   */
+  responsive?: { base: string; sizes: string };
 };
 
 const MIME: Record<string, string> = {
@@ -56,6 +62,19 @@ export function lcpPreload(opts: Options): Plugin {
       }
       if (!href || !fmt) return;
 
+      let srcsetAttr = '';
+      if (opts.responsive) {
+        const re = new RegExp(`${opts.responsive.base}-(\\d+)-[^/]*\\.${fmt}$`);
+        const variants = files
+          .map((f) => ({ f, m: f.match(re) }))
+          .filter((x): x is { f: string; m: RegExpMatchArray } => !!x.m)
+          .map(({ f, m }) => ({ url: base.replace(/\/$/, '') + '/' + f, w: Number(m[1]) }))
+          .sort((a, b) => a.w - b.w);
+        if (variants.length > 1) {
+          srcsetAttr = ` imagesrcset="${variants.map((v) => `${v.url} ${v.w}w`).join(', ')}" imagesizes="${opts.responsive.sizes}"`;
+        }
+      }
+
       const indexPath = resolve(outDir, 'index.html');
       let html: string;
       try {
@@ -63,9 +82,12 @@ export function lcpPreload(opts: Options): Plugin {
       } catch {
         return;
       }
-      const tag = `<link rel="preload" as="image" type="${MIME[fmt]}" href="${href}" fetchpriority="high" />`;
+      const tag = `<link rel="preload" as="image" type="${MIME[fmt]}" href="${href}"${srcsetAttr} fetchpriority="high" />`;
       if (html.includes(tag)) return;
-      writeFileSync(indexPath, html.replace('</head>', `  ${tag}\n  </head>`));
+      // Place it as early as possible (before scripts/styles) so the fetch starts first.
+      const anchor = html.indexOf('<meta name="viewport"');
+      const insertAt = anchor >= 0 ? html.indexOf('>', anchor) + 1 : html.indexOf('</head>');
+      writeFileSync(indexPath, html.slice(0, insertAt) + `\n    ${tag}` + html.slice(insertAt));
     },
   };
 }

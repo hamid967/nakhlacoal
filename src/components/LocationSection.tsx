@@ -45,7 +45,7 @@ export function LocationSection() {
                     <span className="absolute inset-0 rounded-full ring-1 ring-jade/20" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-foreground/55 font-arabic">{r.label}</div>
+                    <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-muted-foreground font-arabic">{r.label}</div>
                     <div className="mt-1 text-sm sm:text-base font-medium font-arabic text-dark break-words">{r.value}</div>
                   </div>
                 </li>

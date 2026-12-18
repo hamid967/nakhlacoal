@@ -40,7 +40,7 @@ export default function OrderTracking() {
 
         <div className="container max-w-4xl py-24 relative">
           <header className="mb-10">
-            <span className="text-xs tracking-[0.3em] text-gold">12 · ORDER TRACKING</span>
+            <span className="text-xs tracking-[0.3em] text-gold-ink">12 · ORDER TRACKING</span>
             <h1 className="font-serif text-4xl mt-2">{isAr ? "تتبع الطلب" : "Order Tracking"}</h1>
             <p className="text-muted-foreground mt-1">#{id ?? "PC-2025-3487"}</p>
           </header>

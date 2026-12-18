@@ -29,14 +29,20 @@ export default defineConfig(({ mode }) => ({
     }),
     // Inject <link rel="preload" fetchpriority="high"> for the most likely LCP image.
     // Home hero is <ResponsiveImage base="hero-editorial"> → the 1600/1920 webp variant.
-    lcpPreload({ candidates: ['hero-editorial-1920', 'hero-editorial-1600', 'hero-editorial'] }),
+    lcpPreload({
+      candidates: ['hero-editorial-1920', 'hero-editorial-1600', 'hero-editorial'],
+      responsive: { base: 'hero-editorial', sizes: '(max-width: 1024px) 100vw, 64vw' },
+    }),
     // Service Worker via Workbox — caches static assets, fonts, images, and Supabase Storage
     // for near-instant repeat visits. Auto-updates in the background on new deploys.
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: 'script-defer',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,avif,woff2}'],
+        // Precache only the app shell. Images and fonts are cached at runtime
+        // (CacheFirst below); heavy on-demand chunks are never precached.
+        globPatterns: ['**/*.{js,css,html}', 'icon-*.png', 'favicon*', 'apple-touch-icon.png'],
+        globIgnores: ['**/IntroScene3D-*.js', '**/generateCategoricalChart-*.js', '**/Invoices-*.js', '**/*jspdf*', '**/*html2canvas*', '**/stats.html'],
         navigateFallbackDenylist: [/^\/api/, /^\/admin/, /^\/portal/, /supabase/],
         runtimeCaching: [
           {
@@ -87,16 +93,14 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
-          if (/[\\/]node_modules[\\/](three|@react-three)[\\/]/.test(id)) return 'three';
-          if (/[\\/]node_modules[\\/](recharts|recharts-scale|react-smooth|victory-vendor|d3-[^/]+|lodash|eventemitter3|tiny-invariant|react-is)[\\/]/.test(id)) return 'charts';
           if (/[\\/]node_modules[\\/]swiper[\\/]/.test(id)) return 'swiper';
           if (/[\\/]node_modules[\\/]@supabase[\\/]/.test(id)) return 'supabase';
           if (/[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/.test(id)) return 'i18n';
           if (/[\\/]node_modules[\\/](react-hook-form|@hookform|zod)[\\/]/.test(id)) return 'forms';
-          // Do NOT split react/react-dom into a separate chunk; doing so
-          // creates TDZ "Cannot access 'P' before initialization" errors
-          // when other vendor chunks (recharts, etc.) reference React at
-          // module-evaluation time before the react chunk is initialized.
+          // three/@react-three and recharts are intentionally NOT assigned:
+          // a partial manual chunk drags React/jsx-runtime into it and forces
+          // the entry to preload it on every page. Left alone, Rollup keeps
+          // them in the lazy chunks that actually use them (intro, charts).
         },
       },
     },

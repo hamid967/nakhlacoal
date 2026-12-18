@@ -4,12 +4,6 @@ export const brand = {
   logo: 'فحم النخلة',
   tagline: ['PREMIUM SAUDI', 'PALM CHARCOAL', 'CRAFTED TO PERFECTION'],
 
-  // Hero background video
-  heroVideo: {
-    src: 'https://mojli.s3.us-east-2.amazonaws.com/Mojli+Website+upscaled+(12mb).webm',
-    type: 'video/webm',
-  },
-
   // Social links (footer)
   social: {
     x: 'https://x.com/palmcharcoal',
@@ -21,7 +15,7 @@ export const brand = {
   // Footer details
   footer: {
     description:
-      'فحم النخلة — Premium Saudi charcoal crafted from sustainable date palm wood. Pure, long-burning, and naturally aromatic for grilling, hookah, and luxury hospitality worldwide.',
+      'فحم النخلة — فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد، للبيوت والمقاهي والجملة والتصدير.',
     copyrightYear: 2025,
     address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية / Charcoal Souq, Al-Balad, Jeddah, Kingdom of Saudi Arabia',
     phone: '+966 54 006 0085',
@@ -31,6 +25,14 @@ export const brand = {
 
   // Small stamps / labels used across the site
   lab: 'PALM CHARCOAL CO.',
+
+  // Legal identity — single source for footer, JSON-LD, invoices and policies.
+  legal: {
+    nameAr: 'شركة فحم النخلة',
+    nameEn: 'Palm Charcoal Company',
+    cr: '7011423162',
+    vat: '314632743400003',
+  },
 } as const
 
 /** Base WhatsApp number (E.164, no plus). Single source of truth. */

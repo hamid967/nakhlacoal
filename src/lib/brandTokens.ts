@@ -44,11 +44,11 @@ export const brandColors = {
 // 2. TYPOGRAPHY
 // ─────────────────────────────────────────────────────────────
 export const brandFonts = {
-  editorialBold: '"Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif',
-  editorialSans: '"Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif',
-  display:       '"Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif',
-  body:          '"Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif',
-  arabic:        '"IBM Plex Sans Arabic", "Manrope", system-ui, sans-serif',
+  editorialBold: '"Cormorant Garamond", "Amiri", Georgia, serif',
+  editorialSans: '"IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif',
+  display:       '"Cormorant Garamond", "Amiri", Georgia, serif',
+  body:          '"IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif',
+  arabic:        '"IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif',
 } as const;
 
 /** Modular type scale (1.25 major-third) in rem. */

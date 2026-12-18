@@ -110,7 +110,7 @@ export default function ExportGuide() {
               <h2 className="mt-3 font-display">
                 <span className="text-gold-metal">Trade Terms We Quote</span>
               </h2>
-              <p className="mt-4 text-sm text-foreground/65 max-w-2xl mx-auto">
+              <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto">
                 Pick the term that matches your import experience and freight relationships.
               </p>
             </div>
@@ -124,12 +124,12 @@ export default function ExportGuide() {
                       <it.icon className="w-5 h-5 text-gold-hi" />
                     </span>
                     <div>
-                      <div className="text-[11px] uppercase tracking-[0.22em] text-foreground/55 mb-1">{it.code}</div>
+                      <div className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-1">{it.code}</div>
                       <h3 className="font-display text-xl text-gold-hi">{it.title}</h3>
                     </div>
                   </div>
                   <p className="text-sm text-foreground/75 leading-relaxed mb-3">{it.detail}</p>
-                  <p className="text-xs text-foreground/55"><span className="text-gold-hi/80">Best for:</span> {it.bestFor}</p>
+                  <p className="text-xs text-muted-foreground"><span className="text-gold-hi/80">Best for:</span> {it.bestFor}</p>
                 </article>
               </ScrollReveal>
             ))}
@@ -189,7 +189,7 @@ export default function ExportGuide() {
                     <td className="px-5 py-4 inline-flex items-center gap-2 text-foreground"><Container className="w-4 h-4 text-gold-hi" /> {c.type}</td>
                     <td className="px-5 py-4 text-foreground/80">{c.payload}</td>
                     <td className="px-5 py-4 text-foreground/80">{c.cartons}</td>
-                    <td className="px-5 py-4 text-foreground/65">{c.notes}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{c.notes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -207,7 +207,7 @@ export default function ExportGuide() {
               <h2 className="mt-3 font-display">
                 <span className="text-gold-metal">HS Tariff Reference</span>
               </h2>
-              <p className="mt-4 text-sm text-foreground/65">
+              <p className="mt-4 text-sm text-muted-foreground">
                 Confirm with your customs broker — duty rates vary by destination.
               </p>
             </div>
@@ -267,7 +267,7 @@ export default function ExportGuide() {
                 <div className="clay-card p-6 rounded-2xl h-full">
                   <CreditCard className="w-5 h-5 text-gold-hi mb-3" />
                   <p className="text-sm text-foreground/85 mb-3 leading-relaxed">{p.label}</p>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-foreground/55">{p.best}</p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{p.best}</p>
                 </div>
               </ScrollReveal>
             ))}

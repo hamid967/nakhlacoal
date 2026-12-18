@@ -130,7 +130,7 @@ export default function InspectionCube() {
             </button>
           ))}
         </div>
-        <p className="mt-3 text-center text-xs text-foreground/50 font-arabic">
+        <p className="mt-3 text-center text-xs text-muted-foreground font-arabic">
           اسحب لتدوير المكعب • إصبعان للتدوير المحوري • انقر النقاط للتركيز
         </p>
       </div>
@@ -155,7 +155,7 @@ export default function InspectionCube() {
                   <h4 className="font-bold">{s.label}</h4>
                   <span className={`text-lg ${active === i ? 'text-gold-hi' : 'text-jade'}`}>{s.value}</span>
                 </div>
-                <p className={`text-sm leading-relaxed mt-1 ${active === i ? 'text-background/70' : 'text-foreground/60'}`}>{s.desc}</p>
+                <p className={`text-sm leading-relaxed mt-1 ${active === i ? 'text-background/70' : 'text-muted-foreground'}`}>{s.desc}</p>
               </div>
             </div>
           </motion.li>

@@ -1,4 +1,6 @@
 import { lazy, memo, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
+import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
 import { StickyMobileCTA } from '@/components/StickyMobileCTA';
 import { SectionSkeleton } from '@/components/SectionSkeleton';
@@ -22,57 +24,53 @@ const QualityLabSection = lazy(() =>
 const LifestyleGridSection = lazy(() =>
   import('@/components/editorial/LifestyleGridSection').then((m) => ({ default: m.LifestyleGridSection })),
 );
-const TextureFeatureSection = lazy(() =>
-  import('@/components/editorial/TextureFeatureSection').then((m) => ({ default: m.TextureFeatureSection })),
-);
 const TestimonialsSection = lazy(() =>
   import('@/components/editorial/TestimonialsSection').then((m) => ({ default: m.TestimonialsSection })),
 );
 const JournalPreviewSection = lazy(() =>
   import('@/components/editorial/JournalPreviewSection').then((m) => ({ default: m.JournalPreviewSection })),
 );
-const NewsletterSection = lazy(() =>
-  import('@/components/editorial/NewsletterSection').then((m) => ({ default: m.NewsletterSection })),
-);
 const FeatureCtaSection = lazy(() =>
   import('@/components/editorial/FeatureCtaSection').then((m) => ({ default: m.FeatureCtaSection })),
 );
 
 /**
- * الصفحة الرئيسية — Palm Charcoal
- * Coal · Palm Gold · Ember · Ivory — Editorial rhythm per redesign brief §5.
- *
- * Section order (light/dark cadence):
- *  1. Hero (dark)              — EditorialHero
- *  2. Origin (ivory)           — OriginStorySection
- *  3. Products (ivory)         — ProductShowcaseSection
- *  4. Craft (dark)             — CraftProcessSection
- *  5. Quality lab (ivory)      — QualityLabSection
- *  6. Lifestyle (ivory-2)      — LifestyleGridSection
- *  7. Texture feature (dark)   — TextureFeatureSection
- *  8. Testimonials (ivory)     — TestimonialsSection
- *  9. Journal (surface-2)      — JournalPreviewSection
- * 10. Newsletter (dark)        — NewsletterSection
- * 11. Closing CTA (ivory)      — FeatureCtaSection
+ * الصفحة الرئيسية — "Majlis Noir"
+ *  1. Hero (dark)            — one h1, CTAs above the fold
+ *  2. Collections (dark)     — ProductShowcaseSection
+ *  3. Origin (ivory)         — OriginStorySection
+ *  4. Craft (dark)           — CraftProcessSection
+ *  5. Specs / quality (ivory)— QualityLabSection (single specs source)
+ *  6. Moments (sand)         — LifestyleGridSection
+ *  7. Testimonials (ivory)   — rendered only when real testimonials exist
+ *  8. Trade band (dark)      — FeatureCtaSection (wholesale + export)
+ *  9. Journal (sand)         — JournalPreviewSection
+ * The cinematic intro is mounted here only (never on other routes).
  */
 function HomeInner() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language?.startsWith('ar');
   return (
     <>
       <SEO
-        title="فحم النخلة | Palm Charcoal — فحم سعودي فاخر"
-        description="فحم النخلة السعودي الفاخر — كربنة نقية، احتراق طويل، رماد شبه معدوم. من نخيل الجزيرة العربية إلى موائد العالم."
+        title={isAr ? 'فحم النخلة | فحم معسل وبخور وشواء فاخر من جدة' : 'Palm Charcoal | Premium Hookah, Incense & BBQ Charcoal'}
+        description={
+          isAr
+            ? 'فحم النخلة من سوق الفحم بجدة البلد: فحم معسل، فحم بخور سريع الاشتعال، وفحم شواء، للأفراد والمقاهي والجملة والتصدير.'
+            : "Palm Charcoal, from Jeddah's historic Charcoal Souq: hookah cubes, quick-light incense discs and BBQ charcoal, for retail, wholesale and export."
+        }
         path="/"
       />
-      <h1 className="sr-only">فحم النخلة | Palm Charcoal — Premium Saudi Charcoal</h1>
-      <div className="bg-background text-foreground font-editorial-sans">
+      <HomeIntro />
+      <div className="bg-background text-foreground">
         <EditorialHero />
-
-        <Suspense fallback={<SectionSkeleton variant="band" />}>
-          <OriginStorySection />
-        </Suspense>
 
         <Suspense fallback={<SectionSkeleton variant="grid" />}>
           <ProductShowcaseSection />
+        </Suspense>
+
+        <Suspense fallback={<SectionSkeleton variant="band" />}>
+          <OriginStorySection />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton variant="timeline" />}>
@@ -87,24 +85,16 @@ function HomeInner() {
           <LifestyleGridSection />
         </Suspense>
 
-        <Suspense fallback={<SectionSkeleton variant="film" />}>
-          <TextureFeatureSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
+        <Suspense fallback={null}>
           <TestimonialsSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
-          <JournalPreviewSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="band" />}>
-          <NewsletterSection />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton variant="band" />}>
           <FeatureCtaSection />
+        </Suspense>
+
+        <Suspense fallback={<SectionSkeleton variant="grid" />}>
+          <JournalPreviewSection />
         </Suspense>
       </div>
       <StickyMobileCTA />

@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
@@ -8,9 +8,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initAnalytics, trackPageView } from '@/lib/analytics';
 
 import { Layout } from '@/components/Layout';
-const HomeIntro = lazy(() =>
-  import('@/components/HomeIntro').then((m) => ({ default: m.HomeIntro })),
-);
 import { CompareBar } from '@/components/CompareBar';
 import { CompareProvider } from '@/contexts/CompareContext';
 import { CartProvider } from '@/contexts/CartContext';
@@ -129,7 +126,24 @@ const PortalShipments = lazy(() => import('@/portal/pages/Shipments'));
 const PortalShipmentDetail = lazy(() => import('@/portal/pages/ShipmentDetail'));
 const PortalLogin = lazy(() => import('@/portal/pages/Login'));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
+});
+
+/** /blog/:slug → /articles/:slug (and similar) */
+function LegacySlugRedirect({ base }: { base: string }) {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `${base}/${slug}` : base} replace />;
+}
+
+/** POS uses the admin design tokens, which are scoped to .admin-shell */
+function PosShell() {
+  return (
+    <div className="admin-shell min-h-dvh" data-theme="light" dir="rtl">
+      <Pos />
+    </div>
+  );
+}
 
 function AnalyticsTracker() {
   const location = useLocation();
@@ -151,9 +165,6 @@ export default function App() {
             <CartProvider>
               <CartDrawer />
             <SmoothScroll />
-            <Suspense fallback={null}>
-              <HomeIntro />
-            </Suspense>
             <AnalyticsTracker />
             <TrackingLoader />
 
@@ -185,8 +196,16 @@ export default function App() {
                   <Route path="/uses" element={<Uses />} />
                   <Route path="/articles" element={<Articles />} />
                   <Route path="/articles/:slug" element={<ArticleDetail />} />
-                  <Route path="/blog" element={<Articles />} />
-                  <Route path="/blog/:slug" element={<ArticleDetail />} />
+                  {/* Legacy / mistyped paths → canonical pages (server 301s live in public/_redirects) */}
+                  <Route path="/blog" element={<Navigate to="/articles" replace />} />
+                  <Route path="/blog/:slug" element={<LegacySlugRedirect base="/articles" />} />
+                  <Route path="/journal" element={<Navigate to="/articles" replace />} />
+                  <Route path="/journal/:slug" element={<LegacySlugRedirect base="/articles" />} />
+                  <Route path="/our-story" element={<Navigate to="/about" replace />} />
+                  <Route path="/track-order" element={<Navigate to="/quote/track" replace />} />
+                  <Route path="/legal/terms" element={<Navigate to="/terms" replace />} />
+                  <Route path="/legal/privacy" element={<Navigate to="/privacy" replace />} />
+                  <Route path="/orders" element={<Navigate to="/portal" replace />} />
                   <Route path="/for/:slug" element={<AudienceLanding />} />
                   <Route path="/lp/:slug" element={<CampaignLanding />} />
                   <Route path="/studio" element={<ProtectedRoute><Studio /></ProtectedRoute>} />
@@ -222,9 +241,6 @@ export default function App() {
                   <Route path="zatca" element={<AdminZatca />} />
                   <Route path="fulfillment" element={<AdminFulfillment />} />
                   <Route path="payments" element={<AdminPayments />} />
-                  <Route path="*" element={<AdminPlaceholder />} />
-
-
                   <Route path="reviews" element={<AdminReviews />} />
                   <Route path="marketplace" element={<AdminMarketplace />} />
                   <Route path="support" element={<AdminSupport />} />
@@ -238,7 +254,7 @@ export default function App() {
 
                   <Route path="*" element={<AdminPlaceholder />} />
                 </Route>
-                <Route path="/pos" element={<Pos />} />
+                <Route path="/pos" element={<PosShell />} />
                 <Route path="/portal/login" element={<PortalLogin />} />
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
                 <Route path="/portal" element={<ProtectedRoute requireAnyRole={['customer','user','wholesale','distributor']}><PortalLayout /></ProtectedRoute>}>

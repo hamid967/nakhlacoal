@@ -19,7 +19,7 @@ export default function NotFound() {
         <h1 className={`text-5xl md:text-7xl mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
           {isAr ? 'صفحة غير موجودة' : 'Page not found'}
         </h1>
-        <p className="text-foreground/60 mb-10">
+        <p className="text-muted-foreground mb-10">
           {isAr ? 'الصفحة التي تبحث عنها قد نُقلت أو لم تعد متوفرة.' : 'The page you are looking for has moved or no longer exists.'}
         </p>
         <Link to="/" className="btn-gold">{t('nav.home')}</Link>

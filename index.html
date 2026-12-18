@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>فحم النخلة | أجود فحم معسل وبخور وشواء سعودي — Palm Charcoal</title>
-    <!-- Per-route <meta name="description"> is provided via react-helmet-async (SEO.tsx). A default is set in main.tsx as a fallback. -->
+    <!-- Static fallbacks below carry data-rh="true" so react-helmet-async replaces them per route (no duplicates). -->
+    <meta name="description" data-rh="true" content="فحم النخلة — فحم سعودي فاخر للمعسل والشواء والبخور، للأفراد والجملة والتصدير. احتراق أطول، رماد أقل." />
 
 
     <meta name="author" content="Palm Charcoal Co." />
@@ -17,12 +18,12 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; connect-src 'self' https: wss:; frame-src 'self' https://www.google.com https://www.youtube.com https://www.google.com/maps/ https://www.googletagmanager.com https://recaptcha.google.com; media-src 'self' https: blob: data:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <!-- canonical is owned per-route via react-helmet-async (SEO.tsx) -->
-    <link rel="alternate" hreflang="ar" href="https://alnakhlacoal.com/?lang=ar" />
-    <link rel="alternate" hreflang="en" href="https://alnakhlacoal.com/?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="https://alnakhlacoal.com/" />
+    <link data-rh="true" rel="alternate" hreflang="ar" href="https://alnakhlacoal.com/?lang=ar" />
+    <link data-rh="true" rel="alternate" hreflang="en" href="https://alnakhlacoal.com/?lang=en" />
+    <link data-rh="true" rel="alternate" hreflang="x-default" href="https://alnakhlacoal.com/" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://alnakhlacoal.com/" />
+    <meta data-rh="true" property="og:url" content="https://alnakhlacoal.com/" />
     <meta property="og:locale" content="ar_SA" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="فحم النخلة | Palm Charcoal" />
@@ -40,7 +41,6 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0A0B09" />
     <meta name="msapplication-TileColor" content="#0A0B09" />
     <meta name="msapplication-TileImage" content="/icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -48,29 +48,7 @@
     <meta name="apple-mobile-web-app-title" content="Palm Charcoal" />
 
 
-    <!-- Palm Charcoal typography per redesign brief §4:
-         IBM Plex Sans Arabic (Arabic UI + headings) + Manrope (Latin UI + headings).
-         font-display: swap keeps FCP fast; only weights actually used are requested. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-
+    <!-- Fonts are self-hosted via @fontsource (see src/main.tsx); no third-party font requests. -->
 
     <script type="application/ld+json">
       {
@@ -80,7 +58,15 @@
             "@type": "Organization",
             "@id": "https://alnakhlacoal.com/#organization",
             "name": "فحم النخلة | Palm Charcoal",
+            "legalName": "شركة فحم النخلة",
             "alternateName": "Palm Charcoal",
+            "taxID": "314632743400003",
+            "vatID": "314632743400003",
+            "identifier": {
+              "@type": "PropertyValue",
+              "propertyID": "Saudi Commercial Registration (CR)",
+              "value": "7011423162"
+            },
             "url": "https://alnakhlacoal.com/",
             "logo": "https://alnakhlacoal.com/favicon.png",
             "description": "Premium Saudi date-palm charcoal manufacturer and exporter — longer burn, higher heat, lower ash.",
@@ -147,14 +133,14 @@
         ]
       }
     </script>
-    <meta property="og:title" content="فحم النخلة | Palm Charcoal — Premium Saudi Date-Palm Charcoal">
-    <meta name="twitter:title" content="فحم النخلة | Palm Charcoal — Premium Saudi Date-Palm Charcoal">
-    <meta property="og:description" content="Premium Saudi date-palm charcoal for grilling, hookah, hospitality, and global export. Longer burn time, higher heat, lower ash, certified purity.">
-    <meta name="twitter:description" content="Premium Saudi date-palm charcoal for grilling, hookah, hospitality, and global export. Longer burn time, higher heat, lower ash, certified purity.">
-    <meta property="og:image" content="https://alnakhlacoal.com/og-image.png?v=20260726">
+    <meta data-rh="true" property="og:title" content="فحم النخلة | Palm Charcoal — Premium Saudi Date-Palm Charcoal">
+    <meta data-rh="true" name="twitter:title" content="فحم النخلة | Palm Charcoal — Premium Saudi Date-Palm Charcoal">
+    <meta data-rh="true" property="og:description" content="Premium Saudi date-palm charcoal for grilling, hookah, hospitality, and global export. Longer burn time, higher heat, lower ash, certified purity.">
+    <meta data-rh="true" name="twitter:description" content="Premium Saudi date-palm charcoal for grilling, hookah, hospitality, and global export. Longer burn time, higher heat, lower ash, certified purity.">
+    <meta data-rh="true" property="og:image" content="https://alnakhlacoal.com/og-image.png?v=20260726">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta name="twitter:image" content="https://alnakhlacoal.com/og-image.png?v=20260726">
+    <meta data-rh="true" name="twitter:image" content="https://alnakhlacoal.com/og-image.png?v=20260726">
 </head>
   <body>
     <div id="root"></div>

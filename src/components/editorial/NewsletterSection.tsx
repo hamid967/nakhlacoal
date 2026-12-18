@@ -65,11 +65,11 @@ export function NewsletterSection() {
           >
             {isAr ? (
               <>
-                رسائل من <span className="text-gold italic">النار.</span>
+                رسائل من <span className="text-gold-ink italic">النار.</span>
               </>
             ) : (
               <>
-                Letters from the <span className="text-gold italic">fire.</span>
+                Letters from the <span className="text-gold-ink italic">fire.</span>
               </>
             )}
           </h2>
@@ -98,7 +98,7 @@ export function NewsletterSection() {
                 if (status === 'err') setStatus('idle');
               }}
               placeholder={isAr ? 'بريدك@الإلكتروني.com' : 'you@address.com'}
-              className="flex-1 h-12 px-5 rounded-none bg-transparent border border-gold/40 text-dark-foreground placeholder:text-dark-foreground/40 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors"
+              className="flex-1 h-12 px-5 rounded-none bg-transparent border border-gold/40 text-dark-foreground placeholder:text-dark-muted focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors"
               dir="ltr"
             />
             <button
@@ -134,7 +134,7 @@ export function NewsletterSection() {
             </p>
           ) : null}
 
-          <p className="mt-6 text-[10px] uppercase tracking-[0.28em] text-dark-foreground/40">
+          <p className="mt-6 text-[10px] uppercase tracking-[0.28em] text-dark-muted">
             {isAr ? 'إلغاء الاشتراك بنقرة واحدة — دائماً.' : 'One-click unsubscribe — always.'}
           </p>
         </div>

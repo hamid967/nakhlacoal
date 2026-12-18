@@ -1,5 +1,5 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { SEO } from '@/components/SEO';
 import { useEffect } from 'react';
 import { brand } from '@/lib/brand';
 import { trackConversion as track } from '@/lib/track';
@@ -127,27 +127,20 @@ export default function CampaignLanding() {
 
   return (
     <>
-      <Helmet>
-        <title>{c.metaTitle}</title>
-        <meta name="description" content={c.metaDescription} />
-        <link rel="canonical" href={url} />
-        <meta name="robots" content="index, follow" />
-        <meta property="og:title" content={c.metaTitle} />
-        <meta property="og:description" content={c.metaDescription} />
-        <meta property="og:url" content={url} />
-        <meta property="og:type" content="website" />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: c.faq.map((f) => ({
-              '@type': 'Question',
-              name: f.q,
-              acceptedAnswer: { '@type': 'Answer', text: f.a },
-            })),
-          })}
-        </script>
-      </Helmet>
+      <SEO
+        title={c.metaTitle}
+        description={c.metaDescription}
+        path={url}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: c.faq.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        }}
+      />
 
       <div dir="rtl" className="min-h-dvh bg-background text-foreground">
         {/* Hero */}

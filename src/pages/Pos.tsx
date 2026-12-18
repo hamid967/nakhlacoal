@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import '@/admin/admin.css';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';

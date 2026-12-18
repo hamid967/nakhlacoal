@@ -21,8 +21,8 @@ interface QuoteStatusRow {
 const STATUS_LABELS: Record<string, { ar: string; tone: string }> = {
   new: { ar: 'قيد المراجعة', tone: 'bg-sand0/20 text-sand0' },
   reviewing: { ar: 'قيد التسعير', tone: 'bg-sand0/20 text-sand0' },
-  quoted: { ar: 'تم إصدار عرض السعر', tone: 'bg-gold/20 text-gold' },
-  accepted: { ar: 'تم القبول', tone: 'bg-jade/20 text-jade' },
+  quoted: { ar: 'تم إصدار عرض السعر', tone: 'bg-gold/20 text-gold-ink' },
+  accepted: { ar: 'تم القبول', tone: 'bg-jade/20 text-gold-ink' },
   rejected: { ar: 'مرفوض', tone: 'bg-destructive/20 text-destructive' },
   expired: { ar: 'منتهي', tone: 'bg-muted text-muted-foreground' },
 };
@@ -102,7 +102,7 @@ export default function QuoteTrack() {
 
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="grid place-items-center size-11 rounded-full bg-gold/15 text-gold">
+            <div className="grid place-items-center size-11 rounded-full bg-gold/15 text-gold-ink">
               <PackageCheck className="size-5" />
             </div>
             <div>
@@ -197,7 +197,7 @@ export default function QuoteTrack() {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full rounded-lg border border-jade/40 bg-jade/10 text-jade hover:bg-jade/15 py-2 text-sm font-semibold"
+                className="inline-flex items-center justify-center gap-2 w-full rounded-lg border border-jade/40 bg-jade/10 text-gold-ink hover:bg-jade/15 py-2 text-sm font-semibold"
               >
                 <MessageCircle className="size-4" /> متابعة عبر واتساب
               </a>

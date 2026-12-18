@@ -1,61 +1,81 @@
-import { Flame, Leaf, Shield, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Building2, Ship } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FeatureCard, GoldCTA, GhostCTA } from './primitives';
+import { GoldCTA, GhostCTA, SectionHeader } from './primitives';
 
 /**
- * القسم 8 — Features + Final CTA
- * مرجع الخطة: docs/DESIGN_PLAN.md §3.8
+ * Trade band — wholesale + export, with the closing CTA.
+ * Replaces the generic "begin the luxury ritual" block and the repeated value strip.
  */
 export function FeatureCtaSection() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
 
-  const features = [
-    { Icon: Flame, ar: 'حرارة عالية', en: 'High Heat' },
-    { Icon: Clock, ar: 'احتراق طويل', en: 'Long Burn' },
-    { Icon: Leaf, ar: 'طبيعي ١٠٠٪', en: '100% Natural' },
-    { Icon: Shield, ar: 'جودة موثقة', en: 'Certified Quality' },
+  const cards = [
+    {
+      Icon: Building2,
+      to: '/wholesale',
+      title: isAr ? 'الجملة' : 'Wholesale',
+      body: isAr
+        ? 'للمقاهي والمطاعم والموزعين: أسعار متدرجة، فاتورة ضريبية، واستلام من مستودع جدة.'
+        : 'For lounges, restaurants and distributors: tiered pricing, VAT invoices, Jeddah warehouse pickup.',
+      cta: isAr ? 'افتح حساب جملة' : 'Open a trade account',
+    },
+    {
+      Icon: Ship,
+      to: '/export',
+      title: isAr ? 'التصدير' : 'Export',
+      body: isAr
+        ? 'للمستوردين في الخليج والعالم: تعبئة بعلامتك، شهادة منشأ، وشحن من ميناء جدة الإسلامي.'
+        : 'For importers across the GCC and beyond: private label, certificate of origin, shipping from Jeddah Islamic Port.',
+      cta: isAr ? 'اطلب عرض تصدير' : 'Request an export offer',
+    },
   ];
 
   return (
-    <section className="relative bg-dark-2 text-dark-foreground py-24 lg:py-32 overflow-hidden">
+    <section className="relative overflow-hidden bg-dark text-dark-foreground">
       <div
-        className="absolute inset-0 opacity-40"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 100%, hsl(var(--gold) / 0.25), transparent 60%)',
-        }}
+        aria-hidden
+        className="absolute inset-0"
+        style={{ background: 'radial-gradient(60% 70% at 50% 110%, hsl(var(--ember) / 0.22), transparent 65%)' }}
       />
       <div className="relative container" dir={isAr ? 'rtl' : 'ltr'}>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-20">
-          {features.map(({ Icon, ar, en }) => (
-            <FeatureCard
-              key={en}
-              icon={<Icon className="h-8 w-8 text-gold" strokeWidth={1.25} />}
-              title={isAr ? ar : en}
-            />
+        <div className="max-w-2xl">
+          <SectionHeader eyebrow={isAr ? 'الجملة والتصدير' : 'Trade & Export'} size="md">
+            {isAr ? (
+              <>من مستودعنا إلى رفوفك<br /><span className="text-gold-ink">وإلى موانئ العالم</span></>
+            ) : (
+              <>From our warehouse to your shelves<br /><span className="italic text-gold-ink">and the world&apos;s ports</span></>
+            )}
+          </SectionHeader>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+          {cards.map(({ Icon, to, title, body, cta }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group relative flex flex-col justify-between gap-10 border border-gold/25 bg-dark-2/80 p-8 transition-colors duration-300 hover:border-gold lg:p-10"
+            >
+              <div className="space-y-4">
+                <Icon aria-hidden className="h-8 w-8 text-gold" strokeWidth={1.25} />
+                <h3 className="text-3xl text-dark-foreground">{title}</h3>
+                <p className="max-w-md text-[15px] leading-relaxed text-dark-muted">{body}</p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-gold group-hover:text-gold-hi">
+                {cta} <ArrowUpRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
+              </span>
+            </Link>
           ))}
         </div>
 
-        <div className="text-center max-w-3xl mx-auto space-y-8">
-          <h2
-            className="font-editorial-bold leading-[0.95] text-dark-foreground"
-            style={{ fontSize: 'clamp(48px, 7vw, 120px)' }}
-          >
-            {isAr ? (
-              <>ابدأ تجربة <span className="italic text-gold">الفخامة</span></>
-            ) : (
-              <>Begin your <span className="italic text-gold">luxury ritual</span></>
-            )}
-          </h2>
-          <p className="text-dark-foreground/70 max-w-xl mx-auto">
-            {isAr
-              ? 'تواصل معنا لطلب عينة، عرض سعر للجملة، أو استشارة منتج مخصصة لعملك.'
-              : 'Reach out for a sample, wholesale quote, or a tailored product consultation.'}
+        <div className="mt-16 flex flex-col items-center gap-6 border-t border-gold/15 pt-14 text-center">
+          <p className="font-display text-3xl font-semibold text-dark-foreground lg:text-4xl">
+            {isAr ? 'ابدأ بعيّنة.. واحكم بنفسك' : 'Start with a sample. Judge for yourself.'}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <GoldCTA to="/products">{isAr ? 'اطلب الآن' : 'Shop Now'}</GoldCTA>
-            <GhostCTA to="/quote">{isAr ? 'احسب عرض السعر' : 'Get a Quote'}</GhostCTA>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <GoldCTA to="/quote">{isAr ? 'اطلب عرض سعر' : 'Request a quote'}</GoldCTA>
+            <GhostCTA to="/contact">{isAr ? 'تواصل معنا' : 'Contact us'}</GhostCTA>
           </div>
         </div>
       </div>

@@ -96,8 +96,8 @@ export default function About() {
           </h2>
           <p className="text-base md:text-lg text-foreground/75 leading-loose">
             {isAr
-              ? 'من قلب سوق الفحم في جدة البلد، أسّس محمد عبدالله باعشن مؤسسته عام ١٤٣٤هـ متخصصاً في توريد أجود أنواع فحم المعسل وفحم البخور. على مدى أكثر من عشر سنوات، توسّعت المؤسسة لتمتلك خمس علامات تجارية مسجّلة رسمياً لدى وزارة التجارة السعودية، وتُورّد للمطاعم والكافيهات والموزعين داخل المملكة وخارجها.'
-              : 'From the historic Charcoal Souq in Jeddah Al-Balad, Mohammed A. Baashen founded the firm in 1434 AH, specializing in premium hookah and incense charcoal. Over a decade later, the company holds five officially registered trademarks with the Saudi Ministry of Commerce, supplying restaurants, lounges, and distributors inside the Kingdom and abroad.'}
+              ? 'من قلب سوق الفحم في جدة البلد، أسّس محمد عبدالله باعشن مؤسسته عام ١٤٣٤هـ متخصصاً في توريد أجود أنواع فحم المعسل وفحم البخور. على مدى أكثر من عشر سنوات، توسّعت المؤسسة لتمتلك خمس علامات تجارية مسجّلة رسمياً لدى الهيئة السعودية للملكية الفكرية، وتُورّد للمطاعم والكافيهات والموزعين داخل المملكة وخارجها.'
+              : 'From the historic Charcoal Souq in Jeddah Al-Balad, Mohammed A. Baashen founded the firm in 1434 AH, specializing in premium hookah and incense charcoal. Over a decade later, the company holds five officially registered trademarks with the Saudi Authority for Intellectual Property, supplying restaurants, lounges, and distributors inside the Kingdom and abroad.'}
           </p>
         </div>
       </LuxSection>
@@ -119,9 +119,9 @@ export default function About() {
                   <img decoding="async" src={tm.image} alt={tm.nameAr} loading="lazy" className="max-w-full max-h-full object-contain transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <h3 className="text-sm font-arabic font-bold text-gold-hi mb-1">{tm.nameAr}</h3>
-                <p className="text-[10px] text-foreground/50 mb-2">{tm.nameEn}</p>
-                <div className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em] text-foreground/60">
-                  <Award className="w-3 h-3 text-gold" />
+                <p className="text-[10px] text-muted-foreground mb-2">{tm.nameEn}</p>
+                <div className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
+                  <Award className="w-3 h-3 text-gold-ink" />
                   {isAr ? `تسجيل ${tm.registrationNo}` : `Reg. ${tm.registrationNo}`}
                 </div>
               </Link>

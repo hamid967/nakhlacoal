@@ -72,7 +72,7 @@ export function ProductRecommender() {
         <h2 className="text-2xl md:text-3xl font-bold mb-1 text-foreground">
           {isAr ? 'لست متأكداً أيّ نوع يناسبك؟' : 'Not sure which charcoal fits you?'}
         </h2>
-        <p className="text-sm text-foreground/60 mb-5">
+        <p className="text-sm text-muted-foreground mb-5">
           {isAr ? 'صف استخدامك وسنرشّح المنتج الأنسب فوراً.' : 'Describe your use case — we will recommend the right product instantly.'}
         </p>
 
@@ -138,7 +138,7 @@ export function ProductRecommender() {
                     {isAr ? product.nameAr : product.nameEn}
                   </h3>
                   <p className="text-xs text-foreground/75 leading-relaxed mb-2">{r.reason}</p>
-                  <div className="text-[11px] text-foreground/60 mb-3">
+                  <div className="text-[11px] text-muted-foreground mb-3">
                     <strong className="text-amber-700">{isAr ? 'الكمية:' : 'Qty:'} </strong>
                     {r.quantitySuggestion}
                   </div>

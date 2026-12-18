@@ -40,7 +40,7 @@ export default function NewOrder() {
 
         <div className="container max-w-3xl py-24 relative">
         <header className="mb-10 text-center">
-          <span className="text-xs tracking-[0.3em] text-gold">11 · ORDER FLOW</span>
+          <span className="text-xs tracking-[0.3em] text-gold-ink">11 · ORDER FLOW</span>
           <h1 className="font-serif text-4xl mt-2">{isAr ? "طلب جديد" : "New Order"}</h1>
         </header>
 

@@ -323,7 +323,7 @@ export default function Assistant() {
               </div>
             ))}
             {submitting && (
-              <div className="flex items-center gap-2 text-sm text-gold">
+              <div className="flex items-center gap-2 text-sm text-gold-ink">
                 <CheckCircle2 className="w-4 h-4 animate-pulse" /> جارٍ حفظ الطلب وإرسال الإشعارات...
               </div>
             )}

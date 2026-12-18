@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, MessageCircle } from 'lucide-react';
-import { OrderModal } from './OrderModal';
 import { trackWhatsApp, trackConversion } from '@/lib/track';
 
 import { waLink } from '@/lib/brand';
+
+const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
 
 const WHATSAPP = waLink('order');
 
@@ -32,10 +33,10 @@ export function StickyMobileCTA() {
           visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="glass-card rounded-2xl border border-gold/20 shadow-xl p-2 flex items-center gap-2">
+        <div className="surface-dark rounded-sm border border-gold/25 bg-dark/95 backdrop-blur shadow-xl p-2 flex items-center gap-2">
           <button
             onClick={() => { trackConversion('order_open', { source: 'sticky_mobile' }); setOrderOpen(true); }}
-            className="btn-gold flex-1 min-h-12 !py-3 !text-sm !rounded-xl inline-flex items-center justify-center gap-2"
+            className="btn-gold flex-1 min-h-12 !py-3 !text-sm  inline-flex items-center justify-center gap-2"
           >
             <ShoppingBag className="w-4 h-4" />
             {isAr ? 'اطلب الآن' : 'Order now'}
@@ -46,13 +47,15 @@ export function StickyMobileCTA() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp"
-            className="min-h-12 min-w-12 rounded-xl border border-gold/40 inline-flex items-center justify-center text-gold-ink hover:bg-gold/5 transition"
+            className="min-h-12 min-w-12 rounded-sm border border-gold/50 inline-flex items-center justify-center text-gold hover:bg-gold/10 transition"
           >
             <MessageCircle className="w-5 h-5" />
           </a>
         </div>
       </div>
-      <OrderModal open={orderOpen} onOpenChange={setOrderOpen} />
+      <Suspense fallback={null}>
+        {orderOpen && <OrderModal open={orderOpen} onOpenChange={setOrderOpen} />}
+      </Suspense>
     </>
   );
 }

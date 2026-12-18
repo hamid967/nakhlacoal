@@ -30,9 +30,9 @@ export function TextureFeatureSection() {
               style={{ fontSize: 'clamp(56px, 12vw, 200px)' }}
             >
               {isAr ? (
-                <>مادة عضوية <span className="italic text-gold">١٠٠٪</span></>
+                <>مادة عضوية <span className="italic text-gold-ink">١٠٠٪</span></>
               ) : (
-                <>100% <span className="italic text-gold">organic</span></>
+                <>100% <span className="italic text-gold-ink">organic</span></>
               )}
             </h2>
           </div>

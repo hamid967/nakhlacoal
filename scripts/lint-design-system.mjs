@@ -28,6 +28,8 @@ const ALLOWLIST = new Set([
   "src/components/ui-lux/index.tsx",
   "src/integrations/supabase/client.ts",
   "src/integrations/supabase/types.ts",
+  // three.js needs literal colours; they are defined once here, mirroring the CSS tokens.
+  "src/features/intro/palette.ts",
 ]);
 
 /** Directories never scanned. */

@@ -9,201 +9,93 @@
    ============================================================ */
 
 @layer base {
+  /* ============================================================
+     "Majlis Noir" design system — identity kept (coal · palm gold ·
+     ember · ivory), execution elevated. One theme, no user switching.
+     All text pairs below meet WCAG AA (≥4.5:1):
+       ink-900 on ivory 16:1 · ink-600 on ivory 8.2:1
+       parch-50 on coal 16.8:1 · parch-300 on coal 9:1
+       gold-400 on coal 8.9:1 · gold-ink on ivory 5.3:1
+     Rule: gold TEXT on light surfaces uses --gold-ink, never --gold.
+     ============================================================ */
   :root {
-    /* ============= Coal + Palm Gold palette (brief §4) =============
-       #F6F2E9 ivory canvas · #0A0B09 coal ink · #B7923E palm-gold
-       #D45B28 ember accent · #E7D9BD sand · #2D6A4F success */
+    /* Light surfaces */
+    --background: 40 50% 94%;             /* #F7F2E8 ivory-50 */
+    --foreground: 36 18% 9%;              /* #1A1712 ink-900 */
+    --surface: 42 55% 97%;                /* raised card */
+    --surface-2: 40 45% 88%;              /* #EFE6D4 sand-100 */
+    --surface-3: 40 40% 80%;              /* #E2D4B8 sand-200 */
 
-    /* Ivory canvas — clean editorial surface (light-mode) */
-    --background: 41 55% 94%;             /* #F6F2E9 ivory */
-    --foreground: 80 8% 9%;               /* #171914 ink */
-    --surface: 44 50% 97%;                /* raised card */
-    --surface-2: 41 40% 90%;              /* recessed panel */
-    --surface-3: 39 32% 84%;              /* sand */
+    /* Dark surfaces (hero, bands, footer) */
+    --dark: 40 16% 4%;                    /* #0B0A08 coal-950 */
+    --dark-2: 36 14% 7%;                  /* #14120F coal-900 */
+    --dark-3: 34 14% 10%;                 /* #1C1915 coal-800 */
+    --dark-line: 36 14% 15%;              /* #2A2620 coal-700 hairlines */
+    --dark-foreground: 41 50% 91%;        /* #F3ECDD parch-50 */
+    --dark-muted: 40 18% 66%;             /* #B9AE98 parch-300 */
 
-    /* Dark editorial sections (hero, footer, dark bands) */
-    --dark: 75 9% 5%;                     /* #0A0B09 coal-950 */
-    --dark-2: 108 6% 6%;                  /* #111310 coal-900 */
-    --dark-3: 84 8% 11%;                  /* #1B1E19 coal-800 */
-    --dark-foreground: 41 55% 94%;        /* ivory on coal */
+    /* Palm gold */
+    --gold: 42 57% 56%;                   /* #CFA94F gold-400 — on dark */
+    --gold-hi: 42 66% 71%;                /* #E6C985 gold-300 — highlight */
+    --gold-lo: 40 62% 31%;                /* #7E5F1E gold-700 — text on light */
+    --gold-ink: 40 62% 31%;               /* alias of gold-lo */
 
-    /* Palm gold spectrum — accent only, not a background */
-    --gold: 40 51% 48%;                   /* #B7923E palm-gold */
-    --gold-hi: 42 57% 65%;                /* #D7BC72 highlight */
-    --gold-lo: 40 55% 35%;                /* AA on ivory */
-    --gold-ink: 40 60% 28%;               /* text-safe gold */
+    /* Ember — the single heat accent */
+    --ember: 19 73% 45%;                  /* #C4531F */
+    --ember-hi: 21 78% 61%;               /* #E8834F — ember text on dark */
 
-    /* Ember — heat / motion moments only */
-    --ember: 16 68% 49%;                  /* #D45B28 */
-    --ember-hi: 18 76% 62%;               /* softer ember */
+    --sand: 40 40% 80%;
+    --ivory: 40 50% 94%;
 
-    /* Sand + Ivory helpers */
-    --sand: 40 45% 82%;                   /* #E7D9BD */
-    --ivory: 41 55% 94%;                  /* #F6F2E9 */
-
-    /* Jade secondary → success moss (retained token name for compat) */
-    --jade: 154 40% 30%;                  /* #2D6A4F success */
+    /* Palm green — logo echo only (badges, gift band). Not for headlines. */
+    --jade: 150 32% 17%;                  /* #1E3A2C palm-800 */
 
     /* Functional aliases (shadcn) */
-    --card: 44 50% 97%;
-    --card-foreground: 80 8% 9%;
-    --popover: 44 50% 97%;
-    --popover-foreground: 80 8% 9%;
-    --primary: 75 9% 5%;                  /* coal as primary action on ivory */
-    --primary-foreground: 41 55% 94%;
-    --secondary: 41 40% 90%;
-    --secondary-foreground: 80 8% 9%;
-    --muted: 41 40% 90%;
-    --muted-foreground: 90 6% 43%;        /* #6E7168 */
-    --accent: 40 51% 48%;                 /* palm-gold accent */
-    --accent-foreground: 75 9% 5%;
-    --destructive: 3 51% 48%;             /* #B8403B */
-    --destructive-foreground: 41 55% 94%;
-    --success: 154 40% 30%;               /* #2D6A4F */
+    --card: 42 55% 97%;
+    --card-foreground: 36 18% 9%;
+    --popover: 42 55% 97%;
+    --popover-foreground: 36 18% 9%;
+    --primary: 40 16% 4%;
+    --primary-foreground: 41 50% 91%;
+    --secondary: 40 45% 88%;
+    --secondary-foreground: 36 18% 9%;
+    --muted: 40 45% 88%;
+    --muted-foreground: 38 16% 27%;       /* #4F4739 ink-600 */
+    --accent: 42 57% 56%;
+    --accent-foreground: 40 16% 4%;
+    --destructive: 3 55% 42%;
+    --destructive-foreground: 41 50% 91%;
+    --success: 150 45% 26%;
     --brand-whatsapp: 142 70% 39%;
     --brand-whatsapp-hover: 142 74% 32%;
-    --border: 84 8% 78%;
-    --input: 41 40% 92%;
-    --ring: 40 51% 48%;
+    --border: 40 30% 80%;
+    --input: 40 40% 90%;
+    --ring: 42 57% 46%;
 
-    --radius: 0.25rem;
+    --radius: 0.125rem;                   /* 2px — crisp, architectural */
 
-    /* Curated gradients & shadows */
-    --gradient-gold: linear-gradient(135deg, hsl(42 57% 65%) 0%, hsl(40 51% 48%) 50%, hsl(40 55% 35%) 100%);
-    --gradient-ember: radial-gradient(ellipse at 50% 100%, hsl(16 68% 49% / 0.28), transparent 60%);
+    /* Type families */
+    --font-display: "Cormorant Garamond", "Amiri", Georgia, serif;
+    --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    --font-body-ar: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+    /* Rhythm */
+    --section-y: clamp(4rem, 8vw, 8rem);
+    --nav-h: 72px;
+
+    /* Gradients & shadows */
+    --gradient-gold: linear-gradient(135deg, #E6C985 0%, #CFA94F 45%, #9C7A2E 100%);
+    --gradient-ember: radial-gradient(ellipse at 50% 100%, hsl(19 73% 45% / 0.28), transparent 60%);
     --gradient-night: linear-gradient(180deg, hsl(var(--dark)) 0%, hsl(var(--dark-2)) 100%);
-    --shadow-luxe: 0 30px 60px -25px hsl(75 9% 5% / 0.35), 0 4px 16px -6px hsl(75 9% 5% / 0.18);
+    --shadow-luxe: 0 30px 60px -25px hsl(40 16% 4% / 0.35), 0 4px 16px -6px hsl(40 16% 4% / 0.18);
     --shadow-gold: 0 14px 36px -10px hsl(var(--gold) / 0.45);
     --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --logo-filter: none;
+    --logo-glow: hsl(var(--gold) / 0.35);
   }
 
-
-
-  /* ============= Theme variants (toggleable) ============= */
-  html[data-theme="noir"] {
-    --background: 0 0% 7%;
-    --foreground: 43 50% 88%;
-    --surface: 0 0% 10%;
-    --surface-2: 0 0% 13%;
-    --surface-3: 0 0% 16%;
-    --dark: 0 0% 4%;
-    --dark-2: 0 0% 0%;
-    --dark-foreground: 43 50% 88%;
-    --card: 0 0% 10%;
-    --card-foreground: 43 50% 88%;
-    --popover: 0 0% 10%;
-    --popover-foreground: 43 50% 88%;
-    --primary: 43 53% 54%;
-    --primary-foreground: 0 0% 7%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 43 50% 88%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 43 20% 70%;
-    --accent: 43 65% 64%;
-    --accent-foreground: 0 0% 7%;
-    --border: 43 30% 28%;
-    --input: 0 0% 18%;
-  }
-
-  html[data-theme="sand"] {
-    --background: 38 60% 95%;
-    --foreground: 24 50% 18%;
-    --surface: 38 60% 98%;
-    --surface-2: 36 45% 90%;
-    --surface-3: 34 38% 85%;
-    --dark: 24 50% 22%;
-    --dark-2: 24 55% 16%;
-    --dark-foreground: 38 60% 95%;
-    --gold: 24 70% 50%;
-    --gold-hi: 28 78% 60%;
-    --gold-lo: 24 60% 38%;
-    --jade: 24 50% 30%;
-    --card: 38 60% 98%;
-    --card-foreground: 24 50% 18%;
-    --popover: 38 60% 98%;
-    --popover-foreground: 24 50% 18%;
-    --primary: 24 50% 22%;
-    --primary-foreground: 38 60% 95%;
-    --secondary: 36 45% 90%;
-    --secondary-foreground: 24 50% 18%;
-    --muted: 36 45% 90%;
-    --muted-foreground: 24 25% 35%;
-    --accent: 24 70% 50%;
-    --accent-foreground: 38 60% 95%;
-    --border: 24 25% 75%;
-    --input: 36 35% 86%;
-    --ring: 24 70% 50%;
-  }
-
-  /* ============= Theme-adaptive brand logo =============
-     Raster logo tuned per theme via CSS filters so it always sits
-     harmoniously on the current background. Override with --logo-filter. */
-  :root { --logo-filter: none; --logo-glow: hsl(var(--gold) / 0.35); }
-  html[data-theme="noir"] {
-    --logo-filter: brightness(1.08) contrast(1.05) saturate(1.1);
-    --logo-glow: hsl(var(--gold) / 0.55);
-  }
-  html[data-theme="sand"] {
-    --logo-filter: contrast(1.05) saturate(0.95);
-    --logo-glow: hsl(var(--gold) / 0.3);
-  }
-  html.dark, html[data-mode="dark"] {
-    --logo-filter: brightness(1.1) contrast(1.05) drop-shadow(0 0 12px hsl(var(--gold) / 0.35));
-    --logo-glow: hsl(var(--gold) / 0.5);
-  }
-  .brand-logo {
-    filter: var(--logo-filter);
-    transition: filter 0.5s var(--ease-luxe, ease);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .brand-logo { transition: none; }
-  }
-
-
-
-  /* Font variants */
-  html[data-font="modern"] body,
-  html[data-font="modern"][dir="rtl"] body {
-    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  }
-  html[data-font="modern"] h1,
-  html[data-font="modern"] h2,
-  html[data-font="modern"] h3,
-  html[data-font="modern"] h4,
-  html[data-font="modern"] h5 {
-    font-family: 'IBM Plex Sans Arabic', sans-serif;
-    font-weight: 600;
-  }
-  html[data-font="editorial"] body {
-    font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  }
-  html[data-font="editorial"] h1,
-  html[data-font="editorial"] h2,
-  html[data-font="editorial"] h3,
-  html[data-font="editorial"] h4,
-  html[data-font="editorial"] h5 {
-    font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  /* Live font override — set by ThemeToggle for any picked font (incl. Tajawal/Cairo/Amiri) */
-  html[style*="--pc-font-family"] body,
-  html[style*="--pc-font-family"] h1,
-  html[style*="--pc-font-family"] h2,
-  html[style*="--pc-font-family"] h3,
-  html[style*="--pc-font-family"] h4,
-  html[style*="--pc-font-family"] h5,
-  html[style*="--pc-font-family"] h6,
-  html[style*="--pc-font-family"] p,
-  html[style*="--pc-font-family"] button,
-  html[style*="--pc-font-family"] input,
-  html[style*="--pc-font-family"] textarea,
-  html[style*="--pc-font-family"] select,
-  html[style*="--pc-font-family"] a {
-    font-family: var(--pc-font-family) !important;
-  }
-
+  .brand-logo { filter: var(--logo-filter); }
 
   * {
     @apply border-border;
@@ -218,15 +110,19 @@
     background: hsl(var(--background));
   }
 
-
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     font-size: 17px;
-    line-height: 1.72;
+    line-height: 1.65;
     font-weight: 400;
+    font-variant-numeric: lining-nums;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+  html[dir="rtl"] body {
+    font-family: var(--font-body-ar);
+    line-height: 1.85;
   }
 
   /* Global keyboard focus ring — visible on Tab, hidden on mouse click */
@@ -237,75 +133,60 @@
   [tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 2px;
   }
-
-
   :focus:not(:focus-visible) { outline: none; }
 
-
-
-  html[dir="rtl"] body {
-    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-    line-height: 1.85;
-  }
-
-  /* Premium editorial scale — Manrope headings (LTR) with tight tracking */
-  h1, h2, h3, h4, h5 {
-    font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-    line-height: 1.05;
+  /* ---------- One heading scale (display serif for h1–h3) ---------- */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
     text-wrap: balance;
   }
-  /* Editorial scale — restrained caps, fluid via min(vw, rem) for graceful mid-range */
-  h1 { font-size: clamp(2.5rem, 1.5rem + 4.5vw, 4.75rem); letter-spacing: -0.032em; }
-  h2 { font-size: clamp(1.875rem, 1.25rem + 3vw, 3.25rem); letter-spacing: -0.024em; }
-  h3 { font-size: clamp(1.375rem, 1rem + 1.5vw, 2rem); line-height: 1.2; letter-spacing: -0.015em; }
-  h4 { font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.375rem); line-height: 1.25; }
+  h4, h5, h6 {
+    font-family: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.125rem, 1.4rem + 3.4vw, 4rem); }
+  h2 { font-size: clamp(1.75rem, 1.25rem + 2.3vw, 3rem); }
+  h3 { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); line-height: 1.25; }
+  h4 { font-size: 1.125rem; }
   p  { text-wrap: pretty; max-width: 68ch; }
 
+  /* Arabic: Amiri bold, no tracking, taller line-height so dots never clip.
+     Arabic has no italic — never slant it. */
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
-  html[dir="rtl"] h3,
-  html[dir="rtl"] h4,
-  html[dir="rtl"] h5 {
-    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  html[dir="rtl"] h3 {
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 1.42;
-    padding-block: 0.18em;
-    /* Prevent descender/dot clipping (ج ح خ ـٍ) on small screens */
-    overflow-wrap: anywhere;
-    word-break: normal;
-    hyphens: none;
-    text-wrap: balance;
+    line-height: 1.45;
+    padding-block: 0.08em;
   }
-  /* Smaller fluid scale on mobile so long Arabic headlines never clip */
-  html[dir="rtl"] h1 { font-size: clamp(1.875rem, 1.25rem + 3.8vw, 4.25rem); line-height: 1.32; }
-  html[dir="rtl"] h2 { font-size: clamp(1.5rem, 1.1rem + 2.4vw, 2.875rem); line-height: 1.38; }
-  html[dir="rtl"] h3 { font-size: clamp(1.1875rem, 1rem + 1.2vw, 1.875rem); line-height: 1.48; }
+  html[dir="rtl"] h4,
+  html[dir="rtl"] h5,
+  html[dir="rtl"] h6 { letter-spacing: 0; line-height: 1.5; }
+  html[dir="rtl"] .italic,
+  html[dir="rtl"] em,
+  html[dir="rtl"] i { font-style: normal; }
+  /* Letter-spacing breaks Arabic joining — neutralise tracking utilities in RTL */
+  html[dir="rtl"] [class*="tracking-"] { letter-spacing: 0 !important; }
 
   html[dir="rtl"] p,
   html[dir="rtl"] li {
-    line-height: 1.95;
+    line-height: 1.9;
     letter-spacing: 0;
-    text-align: start;
     overflow-wrap: anywhere;
     max-width: 64ch;
   }
 
-  /* Generous breathing room — slightly tighter on mobile to avoid scroll bloat */
-  section { padding-block: clamp(3rem, 7vw, 8rem); }
-  html[dir="rtl"] section { padding-block: clamp(3.25rem, 7.5vw, 8rem); }
-  section + section { margin-top: 0; }
-
-  /* Safe horizontal padding for RTL on small screens to prevent edge clipping */
-  @media (max-width: 640px) {
-    html[dir="rtl"] h1,
-    html[dir="rtl"] h2 { padding-inline: 0.05em; }
-  }
-
+  /* Section rhythm with zero specificity, so any explicit py-* utility wins.
+     Scoped to <main> so third-party <section>s (toasts) are never padded. */
+  :where(main) :where(section) { padding-block: var(--section-y); }
 
   ::selection {
     background: hsl(var(--gold) / 0.3);
@@ -314,29 +195,32 @@
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: hsl(var(--background)); }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--gold-lo));
-    border-radius: 4px;
-  }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--gold-lo)); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--gold)); }
 }
 
 @layer components {
   /* Basic-style editorial primitives — unified across components */
   .eyebrow {
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.28em;
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    font-weight: 500;
-    color: hsl(var(--foreground) / 0.55);
+    font-weight: 600;
+    color: hsl(var(--gold-ink));
   }
-  html[dir="rtl"] .eyebrow { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; letter-spacing: 0.18em; }
+  html[dir="rtl"] .eyebrow { font-family: var(--font-body-ar); letter-spacing: 0; text-transform: none; }
+  .section-dark .eyebrow, .bg-dark .eyebrow { color: hsl(var(--gold)); }
+
+  /* Fluid display utilities (one scale) */
+  .t-display { font-family: var(--font-display); font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem); line-height: 1.02; font-weight: 600; }
+  html[dir="rtl"] .t-display { font-weight: 700; line-height: 1.3; }
+  .text-parch-muted { color: hsl(var(--dark-muted)); }
 
   .lead {
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     line-height: 1.65;
-    color: hsl(var(--foreground) / 0.78);
+    color: hsl(var(--muted-foreground));
     max-width: 62ch;
     font-weight: 400;
   }
@@ -703,32 +587,31 @@
      Lux Emerald Nav — selected direction (Floating Emerald Glass)
      ============================================================ */
   .lux-emerald-nav {
-    background: hsl(var(--dark) / 0.95);
-    border-bottom: 2px solid hsl(var(--gold));
-    backdrop-filter: blur(14px) saturate(1.3);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3);
-    box-shadow: 0 20px 50px -28px hsl(158 78% 6% / 0.55);
-    color: hsl(var(--background));
+    background: hsl(var(--dark) / 0.88);
+    border-bottom: 1px solid hsl(var(--gold) / 0.22);
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    color: hsl(var(--dark-foreground));
   }
   .lux-emerald-wordmark {
-    font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-    color: hsl(var(--gold-hi));
-    letter-spacing: -0.01em;
-    line-height: 1;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: hsl(var(--dark-foreground));
+    letter-spacing: 0;
+    line-height: 1.1;
   }
   .lux-emerald-link {
-    @apply relative inline-flex items-center text-[13px] xl:text-sm font-medium tracking-wide whitespace-nowrap py-2 transition-colors duration-300;
-    color: hsl(46 47% 92% / 0.85);
+    @apply relative inline-flex min-h-11 items-center whitespace-nowrap text-[15px] font-medium transition-colors duration-300;
+    color: hsl(var(--dark-foreground) / 0.86);
   }
   .lux-emerald-link::after {
     content: '';
     position: absolute;
-    inset-inline-end: 0;
-    bottom: -2px;
+    inset-inline: 50%;
+    bottom: 6px;
     height: 2px;
-    width: 0;
-    background: hsl(var(--gold-hi));
-    transition: width 300ms ease;
+    background: hsl(var(--gold));
+    transition: inset-inline 300ms var(--ease-luxe);
   }
   .lux-emerald-link:hover,
   .lux-emerald-link[data-active="true"] {
@@ -736,41 +619,22 @@
   }
   .lux-emerald-link:hover::after,
   .lux-emerald-link[data-active="true"]::after {
-    width: 100%;
+    inset-inline: 0;
   }
-  .lux-emerald-cta {
-    @apply relative inline-flex items-center justify-center px-7 xl:px-8 py-2.5 text-xs xl:text-sm font-bold tracking-wide overflow-hidden;
-    border: 1px solid hsl(var(--gold));
-    color: hsl(var(--gold-hi));
-    background: transparent;
-    transition: color 500ms ease;
-  }
-  .lux-emerald-cta > .lux-cta-fill {
-    position: absolute;
-    inset: 0;
-    background: hsl(var(--gold));
-    transform: translateX(-100%);
-    transition: transform 500ms ease;
-    z-index: 0;
-  }
-  [dir="rtl"] .lux-emerald-cta > .lux-cta-fill { transform: translateX(100%); }
-  .lux-emerald-cta:hover > .lux-cta-fill { transform: translateX(0); }
-  .lux-emerald-cta:hover { color: hsl(var(--dark)); }
-  .lux-emerald-cta > .lux-cta-label { position: relative; z-index: 1; }
   .lux-emerald-icon-btn {
-    @apply inline-flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300;
-    color: hsl(46 47% 92% / 0.75);
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300;
+    color: hsl(var(--dark-foreground) / 0.85);
   }
-  .lux-emerald-icon-btn:hover { color: hsl(var(--gold-hi)); background: hsl(var(--gold) / 0.1); }
+  .lux-emerald-icon-btn:hover { color: hsl(var(--gold-hi)); background: hsl(var(--gold) / 0.12); }
 
   /* Emerald mega menu panel */
   .lux-emerald-mega {
     background: hsl(var(--dark) / 0.97);
-    border: 1px solid hsl(var(--gold) / 0.35);
-    backdrop-filter: blur(18px) saturate(1.4);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow: 0 30px 80px -30px hsl(158 78% 4% / 0.7), 0 0 0 1px hsl(var(--gold) / 0.08) inset;
-    color: hsl(var(--background));
+    border: 1px solid hsl(var(--gold) / 0.25);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 30px 80px -30px hsl(40 16% 2% / 0.8);
+    color: hsl(var(--dark-foreground));
     position: relative;
     overflow: hidden;
   }
@@ -782,7 +646,7 @@
     pointer-events: none;
   }
   .lux-emerald-mega-item {
-    @apply relative block rounded-xl p-4 transition-all duration-300;
+    @apply relative block rounded-sm p-4 transition-all duration-300;
     border: 1px solid transparent;
   }
   .lux-emerald-mega-item:hover {
@@ -809,48 +673,62 @@
   .section-dark {
     background: hsl(var(--dark));
     color: hsl(var(--dark-foreground));
-    --foreground: 40 28% 94%;
-    --border: 76 20% 30%;
-    --surface: 30 8% 14%;
-    --surface-2: 30 8% 16%;
-    --surface-3: 30 8% 18%;
+    --foreground: 41 50% 91%;
+    --muted-foreground: 40 18% 66%;
+    --gold-ink: 42 57% 56%;
+    --border: 36 14% 18%;
+    --surface: 36 14% 7%;
+    --surface-2: 34 14% 10%;
+    --surface-3: 36 14% 15%;
   }
   .section-dark .border-luxe { border-color: hsl(var(--gold) / 0.18); }
 
 
-  /* Editorial CTA — solid emerald rect */
+  /* Primary CTA — metallic gold, coal label (8.9:1) */
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 px-10 py-4 font-medium tracking-wide text-sm transition-all duration-500;
-    background: hsl(var(--dark));
-    color: hsl(var(--background));
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden px-8 py-3.5 text-[15px] font-semibold transition-transform duration-300;
+    background: var(--gradient-gold);
+    color: hsl(var(--dark));
+    border-radius: 2px;
+    box-shadow: 0 10px 30px -12px hsl(var(--gold) / 0.55);
   }
-  .btn-gold:hover {
-    transform: translateY(-2px);
-    background: hsl(var(--jade));
+  .btn-gold::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-luxe);
+    pointer-events: none;
   }
+  .btn-gold:hover { transform: translateY(-2px); }
+  .btn-gold:hover::after { transform: translateX(120%); }
 
+  /* Secondary CTA — hairline gold; readable label on both surfaces */
   .btn-ghost-gold {
-    @apply inline-flex items-center justify-center gap-2 px-10 py-4 font-medium tracking-wide text-sm transition-all duration-500;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-8 py-3.5 text-[15px] font-semibold transition-colors duration-300;
     background: transparent;
-    color: hsl(var(--gold-lo));
-    border: 1px solid hsl(var(--gold) / 0.55);
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--gold-ink));
+    border-radius: 2px;
   }
-  .btn-ghost-gold:hover {
-    background: hsl(var(--gold) / 0.10);
+  .btn-ghost-gold:hover { background: hsl(var(--gold) / 0.12); }
+  .section-dark .btn-ghost-gold, .bg-dark .btn-ghost-gold {
+    color: hsl(var(--dark-foreground));
     border-color: hsl(var(--gold));
   }
 
-
-  /* Section eyebrow */
-  .eyebrow {
-    @apply inline-flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-[hsl(var(--gold-hi))];
+  /* Section eyebrow with hairlines */
+  .eyebrow-rule {
+    @apply inline-flex items-center gap-3;
   }
-  .eyebrow::before,
-  .eyebrow::after {
+  .eyebrow-rule::before,
+  .eyebrow-rule::after {
     content: '';
     width: 28px;
     height: 1px;
-    background: hsl(var(--gold) / 0.5);
+    background: currentColor;
+    opacity: 0.5;
   }
 
   /* Ember radial accent */
@@ -899,9 +777,11 @@
 }
 
 @layer utilities {
-  .font-display { font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif; letter-spacing: -0.03em; font-weight: 700; }
-  .font-display-ar { font-family: 'IBM Plex Sans Arabic', 'Manrope', system-ui, sans-serif; font-weight: 700; }
-  .font-body { font-family: 'Manrope', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  .font-display { font-family: var(--font-display); font-weight: 600; }
+  html[dir="rtl"] .font-display { font-weight: 700; }
+  .font-display-ar { font-family: "Amiri", var(--font-display); font-weight: 700; }
+  .font-body { font-family: var(--font-body); }
+  html[dir="rtl"] .font-body { font-family: var(--font-body-ar); }
 
   /* Logical-property helpers for RTL */
   .ps-luxe { padding-inline-start: 1.5rem; }
@@ -1125,3 +1005,11 @@ html[data-reduce-motion="1"] .lux-rise { animation: none !important; opacity: 1 
   .glass-strip { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
 }
 
+
+/* Dark surfaces remap the "text-safe" tokens so the same utility
+   (text-gold-ink, text-muted-foreground) reads correctly on coal. */
+.bg-dark, .bg-dark-2, .bg-coal, .section-dark, .surface-dark {
+  --foreground: 41 50% 91%;
+  --gold-ink: 42 57% 56%;
+  --muted-foreground: 40 18% 66%;
+}

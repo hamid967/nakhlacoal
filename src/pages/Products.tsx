@@ -185,7 +185,7 @@ export default function Products() {
             style={{ background: 'var(--gradient-ember)', opacity: 0.35 }}
           />
           <div className="container relative">
-            <p className="text-[10px] uppercase tracking-[0.32em] text-gold mb-4">
+            <p className="text-[10px] uppercase tracking-[0.32em] text-gold-ink mb-4">
               {isAr ? 'الكتالوج' : 'The Catalogue'}
             </p>
             <h1
@@ -194,11 +194,11 @@ export default function Products() {
             >
               {isAr ? (
                 <>
-                  فحم <span className="text-gold italic">فاخر</span> لكل موقد.
+                  فحم <span className="text-gold-ink italic">فاخر</span> لكل موقد.
                 </>
               ) : (
                 <>
-                  Premium charcoal <span className="text-gold italic">for every hearth.</span>
+                  Premium charcoal <span className="text-gold-ink italic">for every hearth.</span>
                 </>
               )}
             </h1>

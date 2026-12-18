@@ -180,10 +180,10 @@ export default function Studio() {
     value ? (
       <div className="group relative p-6 bg-surface/60 border-luxe rounded-md">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-gold">{label}</span>
+          <span className="text-[10px] uppercase tracking-[0.3em] text-gold-ink">{label}</span>
           <button
             onClick={() => copyText(copyKey, value)}
-            className="opacity-0 group-hover:opacity-100 transition-opacity text-foreground/60 hover:text-gold-hi"
+            className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-gold-hi"
             aria-label="Copy"
           >
             {copied === copyKey ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -198,8 +198,8 @@ export default function Studio() {
       <SEO title={isAr ? 'استوديو الذكاء' : 'AI Studio'} description="" path="/studio" noindex />
     <section className="container max-w-6xl pt-32 pb-24">
       <div className="flex items-center gap-2 mb-4">
-        <Sparkles className="w-4 h-4 text-gold" />
-        <p className="text-xs uppercase tracking-[0.35em] text-gold">
+        <Sparkles className="w-4 h-4 text-gold-ink" />
+        <p className="text-xs uppercase tracking-[0.35em] text-gold-ink">
           {isAr ? "استوديو الذكاء" : "AI Studio"}
         </p>
       </div>
@@ -214,7 +214,7 @@ export default function Studio() {
 
       <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <div>
-          <label className="block text-xs uppercase tracking-[0.25em] text-foreground/60 mb-2">
+          <label className="block text-xs uppercase tracking-[0.25em] text-muted-foreground mb-2">
             {isAr ? "فكرة الحملة" : "Campaign brief"}
           </label>
           <textarea
@@ -277,7 +277,7 @@ export default function Studio() {
               </button>
               <button
                 onClick={reset}
-                className="px-5 py-3 rounded-md border border-foreground/10 text-foreground/50 text-xs uppercase tracking-[0.25em] hover:text-foreground/80 flex items-center justify-center gap-2"
+                className="px-5 py-3 rounded-md border border-foreground/10 text-muted-foreground text-xs uppercase tracking-[0.25em] hover:text-foreground/80 flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" /> {isAr ? "إعادة" : "Reset"}
               </button>
@@ -330,7 +330,7 @@ export default function Studio() {
             isAr={isAr}
             onDownload={() => downloadImage(image)}
           />
-          <p className="mt-2 text-[11px] text-foreground/50 text-center">
+          <p className="mt-2 text-[11px] text-muted-foreground text-center">
             {isAr ? "اسحب للتحريك • عجلة/قرص للتكبير • نقر مزدوج لإعادة الضبط" : "Drag to pan • wheel / pinch to zoom • double-click to reset"}
           </p>
         </div>
@@ -339,13 +339,13 @@ export default function Studio() {
       {history.length > 0 && (
         <div className="mt-20">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xs uppercase tracking-[0.35em] text-gold flex items-center gap-2">
+            <h2 className="text-xs uppercase tracking-[0.35em] text-gold-ink flex items-center gap-2">
               <HistoryIcon className="w-3.5 h-3.5" />
               {isAr ? "السجل" : "History"} · {history.length}
             </h2>
             <button
               onClick={() => persist([])}
-              className="text-[10px] uppercase tracking-[0.25em] text-foreground/50 hover:text-foreground/80 flex items-center gap-1"
+              className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground/80 flex items-center gap-1"
             >
               <Trash2 className="w-3 h-3" /> {isAr ? "مسح" : "Clear"}
             </button>
@@ -360,7 +360,7 @@ export default function Studio() {
                   <img src={e.image} alt="" className="w-full h-32 object-cover rounded"  loading="lazy" decoding="async" />
                 )}
                 <p className="text-sm text-foreground/80 line-clamp-2">{e.prompt}</p>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/40">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                   {new Date(e.createdAt).toLocaleString()}
                 </p>
                 <div className="flex gap-3 mt-auto pt-2 border-t border-foreground/10">
