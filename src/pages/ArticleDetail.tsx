@@ -69,7 +69,7 @@ export default function ArticleDetail() {
 
   return (
     <>
-      <SEO title={seoTitle} description={seoDesc} path={canonical} jsonLd={jsonLd} image={featuredImage} />
+      <SEO title={seoTitle} description={seoDesc} path={canonical} jsonLd={jsonLd} image={article.image} />
 
       <PageHero eyebrow={article.category} title={title} subtitle={excerpt} />
 
