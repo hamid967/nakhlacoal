@@ -132,9 +132,9 @@ export default {
       boxShadow: {
         luxe:         "var(--shadow-luxe)",
         gold:         "var(--shadow-gold)",
-        soft:         "0 1px 2px hsl(var(--dark) / 0.06), 0 4px 12px hsl(var(--dark) / 0.06)",
-        card:         "0 8px 24px hsl(var(--dark) / 0.10)",
-        lift:         "0 24px 60px hsl(var(--dark) / 0.18)",
+        soft:         "0 1px 2px hsl(var(--palm-deep) / 0.06), 0 4px 12px hsl(var(--palm-deep) / 0.06)",
+        card:         "0 8px 24px hsl(var(--palm-deep) / 0.10)",
+        lift:         "0 24px 60px hsl(var(--palm-deep) / 0.18)",
         'glow-gold':  "0 10px 28px -8px hsl(var(--gold) / 0.60)",
         'glow-gold-sm':"0 0 18px -4px hsl(var(--gold) / 0.60)",
       },

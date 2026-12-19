@@ -272,7 +272,7 @@ export function LuxNav() {
           type="button"
           aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
           tabIndex={-1}
-          className="absolute inset-0 bg-black/75"
+          className="absolute inset-0 bg-[hsl(158_45%_12%/0.45)]"
           onClick={() => setOpen(false)}
         />
         <aside
