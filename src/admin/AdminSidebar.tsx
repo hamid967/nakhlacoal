@@ -25,7 +25,8 @@ const groups: Group[] = [
   ]},
 
   { title: 'الكتالوج', items: [
-    { to: '/admin/products', label: 'المنتجات', icon: Package },
+    { to: '/admin/catalog', label: 'كتالوج المتجر', icon: ShoppingBag },
+    { to: '/admin/products', label: 'المخزون والشرائح', icon: Package },
     { to: '/admin/categories', label: 'التصنيفات', icon: Tag, badge: 'قريباً' },
     { to: '/admin/brands', label: 'العلامات التجارية', icon: Award, badge: 'قريباً' },
   ]},
@@ -61,14 +62,14 @@ const groups: Group[] = [
     { to: '/admin/reviews', label: 'مراجعات المنتجات', icon: MessageSquare },
     { to: '/admin/marketplace', label: 'قنوات البيع الخارجية', icon: Globe2 },
     { to: '/admin/ai-center', label: 'مركز الذكاء', icon: Sparkles, badge: 'قريباً' },
-    { to: '/admin/website', label: 'محرر الموقع', icon: LayoutTemplate, badge: 'قريباً' },
+    { to: '/admin/website', label: 'محرر الموقع والأقسام', icon: LayoutTemplate },
     { to: '/admin/seo', label: 'السيو', icon: Search, badge: 'قريباً' },
     { to: '/admin/link-previews', label: 'معاينة الروابط', icon: LinkIcon },
     { to: '/admin/blog', label: 'المعرفة والمدونة', icon: BookOpen, badge: 'قريباً' },
     { to: '/admin/media', label: 'مكتبة الوسائط', icon: ImageIcon, badge: 'قريباً' },
   ]},
   { title: 'النظام', items: [
-    { to: '/admin/users', label: 'المستخدمون', icon: Users, badge: 'قريباً' },
+    { to: '/admin/users', label: 'حسابات العملاء والموظفين', icon: Users },
     { to: '/admin/roles', label: 'الأدوار والصلاحيات', icon: KeyRound, badge: 'قريباً' },
     { to: '/admin/logs', label: 'سجل النشاط', icon: ScrollText },
     { to: '/admin/emails', label: 'سجل البريد', icon: Mail },

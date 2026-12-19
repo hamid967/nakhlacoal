@@ -80,6 +80,9 @@ const AdminShipments = lazy(() => import('@/admin/pages/Shipments'));
 const AdminWebVitals = lazy(() => import('@/admin/pages/WebVitals'));
 const AdminChatAnalytics = lazy(() => import('@/admin/pages/ChatAnalytics'));
 const AdminCoupons = lazy(() => import('@/admin/pages/Coupons'));
+const AdminAccounts = lazy(() => import('@/admin/pages/Accounts'));
+const AdminWebsite = lazy(() => import('@/admin/pages/Website'));
+const AdminCatalog = lazy(() => import('@/admin/pages/Catalog'));
 const AdminAuditLog = lazy(() => import('@/admin/pages/AuditLog'));
 const AdminQuotes = lazy(() => import('@/admin/pages/Quotes'));
 const AdminEmails = lazy(() => import('@/admin/pages/Emails'));
@@ -215,6 +218,7 @@ export default function App() {
                   <Route path="/assistant" element={<Assistant />} />
                   <Route path="/assistant/:threadId" element={<Assistant />} />
                 </Route>
+                <Route path="/admin/login" element={<Navigate to="/auth" replace />} />
                 <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminLayout /></ProtectedRoute>}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="orders" element={<AdminOrdersNew />} />
@@ -231,6 +235,9 @@ export default function App() {
                   <Route path="tracking" element={<AdminTracking />} />
                   <Route path="trademarks" element={<AdminTrademarks />} />
                   <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="users" element={<AdminAccounts />} />
+                  <Route path="website" element={<AdminWebsite />} />
+                  <Route path="catalog" element={<AdminCatalog />} />
                   <Route path="marketing" element={<AdminCoupons />} />
                   <Route path="logs" element={<AdminAuditLog />} />
                   <Route path="quotes" element={<AdminQuotes />} />

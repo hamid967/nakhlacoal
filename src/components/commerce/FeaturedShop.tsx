@@ -4,12 +4,14 @@ import { ShoppingBag } from 'lucide-react';
 import { products } from '@/data/products';
 import { PRICING, availableUnits } from '@/data/pricing';
 import { useCart } from '@/contexts/CartContext';
+import { useSiteContent } from '@/lib/siteContent';
 
 /** شبكة متجر: سعر واضح + زر "أضف للسلة" مباشرة من الرئيسية. */
 export function FeaturedShop() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
   const { add, setOpen } = useCart();
+  const { shop: copy } = useSiteContent();
   const shop = products.filter((p) => PRICING[p.slug]);
   const unitLabel = (u: string) =>
     ar ? ({ kg: 'كجم', carton: 'كرتون', ton: 'طن' } as Record<string, string>)[u] : u;
@@ -17,8 +19,8 @@ export function FeaturedShop() {
   return (
     <section className="bg-surface-2" aria-labelledby="shop-title">
       <div className="mx-auto max-w-7xl px-4">
-        <p className="eyebrow">{ar ? 'تسوّق الآن' : 'Shop now'}</p>
-        <h2 id="shop-title" className="mt-2">{ar ? 'منتجاتنا الأكثر طلباً' : 'Best sellers'}</h2>
+        <p className="eyebrow">{ar ? copy.eyebrow.ar : copy.eyebrow.en}</p>
+        <h2 id="shop-title" className="mt-2">{ar ? copy.title.ar : copy.title.en}</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shop.map((p) => {
             const unit = availableUnits(p.slug)[0];
@@ -55,7 +57,7 @@ export function FeaturedShop() {
           })}
         </div>
         <p className="mt-6 text-xs text-muted-foreground">
-          {ar ? 'الأسعار شاملة قبل ضريبة القيمة المضافة 15%، وتتحدد نهائياً عند تأكيد الطلب.' : 'Prices exclude 15% VAT; final pricing is confirmed at order.'}
+          {ar ? copy.note.ar : copy.note.en}
         </p>
       </div>
     </section>
