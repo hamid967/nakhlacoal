@@ -58,7 +58,7 @@ export default function AdminWebsite() {
           <p className="a-crumbs">المحتوى · الموقع</p>
           <h1>محرر الموقع</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--a-text-muted)' }}>
-            تحكّم بأقسام الصفحة الرئيسية (الترتيب والإظهار) وشريط العروض ونصوص المتجر. التعديلات تظهر للزوار فور الحفظ.
+            تحكّم بأقسام الصفحة الرئيسية (الترتيب والإظهار) وشريط العروض. التعديلات تظهر للزوار فور الحفظ.
           </p>
         </div>
         <div className="flex gap-2">
@@ -124,25 +124,6 @@ export default function AdminWebsite() {
         </label>
       </section>
 
-      {/* Trust strip */}
-      <section className="rounded-xl border p-4 space-y-3" style={card}>
-        <h2 className="font-semibold">شريط المزايا (4 بطاقات)</h2>
-        {c.trust.map((t, i) => (
-          <div key={i} className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0" style={{ borderColor: 'var(--a-border)' }}>
-            <BiInput value={t.title} title={`العنوان ${i + 1}`} onChange={(v) => update((d) => { d.trust[i].title = v; return d; })} />
-            <BiInput value={t.desc} title="الوصف" onChange={(v) => update((d) => { d.trust[i].desc = v; return d; })} />
-          </div>
-        ))}
-      </section>
-
-      {/* Shop copy */}
-      <section className="rounded-xl border p-4 space-y-3" style={card}>
-        <h2 className="font-semibold">قسم المتجر (الأكثر طلباً)</h2>
-        <BiInput value={c.shop.eyebrow} title="العنوان الصغير" onChange={(v) => update((d) => { d.shop.eyebrow = v; return d; })} />
-        <BiInput value={c.shop.title} title="العنوان" onChange={(v) => update((d) => { d.shop.title = v; return d; })} />
-        <BiInput value={c.shop.note} title="ملاحظة الأسعار" onChange={(v) => update((d) => { d.shop.note = v; return d; })} />
-        <p className="text-xs" style={{ color: 'var(--a-text-muted)' }}>الأسعار نفسها تُدار من «المنتجات» و«تسعير الجملة».</p>
-      </section>
     </div>
   );
 }

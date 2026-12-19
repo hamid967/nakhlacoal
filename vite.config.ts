@@ -28,10 +28,12 @@ export default defineConfig(({ mode }) => ({
       },
     }),
     // Inject <link rel="preload" fetchpriority="high"> for the most likely LCP image.
-    // Home hero is <ResponsiveImage base="hero-editorial"> → the 1600/1920 webp variant.
+    // Home hero is src/components/home/HomeHero.tsx (hero-charcoal webp srcset);
+    // `sizes` must match the one on its <source>.
     lcpPreload({
-      candidates: ['hero-editorial-1920', 'hero-editorial-1600', 'hero-editorial'],
-      responsive: { base: 'hero-editorial', sizes: '(max-width: 1024px) 100vw, 64vw' },
+      candidates: ['hero-charcoal'],
+      formats: ['webp'],
+      responsive: { base: 'hero-charcoal', sizes: '(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw' },
     }),
     // Service Worker via Workbox — caches static assets, fonts, images, and Supabase Storage
     // for near-instant repeat visits. Auto-updates in the background on new deploys.

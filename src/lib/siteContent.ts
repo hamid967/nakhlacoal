@@ -10,25 +10,16 @@ import type { Json } from '@/integrations/supabase/types';
 export type Bilingual = { ar: string; en: string };
 
 export const HOME_SECTIONS = [
-  { id: 'hero', label: 'الواجهة الرئيسية (Hero)', locked: true },
-  { id: 'trust', label: 'شريط المزايا (توصيل، جودة…)' },
-  { id: 'shop', label: 'المنتجات الأكثر طلباً (متجر)' },
-  { id: 'alnakhla', label: 'منتج النخلة للبخور' },
-  { id: 'collections', label: 'المجموعات' },
-  { id: 'origin', label: 'قصة المنشأ' },
-  { id: 'craft', label: 'مراحل التصنيع' },
-  { id: 'quality', label: 'مختبر الجودة والمواصفات' },
-  { id: 'lifestyle', label: 'لحظات الاستخدام' },
-  { id: 'testimonials', label: 'آراء العملاء' },
-  { id: 'trade', label: 'الجملة والتصدير' },
-  { id: 'journal', label: 'المقالات' },
+  { id: 'hero', label: '1 · الواجهة الرئيسية + المزايا', locked: true },
+  { id: 'shop', label: '2 · المتجر للأفراد (السلة)' },
+  { id: 'quality', label: '3 · المواصفات ومراحل الإنتاج' },
+  { id: 'trade', label: '4 · الجملة والتصدير (عينة / عرض سعر)' },
+  { id: 'journal', label: '5 · المقالات' },
 ] as const;
 export type HomeSectionId = (typeof HOME_SECTIONS)[number]['id'];
 
 export type SiteContent = {
   promo: { enabled: boolean; items: Bilingual[]; cta: Bilingual & { href: string } };
-  trust: { title: Bilingual; desc: Bilingual }[];
-  shop: { eyebrow: Bilingual; title: Bilingual; note: Bilingual };
   home: { order: HomeSectionId[]; hidden: HomeSectionId[] };
 };
 
@@ -41,17 +32,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { ar: 'ضمان جودة · فاتورة ضريبية', en: 'Quality guarantee · VAT invoice' },
     ],
     cta: { ar: 'اطلب عرض سعر', en: 'Get a quote', href: '/quote' },
-  },
-  trust: [
-    { title: { ar: 'توصيل سريع', en: 'Fast delivery' }, desc: { ar: 'لجميع مدن المملكة', en: 'Across the Kingdom' } },
-    { title: { ar: 'جودة مضمونة', en: 'Quality guaranteed' }, desc: { ar: 'فحص مخبري لكل دفعة', en: 'Lab-tested batches' } },
-    { title: { ar: 'أسعار الجملة', en: 'Wholesale pricing' }, desc: { ar: 'خصم تلقائي على الكميات', en: 'Volume discounts' } },
-    { title: { ar: 'دعم واتساب', en: 'WhatsApp support' }, desc: { ar: 'نرد خلال دقائق', en: 'Replies in minutes' } },
-  ],
-  shop: {
-    eyebrow: { ar: 'تسوّق الآن', en: 'Shop now' },
-    title: { ar: 'منتجاتنا الأكثر طلباً', en: 'Best sellers' },
-    note: { ar: 'الأسعار قبل ضريبة القيمة المضافة 15%، وتتحدد نهائياً عند تأكيد الطلب.', en: 'Prices exclude 15% VAT; final pricing is confirmed at order.' },
   },
   home: { order: HOME_SECTIONS.map((s) => s.id), hidden: [] },
 };
@@ -70,8 +50,6 @@ export function mergeSiteContent(saved: unknown): SiteContent {
   order.unshift('hero');
   return {
     promo: { ...d.promo, ...s.promo, cta: { ...d.promo.cta, ...s.promo?.cta }, items: s.promo?.items?.length ? s.promo.items : d.promo.items },
-    trust: s.trust?.length === 4 ? s.trust : d.trust,
-    shop: { ...d.shop, ...s.shop },
     home: { order, hidden: (s.home?.hidden ?? []).filter((id) => known.has(id) && id !== 'hero') },
   };
 }

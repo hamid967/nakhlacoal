@@ -81,7 +81,11 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
       const d = parsed.data;
       const skuLine = initialSku ? `[SKU: ${initialSku}] ` : '';
       const notes = `${skuLine}${d.notes || ''}`.trim() || null;
+      // Visitors may INSERT but not SELECT quote_requests, so the id is made
+      // here rather than read back with .select() (which fails for anon).
+      const id = crypto.randomUUID();
       const payload = {
+        id,
         full_name: d.full_name!,
         company_name: d.company_name!,
         phone: d.phone!,
@@ -94,13 +98,9 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
         user_id: user?.id ?? null,
       };
 
-      const { data, error } = await supabase
-        .from('quote_requests')
-        .insert(payload)
-        .select('id')
-        .single();
+      const { error } = await supabase.from('quote_requests').insert(payload);
       if (error) throw error;
-      setDone(data?.id ?? 'ok');
+      setDone(id);
       setValues(initial);
       toast.success('تم إرسال طلب عرض السعر — سنعاود التواصل خلال 24 ساعة');
     } catch (err: any) {
