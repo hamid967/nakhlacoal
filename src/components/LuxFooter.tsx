@@ -8,7 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 /**
  * LuxFooter — Palm Charcoal identity (Coal ground · Palm-Gold accents).
- * Four link columns, wired newsletter, contact block, and legal strip.
+ * Four link columns (no link repeated), newsletter, contact block and legal strip.
+ * Gold text uses `text-gold-ink`: plain gold fails contrast on the light ground.
  */
 export function LuxFooter() {
   const { t, i18n } = useTranslation();
@@ -66,8 +67,8 @@ export function LuxFooter() {
           </p>
 
           <form onSubmit={subscribe} className="mt-8 max-w-md" noValidate>
-            <label htmlFor="footer-email" className="block text-[13px] font-semibold uppercase tracking-[0.2em] text-gold mb-3">
-              {isAr ? 'انضم إلى النشرة' : 'Join the dispatch'}
+            <label htmlFor="footer-email" className="block text-[13px] font-semibold uppercase tracking-[0.2em] text-gold-ink mb-3">
+              {isAr ? 'النشرة البريدية' : 'Newsletter'}
             </label>
             <div className="flex gap-2">
               <input
@@ -131,15 +132,11 @@ export function LuxFooter() {
             <FooterLink to="/articles">{isAr ? 'المدوّنة' : 'The Journal'}</FooterLink>
             <FooterLink to="/uses">{isAr ? 'الاستخدامات' : 'Uses'}</FooterLink>
             <FooterLink to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</FooterLink>
-            <FooterLink to="/quote/track">{isAr ? 'تتبع عرض السعر' : 'Track a Quote'}</FooterLink>
           </FooterCol>
 
           <FooterCol title={isAr ? 'الدعم' : 'Support'}>
             <FooterLink to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</FooterLink>
-            <FooterLink to="/shipping-policy">{isAr ? 'سياسة الشحن' : 'Shipping Policy'}</FooterLink>
-            <FooterLink to="/refund-policy">{isAr ? 'سياسة الاسترجاع' : 'Refund Policy'}</FooterLink>
-
-            <FooterLink to="/portal">{isAr ? 'بوابة العملاء' : 'Customer Portal'}</FooterLink>
+            <FooterLink to="/quote/track">{isAr ? 'تتبع عرض السعر' : 'Track a Quote'}</FooterLink>
             <FooterLink to="/portal/login">{isAr ? 'دخول العملاء' : 'Customer Login'}</FooterLink>
           </FooterCol>
         </div>
@@ -156,7 +153,7 @@ export function LuxFooter() {
           <ContactBit icon={Phone} label={isAr ? 'الهاتف' : 'Phone'}>
             <a
               href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
-              className="hover:text-gold-hi transition-colors"
+              className="hover:text-gold-ink transition-colors"
             >
               <bdi dir="ltr">{brand.footer.phone}</bdi>
             </a>
@@ -164,7 +161,7 @@ export function LuxFooter() {
           <ContactBit icon={Mail} label={isAr ? 'البريد' : 'Email'}>
             <a
               href={`mailto:${brand.footer.email}`}
-              className="hover:text-gold-hi transition-colors"
+              className="hover:text-gold-ink transition-colors"
             >
               <bdi dir="ltr">{brand.footer.email}</bdi>
             </a>
@@ -188,14 +185,14 @@ export function LuxFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={isAr ? 'واتساب' : 'WhatsApp'}
-            className="grid h-11 w-11 place-items-center hover:text-gold-hi transition-colors"
+            className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
           >
             <MessageCircle className="w-[18px] h-[18px]" />
           </a>
           <a
             href={`mailto:${brand.footer.email}`}
             aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
-            className="grid h-11 w-11 place-items-center hover:text-gold-hi transition-colors"
+            className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
           >
             <Mail className="w-[18px] h-[18px]" />
           </a>
@@ -208,7 +205,7 @@ export function LuxFooter() {
             ['/refund-policy', isAr ? 'الاسترجاع' : 'Refunds'],
             ['/shipping-policy', isAr ? 'الشحن' : 'Shipping'],
           ].map(([to, label]) => (
-            <Link key={to} to={to} className="inline-flex min-h-11 items-center px-3 hover:text-gold-hi transition-colors">
+            <Link key={to} to={to} className="inline-flex min-h-11 items-center px-3 hover:text-gold-ink transition-colors">
               {label}
             </Link>
           ))}
@@ -221,7 +218,7 @@ export function LuxFooter() {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="!font-body !text-[13px] !leading-normal font-semibold uppercase tracking-[0.2em] text-gold mb-3">
+      <h2 className="!font-body !text-[13px] !leading-normal font-semibold uppercase tracking-[0.2em] text-gold-ink mb-3">
         {title}
       </h2>
       <ul>{children}</ul>
@@ -234,7 +231,7 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
     <li>
       <Link
         to={to}
-        className="inline-flex min-h-11 items-center text-[15px] text-dark-foreground/80 hover:text-gold-hi transition-colors"
+        className="inline-flex min-h-11 items-center text-[15px] text-dark-foreground/80 hover:text-gold-ink transition-colors"
       >
         {children}
       </Link>
@@ -253,11 +250,11 @@ function ContactBit({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-full border border-gold/30 text-gold-hi shrink-0">
+      <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-full border border-gold/30 text-gold-ink shrink-0">
         <Icon className="w-3.5 h-3.5" />
       </span>
       <div>
-        <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-gold mb-1">
+        <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-gold-ink mb-1">
           {label}
         </div>
         <div className="text-sm text-dark-foreground/85 leading-relaxed">{children}</div>

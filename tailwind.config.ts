@@ -118,6 +118,10 @@ export default {
         'brand-2xl': '32px',
         'brand-pill':'9999px',
       },
+      maxWidth: {
+        // Home page content column (1280px). See docs/HOME_LAYOUT.md.
+        content: '80rem',
+      },
       spacing: {
         // brand tokens (see src/lib/brandTokens.ts → spacing)
         'brand-xs':  '4px',

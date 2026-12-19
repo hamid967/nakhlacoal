@@ -12,7 +12,7 @@ export function PromoBar() {
   const { promo } = useSiteContent();
   if (!promo.enabled) return null;
   return (
-    <div className="bg-primary text-primary-foreground text-[13px]">
+    <div className="bg-primary text-primary-foreground text-[13px] leading-5">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1 px-4 py-2">
         {promo.items.map((it, i) => {
           const Icon = ICONS[i % ICONS.length];

@@ -16,6 +16,11 @@ type Options = {
    * 640w file instead of the 1920w one (no double download).
    */
   responsive?: { base: string; sizes: string };
+  /**
+   * Font file basenames to preload on every route (woff2). Use only for
+   * faces painted above the fold: their late swap is the main layout shift.
+   */
+  fonts?: string[];
 };
 
 const MIME: Record<string, string> = {
@@ -46,7 +51,7 @@ export function lcpPreload(opts: Options): Plugin {
       outDir = cfg.build.outDir;
       base = cfg.base || '/';
     },
-    writeBundle(_, bundle) {
+    async writeBundle(_, bundle) {
       const files = Object.keys(bundle);
       let href: string | null = null;
       let fmt: string | null = null;
@@ -60,17 +65,42 @@ export function lcpPreload(opts: Options): Plugin {
           }
         }
       }
+      const fontLinks = (opts.fonts ?? [])
+        .map((name) => files.find((p) => p.includes(name) && p.endsWith('.woff2')))
+        .filter((f): f is string => !!f)
+        .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${base.replace(/\/$/, '')}/${f}" crossorigin />`)
+        .join('\n    ');
       if (!href || !fmt) return;
 
       let srcsetAttr = '';
       if (opts.responsive) {
-        const re = new RegExp(`${opts.responsive.base}-(\\d+)-[^/]*\\.${fmt}$`);
-        const variants = files
+        // Width either comes from the name (`<base>-<w>-<hash>`) or, for
+        // imagetools output (`<base>-<hash>`), from the file's own header.
+        const re = new RegExp(`(?:^|/)${opts.responsive.base}-(?:(\\d+)-)?[^/]*\\.${fmt}$`);
+        const found = files
           .map((f) => ({ f, m: f.match(re) }))
-          .filter((x): x is { f: string; m: RegExpMatchArray } => !!x.m)
-          .map(({ f, m }) => ({ url: base.replace(/\/$/, '') + '/' + f, w: Number(m[1]) }))
+          .filter((x): x is { f: string; m: RegExpMatchArray } => !!x.m);
+        const variants = (
+          await Promise.all(
+            found.map(async ({ f, m }) => {
+              // A hash can itself look like `<digits>-…`, so the real header wins.
+              let w = 0;
+              try {
+                const sharp = (await import('sharp')).default;
+                w = (await sharp(resolve(outDir, f)).metadata()).width ?? 0;
+              } catch {
+                w = m[1] ? Number(m[1]) : 0;
+              }
+              return { url: base.replace(/\/$/, '') + '/' + f, w };
+            }),
+          )
+        )
+          .filter((v) => v.w > 0)
           .sort((a, b) => a.w - b.w);
         if (variants.length > 1) {
+          // The single href is the smallest file: browsers without imagesrcset
+          // support then fetch the cheap one, never a second large copy.
+          href = variants[0].url;
           srcsetAttr = ` imagesrcset="${variants.map((v) => `${v.url} ${v.w}w`).join(', ')}" imagesizes="${opts.responsive.sizes}"`;
         }
       }
@@ -90,7 +120,8 @@ export function lcpPreload(opts: Options): Plugin {
       // Place it as early as possible (before scripts/styles) so the fetch starts first.
       const anchor = html.indexOf('<meta name="viewport"');
       const insertAt = anchor >= 0 ? html.indexOf('>', anchor) + 1 : html.indexOf('</head>');
-      writeFileSync(indexPath, html.slice(0, insertAt) + `\n    ${tag}` + html.slice(insertAt));
+      const head = fontLinks ? `\n    ${tag}\n    ${fontLinks}` : `\n    ${tag}`;
+      writeFileSync(indexPath, html.slice(0, insertAt) + head + html.slice(insertAt));
     },
   };
 }
