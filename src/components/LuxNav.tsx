@@ -272,7 +272,7 @@ export function LuxNav() {
           type="button"
           aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
           tabIndex={-1}
-          className="absolute inset-0 bg-black/75"
+          className="absolute inset-0 bg-foreground/45"
           onClick={() => setOpen(false)}
         />
         <aside
@@ -358,8 +358,8 @@ function AccountButton() {
   if (!user) {
     return (
       <Link
-        to="/auth"
-        aria-label={isAr ? 'تسجيل الدخول' : 'Sign in'}
+        to="/portal/login"
+        aria-label={isAr ? 'دخول العملاء' : 'Customer login'}
         className="hidden md:inline-flex lux-emerald-icon-btn w-11 h-11"
       >
         <User className="w-4 h-4" />

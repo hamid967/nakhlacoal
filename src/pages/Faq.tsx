@@ -49,7 +49,7 @@ export default function Faq() {
         { cat: 'wholesale', q: 'هل يمكنكم توفير علامة تجارية خاصة (Private Label)؟', a: 'نعم — نوفر تعبئة بعلامتك الخاصة (OEM/Private Label) من 5,000 كرتون فما فوق، بتصميم كامل ومطبوعات فاخرة.' },
         { cat: 'wholesale', q: 'ما شروط عقود التوريد الدورية للفنادق والمطاعم؟', a: 'عقود سنوية أو نصف سنوية بأسعار ثابتة، أولوية شحن، وفريق حساب مخصص. راجع /wholesale للتفاصيل.' },
 
-        { cat: 'account', q: 'كيف أنشئ حساب عميل جملة؟', a: 'سجّل من /portal/login وسيقوم فريق المبيعات باعتماد حسابك خلال ساعات العمل، مع الوصول إلى الفواتير والطلبات وتتبع الشحنات.' },
+        { cat: 'account', q: 'كيف أنشئ حساب عميل جملة؟', a: 'تواصل معنا عبر واتساب أو صفحة التواصل، وتقوم الإدارة بإنشاء حسابك وإرسال اسم المستخدم وكلمة المرور، ثم تدخل من /portal/login للوصول إلى الفواتير والطلبات وتتبع الشحنات.' },
         { cat: 'account', q: 'هل الفواتير متوافقة مع ZATCA؟', a: 'نعم — كل الفواتير إلكترونية بصيغة PDF مع QR Code متوافق مع المرحلة الثانية من فوترة هيئة الزكاة والضريبة والجمارك.' },
         { cat: 'account', q: 'كيف أتتبّع شحنتي؟', a: 'من داخل بوابة العميل /portal، ستجد رقم البوليصة وحالة الشحنة محدثة لحظياً عبر شركائنا اللوجستيين.' },
       ]
@@ -68,7 +68,7 @@ export default function Faq() {
         { cat: 'wholesale', q: 'Do you offer Private Label / OEM?', a: 'Yes — private-label packaging is available from 5,000 cartons and up, with full artwork and premium print finishing.' },
         { cat: 'wholesale', q: 'What are recurring supply terms for hotels and restaurants?', a: 'Annual or semi-annual contracts with locked pricing, shipment priority, and a dedicated account team. See /wholesale for details.' },
 
-        { cat: 'account', q: 'How do I create a wholesale account?', a: 'Register at /portal/login; our sales team approves your account within business hours and grants access to invoices, orders, and shipment tracking.' },
+        { cat: 'account', q: 'How do I create a wholesale account?', a: 'Contact us via WhatsApp or the contact page; our team creates your account and sends your username and password. Then sign in at /portal/login to access invoices, orders and shipment tracking.' },
         { cat: 'account', q: 'Are invoices ZATCA-compliant?', a: 'Yes — every invoice is issued as a PDF with a QR code compliant with Phase 2 of Saudi e-invoicing (ZATCA Fatoora).' },
         { cat: 'account', q: 'How do I track my shipment?', a: 'Log in to /portal to view the waybill number and live shipment status pushed from our logistics partners.' },
       ]

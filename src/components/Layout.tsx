@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
 import { LuxNav } from './LuxNav';
 import { LuxFooter } from './LuxFooter';
+import { PromoBar } from './commerce/PromoBar';
 import { useTranslation } from 'react-i18next';
 
 // Lazy-load the floating AI/WhatsApp widget — heavy and not LCP-critical.
@@ -36,6 +37,7 @@ export function Layout() {
       <LuxNav />
       {/* Spacer for the fixed nav */}
       <div aria-hidden className="h-[var(--nav-h)]" />
+      <PromoBar />
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>

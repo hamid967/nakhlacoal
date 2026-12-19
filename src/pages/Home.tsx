@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense } from 'react';
+import { Fragment, lazy, memo, Suspense, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
@@ -7,6 +7,9 @@ import "@/components/alnakhla/alnakhla.css";
 import { SectionSkeleton } from '@/components/SectionSkeleton';
 // EditorialHero is above-the-fold → keep eager for fastest LCP.
 import { EditorialHero } from '@/components/editorial';
+import { TrustStrip } from '@/components/commerce/TrustStrip';
+import { FeaturedShop } from '@/components/commerce/FeaturedShop';
+import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
 
 // Below-the-fold sections are code-split so the initial Home bundle stays
 // small and the hero paints as early as possible.
@@ -52,7 +55,24 @@ const FeatureCtaSection = lazy(() =>
  *  9. Journal (sand)         — JournalPreviewSection
  * The cinematic intro is mounted here only (never on other routes).
  */
+/** Each home section, keyed by the id the admin orders/hides in «محرر الموقع». */
+const SECTIONS: Record<HomeSectionId, ReactNode> = {
+  hero: <EditorialHero />,
+  trust: <TrustStrip />,
+  shop: <FeaturedShop />,
+  alnakhla: <Suspense fallback={<SectionSkeleton variant="band" />}><AlNakhlaFeatureSection /></Suspense>,
+  collections: <Suspense fallback={<SectionSkeleton variant="grid" />}><ProductShowcaseSection /></Suspense>,
+  origin: <Suspense fallback={<SectionSkeleton variant="band" />}><OriginStorySection /></Suspense>,
+  craft: <Suspense fallback={<SectionSkeleton variant="timeline" />}><CraftProcessSection /></Suspense>,
+  quality: <Suspense fallback={<SectionSkeleton variant="grid" />}><QualityLabSection /></Suspense>,
+  lifestyle: <Suspense fallback={<SectionSkeleton variant="grid" />}><LifestyleGridSection /></Suspense>,
+  testimonials: <Suspense fallback={null}><TestimonialsSection /></Suspense>,
+  trade: <Suspense fallback={<SectionSkeleton variant="band" />}><FeatureCtaSection /></Suspense>,
+  journal: <Suspense fallback={<SectionSkeleton variant="grid" />}><JournalPreviewSection /></Suspense>,
+};
+
 function HomeInner() {
+  const content = useSiteContent();
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
   return (
@@ -68,43 +88,9 @@ function HomeInner() {
       />
       <HomeIntro />
       <div className="bg-background text-foreground">
-        <EditorialHero />
-
-        <Suspense fallback={<SectionSkeleton variant="band" />}>
-          <AlNakhlaFeatureSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
-          <ProductShowcaseSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="band" />}>
-          <OriginStorySection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="timeline" />}>
-          <CraftProcessSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
-          <QualityLabSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
-          <LifestyleGridSection />
-        </Suspense>
-
-        <Suspense fallback={null}>
-          <TestimonialsSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="band" />}>
-          <FeatureCtaSection />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton variant="grid" />}>
-          <JournalPreviewSection />
-        </Suspense>
+        {content.home.order
+          .filter((id) => !content.home.hidden.includes(id))
+          .map((id) => <Fragment key={id}>{SECTIONS[id]}</Fragment>)}
       </div>
       <StickyMobileCTA />
     </>

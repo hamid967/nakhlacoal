@@ -140,7 +140,7 @@ export function LuxFooter() {
             <FooterLink to="/refund-policy">{isAr ? 'سياسة الاسترجاع' : 'Refund Policy'}</FooterLink>
 
             <FooterLink to="/portal">{isAr ? 'بوابة العملاء' : 'Customer Portal'}</FooterLink>
-            <FooterLink to="/auth">{isAr ? 'تسجيل الدخول' : 'Sign In'}</FooterLink>
+            <FooterLink to="/portal/login">{isAr ? 'دخول العملاء' : 'Customer Login'}</FooterLink>
           </FooterCol>
         </div>
       </div>

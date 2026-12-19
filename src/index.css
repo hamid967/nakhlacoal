@@ -19,26 +19,27 @@
      Rule: gold TEXT on light surfaces uses --gold-ink, never --gold.
      ============================================================ */
   :root {
-    /* Light surfaces */
-    --background: 40 50% 94%;             /* #F7F2E8 ivory-50 */
-    --foreground: 36 18% 9%;              /* #1A1712 ink-900 */
-    --surface: 42 55% 97%;                /* raised card */
-    --surface-2: 40 45% 88%;              /* #EFE6D4 sand-100 */
-    --surface-3: 40 40% 80%;              /* #E2D4B8 sand-200 */
+    /* Light surfaces — soft palm ivory */
+    --background: 45 40% 97%;             /* #FBF8F1 ivory */
+    --foreground: 158 45% 12%;            /* #112B22 deep palm green ink */
+    --surface: 45 45% 99%;                /* raised card */
+    --surface-2: 90 20% 93%;              /* sage mist */
+    --surface-3: 88 18% 85%;              /* soft sage */
 
-    /* Dark surfaces (hero, bands, footer) */
-    --dark: 40 16% 4%;                    /* #0B0A08 coal-950 */
-    --dark-2: 36 14% 7%;                  /* #14120F coal-900 */
-    --dark-3: 34 14% 10%;                 /* #1C1915 coal-800 */
-    --dark-line: 36 14% 15%;              /* #2A2620 coal-700 hairlines */
-    --dark-foreground: 41 50% 91%;        /* #F3ECDD parch-50 */
-    --dark-muted: 40 18% 66%;             /* #B9AE98 parch-300 */
+    /* "Dark" bands re-mapped to LIGHT palm tones (hero, bands, footer) */
+    --dark: 85 24% 93%;                   /* pale sage cream */
+    --dark-2: 88 22% 89%;
+    --dark-3: 88 18% 84%;
+    --dark-line: 88 16% 76%;
+    --dark-foreground: 158 48% 13%;       /* deep palm green text */
+    --dark-muted: 158 16% 30%;
+    --palm-deep: 158 50% 15%;             /* #133A2C — buttons / active states */
 
     /* Palm gold */
-    --gold: 42 57% 56%;                   /* #CFA94F gold-400 — on dark */
+    --gold: 42 57% 56%;                   /* #CFA94F soft gold */
     --gold-hi: 42 66% 71%;                /* #E6C985 gold-300 — highlight */
-    --gold-lo: 40 62% 31%;                /* #7E5F1E gold-700 — text on light */
-    --gold-ink: 40 62% 31%;               /* alias of gold-lo */
+    --gold-lo: 40 65% 28%;                /* deep gold — text on light */
+    --gold-ink: 40 65% 28%;               /* alias of gold-lo */
     --palm: 160 40% 17%;                  /* #183F32 palm green — product-page accents */
 
     /* Ember — the single heat accent */
@@ -56,21 +57,21 @@
     --card-foreground: 36 18% 9%;
     --popover: 42 55% 97%;
     --popover-foreground: 36 18% 9%;
-    --primary: 40 16% 4%;
-    --primary-foreground: 41 50% 91%;
-    --secondary: 40 45% 88%;
+    --primary: 158 50% 15%;
+    --primary-foreground: 45 40% 97%;
+    --secondary: 90 20% 93%;
     --secondary-foreground: 36 18% 9%;
-    --muted: 40 45% 88%;
-    --muted-foreground: 38 16% 27%;       /* #4F4739 ink-600 */
+    --muted: 90 20% 93%;
+    --muted-foreground: 158 14% 29%;      /* muted palm ink */
     --accent: 42 57% 56%;
-    --accent-foreground: 40 16% 4%;
+    --accent-foreground: 158 48% 13%;
     --destructive: 3 55% 42%;
-    --destructive-foreground: 41 50% 91%;
+    --destructive-foreground: 45 40% 97%;
     --success: 150 45% 26%;
     --brand-whatsapp: 142 70% 39%;
     --brand-whatsapp-hover: 142 74% 32%;
-    --border: 40 30% 80%;
-    --input: 40 40% 90%;
+    --border: 88 16% 82%;
+    --input: 90 22% 94%;
     --ring: 42 57% 46%;
 
     --radius: 0.125rem;                   /* 2px — crisp, architectural */
@@ -85,10 +86,10 @@
     --nav-h: 72px;
 
     /* Gradients & shadows */
-    --gradient-gold: linear-gradient(135deg, #E6C985 0%, #CFA94F 45%, #9C7A2E 100%);
+    --gradient-gold: linear-gradient(135deg, #EBD293 0%, #D4B05A 50%, #B38B35 100%);
     --gradient-ember: radial-gradient(ellipse at 50% 100%, hsl(19 73% 45% / 0.28), transparent 60%);
     --gradient-night: linear-gradient(180deg, hsl(var(--dark)) 0%, hsl(var(--dark-2)) 100%);
-    --shadow-luxe: 0 30px 60px -25px hsl(40 16% 4% / 0.35), 0 4px 16px -6px hsl(40 16% 4% / 0.18);
+    --shadow-luxe: 0 30px 60px -25px hsl(158 45% 12% / 0.22), 0 4px 16px -6px hsl(158 45% 12% / 0.10);
     --shadow-gold: 0 14px 36px -10px hsl(var(--gold) / 0.45);
     --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -211,7 +212,7 @@
     color: hsl(var(--gold-ink));
   }
   html[dir="rtl"] .eyebrow { font-family: var(--font-body-ar); letter-spacing: 0; text-transform: none; }
-  .section-dark .eyebrow, .bg-dark .eyebrow { color: hsl(var(--gold)); }
+  .section-dark .eyebrow, .bg-dark .eyebrow { color: hsl(var(--gold-ink)); }
 
   /* Fluid display utilities (one scale) */
   .t-display { font-family: var(--font-display); font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem); line-height: 1.02; font-weight: 600; }
@@ -269,7 +270,7 @@
 
   /* Hairline borders */
   .border-luxe {
-    border: 1px solid hsl(30 12% 14% / 0.08);
+    border: 1px solid hsl(158 45% 12% / 0.08);
   }
 
   .border-luxe-strong {
@@ -296,10 +297,10 @@
         hsl(var(--background) / 0.92) 100%);
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.9) inset,
-      0 -1px 0 hsl(30 12% 14% / 0.05) inset,
-      0 1px 2px hsl(30 12% 14% / 0.04),
-      0 8px 24px -8px hsl(30 12% 14% / 0.10),
-      0 24px 48px -20px hsl(30 12% 14% / 0.14);
+      0 -1px 0 hsl(158 45% 12% / 0.05) inset,
+      0 1px 2px hsl(158 45% 12% / 0.04),
+      0 8px 24px -8px hsl(158 45% 12% / 0.10),
+      0 24px 48px -20px hsl(158 45% 12% / 0.14);
     transform-style: preserve-3d;
     transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -319,10 +320,10 @@
   .clay-card:hover {
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.95) inset,
-      0 -1px 0 hsl(30 12% 14% / 0.06) inset,
-      0 2px 4px hsl(30 12% 14% / 0.05),
+      0 -1px 0 hsl(158 45% 12% / 0.06) inset,
+      0 2px 4px hsl(158 45% 12% / 0.05),
       0 14px 32px -10px hsl(var(--gold) / 0.18),
-      0 32px 64px -24px hsl(30 12% 14% / 0.20);
+      0 32px 64px -24px hsl(158 45% 12% / 0.20);
   }
   .clay-card:hover::after { opacity: 1; }
 
@@ -336,12 +337,12 @@
     background:
       linear-gradient(180deg,
         hsl(var(--dark)) 0%,
-        hsl(30 8% 8%) 100%);
+        hsl(var(--dark-2)) 100%);
     box-shadow:
-      0 1px 0 hsl(var(--gold) / 0.18) inset,
-      0 -1px 0 hsl(0 0% 0% / 0.5) inset,
-      0 10px 24px -8px hsl(0 0% 0% / 0.55),
-      0 28px 56px -20px hsl(0 0% 0% / 0.65);
+      0 1px 0 hsl(0 0% 100% / 0.8) inset,
+      0 -1px 0 hsl(158 45% 12% / 0.06) inset,
+      0 10px 24px -8px hsl(158 45% 12% / 0.14),
+      0 28px 56px -20px hsl(158 45% 12% / 0.18);
     transform-style: preserve-3d;
     transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -361,9 +362,9 @@
   .clay-card-dark:hover {
     box-shadow:
       0 1px 0 hsl(var(--gold) / 0.32) inset,
-      0 -1px 0 hsl(0 0% 0% / 0.55) inset,
+      0 -1px 0 hsl(158 45% 12% / 0.08) inset,
       0 14px 30px -8px hsl(var(--gold) / 0.22),
-      0 36px 70px -24px hsl(0 0% 0% / 0.75);
+      0 36px 70px -24px hsl(158 45% 12% / 0.24);
   }
   .clay-card-dark:hover::after { opacity: 1; }
 
@@ -527,35 +528,35 @@
      and over imagery without clashing white panels. */
   .section-dark .glass-card,
   .glass-card.glass-dark {
-    background: hsl(158 30% 8% / 0.55);
+    background: hsl(45 45% 99% / 0.72);
     border: 1px solid hsl(var(--gold) / 0.18);
     box-shadow:
-      0 24px 60px -30px hsl(0 0% 0% / 0.6),
+      0 24px 60px -30px hsl(158 45% 12% / 0.22),
       inset 0 1px 0 hsl(var(--gold) / 0.12);
   }
   .section-dark .glass-card:hover,
   .glass-card.glass-dark:hover {
     border-color: hsl(var(--gold) / 0.45);
     box-shadow:
-      0 32px 80px -30px hsl(0 0% 0% / 0.7),
+      0 32px 80px -30px hsl(158 45% 12% / 0.28),
       0 4px 14px -4px hsl(var(--gold) / 0.22),
       inset 0 1px 0 hsl(var(--gold) / 0.2);
   }
   .section-dark .glass-strip,
   .glass-strip.glass-dark {
-    background: hsl(158 30% 8% / 0.94);
+    background: hsl(45 45% 99% / 0.94);
     border: 1px solid hsl(var(--gold) / 0.22);
     box-shadow:
-      0 24px 55px -28px hsl(0 0% 0% / 0.55),
+      0 24px 55px -28px hsl(158 45% 12% / 0.22),
       inset 0 1px 0 hsl(var(--gold) / 0.14);
-    text-shadow: 0 1px 2px hsl(0 0% 0% / 0.55);
+    text-shadow: none;
   }
   .section-dark .glass-strip input,
   .section-dark .glass-strip input::placeholder {
-    color: hsl(0 0% 100% / 0.85);
+    color: hsl(var(--dark-foreground));
   }
   .section-dark .glass-strip input::placeholder {
-    color: hsl(0 0% 100% / 0.45);
+    color: hsl(var(--dark-foreground) / 0.5);
   }
 
   /* Nav link pill */
@@ -564,13 +565,13 @@
     color: hsl(var(--foreground) / 0.72);
   }
   .nav-pill:hover {
-    color: hsl(var(--dark));
-    background: hsl(var(--gold) / 0.10);
+    color: hsl(var(--palm-deep));
+    background: hsl(var(--gold) / 0.14);
   }
   .nav-pill[data-active="true"] {
     color: hsl(var(--background));
-    background: hsl(var(--dark));
-    box-shadow: 0 8px 22px -10px hsl(158 78% 16% / 0.55);
+    background: hsl(var(--palm-deep));
+    box-shadow: 0 8px 22px -10px hsl(158 50% 15% / 0.45);
   }
   .nav-pill[data-active="true"]::after {
     content: '';
@@ -616,7 +617,7 @@
   }
   .lux-emerald-link:hover,
   .lux-emerald-link[data-active="true"] {
-    color: hsl(var(--gold-hi));
+    color: hsl(var(--gold-ink));
   }
   .lux-emerald-link:hover::after,
   .lux-emerald-link[data-active="true"]::after {
@@ -626,7 +627,7 @@
     @apply inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300;
     color: hsl(var(--dark-foreground) / 0.85);
   }
-  .lux-emerald-icon-btn:hover { color: hsl(var(--gold-hi)); background: hsl(var(--gold) / 0.12); }
+  .lux-emerald-icon-btn:hover { color: hsl(var(--gold-ink)); background: hsl(var(--gold) / 0.12); }
 
   /* Emerald mega menu panel */
   .lux-emerald-mega {
@@ -634,7 +635,7 @@
     border: 1px solid hsl(var(--gold) / 0.25);
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
-    box-shadow: 0 30px 80px -30px hsl(40 16% 2% / 0.8);
+    box-shadow: 0 30px 80px -30px hsl(158 45% 12% / 0.28);
     color: hsl(var(--dark-foreground));
     position: relative;
     overflow: hidden;
@@ -674,13 +675,13 @@
   .section-dark {
     background: hsl(var(--dark));
     color: hsl(var(--dark-foreground));
-    --foreground: 41 50% 91%;
-    --muted-foreground: 40 18% 66%;
-    --gold-ink: 42 57% 56%;
-    --border: 36 14% 18%;
-    --surface: 36 14% 7%;
-    --surface-2: 34 14% 10%;
-    --surface-3: 36 14% 15%;
+    --foreground: 158 48% 13%;
+    --muted-foreground: 158 16% 30%;
+    --gold-ink: 40 65% 28%;
+    --border: 88 16% 76%;
+    --surface: 45 45% 99%;
+    --surface-2: 88 22% 89%;
+    --surface-3: 88 18% 84%;
   }
   .section-dark .border-luxe { border-color: hsl(var(--gold) / 0.18); }
 
@@ -689,7 +690,7 @@
   .btn-gold {
     @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden px-8 py-3.5 text-[15px] font-semibold transition-transform duration-300;
     background: var(--gradient-gold);
-    color: hsl(var(--dark));
+    color: hsl(var(--palm-deep));
     border-radius: 2px;
     box-shadow: 0 10px 30px -12px hsl(var(--gold) / 0.55);
   }
@@ -982,7 +983,7 @@ html[data-reduce-motion="1"] .lux-rise { animation: none !important; opacity: 1 
   }
   .section-dark .glass-card,
   .glass-card.glass-dark {
-    background: hsl(158 30% 8% / 0.92) !important;
+    background: hsl(45 45% 99% / 0.94) !important;
   }
   .glass-grain::after,
   .glass-grain-strong::after { display: none !important; }
@@ -1010,7 +1011,7 @@ html[data-reduce-motion="1"] .lux-rise { animation: none !important; opacity: 1 
 /* Dark surfaces remap the "text-safe" tokens so the same utility
    (text-gold-ink, text-muted-foreground) reads correctly on coal. */
 .bg-dark, .bg-dark-2, .bg-coal, .section-dark, .surface-dark {
-  --foreground: 41 50% 91%;
-  --gold-ink: 42 57% 56%;
-  --muted-foreground: 40 18% 66%;
+  --foreground: 158 48% 13%;
+  --gold-ink: 40 65% 28%;
+  --muted-foreground: 158 16% 30%;
 }
