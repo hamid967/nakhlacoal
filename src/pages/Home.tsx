@@ -7,6 +7,8 @@ import "@/components/alnakhla/alnakhla.css";
 import { SectionSkeleton } from '@/components/SectionSkeleton';
 // EditorialHero is above-the-fold → keep eager for fastest LCP.
 import { EditorialHero } from '@/components/editorial';
+import { TrustStrip } from '@/components/commerce/TrustStrip';
+import { FeaturedShop } from '@/components/commerce/FeaturedShop';
 
 // Below-the-fold sections are code-split so the initial Home bundle stays
 // small and the hero paints as early as possible.
@@ -69,6 +71,8 @@ function HomeInner() {
       <HomeIntro />
       <div className="bg-background text-foreground">
         <EditorialHero />
+        <TrustStrip />
+        <FeaturedShop />
 
         <Suspense fallback={<SectionSkeleton variant="band" />}>
           <AlNakhlaFeatureSection />
