@@ -34,6 +34,14 @@ export default defineConfig(({ mode }) => ({
       candidates: ['hero-charcoal'],
       formats: ['webp'],
       responsive: { base: 'hero-charcoal', sizes: '(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw' },
+      // Arabic faces in the header and hero: without a preload they swap in
+      // late and shift the nav and headline (home CLS went over 0.1).
+      fonts: [
+        'amiri-arabic-700-normal',
+        'ibm-plex-sans-arabic-arabic-400-normal',
+        'ibm-plex-sans-arabic-arabic-500-normal',
+        'ibm-plex-sans-arabic-arabic-600-normal',
+      ],
     }),
     // Service Worker via Workbox — caches static assets, fonts, images, and Supabase Storage
     // for near-instant repeat visits. Auto-updates in the background on new deploys.

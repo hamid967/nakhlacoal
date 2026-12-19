@@ -16,6 +16,11 @@ type Options = {
    * 640w file instead of the 1920w one (no double download).
    */
   responsive?: { base: string; sizes: string };
+  /**
+   * Font file basenames to preload on every route (woff2). Use only for
+   * faces painted above the fold: their late swap is the main layout shift.
+   */
+  fonts?: string[];
 };
 
 const MIME: Record<string, string> = {
@@ -60,6 +65,11 @@ export function lcpPreload(opts: Options): Plugin {
           }
         }
       }
+      const fontLinks = (opts.fonts ?? [])
+        .map((name) => files.find((p) => p.includes(name) && p.endsWith('.woff2')))
+        .filter((f): f is string => !!f)
+        .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${base.replace(/\/$/, '')}/${f}" crossorigin />`)
+        .join('\n    ');
       if (!href || !fmt) return;
 
       let srcsetAttr = '';
@@ -110,7 +120,8 @@ export function lcpPreload(opts: Options): Plugin {
       // Place it as early as possible (before scripts/styles) so the fetch starts first.
       const anchor = html.indexOf('<meta name="viewport"');
       const insertAt = anchor >= 0 ? html.indexOf('>', anchor) + 1 : html.indexOf('</head>');
-      writeFileSync(indexPath, html.slice(0, insertAt) + `\n    ${tag}` + html.slice(insertAt));
+      const head = fontLinks ? `\n    ${tag}\n    ${fontLinks}` : `\n    ${tag}`;
+      writeFileSync(indexPath, html.slice(0, insertAt) + head + html.slice(insertAt));
     },
   };
 }

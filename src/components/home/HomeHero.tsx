@@ -18,8 +18,10 @@ export function HomeHero() {
 
   return (
     <section aria-labelledby="home-hero-title" className="bg-background !pb-12 !pt-10 lg:!pb-16 lg:!pt-14">
-      <div className="mx-auto grid w-full max-w-content items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-        <div className="lg:col-span-6">
+      <div className="mx-auto grid w-full max-w-content items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        {/* Top-aligned on purpose: centring against the fixed-height image made
+            the whole block jump when the web font swapped in (CLS). */}
+        <div className="lg:col-span-6 lg:pt-12">
           <p className="eyebrow">{ar ? 'من سوق الفحم في جدة' : "From Jeddah's Charcoal Souq"}</p>
           <h1 id="home-hero-title" className="mt-3">
             {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
