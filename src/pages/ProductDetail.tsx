@@ -90,9 +90,9 @@ function buildStaticProduct(slug: string): Product | null {
     is_active: true,
     categories: { slug: staticP.category, name_ar: staticP.category, name_en: staticP.category },
     product_variants: variants,
-    product_images: staticP.image
-      ? [{ id: `${slug}-0`, url: staticP.image, alt_ar: staticP.nameAr, alt_en: staticP.nameEn, position: 0 }]
-      : [],
+    product_images: (staticP.gallery && staticP.gallery.length > 0 ? staticP.gallery : staticP.image ? [staticP.image] : []).map(
+      (url, i) => ({ id: `${slug}-${i}`, url, alt_ar: staticP.nameAr, alt_en: staticP.nameEn, position: i }),
+    ),
   };
 }
 
@@ -249,12 +249,26 @@ export default function ProductDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
             {/* Gallery */}
             <div>
-              <div className="relative aspect-[4/5] bg-dark overflow-hidden">
+              <div
+                className={`relative overflow-hidden border border-border/60 ${
+                  activeImage && activeImage.includes('/assets/aistudio/')
+                    ? 'aspect-[3/4] bg-[#0d0b09]'
+                    : activeImage && /trademark-\d/i.test(activeImage)
+                      ? 'aspect-square bg-[#faf7f0]'
+                      : 'aspect-square bg-dark'
+                }`}
+              >
                 {activeImage ? (
                   <img
                     src={activeImage}
                     alt={name}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full ${
+                      /trademark-\d/i.test(activeImage)
+                        ? 'object-contain p-8'
+                        : activeImage.includes('/assets/aistudio/')
+                          ? 'object-contain'
+                          : 'object-cover'
+                    }`}
                     loading="eager"
                     decoding="async"
                   />
@@ -268,21 +282,31 @@ export default function ProductDetail() {
                 )}
               </div>
               {product.product_images.length > 1 ? (
-                <ul role="list" className="mt-4 grid grid-cols-5 gap-2">
-                  {product.product_images.map((img) => (
-                    <li key={img.id}>
-                      <button
-                        type="button"
-                        onClick={() => setActiveImage(img.url)}
-                        aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
-                        className={`aspect-square w-full overflow-hidden border transition-all ${
-                          activeImage === img.url ? 'border-gold' : 'border-border/60 hover:border-foreground/40'
-                        }`}
-                      >
-                        <img src={img.url} alt="" className="w-full h-full object-cover" loading="lazy" />
-                      </button>
-                    </li>
-                  ))}
+                <ul role="list" className="mt-4 grid grid-cols-4 sm:grid-cols-7 gap-2">
+                  {product.product_images.map((img) => {
+                    const thumbIsMark = /trademark-\d/i.test(img.url);
+                    return (
+                      <li key={img.id}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveImage(img.url)}
+                          aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
+                          className={`aspect-[3/4] w-full overflow-hidden border transition-all ${
+                            thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-[#0d0b09]'
+                          } ${
+                            activeImage === img.url ? 'border-gold ring-2 ring-gold/30' : 'border-border/60 hover:border-foreground/40'
+                          }`}
+                        >
+                          <img
+                            src={img.url}
+                            alt=""
+                            className={`w-full h-full ${thumbIsMark ? 'object-contain' : 'object-cover'}`}
+                            loading="lazy"
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : null}
             </div>

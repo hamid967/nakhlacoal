@@ -4,6 +4,7 @@ import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
 import { StickyMobileCTA } from '@/components/StickyMobileCTA';
 import { HomeHero } from '@/components/home/HomeHero';
+import { HomeTrademarks } from '@/components/home/HomeTrademarks';
 import { HomeShop } from '@/components/home/HomeShop';
 import { HomeQuality } from '@/components/home/HomeQuality';
 import { HomeTrade } from '@/components/home/HomeTrade';
@@ -11,14 +12,15 @@ import { HomeJournal } from '@/components/home/HomeJournal';
 import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
 
 /**
- * Home — six sections, one 1280px content column (docs/HOME_LAYOUT.md):
- *   1 Hero + trust row   2 Shop (B2C, cart)   3 Specs + steps
- *   4 Wholesale & export (B2B, sample / quote form)   5 Articles
- *   6 Footer (global, in Layout)
- * Order and visibility of 2–5 are editable in /admin/website.
+ * Home — seven sections, one 1280px content column (docs/HOME_LAYOUT.md):
+ *   1 Hero + trust row   2 Registered trademarks   3 Incense gallery & Shop (B2C, cart)
+ *   4 Specs + steps   5 Wholesale & export (B2B, sample / quote form)   6 Articles
+ *   7 Footer (global, in Layout)
+ * Order and visibility of 2–6 are editable in /admin/website.
  */
 const SECTIONS: Record<HomeSectionId, ReactNode> = {
   hero: <HomeHero />,
+  trademarks: <HomeTrademarks />,
   shop: <HomeShop />,
   quality: <HomeQuality />,
   trade: <HomeTrade />,

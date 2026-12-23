@@ -1,45 +1,77 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
-import productHookah from '@/assets/product-hookah.jpg';
-import productBbq from '@/assets/product-bbq.jpg';
-import productLump from '@/assets/product-lump.jpg';
-import productCoconut from '@/assets/product-coconut.jpg';
-import productBox from '@/assets/product-box.jpg';
-
-const uses = [
-  { titleAr: 'معسل وشيشة', titleEn: 'Hookah & Shisha', img: productHookah, descAr: 'احتراق ثابت ودخان نظيف لتجربة معسل راقية.' },
-  { titleAr: 'بخور وعود', titleEn: 'Incense & Oud', img: productCoconut, descAr: 'توقد هادئ يحافظ على رائحة العود طوال الجلسة.' },
-  { titleAr: 'شواء ومشاوي', titleEn: 'BBQ & Grilling', img: productBbq, descAr: 'حرارة عالية وثبات للحصول على نكهة شواء استثنائية.' },
-  { titleAr: 'القهوة السعودية', titleEn: 'Saudi Coffee', img: productLump, descAr: 'مثالي لتحميص القهوة العربية على نار هادئة.' },
-  { titleAr: 'الضيافة والمطاعم', titleEn: 'Hospitality & Restaurants', img: productBox, descAr: 'إمدادات بالجملة تناسب وتيرة المطابخ التجارية.' },
-];
+import { COCONUT_ORIGINAL_LIST } from '@/data/coconutOriginalGallery';
+import { trademarks } from '@/data/trademarks';
 
 export default function Uses() {
+  const usageCards = COCONUT_ORIGINAL_LIST.filter((p) => p.id !== 'main');
+
   return (
     <>
-      <SEO title="الاستخدامات | فحم النخلة" description="استخدامات فحم النخلة: معسل، بخور، شواء، قهوة، ضيافة." path="/uses" />
-      <PageHero eyebrow="تجارب موثوقة" title="استخدامات فحم النخلة" subtitle="من جلسات المعسل إلى مطابخ المطاعم الفاخرة — جودة واحدة لكل احتراق." />
+      <SEO
+        title="الاستخدامات | فحم النخلة الأصلي"
+        description="استخدامات فحم النخلة الأصلي 100% من قشر جوز الهند: البخور والعود، الشيشة والمعسل، الشواء والرحلات، الطهي التقليدي والبطيء، التجمعات العائلية، والمطاعم والمقاهي."
+        path="/uses"
+      />
+      <PageHero
+        eyebrow="فحم يستعمل لجميع الأغراض"
+        title="استخدامات فحم النخلة الأصلي"
+        subtitle="فحم طبيعي 100% من قشر جوز الهند — من جلسات الشيشة والبخور والعود إلى الشواء الخارجي والطهي التقليدي والمطاعم."
+      />
       <section className="container mx-auto px-6 section-tight">
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {uses.map((u, i) => (
+          {usageCards.map((u, i) => (
             <motion.article
-              key={u.titleEn}
+              key={u.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.5, delay: i * 0.06 }}
-              className="group relative aspect-square overflow-hidden rounded-2xl border border-gold/20 bg-cream"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-gold/25 bg-card shadow-soft transition-all hover:-translate-y-1 hover:border-gold/60 hover:shadow-card"
             >
-              <img decoding="async" src={u.img} alt={u.titleAr} className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <div className="absolute inset-0 p-6 flex flex-col justify-end text-cream">
-                <h3 className="font-serif text-2xl text-[hsl(var(--gold-ink))]">{u.titleAr}</h3>
-                <p className="text-xs uppercase tracking-[0.25em] opacity-70 mt-0.5">{u.titleEn}</p>
-                <p className="mt-2 text-sm opacity-90">{u.descAr}</p>
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0d0b09]">
+                <img
+                  src={u.src}
+                  alt={u.labelAr}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="font-serif text-xl font-bold text-foreground">{u.labelAr}</h3>
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.2em] text-gold-ink">{u.labelEn}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.descAr}</p>
               </div>
             </motion.article>
           ))}
+        </div>
+
+        {/* Official Trademarks Strip */}
+        <div className="mt-16 rounded-2xl border border-gold/20 bg-surface p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h2 className="font-serif text-2xl text-foreground">علاماتنا التجارية المسجلة</h2>
+            <Link to="/trademarks" className="text-sm font-semibold text-gold-ink underline underline-offset-4">
+              عرض تفاصيل التسجيل والشهادات
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {trademarks.map((tm) => (
+              <div key={tm.id} className="rounded-xl border border-border bg-[#faf7f0] p-4 flex flex-col items-center text-center">
+                <img
+                  src={tm.image}
+                  alt={tm.nameAr}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-24 w-24 object-contain"
+                />
+                <span className="mt-3 text-sm font-bold text-stone-900">{tm.nameAr}</span>
+                <span className="text-[11px] font-mono text-stone-500">{tm.registrationNo}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>

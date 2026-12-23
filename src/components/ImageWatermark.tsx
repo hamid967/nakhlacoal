@@ -1,4 +1,4 @@
-import logo from '@/assets/palm-charcoal-logo.png';
+import logo from '@/assets/trademarks/trademark-0.webp';
 
 type Props = {
   variant?: 'light' | 'dark';
@@ -29,7 +29,7 @@ export function ImageWatermark({ variant = 'light', position = 'br' }: Props) {
         height={20}
         loading="lazy"
         decoding="async"
-        className="w-5 h-5 object-contain drop-shadow"
+        className="w-5 h-5 rounded-full object-contain bg-[#FDF8EB] p-[1px] drop-shadow"
       />
       <span
         className="text-[9px] md:text-[10px] tracking-[0.18em] font-semibold uppercase text-gold-hi"

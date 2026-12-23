@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Truck, ShieldCheck, BadgePercent, Headset } from 'lucide-react';
+import { ArrowLeft, Box, Truck, ShieldCheck, BadgePercent, Headset } from 'lucide-react';
 import { HomeImg } from './HomeImg';
 import { HERO_IMAGE } from './homeImages';
 
@@ -32,11 +32,17 @@ export function HomeHero() {
               : 'Hookah, incense, BBQ and coconut charcoal with consistent specs: under 8% moisture, under 3% ash, and a 4–5 hour burn.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#shop" className="btn-gold">{ar ? 'تسوّق الآن' : 'Shop now'}</a>
-            <a href="#trade" className="btn-ghost-gold">
-              {ar ? 'الجملة والتصدير' : 'Wholesale & export'}
+            <Link to="/products/al-nakhla-coal" className="btn-gold">
+              {ar ? 'فحم النخلة للبخور' : 'Al Nakhla Incense Coal'}
+            </Link>
+            <a href="#trademarks" className="btn-ghost-gold">
+              {ar ? 'العلامات المسجلة' : 'Registered Trademarks'}
               <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
             </a>
+            <Link to="/showroom" className="btn-ghost-gold">
+              <Box className="h-4 w-4" aria-hidden />
+              {ar ? 'المعرض ثلاثي الأبعاد' : '3D Showroom'}
+            </Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
             {ar ? 'للأفراد: اطلب مباشرة من المتجر. للمطاعم والموزعين والمستوردين: ' : 'Retail buyers order from the shop. Restaurants, distributors and importers: '}
@@ -49,10 +55,10 @@ export function HomeHero() {
         <div className="lg:col-span-6">
           <HomeImg
             image={HERO_IMAGE}
-            alt={ar ? 'قطع فحم النخلة مشتعلة' : 'Palm Charcoal cubes glowing'}
+            alt={ar ? 'عبوة فحم النخلة للبخور سريع الاشتعال بجانب مبخرة نحاسية وأقراص الفحم' : 'Al Nakhla quick-light incense charcoal pack beside brass burner and charcoal discs'}
             sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
-            className="aspect-[16/10] rounded-brand-lg shadow-luxe lg:aspect-[4/5] lg:max-h-[560px] lg:w-full"
-            imgClassName="object-[60%_50%]"
+            className="aspect-square rounded-brand-lg border border-border/60 shadow-luxe lg:max-h-[540px] lg:w-full"
+            imgClassName="object-center"
             priority
           />
         </div>

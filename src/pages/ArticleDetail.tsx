@@ -5,8 +5,9 @@ import { Calendar, Clock, ArrowRight, ArrowLeft } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { getArticle, articles } from '@/data/articles';
-import heroFallback from '@/assets/hero-charcoal.jpg';
+import { imgUrl } from '@/data/alNakhlaProduct';
 
+const DEFAULT_ARTICLE_IMAGE = imgUrl('al-nakhla-03-lifestyle', 1024, 'webp');
 
 export default function ArticleDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -19,7 +20,7 @@ export default function ArticleDetail() {
   const title = isAr ? article.titleAr : article.titleEn;
   const excerpt = isAr ? article.excerptAr : article.excerptEn;
   const content = (isAr ? article.contentAr : article.contentEn) ?? [];
-  const featuredImage = article.image ?? heroFallback;
+  const featuredImage = article.image ?? DEFAULT_ARTICLE_IMAGE;
 
   // Clamp title (~60) and description (~158) for SERP.
   const brand = isAr ? 'فحم النخلة' : 'Palm Charcoal';

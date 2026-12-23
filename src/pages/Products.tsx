@@ -569,6 +569,16 @@ function Pagination({
   );
 }
 
+function isTrademarkSrc(url: string | null): boolean {
+  if (!url) return false;
+  return /trademark-\d/i.test(url);
+}
+
+function isPosterSrc(url: string | null): boolean {
+  if (!url) return false;
+  return url.includes('/assets/aistudio/');
+}
+
 function ProductCard({
   product,
   index,
@@ -584,19 +594,24 @@ function ProductCard({
 }) {
   const name = isAr ? product.name_ar : product.name_en;
   const tagline = isAr ? product.tagline_ar : product.tagline_en;
+  const isMark = isTrademarkSrc(product.hero_image);
+  const isPoster = isPosterSrc(product.hero_image);
+  const targetUrl = product.slug === 'incense' ? '/products/al-nakhla-coal' : `/products/${product.slug}`;
   return (
     <Link
-      to={`/products/${product.slug}`}
+      to={targetUrl}
       className="group relative block h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe hover:-translate-y-1"
     >
-      <div className="relative aspect-[5/4] bg-dark overflow-hidden">
+      <div className={`relative aspect-[3/4] overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}>
         {product.hero_image ? (
           <img
             src={product.hero_image}
             alt={name}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            className={`w-full h-full transition-transform duration-1000 group-hover:scale-105 ${
+              isMark ? 'object-contain p-6' : isPoster ? 'object-contain' : 'object-cover'
+            }`}
           />
         ) : (
           <div

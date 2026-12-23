@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { products } from '@/data/products';
+import { trademarks } from '@/data/trademarks';
 import { INVENTORY } from '@/data/inventory';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/ui/button';
@@ -79,6 +80,25 @@ export default function Catalog() {
               ? 'منذ ٢٠١٠ ونحن نُقدّم فحماً طبيعياً فاخراً من قلب جدة البلد، نخدم المطاعم والفنادق ومحبي الشواء وأسواق التصدير العالمية بمعايير جودة معتمدة.'
               : 'Since 2010, Palm Charcoal has crafted premium natural charcoal from the heart of Jeddah Al-Balad, serving restaurants, hotels, BBQ enthusiasts, and global export markets to certified quality standards.'}
           </p>
+
+          <div className="mt-8">
+            <h3 className="text-lg font-bold text-coal mb-4">
+              {isAr ? 'العلامات التجارية المسجلة' : 'Registered Trademarks'}
+            </h3>
+            <div className="grid grid-cols-5 gap-3">
+              {trademarks.map((tm) => (
+                <div key={tm.id} className="rounded border border-stone-200 bg-[#faf7f0] p-2 text-center">
+                  <img
+                    src={tm.image}
+                    alt={isAr ? tm.nameAr : tm.nameEn}
+                    className="mx-auto h-16 w-16 object-contain"
+                  />
+                  <div className="mt-1.5 text-[11px] font-bold text-stone-900">{isAr ? tm.nameAr : tm.nameEn}</div>
+                  <div className="text-[9px] font-mono text-stone-500">{tm.registrationNo}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Products */}
@@ -105,7 +125,13 @@ export default function Catalog() {
                 <img decoding="async" loading="lazy"
                   src={p.image}
                   alt={p.nameEn}
-                  className="w-full h-48 object-cover rounded border border-stone-200"
+                  className={`w-full rounded border border-stone-200 ${
+                    p.isTrademarkImage
+                      ? 'h-56 object-contain bg-[#faf7f0] p-3'
+                      : p.isPosterImage
+                        ? 'h-72 object-contain bg-[#0d0b09]'
+                        : 'h-56 object-cover'
+                  }`}
                 />
                 <div>
                   <p className="text-stone-700 text-sm leading-relaxed mb-3">

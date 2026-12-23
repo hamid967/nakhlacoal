@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { BrandLogo } from '@/components/BrandLogo';
-import canvasImg from '@/assets/intro-palm-bg.jpg';
+import { imgUrl } from '@/data/alNakhlaProduct';
+
+const canvasImg = imgUrl('al-nakhla-03-lifestyle', 1024, 'webp');
 
 interface Props {
   isAr: boolean;
@@ -38,7 +40,7 @@ export function BrandCanvas({ isAr }: Props) {
         transition={{ delay: 0.2, duration: 0.8 }}
         className="flex items-center gap-3"
       >
-        <BrandLogo eager alt="Palm Charcoal" className="h-12 w-12 object-contain" />
+        <BrandLogo eager variant="badge" alt="Palm Charcoal" className="h-12 w-12" />
         <div className="leading-tight">
           <div className="font-serif text-xl text-foreground">
             {isAr ? 'فحم النخلة' : 'Palm Charcoal'}

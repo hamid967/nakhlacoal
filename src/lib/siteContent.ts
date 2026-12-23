@@ -11,10 +11,11 @@ export type Bilingual = { ar: string; en: string };
 
 export const HOME_SECTIONS = [
   { id: 'hero', label: '1 · الواجهة الرئيسية + المزايا', locked: true },
-  { id: 'shop', label: '2 · المتجر للأفراد (السلة)' },
-  { id: 'quality', label: '3 · المواصفات ومراحل الإنتاج' },
-  { id: 'trade', label: '4 · الجملة والتصدير (عينة / عرض سعر)' },
-  { id: 'journal', label: '5 · المقالات' },
+  { id: 'trademarks', label: '2 · العلامات التجارية المسجلة' },
+  { id: 'shop', label: '3 · فحم البخور والمتجر للأفراد (السلة)' },
+  { id: 'quality', label: '4 · المواصفات ومراحل الإنتاج' },
+  { id: 'trade', label: '5 · الجملة والتصدير (عينة / عرض سعر)' },
+  { id: 'journal', label: '6 · المقالات' },
 ] as const;
 export type HomeSectionId = (typeof HOME_SECTIONS)[number]['id'];
 

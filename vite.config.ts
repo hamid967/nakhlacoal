@@ -27,13 +27,14 @@ export default defineConfig(({ mode }) => ({
         return new URLSearchParams();
       },
     }),
-    // Inject <link rel="preload" fetchpriority="high"> for the most likely LCP image.
-    // Home hero is src/components/home/HomeHero.tsx (hero-charcoal webp srcset);
-    // `sizes` must match the one on its <source>.
+    // Inject <link rel="preload" fetchpriority="high"> for the Home LCP incense charcoal photo.
     lcpPreload({
-      candidates: ['hero-charcoal'],
-      formats: ['webp'],
-      responsive: { base: 'hero-charcoal', sizes: '(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw' },
+      publicImage: {
+        href: '/images/products/al-nakhla/al-nakhla-01-main-800.webp',
+        type: 'image/webp',
+        srcset: '/images/products/al-nakhla/al-nakhla-01-main-480.webp 480w, /images/products/al-nakhla/al-nakhla-01-main-800.webp 800w, /images/products/al-nakhla/al-nakhla-01-main-1024.webp 1024w',
+        sizes: '(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw',
+      },
       // Arabic faces in the header and hero: without a preload they swap in
       // late and shift the nav and headline (home CLS went over 0.1).
       fonts: [

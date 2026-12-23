@@ -12,7 +12,7 @@
  */
 export type IntroMode = 'none' | 'css' | '3d';
 
-export const INTRO_STORAGE_KEY = 'pc-intro-v3';
+export const INTRO_STORAGE_KEY = 'pc-intro-v4';
 const SEEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const BOT_UA = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp|telegram|discord|embedly|pingdom|gtmetrix|pagespeed/i;
 

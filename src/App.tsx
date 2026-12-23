@@ -23,6 +23,7 @@ import NotFound from '@/pages/NotFound';
 
 // Lazy-load everything else for a smaller initial bundle.
 const Products = lazy(() => import('@/pages/Products'));
+const Showroom3D = lazy(() => import('@/pages/Showroom3D'));
 const ProductDetail = lazy(() => import('@/pages/ProductDetail'));
 const AlNakhlaProduct = lazy(() => import('@/pages/AlNakhlaProduct'));
 const Compare = lazy(() => import('@/pages/Compare'));
@@ -218,6 +219,7 @@ export default function App() {
                   <Route path="/assistant" element={<Assistant />} />
                   <Route path="/assistant/:threadId" element={<Assistant />} />
                 </Route>
+                <Route path="/showroom" element={<Showroom3D />} />
                 <Route path="/admin/login" element={<Navigate to="/auth" replace />} />
                 <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminLayout /></ProtectedRoute>}>
                   <Route index element={<AdminDashboard />} />

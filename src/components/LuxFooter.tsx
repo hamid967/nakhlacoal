@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, MapPin, Phone, Send, Check, Loader2, MessageCircle } from 'lucide-react';
-import { BrandIcon } from '@/components/brand/BrandIcon';
+import { BrandLogo } from '@/components/BrandLogo';
 import { brand } from '@/lib/brand';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -54,8 +54,8 @@ export function LuxFooter() {
       <div className="container relative grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10">
         {/* Brand + Newsletter */}
         <div className="lg:col-span-5" dir={isAr ? 'rtl' : 'ltr'}>
-          <Link to="/" className="inline-flex items-center gap-3 mb-6" aria-label="Palm Charcoal">
-            <BrandIcon name="palmMark" size={48} color="hsl(var(--gold))" />
+          <Link to="/" className="inline-flex items-center gap-3.5 mb-6" aria-label="Palm Charcoal">
+            <BrandLogo variant="badge" width={56} height={56} alt="" className="h-14 w-14" />
             <span className="font-display font-bold text-dark-foreground text-3xl leading-none">
               {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
             </span>

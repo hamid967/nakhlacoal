@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, X, ShoppingCart, User, LogOut, ChevronDown } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
-import { BrandIcon } from '@/components/brand/BrandIcon';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 
@@ -24,7 +24,9 @@ const navItems: NavEntry[] = [
     key: 'nav.products',
     to: '/products',
     columns: [
+      { to: '/products/al-nakhla-coal', titleAr: 'فحم النخلة للبخور', titleEn: 'Al Nakhla Incense Coal', descAr: '80 قرصاً سريع الاشتعال — صور المنتج الأصلية', descEn: '80 quick-light discs — authentic gallery' },
       { to: '/products', titleAr: 'كل المنتجات', titleEn: 'All Products', descAr: 'تشكيلة فحم النخلة الكاملة', descEn: 'Full Palm Charcoal range' },
+      { to: '/showroom', titleAr: 'المعرض ثلاثي الأبعاد 3D', titleEn: '3D Interactive Showroom', descAr: 'استكشف المبخرة والمكعبات والتغليف بتقنية 3D', descEn: 'Inspect mabkhara, cubes & box in 3D' },
       { to: '/catalog', titleAr: 'الكتالوج PDF', titleEn: 'Catalog PDF', descAr: 'كتالوج مطبوع للجملة', descEn: 'Printable wholesale catalog' },
       { to: '/wholesale', titleAr: 'الجملة', titleEn: 'Wholesale', descAr: 'أسعار وشروط الجملة', descEn: 'B2B pricing & terms' },
       { to: '/export', titleAr: 'التصدير', titleEn: 'Export', descAr: 'حلول التصدير الدولية', descEn: 'Global export solutions' },
@@ -97,11 +99,13 @@ export function LuxNav() {
       >
         <div className={`container flex items-center justify-between gap-6 transition-[height] duration-500 ${scrolled ? 'h-[60px]' : 'h-[var(--nav-h)]'}`}>
           <Link to="/" className="group flex items-center gap-3 shrink-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : 'Palm Charcoal — Home'} data-brand-anchor>
-            <BrandIcon
-              name="palmMark"
-              size={scrolled ? 30 : 36}
-              color="hsl(var(--gold))"
-              className="transition-transform duration-700 group-hover:scale-105"
+            <BrandLogo
+              eager
+              variant="badge"
+              width={44}
+              height={44}
+              alt=""
+              className={`transition-all duration-500 group-hover:scale-105 ${scrolled ? 'h-9 w-9' : 'h-11 w-11'}`}
             />
             <span className="flex flex-col leading-none">
               <span className={`lux-emerald-wordmark transition-all duration-500 ${scrolled ? 'text-xl' : 'text-[1.6rem]'}`}>
@@ -285,7 +289,7 @@ export function LuxNav() {
         >
           <div className="flex items-center justify-between mb-6">
             <span className="flex items-center gap-3">
-              <BrandIcon name="palmMark" size={34} color="hsl(var(--gold))" />
+              <BrandLogo variant="badge" width={40} height={40} alt="" className="h-10 w-10" />
               <span className="lux-emerald-wordmark text-2xl">{isAr ? 'فحم النخلة' : 'Palm Charcoal'}</span>
             </span>
             <button

@@ -1,7 +1,7 @@
 // Brand-styled PDF export for quote payloads.
 // Uses html2canvas to render an off-screen RTL invoice card, then embeds it in jsPDF (A4).
 // html2canvas + jsPDF (~950 KB) are imported on demand inside exportQuoteToPdf.
-import logoUrl from '@/assets/palm-charcoal-logo.png';
+import logoUrl from '@/assets/trademarks/trademark-0.webp';
 import { products } from '@/data/products';
 
 export type QuotePdfLine = { slug: string; qty: number; unit: 'kg' | 'carton' | 'ton'; unitPrice: number; lineTotal: number };
