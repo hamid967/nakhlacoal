@@ -100,7 +100,9 @@ footer.foot{margin:var(--gap) calc(-1*24px) 0;padding:28px 52px;background:var(-
   .c2{grid-column:span 6}
   .panel{padding:36px 28px}
   .hero{min-height:0;gap:32px}
-  .nav ul{display:none}
+  .nav{flex-wrap:wrap;border-radius:28px;padding:8px 20px}
+  .nav nav{order:3;width:100%;overflow-x:auto}
+  .nav ul{gap:18px;font-size:14px}
 }
 @media (max-width:600px){
   .wrap{padding:12px 12px 0}
