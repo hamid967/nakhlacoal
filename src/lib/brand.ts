@@ -12,15 +12,15 @@ export const brand = {
     linkedin: 'https://linkedin.com/company/palmcharcoal',
   },
 
-  // Footer details
+  // Footer details (phone, whatsapp & email cleared — to be updated later)
   footer: {
     description:
       'فحم النخلة — فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد، للبيوت والمقاهي والجملة والتصدير.',
     copyrightYear: 2025,
     address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية / Charcoal Souq, Al-Balad, Jeddah, Kingdom of Saudi Arabia',
-    phone: '+966 54 006 0085',
-    whatsapp: 'https://wa.me/966540060085',
-    email: 'nakhlacoal@gmail.com',
+    phone: '',
+    whatsapp: '',
+    email: '',
   },
 
   // Small stamps / labels used across the site
@@ -35,8 +35,8 @@ export const brand = {
   },
 } as const
 
-/** Base WhatsApp number (E.164, no plus). Single source of truth. */
-export const WHATSAPP_NUMBER = '966540060085'
+/** Base WhatsApp number (E.164, no plus). Empty until updated later. */
+export const WHATSAPP_NUMBER = ''
 
 /** Default prefilled WhatsApp messages (Arabic-first, English fallback). */
 export const WHATSAPP_MESSAGES = {
@@ -51,9 +51,10 @@ export const WHATSAPP_MESSAGES = {
 
 /**
  * Build a WhatsApp deep link with an optional prefilled message.
- * Usage: `waLink()` · `waLink('quote')` · `waLink(WHATSAPP_MESSAGES.product('كرتون 10 كجم'))`
+ * Falls back to `/contact` when no WhatsApp number is configured yet.
  */
 export function waLink(message?: keyof typeof WHATSAPP_MESSAGES | string): string {
+  if (!WHATSAPP_NUMBER) return '/contact'
   const base = `https://wa.me/${WHATSAPP_NUMBER}`
   if (!message) return `${base}?text=${encodeURIComponent(WHATSAPP_MESSAGES.general)}`
   const preset = (WHATSAPP_MESSAGES as Record<string, unknown>)[message as string]

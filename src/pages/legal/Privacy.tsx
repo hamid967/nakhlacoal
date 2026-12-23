@@ -58,7 +58,7 @@ export default function Privacy() {
           <p>نستخدم ملفات ارتباط ضرورية لتشغيل السلة وتذكّر تفضيل اللغة. لا نستخدم إعلانات طرف ثالث.</p>
 
           <h2>التواصل معنا</h2>
-          <p>لأي استفسار عن الخصوصية: <a href="mailto:nakhlacoal@gmail.com">nakhlacoal@gmail.com</a> — واتساب: <a href="https://wa.me/966540060085">+966 54 006 0085</a>.</p>
+          <p>لأي استفسار عن الخصوصية، يُرجى التواصل معنا عبر <a href="/contact">صفحة التواصل</a>.</p>
         </>
       ) : (
         <>
@@ -98,7 +98,7 @@ export default function Privacy() {
           <p>We use essential cookies for cart and language preference only. We do not run third-party ad networks.</p>
 
           <h2>Contact</h2>
-          <p>Privacy inquiries: <a href="mailto:nakhlacoal@gmail.com">nakhlacoal@gmail.com</a> — WhatsApp: <a href="https://wa.me/966540060085">+966 54 006 0085</a>.</p>
+          <p>For privacy inquiries, please reach out through our <a href="/contact">Contact page</a>.</p>
         </>
       )}
     </LegalPage>

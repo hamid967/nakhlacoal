@@ -6,11 +6,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { products } from '@/data/products';
 import { BrandLogo } from '@/components/BrandLogo';
+import { InvoiceBarcode } from '@/components/commerce/InvoiceBarcode';
+import { LuxuryInvoiceTemplate } from '@/components/commerce/LuxuryInvoiceTemplate';
+import { PosBarcodeScannerModal } from '@/components/pos/PosBarcodeScannerModal';
+import { PosShiftZReportModal } from '@/components/pos/PosShiftZReportModal';
+import { exportInvoiceElementToPdf } from '@/lib/exportInvoicePdf';
 import {
   ArrowRight,
   Banknote,
+  Camera,
   CheckCircle2,
+  ClipboardCheck,
   CreditCard,
+  Download,
   Loader2,
   MessageCircle,
   Minus,
@@ -218,6 +226,10 @@ function PosInner() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [receipt, setReceipt] = useState<PosSaleRecord | null>(null);
+  const [receiptView, setReceiptView] = useState<'thermal' | 'luxury'>('luxury');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [shiftModalOpen, setShiftModalOpen] = useState(false);
   const [salesHistory, setSalesHistory] = useState<PosSaleRecord[]>(() => loadSavedSales());
 
   useEffect(() => {
@@ -280,6 +292,71 @@ function PosInner() {
         return next;
       }
       return [...prev, { item, qty: 1 }];
+    });
+  };
+
+  const handleBarcodeDetected = async (rawCode: string) => {
+    const clean = rawCode.trim();
+    if (!clean) return;
+    setScannerOpen(false);
+
+    // 1. Check if the scanned barcode is an existing POS invoice/receipt number
+    const matchedReceipt = salesHistory.find(
+      (s) => s.receiptNo.toLowerCase() === clean.toLowerCase(),
+    );
+    if (matchedReceipt) {
+      setReceipt(matchedReceipt);
+      setReceiptView('luxury');
+      toast({
+        title: `تم العثور على الفاتورة ${matchedReceipt.receiptNo}`,
+        description: `الإجمالي ${matchedReceipt.total.toFixed(2)} ر.س`,
+      });
+      return;
+    }
+
+    // 2. Check quick catalog SKUs
+    const quickHit = QUICK_CATALOG.find(
+      (item) => item.sku.toLowerCase() === clean.toLowerCase(),
+    );
+    if (quickHit) {
+      addItem(quickHit);
+      toast({ title: `تمت إضافة ${quickHit.name}`, description: `SKU: ${quickHit.sku}` });
+      return;
+    }
+
+    // 3. Check live Supabase product variants by SKU
+    try {
+      const { data } = await supabase
+        .from('product_variants')
+        .select('id,sku,label_en,label_ar,price,stock')
+        .ilike('sku', clean)
+        .eq('is_active', true)
+        .limit(1);
+
+      if (data && data.length > 0) {
+        const r = data[0];
+        const found: PosItem = {
+          id: String(r.id),
+          sku: String(r.sku),
+          name: String(r.label_ar || r.label_en || r.sku),
+          unit: 'وحدة',
+          price: Number(r.price) || 0,
+          stock: Number(r.stock) || 0,
+          category: 'commercial',
+          fromDb: true,
+        };
+        addItem(found);
+        toast({ title: `تمت إضافة ${found.name}`, description: `SKU: ${found.sku}` });
+        return;
+      }
+    } catch {
+      /* fall through to search */
+    }
+
+    setQ(clean);
+    toast({
+      title: `لم يُطابق الرمز "${clean}" صنفاً مباشراً`,
+      description: 'تم وضعه في خانة البحث للمراجعة اليدوية.',
     });
   };
 
@@ -602,11 +679,9 @@ function PosInner() {
   );
 
   const waHref = receipt
-    ? `https://wa.me/${
-        receipt.customerPhone
-          ? receipt.customerPhone.replace(/\D/g, '').replace(/^0/, '966')
-          : '966540060085'
-      }?text=${encodeURIComponent(buildReceiptWhatsAppText(receipt))}`
+    ? receipt.customerPhone
+      ? `https://wa.me/${receipt.customerPhone.replace(/\D/g, '').replace(/^0/, '966')}?text=${encodeURIComponent(buildReceiptWhatsAppText(receipt))}`
+      : `https://wa.me/?text=${encodeURIComponent(buildReceiptWhatsAppText(receipt))}`
     : '#';
 
   return (
@@ -636,6 +711,15 @@ function PosInner() {
             <span>·</span>
             <strong className="font-mono">{todayStats.revenue.toFixed(0)} ر.س</strong>
           </div>
+          <button
+            type="button"
+            onClick={() => setShiftModalOpen(true)}
+            className="a-btn a-btn-ghost a-btn-sm"
+            style={{ border: '1px solid var(--a-border)' }}
+          >
+            <ClipboardCheck className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">إغلاق الوردية (Z)</span>
+          </button>
           {salesHistory[0] && (
             <button
               type="button"
@@ -653,17 +737,32 @@ function PosInner() {
       <div className="grid lg:grid-cols-[1fr_410px] min-h-[calc(100dvh-4rem)] print:hidden">
         {/* Left: Search + Categories + Touch Product Grid */}
         <section className="p-3 sm:p-5 space-y-4 min-w-0">
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" style={{ color: 'var(--a-text-muted)' }} />
               <input
                 className="a-input ps-10 py-3"
-                placeholder="ابحث بالاسم أو SKU أو امسح الباركود…"
+                placeholder="ابحث بالاسم أو SKU أو امسح الباركود ثم اضغط Enter…"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && q.trim()) {
+                    e.preventDefault();
+                    void handleBarcodeDetected(q.trim());
+                    setQ('');
+                  }
+                }}
               />
               {searching && <Loader2 className="w-4 h-4 animate-spin absolute end-3 top-1/2 -translate-y-1/2" />}
             </div>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="a-btn a-btn-palm justify-center shrink-0 py-3 px-4"
+            >
+              <Camera className="w-4 h-4" />
+              <span>مسح بالكاميرا</span>
+            </button>
           </div>
 
           {/* Live Supabase barcode/SKU matches */}
@@ -825,105 +924,225 @@ function PosInner() {
         </div>
       )}
 
-      {/* Printable 80mm Thermal Receipt Modal */}
+      {/* Printable Receipt / Luxury A4 Invoice Modal */}
       {receipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5 overflow-y-auto print:static print:bg-transparent print:p-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5 overflow-y-auto print:static print:bg-transparent print:p-0">
           <div
-            className="a-card w-full max-w-[360px] p-5 space-y-4 my-auto print:border-0 print:shadow-none print:max-w-[80mm]"
+            className={`w-full my-auto print:border-0 print:shadow-none ${
+              receiptView === 'luxury'
+                ? 'max-w-4xl rounded-xl overflow-hidden bg-[#FCFBF7] shadow-2xl max-h-[92vh] overflow-y-auto print:max-w-none print:max-h-none'
+                : 'a-card max-w-[380px] p-5 space-y-4 print:max-w-[80mm]'
+            }`}
             role="dialog"
             aria-modal="true"
-            aria-label={`إيصال ${receipt.receiptNo}`}
+            aria-label={`فاتورة ${receipt.receiptNo}`}
           >
-            <div className="flex items-center justify-between print:hidden">
-              <span className="a-pill a-pill-green">تم إصدار الإيصال</span>
-              <button
-                type="button"
-                onClick={() => setReceipt(null)}
-                className="a-icon-btn"
-                aria-label="إغلاق"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Thermal Receipt Body */}
-            <div className="space-y-3 text-xs border border-dashed rounded-xl p-4" style={{ borderColor: 'var(--a-border-strong)' }}>
-              <div className="text-center space-y-1 border-b border-dashed pb-3" style={{ borderColor: 'var(--a-border-strong)' }}>
-                <BrandLogo alt="فحم النخلة" className="w-10 h-10 mx-auto object-contain" />
-                <div className="font-bold text-sm">شركة فحم النخلة التجارية</div>
-                <div style={{ color: 'var(--a-text-muted)' }}>فاتورة ضريبية مبسطة — جدة</div>
-                <div className="font-mono text-[11px]" style={{ color: 'var(--a-text-muted)' }}>
-                  الرقم الضريبي: 314632743400003 · س.ت: 7011423162
-                </div>
+            {/* Top Mode Switcher & Actions */}
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 print:hidden ${
+                receiptView === 'luxury'
+                  ? 'sticky top-0 z-20 px-5 py-3.5 bg-[#0E1A15] text-[#FBF7EC] border-b border-[#C8A45D]/40'
+                  : ''
+              }`}
+            >
+              <div className="inline-flex items-center gap-1 rounded-lg p-1 bg-black/10">
+                <button
+                  type="button"
+                  onClick={() => setReceiptView('luxury')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap ${
+                    receiptView === 'luxury'
+                      ? 'bg-[#C8A45D] text-[#0B1611]'
+                      : 'text-current opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  فاتورة فاخرة A4
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReceiptView('thermal')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition whitespace-nowrap ${
+                    receiptView === 'thermal'
+                      ? 'bg-[#0E1A15] text-[#F3D78A]'
+                      : 'text-current opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  إيصال حراري 80mm
+                </button>
               </div>
 
-              <div className="flex justify-between font-mono text-[11px]">
-                <span>الإيصال: {receipt.receiptNo}</span>
-                <span>{new Date(receipt.createdAt).toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' })}</span>
-              </div>
-
-              <div className="border-y border-dashed py-2.5 space-y-1.5" style={{ borderColor: 'var(--a-border-strong)' }}>
-                {receipt.items.map((it, idx) => (
-                  <div key={`${it.sku}-${idx}`} className="flex justify-between gap-2">
-                    <span className="flex-1">
-                      {it.name} <span className="font-mono opacity-75">×{it.qty}</span>
-                    </span>
-                    <span className="font-mono font-semibold">{(it.price * it.qty).toFixed(2)}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span>المجموع قبل الضريبة</span>
-                  <span className="font-mono">{receipt.subtotal.toFixed(2)} ر.س</span>
-                </div>
-                {receipt.discountAmount > 0 && (
-                  <div className="flex justify-between">
-                    <span>الخصم ({receipt.discountPct}%)</span>
-                    <span className="font-mono">-{receipt.discountAmount.toFixed(2)} ر.س</span>
-                  </div>
+              <div className="flex items-center gap-2">
+                {receiptView === 'luxury' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A45D] px-3 py-1.5 text-xs font-bold text-[#0B1611] hover:bg-[#DFC17B] transition whitespace-nowrap"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      طباعة
+                    </button>
+                    <button
+                      type="button"
+                      disabled={downloadingPdf}
+                      onClick={async () => {
+                        setDownloadingPdf(true);
+                        try {
+                          await exportInvoiceElementToPdf('pos-luxury-invoice', `${receipt.receiptNo}.pdf`);
+                        } finally {
+                          setDownloadingPdf(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A45D]/60 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#F4D98E] hover:bg-white/10 disabled:opacity-60 transition whitespace-nowrap"
+                    >
+                      {downloadingPdf ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                      PDF
+                    </button>
+                  </>
                 )}
-                <div className="flex justify-between">
-                  <span>ضريبة القيمة المضافة 15%</span>
-                  <span className="font-mono">{receipt.vat.toFixed(2)} ر.س</span>
-                </div>
-                <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-dashed" style={{ borderColor: 'var(--a-border-strong)' }}>
-                  <span>الإجمالي شامل الضريبة</span>
-                  <span className="font-mono">{receipt.total.toFixed(2)} ر.س</span>
-                </div>
-                <div className="flex justify-between pt-1 text-[11px]" style={{ color: 'var(--a-text-muted)' }}>
-                  <span>طريقة الدفع: {PAY_METHODS.find((m) => m.id === receipt.payMethod)?.label}</span>
-                  {receipt.payMethod === 'cash' && receipt.change !== undefined && (
-                    <span>الباقي: {receipt.change.toFixed(2)} ر.س</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="text-center pt-2 border-t border-dashed font-mono text-[10px]" style={{ borderColor: 'var(--a-border-strong)', color: 'var(--a-text-muted)' }}>
-                ZATCA-PHASE1 · {receipt.receiptNo} · شكراً لتسوقكم
+                <button
+                  type="button"
+                  onClick={() => setReceipt(null)}
+                  className={receiptView === 'luxury' ? 'rounded-md p-1.5 hover:bg-white/10' : 'a-icon-btn'}
+                  aria-label="إغلاق"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 print:hidden">
-              <button type="button" onClick={() => window.print()} className="a-btn justify-center">
-                <Printer className="w-4 h-4" />
-                طباعة حرارية
-              </button>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="a-btn a-btn-ghost justify-center"
-                style={{ border: '1px solid var(--a-border)' }}
-              >
-                <MessageCircle className="w-4 h-4" />
-                إرسال واتساب
-              </a>
-            </div>
+            {receiptView === 'luxury' ? (
+              <LuxuryInvoiceTemplate
+                containerId="pos-luxury-invoice"
+                invoiceNo={receipt.receiptNo}
+                issueDate={receipt.createdAt}
+                status="paid"
+                isAr
+                paymentMethodLabel={PAY_METHODS.find((m) => m.id === receipt.payMethod)?.label}
+                customer={{
+                  name: receipt.customerPhone ? 'عميل نقطة البيع' : 'عميل نقدي — نقطة البيع',
+                  phone: receipt.customerPhone || undefined,
+                  city: 'جدة',
+                }}
+                items={receipt.items.map((it) => ({
+                  description: it.name,
+                  quantity: it.qty,
+                  unitPrice: it.price,
+                  lineTotal: it.price * it.qty,
+                }))}
+                subtotal={receipt.subtotal}
+                discount={receipt.discountAmount > 0 ? receipt.discountAmount : undefined}
+                vatRate={0.15}
+                vatAmount={receipt.vat}
+                grandTotal={receipt.total}
+              />
+            ) : (
+              <>
+                {/* Thermal Receipt Body */}
+                <div className="space-y-3 text-xs border border-dashed rounded-xl p-4" style={{ borderColor: 'var(--a-border-strong)' }}>
+                  <div className="text-center space-y-1 border-b border-dashed pb-3" style={{ borderColor: 'var(--a-border-strong)' }}>
+                    <BrandLogo variant="badge" width={48} height={48} alt="فحم النخلة" className="w-12 h-12 mx-auto" />
+                    <div className="font-bold text-sm">شركة فحم النخلة التجارية</div>
+                    <div style={{ color: 'var(--a-text-muted)' }}>فاتورة ضريبية مبسطة — جدة</div>
+                    <div className="font-mono text-[11px]" style={{ color: 'var(--a-text-muted)' }}>
+                      الرقم الضريبي: 314632743400003 · س.ت: 7011423162
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between font-mono text-[11px]">
+                    <span>الفاتورة: {receipt.receiptNo}</span>
+                    <span>{new Date(receipt.createdAt).toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                  </div>
+
+                  {receipt.customerPhone ? (
+                    <div className="text-[11px] flex justify-between" style={{ color: 'var(--a-text-muted)' }}>
+                      <span>جوال العميل:</span>
+                      <span className="font-mono" dir="ltr">{receipt.customerPhone}</span>
+                    </div>
+                  ) : null}
+
+                  <div className="border-y border-dashed py-2.5 space-y-1.5" style={{ borderColor: 'var(--a-border-strong)' }}>
+                    {receipt.items.map((it, idx) => (
+                      <div key={`${it.sku}-${idx}`} className="flex justify-between gap-2">
+                        <span className="flex-1">
+                          {it.name} <span className="font-mono opacity-75">×{it.qty}</span>
+                        </span>
+                        <span className="font-mono font-semibold">{(it.price * it.qty).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between">
+                      <span>المجموع قبل الضريبة</span>
+                      <span className="font-mono">{receipt.subtotal.toFixed(2)} ر.س</span>
+                    </div>
+                    {receipt.discountAmount > 0 && (
+                      <div className="flex justify-between">
+                        <span>الخصم ({receipt.discountPct}%)</span>
+                        <span className="font-mono">-{receipt.discountAmount.toFixed(2)} ر.س</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span>ضريبة القيمة المضافة 15%</span>
+                      <span className="font-mono">{receipt.vat.toFixed(2)} ر.س</span>
+                    </div>
+                    <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-dashed" style={{ borderColor: 'var(--a-border-strong)' }}>
+                      <span>الإجمالي شامل الضريبة</span>
+                      <span className="font-mono">{receipt.total.toFixed(2)} ر.س</span>
+                    </div>
+                    <div className="flex justify-between pt-1 text-[11px]" style={{ color: 'var(--a-text-muted)' }}>
+                      <span>طريقة الدفع: {PAY_METHODS.find((m) => m.id === receipt.payMethod)?.label}</span>
+                      {receipt.payMethod === 'cash' && receipt.change !== undefined && (
+                        <span>الباقي: {receipt.change.toFixed(2)} ر.س</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2.5 border-t border-dashed flex flex-col items-center gap-1" style={{ borderColor: 'var(--a-border-strong)' }}>
+                    <InvoiceBarcode value={receipt.receiptNo} height={38} />
+                    <span className="font-mono text-[10px]" style={{ color: 'var(--a-text-muted)' }}>
+                      ZATCA-PHASE1 · شكراً لتسوقكم
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 print:hidden">
+                  <button type="button" onClick={() => window.print()} className="a-btn justify-center">
+                    <Printer className="w-4 h-4" />
+                    طباعة حرارية
+                  </button>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="a-btn a-btn-ghost justify-center"
+                    style={{ border: '1px solid var(--a-border)' }}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    إرسال واتساب
+                  </a>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
+
+      {/* Camera & USB Barcode Scanner Modal */}
+      <PosBarcodeScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => void handleBarcodeDetected(code)}
+        quickSkus={QUICK_CATALOG.map((item) => ({ sku: item.sku, name: item.name }))}
+      />
+
+      {/* Shift Closing Z-Report Modal */}
+      <PosShiftZReportModal
+        open={shiftModalOpen}
+        onClose={() => setShiftModalOpen(false)}
+        salesHistory={salesHistory}
+        cashierEmail={user?.email}
+      />
     </div>
   );
 }

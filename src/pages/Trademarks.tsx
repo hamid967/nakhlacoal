@@ -13,7 +13,7 @@ const RELATED = [
   { to: '/quality', icon: FlaskConical, title: 'الجودة والاعتمادات', desc: 'تقارير المختبر ومعايير الإنتاج' },
   { to: '/about', icon: Info, title: 'من نحن', desc: 'قصة مؤسسة محمد عبدالله باعشن منذ 1434هـ' },
   { to: '/export', icon: Globe2, title: 'التصدير B2B', desc: 'شروط دولية وطلب عرض سعر للمصدّرين' },
-  { to: '/contact', icon: MessageCircle, title: 'تواصل معنا', desc: 'واتساب 0540060085 أو البريد الإلكتروني' },
+  { to: '/contact', icon: MessageCircle, title: 'تواصل معنا', desc: 'أرسل استفسارك مباشرة عبر نموذج التواصل' },
 ];
 
 export default function Trademarks() {
@@ -106,12 +106,19 @@ export default function Trademarks() {
                 className="clay-card rounded-2xl overflow-hidden hover:border-gold/60 hover:shadow-gold transition"
               >
                 <button
+                  type="button"
                   onClick={() => { setActive(i); setZoom(1); }}
-                  className="block w-full aspect-[4/3] bg-cream relative group"
+                  className="block w-full h-36 sm:h-40 bg-cream relative group overflow-hidden cursor-zoom-in"
                 >
-                  <img decoding="async" src={t.image} alt={t.nameAr} className="absolute inset-0 w-full h-full object-contain p-3" loading="lazy" />
-                  <div className="absolute inset-0 bg-emerald/0 group-hover:bg-emerald/10 transition flex items-center justify-center">
-                    <span className="opacity-0 group-hover:opacity-100 transition px-3 py-1.5 rounded-full bg-emerald text-cream text-xs flex items-center gap-1">
+                  <img
+                    decoding="async"
+                    src={t.image}
+                    alt={t.nameAr}
+                    className="w-full h-full object-contain p-3 transition-transform duration-300 ease-out group-hover:scale-125"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-emerald/0 group-hover:bg-emerald/10 transition flex items-end justify-end p-2.5">
+                    <span className="opacity-85 group-hover:opacity-100 transition px-2.5 py-1 rounded-full bg-emerald text-cream text-[11px] flex items-center gap-1">
                       <ZoomIn className="w-3.5 h-3.5" /> تكبير
                     </span>
                   </div>
@@ -177,7 +184,18 @@ export default function Trademarks() {
           {current && (
             <div className="grid md:grid-cols-[1fr,300px]">
               {/* Viewer */}
-              <div className="relative bg-cream min-h-[60vh] max-h-[80vh] overflow-auto flex items-center justify-center">
+              <div
+                className="relative bg-cream min-h-[60vh] max-h-[80vh] overflow-auto flex items-center justify-center cursor-zoom-in"
+                onWheel={(e) => {
+                  e.preventDefault();
+                  const delta = e.deltaY < 0 ? 0.25 : -0.25;
+                  setZoom((z) => Math.max(0.75, Math.min(4, Math.round((z + delta) * 100) / 100)));
+                }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) return;
+                  setZoom((z) => (z === 1 ? 2 : 1));
+                }}
+              >
                 <img decoding="async" loading="lazy"
                   src={current.image}
                   alt={current.nameAr}

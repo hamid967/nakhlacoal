@@ -29,9 +29,9 @@ export default function CheckoutFailed() {
           <Link to="/checkout" className="px-6 py-3 rounded-xl bg-[hsl(var(--gold-hi))] text-[hsl(var(--ink))] font-bold">
             {isAr ? 'العودة إلى الدفع' : 'Back to checkout'}
           </Link>
-          <a href="https://wa.me/966540060085" className="px-6 py-3 rounded-xl border border-[hsl(var(--gold-hi)/0.4)]">
-            {isAr ? 'تواصل عبر واتساب' : 'Contact on WhatsApp'}
-          </a>
+          <Link to="/contact" className="px-6 py-3 rounded-xl border border-[hsl(var(--gold-hi)/0.4)]">
+            {isAr ? 'تواصل معنا' : 'Contact us'}
+          </Link>
         </div>
       </div>
     </div>

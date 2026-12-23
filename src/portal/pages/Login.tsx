@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BrandLogo } from '@/components/BrandLogo';
 import { UsernameLoginForm } from '@/features/auth/UsernameLoginForm';
 import { sanitizeFrom } from '@/features/auth/useRoleRedirect';
-import { WHATSAPP_NUMBER } from '@/lib/brand';
+import { WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
 /**
  * بوابة العملاء — دخول فقط.
@@ -22,7 +22,7 @@ export default function PortalLogin() {
 
   if (!loading && user) return <Navigate to={from} replace />;
 
-  const waText = encodeURIComponent('السلام عليكم، أرغب بفتح حساب عميل في بوابة فحم النخلة.');
+  const waText = 'السلام عليكم، أرغب بفتح حساب عميل في بوابة فحم النخلة.';
 
   return (
     <>
@@ -55,14 +55,23 @@ export default function PortalLogin() {
             <div className="mt-6 rounded-lg border border-dashed border-gold/50 bg-surface p-4 text-center text-sm">
               <p className="font-semibold">ليس لديك حساب؟</p>
               <p className="mt-1 text-xs text-muted-foreground">يتم إنشاء حسابات العملاء من قبل الإدارة. تواصل معنا وسنفتح لك حساباً.</p>
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-whatsapp-hover"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden /> طلب فتح حساب عبر واتساب
-              </a>
+              {WHATSAPP_NUMBER ? (
+                <a
+                  href={waLink(waText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-whatsapp-hover"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden /> طلب فتح حساب عبر واتساب
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="mt-3 inline-flex items-center gap-2 rounded-md bg-gold-ink px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden /> طلب فتح حساب عبر نموذج التواصل
+                </Link>
+              )}
             </div>
 
             <p className="mt-4 text-center text-[11px] text-muted-foreground">

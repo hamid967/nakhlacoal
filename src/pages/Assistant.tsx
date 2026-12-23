@@ -28,14 +28,13 @@ import {
   extractQuickReplies,
   streamAssistantChat,
 } from '@/lib/assistantClient';
+import { brand, waLink } from '@/lib/brand';
 
 type Role = 'user' | 'assistant';
 type Msg = { id: string; role: Role; content: string; orderLinks?: { waUrl: string; mailUrl: string; orderId?: string } };
 type Thread = { id: string; title: string; messages: Msg[]; updatedAt: number };
 
 const STORAGE_KEY = 'palm-assistant-threads-v2';
-const WHATSAPP_NUMBER = '966540060085';
-const ORDER_EMAIL = 'nakhlacoal@gmail.com';
 
 const STARTER_PROMPTS = [
   'ما الفرق بين فحم جوز الهند وفحم الشواء من حيث مدة الاحتراق والسعر؟',
@@ -193,10 +192,12 @@ export default function Assistant() {
 
   const finalizeOrder = async (order: AssistantOrderPayload) => {
     setSubmitting(true);
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMsg(order))}`;
-    const mailUrl = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(
-      `طلب فحم جديد — ${strVal(order.company_name) || strVal(order.contact_name) || 'عميل فحم النخلة'}`,
-    )}&body=${encodeURIComponent(buildEmailBody(order))}`;
+    const waUrl = waLink(buildWhatsAppMsg(order));
+    const mailUrl = brand.footer.email
+      ? `mailto:${brand.footer.email}?subject=${encodeURIComponent(
+          `طلب فحم جديد — ${strVal(order.company_name) || strVal(order.contact_name) || 'عميل فحم النخلة'}`,
+        )}&body=${encodeURIComponent(buildEmailBody(order))}`
+      : '/contact';
 
     let savedOrderId: string | undefined;
     try {

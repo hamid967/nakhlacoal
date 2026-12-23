@@ -832,7 +832,7 @@ function AlertSettingsCard() {
             <Label className="text-xs">بريد المدير</Label>
             <Input
               type="email"
-              placeholder="nakhlacoal@gmail.com"
+              placeholder="admin@example.com"
               value={s.admin_notify_email ?? ''}
               onChange={(e) => setS({ ...s, admin_notify_email: e.target.value })}
             />

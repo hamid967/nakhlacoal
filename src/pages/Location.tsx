@@ -15,8 +15,8 @@ export default function Location() {
     name: isAr ? 'فحم النخلة — Palm Charcoal' : 'Palm Charcoal',
     image: 'https://alnakhlacoal.com/og-image.png?v=20260726',
     url: 'https://alnakhlacoal.com/location',
-    telephone: brand.footer.phone,
-    email: brand.footer.email,
+    ...(brand.footer.phone ? { telephone: brand.footer.phone } : {}),
+    ...(brand.footer.email ? { email: brand.footer.email } : {}),
     priceRange: '$$',
     address: {
       '@type': 'PostalAddress',

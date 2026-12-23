@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MapPin, Clock, Phone, Navigation, Mail } from 'lucide-react';
+import { MapPin, Clock, Navigation } from 'lucide-react';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { LuxSection, SectionHeader, Eyebrow, useDir } from '@/components/ui-lux';
 import { useTilt } from '@/hooks/useTilt';
@@ -18,8 +18,6 @@ export function LocationSection() {
   const rows = [
     { icon: MapPin, label: isAr ? 'العنوان' : 'Address', value: isAr ? 'سوق الفحم، البلد، جدة 21433' : 'Charcoal Souq, Al-Balad, Jeddah 21433' },
     { icon: Clock, label: isAr ? 'أوقات العمل' : 'Hours', value: isAr ? 'السبت – الخميس · 9 ص – 11 م' : 'Sat – Thu · 9 AM – 11 PM' },
-    { icon: Phone, label: isAr ? 'واتساب' : 'WhatsApp', value: '+966 54 006 0085' },
-    { icon: Mail, label: isAr ? 'البريد للطلبات' : 'Orders email', value: 'nakhlacoal@gmail.com' },
   ];
 
   return (

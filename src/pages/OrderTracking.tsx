@@ -2,17 +2,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  Bell,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Loader2,
   MapPin,
   MessageCircle,
   Package,
   Phone,
+  Printer,
   RotateCcw,
   Search,
   ShoppingBag,
   Truck,
+  X,
   XCircle,
 } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
@@ -25,8 +30,7 @@ import {
 import { useCart } from '@/contexts/CartContext';
 import { UNIT_LABELS } from '@/data/pricing';
 import { toast } from 'sonner';
-
-const WHATSAPP = '966540060085';
+import { waLink } from '@/lib/brand';
 
 interface TrackedOrder {
   ref: string;
@@ -106,6 +110,8 @@ export default function OrderTracking() {
   const [searchedOnce, setSearchedOnce] = useState(false);
   const [results, setResults] = useState<TrackedOrder[]>([]);
   const [selectedRef, setSelectedRef] = useState<string | null>(id ?? null);
+  const [waybillOpen, setWaybillOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     const sync = () => setRecentOrders(loadRecentOrders());
@@ -271,7 +277,7 @@ export default function OrderTracking() {
     const text = isAr
       ? `مرحباً فحم النخلة، أرغب بالاستفسار عن حالة الطلب رقم: ${refText}${order?.city ? `\nالمدينة: ${order.city}` : ''}${order?.totalSar ? `\nالإجمالي: ${order.totalSar} ر.س` : ''}`
       : `Hello Palm Charcoal, I'd like an update on order #${refText}`;
-    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    return waLink(text);
   };
 
   return (
@@ -425,6 +431,32 @@ export default function OrderTracking() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWaybillOpen(true)}
+                    className="btn-ghost-gold text-xs py-2 px-3.5"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    {isAr ? 'طباعة بوليصة الشحن' : 'Print Waybill'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const url = `${window.location.origin}/track/${encodeURIComponent(activeOrder.ref)}`;
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        setCopiedLink(true);
+                        toast.success(isAr ? 'تم نسخ رابط التتبع' : 'Tracking link copied');
+                        setTimeout(() => setCopiedLink(false), 1800);
+                      } catch {
+                        toast.error(isAr ? 'تعذر نسخ الرابط' : 'Could not copy link');
+                      }
+                    }}
+                    className="btn-ghost-gold text-xs py-2 px-3.5"
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {isAr ? 'نسخ الرابط' : 'Copy Link'}
+                  </button>
                   {activeOrder.items && activeOrder.items.length > 0 && (
                     <button
                       type="button"
@@ -436,13 +468,17 @@ export default function OrderTracking() {
                     </button>
                   )}
                   <a
-                    href={buildWhatsAppHelpUrl(activeOrder)}
+                    href={waLink(
+                      isAr
+                        ? `مرحباً فحم النخلة، أرغب بتفعيل إشعارات واتساب الفورية لتحديثات الطلب رقم #${activeOrder.ref}${activeOrder.city ? ` (${activeOrder.city})` : ''} — المرحلة الحالية: ${stages[stageIndex].label}.`
+                        : `Hello Palm Charcoal, please enable instant WhatsApp status alerts for order #${activeOrder.ref}${activeOrder.city ? ` (${activeOrder.city})` : ''} — Current stage: ${stages[stageIndex].label}.`,
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-gold text-xs py-2 px-3.5"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    {isAr ? 'استفسار عبر واتساب' : 'WhatsApp Support'}
+                    <Bell className="w-3.5 h-3.5" />
+                    {isAr ? 'إشعارات واتساب الفورية' : 'WhatsApp Alerts'}
                   </a>
                 </div>
               </div>
@@ -622,6 +658,146 @@ export default function OrderTracking() {
           )}
         </div>
       </div>
+
+      {/* Printable Shipping Waybill (AWB) Modal */}
+      {waybillOpen && activeOrder && (
+        <div
+          dir={isAr ? 'rtl' : 'ltr'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 overflow-y-auto print:static print:bg-white print:p-0"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isAr ? 'بوليصة الشحن' : 'Shipping Waybill'}
+            className="w-full max-w-xl rounded-2xl border border-gold/40 bg-white text-[#111] shadow-2xl overflow-hidden print:border-0 print:shadow-none print:rounded-none"
+          >
+            <div className="flex items-center justify-between gap-3 bg-[#14110f] text-white px-5 py-4 print:hidden">
+              <div className="flex items-center gap-2">
+                <Truck className="w-4 h-4 text-[#d4a853]" />
+                <span className="font-bold text-sm">
+                  {isAr ? 'معاينة وطباعة بوليصة الشحن' : 'Shipping Waybill Preview'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4a853] px-3.5 py-1.5 text-xs font-bold text-[#111]"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  {isAr ? 'طباعة الآن' : 'Print Now'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWaybillOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-white/10"
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {/* Waybill Header */}
+              <div className="flex items-start justify-between gap-4 border-b-2 border-[#111] pb-4">
+                <div>
+                  <div className="text-xl font-extrabold tracking-tight">
+                    {isAr ? 'شركة فحم النخلة التجارية' : 'Palm Charcoal Trading Co.'}
+                  </div>
+                  <div className="text-xs text-neutral-600 mt-0.5">
+                    {isAr ? 'جدة — المملكة العربية السعودية' : 'Jeddah, Saudi Arabia'}
+                  </div>
+                  <div className="text-[11px] font-mono text-neutral-600 mt-0.5" dir="ltr">
+                    CR: 7011423162 · VAT: 314632743400003
+                  </div>
+                </div>
+                <div className="text-end">
+                  <div className="text-[10px] uppercase tracking-widest text-neutral-500">
+                    {isAr ? 'بوليصة شحن / AWB' : 'SHIPPING WAYBILL'}
+                  </div>
+                  <div className="font-mono text-lg font-black mt-0.5" dir="ltr">
+                    #{activeOrder.ref}
+                  </div>
+                  <div className="text-[11px] text-neutral-600">
+                    {new Date(activeOrder.createdAt).toLocaleDateString(isAr ? 'ar-SA' : 'en-US')}
+                  </div>
+                </div>
+              </div>
+
+              {/* Barcode-style Reference Strip */}
+              <div className="rounded-xl border border-dashed border-neutral-400 bg-neutral-50 px-4 py-3 text-center">
+                <div className="font-mono text-xs tracking-[0.35em] font-bold text-neutral-900" dir="ltr">
+                  |||| || ||| |||| {activeOrder.ref} |||| ||| || ||||
+                </div>
+                <div className="text-[11px] text-neutral-600 mt-1">
+                  {isAr ? `المرحلة الحالية: ${stages[stageIndex].label}` : `Current Stage: ${stages[stageIndex].label}`}
+                </div>
+              </div>
+
+              {/* Ship To / From */}
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="rounded-xl border border-neutral-200 p-3.5 space-y-1">
+                  <div className="font-bold text-neutral-500 uppercase text-[10px]">
+                    {isAr ? 'المرسل (FROM)' : 'SHIPPER (FROM)'}
+                  </div>
+                  <div className="font-bold text-sm">{isAr ? 'مستودع فحم النخلة الرئيسي' : 'Palm Charcoal Hub'}</div>
+                  <div className="text-neutral-600">{isAr ? 'جدة — سوق الفحم، البلد' : 'Jeddah — Al Balad Hub'}</div>
+                </div>
+                <div className="rounded-xl border border-neutral-200 p-3.5 space-y-1">
+                  <div className="font-bold text-neutral-500 uppercase text-[10px]">
+                    {isAr ? 'المستلم (TO)' : 'CONSIGNEE (TO)'}
+                  </div>
+                  <div className="font-bold text-sm">
+                    {activeOrder.contactName || (isAr ? 'عميل فحم النخلة' : 'Palm Charcoal Customer')}
+                  </div>
+                  <div className="text-neutral-600">{activeOrder.city || (isAr ? 'المملكة العربية السعودية' : 'Saudi Arabia')}</div>
+                  {activeOrder.phone && (
+                    <div className="font-mono text-neutral-800" dir="ltr">
+                      {activeOrder.phone}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Items Table */}
+              <div className="rounded-xl border border-neutral-200 overflow-hidden text-xs">
+                <div className="bg-neutral-100 px-3.5 py-2 font-bold flex items-center justify-between">
+                  <span>{isAr ? 'محتويات الشحنة' : 'Shipment Contents'}</span>
+                  <span>{isAr ? 'الكمية' : 'Qty'}</span>
+                </div>
+                <div className="divide-y divide-neutral-200 px-3.5">
+                  {activeOrder.items && activeOrder.items.length > 0 ? (
+                    activeOrder.items.map((it) => (
+                      <div key={`wb-${it.slug}-${it.unit}`} className="py-2 flex items-center justify-between gap-2">
+                        <span>
+                          {isAr ? it.nameAr : it.nameEn} ({UNIT_LABELS[it.unit]?.[isAr ? 'ar' : 'en'] ?? it.unit})
+                        </span>
+                        <span className="font-mono font-bold">×{it.qty}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-2 text-neutral-600">
+                      {activeOrder.productSummary || (isAr ? 'شحنة فحم النخلة الطبيعي' : 'Palm Charcoal Shipment')}
+                    </div>
+                  )}
+                </div>
+                {typeof activeOrder.totalSar === 'number' && (
+                  <div className="bg-neutral-50 px-3.5 py-2.5 border-t border-neutral-200 flex items-center justify-between font-bold text-sm">
+                    <span>{isAr ? 'الإجمالي (شامل الضريبة)' : 'Total Amount (VAT incl.)'}</span>
+                    <span dir="ltr">{Math.round(activeOrder.totalSar)} SAR</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-2 border-t border-neutral-200">
+                <span>{isAr ? 'توقيع المستلم: ___________________' : 'Receiver Signature: ___________________'}</span>
+                <span>{isAr ? 'يحفظ بعيداً عن الرطوبة' : 'Keep Dry · Handle With Care'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

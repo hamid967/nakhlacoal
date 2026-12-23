@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BadgeCheck, Printer, MessageCircle, ShieldCheck, FlaskConical, Globe2, Building2, X } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { waLink } from '@/lib/brand';
 
 type CertCategory = 'all' | 'quality' | 'export' | 'commercial';
 
@@ -107,7 +108,7 @@ export default function PortalCertificates() {
           <p>استعرض واطبع شهادات الجودة والتحليل المختبري والبيانات الضريبية أو اطلب نسخة مختومة للتصدير.</p>
         </div>
         <a
-          href={`https://wa.me/966540060085?text=${encodeURIComponent('مرحباً فحم النخلة، أرغب بطلب نسخ رسمية مختومة من شهادات الجودة والتصدير.')}`}
+          href={waLink('مرحباً فحم النخلة، أرغب بطلب نسخ رسمية مختومة من شهادات الجودة والتصدير.')}
           target="_blank"
           rel="noopener noreferrer"
           className="a-btn"
@@ -249,14 +250,14 @@ export default function PortalCertificates() {
 
             <div className="text-xs pt-2 border-t flex flex-wrap justify-between gap-2" style={{ borderColor: 'var(--a-border)', color: 'var(--a-text-muted)' }}>
               <span>س.ت: 7011423162 · الرقم الضريبي: 314632743400003</span>
-              <span>جدة، المملكة العربية السعودية · +966 54 006 0085</span>
+              <span>جدة، المملكة العربية السعودية</span>
             </div>
 
             <div className="flex flex-wrap justify-end gap-2 pt-2 print:hidden">
               <a
-                href={`https://wa.me/966540060085?text=${encodeURIComponent(
+                href={waLink(
                   `مرحباً فحم النخلة، أرغب بنسخة رسمية مختومة من: ${preview.title} (${preview.code})`,
-                )}`}
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="a-btn a-btn-ghost"

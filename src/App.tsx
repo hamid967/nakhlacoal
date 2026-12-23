@@ -24,7 +24,6 @@ import NotFound from '@/pages/NotFound';
 
 // Lazy-load everything else for a smaller initial bundle.
 const Products = lazy(() => import('@/pages/Products'));
-const Showroom3D = lazy(() => import('@/pages/Showroom3D'));
 const ProductDetail = lazy(() => import('@/pages/ProductDetail'));
 const AlNakhlaProduct = lazy(() => import('@/pages/AlNakhlaProduct'));
 const Compare = lazy(() => import('@/pages/Compare'));
@@ -114,6 +113,17 @@ const AdminGrowth = lazy(() => import('@/admin/pages/Growth'));
 const AdminAutomations = lazy(() => import('@/admin/pages/Automations'));
 const AdminCopilot = lazy(() => import('@/admin/pages/Copilot'));
 const AdminNotifications = lazy(() => import('@/admin/pages/Notifications'));
+const AdminExport = lazy(() => import('@/admin/pages/Export'));
+const AdminQuality = lazy(() => import('@/admin/pages/Quality'));
+const AdminCertificates = lazy(() => import('@/admin/pages/Certificates'));
+const AdminCategories = lazy(() => import('@/admin/pages/Categories'));
+const AdminSuppliers = lazy(() => import('@/admin/pages/Suppliers'));
+const AdminAiCenter = lazy(() => import('@/admin/pages/AiCenter'));
+const AdminSeo = lazy(() => import('@/admin/pages/Seo'));
+const AdminBlog = lazy(() => import('@/admin/pages/Blog'));
+const AdminMedia = lazy(() => import('@/admin/pages/Media'));
+const AdminRoles = lazy(() => import('@/admin/pages/Roles'));
+const AdminSecurity = lazy(() => import('@/admin/pages/Security'));
 
 const Pos = lazy(() => import('@/pages/Pos'));
 
@@ -226,7 +236,7 @@ export default function App() {
                   <Route path="/assistant" element={<Assistant />} />
                   <Route path="/assistant/:threadId" element={<Assistant />} />
                 </Route>
-                <Route path="/showroom" element={<Showroom3D />} />
+                <Route path="/showroom" element={<Navigate to="/products" replace />} />
                 <Route path="/admin/login" element={<Navigate to="/auth" replace />} />
                 <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminLayout /></ProtectedRoute>}>
                   <Route index element={<AdminDashboard />} />
@@ -269,6 +279,17 @@ export default function App() {
                   <Route path="automations" element={<AdminAutomations />} />
                   <Route path="copilot" element={<AdminCopilot />} />
                   <Route path="notifications" element={<AdminNotifications />} />
+                  <Route path="export" element={<AdminExport />} />
+                  <Route path="quality" element={<AdminQuality />} />
+                  <Route path="certificates" element={<AdminCertificates />} />
+                  <Route path="categories" element={<AdminCategories />} />
+                  <Route path="suppliers" element={<AdminSuppliers />} />
+                  <Route path="ai-center" element={<AdminAiCenter />} />
+                  <Route path="seo" element={<AdminSeo />} />
+                  <Route path="blog" element={<AdminBlog />} />
+                  <Route path="media" element={<AdminMedia />} />
+                  <Route path="roles" element={<AdminRoles />} />
+                  <Route path="security" element={<AdminSecurity />} />
 
                   <Route path="*" element={<AdminPlaceholder />} />
                 </Route>

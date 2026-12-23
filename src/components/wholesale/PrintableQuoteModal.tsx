@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Printer, X, MessageCircle } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-
-const WHATSAPP = '966540060085';
+import { WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
 interface PrintableQuoteModalProps {
   open: boolean;
@@ -47,11 +46,11 @@ export default function PrintableQuoteModal({
   const fmt = (n: number) =>
     new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 }).format(n);
 
-  const waUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+  const waUrl = waLink(
     isAr
       ? `مرحباً فحم النخلة، أرغب باعتماد عرض السعر الاسترشادي رقم ${quoteRef}:\n• المنشأة: ${buyerName || 'غير محدد'}\n• الباقة: ${tierName}\n• الكمية: ${fmt(quantityKg)} كجم\n• الإجمالي شامل الضريبة: ${fmt(grandTotal)} ر.س`
       : `Hello Palm Charcoal, I'd like to confirm Proforma Quote ${quoteRef}:\n• Company: ${buyerName || 'N/A'}\n• Package: ${tierName}\n• Quantity: ${fmt(quantityKg)} kg\n• Grand Total (VAT incl.): SAR ${fmt(grandTotal)}`,
-  )}`;
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -74,15 +73,17 @@ export default function PrintableQuoteModal({
               <Printer className="w-3.5 h-3.5" />
               {isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save PDF'}
             </button>
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium text-xs hover:bg-emerald-500 transition"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              {isAr ? 'اعتماد عبر واتساب' : 'Confirm on WhatsApp'}
-            </a>
+            {WHATSAPP_NUMBER ? (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium text-xs hover:bg-emerald-500 transition"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                {isAr ? 'اعتماد عبر واتساب' : 'Confirm on WhatsApp'}
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => onOpenChange(false)}
@@ -126,7 +127,7 @@ export default function PrintableQuoteModal({
                   : 'Mohammed Abdullah Baashen Trading Est. — Jeddah, Saudi Arabia'}
               </p>
               <p className="text-xs text-slate-600" dir="ltr">
-                WhatsApp: +966 54 006 0085 · alnakhlacoal.com
+                alnakhlacoal.com
               </p>
             </div>
             <div className="text-end space-y-1">

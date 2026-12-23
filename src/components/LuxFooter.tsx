@@ -144,28 +144,35 @@ export function LuxFooter() {
 
       {/* Contact strip */}
       <div className="container relative mt-14 pt-8 border-t border-gold/15">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm" dir={isAr ? 'rtl' : 'ltr'}>
+        <div
+          className={`grid grid-cols-1 ${brand.footer.phone || brand.footer.email ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-6 text-sm`}
+          dir={isAr ? 'rtl' : 'ltr'}
+        >
           <ContactBit icon={MapPin} label={isAr ? 'العنوان' : 'Address'}>
             {isAr
               ? 'سوق الفحم، البلد، جدة — المملكة العربية السعودية'
               : 'Charcoal Souq, Al-Balad, Jeddah — Saudi Arabia'}
           </ContactBit>
-          <ContactBit icon={Phone} label={isAr ? 'الهاتف' : 'Phone'}>
-            <a
-              href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
-              className="hover:text-gold-ink transition-colors"
-            >
-              <bdi dir="ltr">{brand.footer.phone}</bdi>
-            </a>
-          </ContactBit>
-          <ContactBit icon={Mail} label={isAr ? 'البريد' : 'Email'}>
-            <a
-              href={`mailto:${brand.footer.email}`}
-              className="hover:text-gold-ink transition-colors"
-            >
-              <bdi dir="ltr">{brand.footer.email}</bdi>
-            </a>
-          </ContactBit>
+          {brand.footer.phone ? (
+            <ContactBit icon={Phone} label={isAr ? 'الهاتف' : 'Phone'}>
+              <a
+                href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
+                className="hover:text-gold-ink transition-colors"
+              >
+                <bdi dir="ltr">{brand.footer.phone}</bdi>
+              </a>
+            </ContactBit>
+          ) : null}
+          {brand.footer.email ? (
+            <ContactBit icon={Mail} label={isAr ? 'البريد' : 'Email'}>
+              <a
+                href={`mailto:${brand.footer.email}`}
+                className="hover:text-gold-ink transition-colors"
+              >
+                <bdi dir="ltr">{brand.footer.email}</bdi>
+              </a>
+            </ContactBit>
+          ) : null}
         </div>
       </div>
 
@@ -179,24 +186,30 @@ export function LuxFooter() {
           {isAr ? 'الرقم الضريبي' : 'VAT'} <bdi dir="ltr" className="tabular-nums">{brand.legal.vat}</bdi>
         </p>
 
-        <div className="flex items-center gap-1 text-dark-muted">
-          <a
-            href={brand.footer.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={isAr ? 'واتساب' : 'WhatsApp'}
-            className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
-          >
-            <MessageCircle className="w-[18px] h-[18px]" />
-          </a>
-          <a
-            href={`mailto:${brand.footer.email}`}
-            aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
-            className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
-          >
-            <Mail className="w-[18px] h-[18px]" />
-          </a>
-        </div>
+        {(brand.footer.whatsapp || brand.footer.email) ? (
+          <div className="flex items-center gap-1 text-dark-muted">
+            {brand.footer.whatsapp ? (
+              <a
+                href={brand.footer.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={isAr ? 'واتساب' : 'WhatsApp'}
+                className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
+              >
+                <MessageCircle className="w-[18px] h-[18px]" />
+              </a>
+            ) : null}
+            {brand.footer.email ? (
+              <a
+                href={`mailto:${brand.footer.email}`}
+                aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
+                className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
+              >
+                <Mail className="w-[18px] h-[18px]" />
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
         <nav aria-label={isAr ? 'السياسات' : 'Policies'} className="flex flex-wrap items-center justify-center text-[13px] text-dark-muted">
           {[

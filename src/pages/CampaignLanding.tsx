@@ -34,7 +34,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
       'مصدر طبيعي 100% من خشب النخيل السعودي المستدام',
       'توصيل سريع داخل جدة وشحن لجميع مدن المملكة',
     ],
-    primaryCta: { label: 'اطلب عبر واتساب الآن', href: brand.footer.whatsapp },
+    primaryCta: { label: 'اطلب الآن', href: brand.footer.whatsapp || '/quote' },
     secondaryCta: { label: 'تصفّح منتجات الشواء', href: '/products?use=grill' },
     socialProof: 'يستخدمه أكثر من 200 مطعم ومشواة في المملكة.',
     faq: [
@@ -58,7 +58,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
       'بدون كبريت أو روائح كيميائية — يحفظ نكهة التبغ كما هي',
       'تغليف محكم يحمي من الرطوبة لفترات طويلة',
     ],
-    primaryCta: { label: 'اطلب كرتون شيشة', href: brand.footer.whatsapp },
+    primaryCta: { label: 'اطلب كرتون شيشة', href: brand.footer.whatsapp || '/quote' },
     secondaryCta: { label: 'مواصفات فحم الشيشة', href: '/products?use=shisha' },
     socialProof: 'الخيار الرسمي لأكثر من 80 لاونج في الخليج.',
     faq: [
@@ -82,7 +82,7 @@ const CAMPAIGNS: Record<string, Campaign> = {
       'جدول تسليم أسبوعي ثابت داخل جدة، الرياض، الدمام',
       'إمكانية التغليف باسم علامتك التجارية (Private Label)',
     ],
-    primaryCta: { label: 'احصل على عرض الموزع', href: brand.footer.whatsapp },
+    primaryCta: { label: 'احصل على عرض الموزع', href: brand.footer.whatsapp || '/quote' },
     secondaryCta: { label: 'تحميل الكتالوج', href: '/catalog' },
     socialProof: 'نورّد لأكثر من 350 منشأة تجارية في المملكة والخليج.',
     faq: [
@@ -237,9 +237,11 @@ export default function CampaignLanding() {
         <section className="border-t border-border/40 bg-background">
           <div className="mx-auto max-w-6xl px-6 py-10 text-center text-sm text-muted-foreground">
             <p>فحم النخلة · {brand.footer.address}</p>
-            <p className="mt-1">
-              {brand.footer.phone} · {brand.footer.email}
-            </p>
+            {(brand.footer.phone || brand.footer.email) ? (
+              <p className="mt-1">
+                {[brand.footer.phone, brand.footer.email].filter(Boolean).join(' · ')}
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

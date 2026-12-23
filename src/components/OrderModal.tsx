@@ -5,8 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { products } from '@/data/products';
 import { MessageCircle, ArrowRight, ArrowLeft, Check, User, Building2, Store, Globe2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-
-const WHATSAPP_NUMBER = '966540060085';
+import { WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
 type CustomerType = 'individual' | 'restaurant' | 'distributor' | 'exporter';
 type LineItem = { slug: string; qty: number };
@@ -87,13 +86,14 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
     if (!validateContact()) return;
     setSubmitting(true);
     const summary = buildSummary();
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary)}`;
-
-    // 1) Open WhatsApp SYNCHRONOUSLY inside the click gesture (avoids popup blockers).
-    const win = window.open(url, '_blank');
-    // Fallback for blockers / in-app browsers: same-tab navigation.
-    if (!win || win.closed || typeof win.closed === 'undefined') {
-      window.location.href = url;
+    if (WHATSAPP_NUMBER) {
+      const url = waLink(summary);
+      // 1) Open WhatsApp SYNCHRONOUSLY inside the click gesture (avoids popup blockers).
+      const win = window.open(url, '_blank');
+      // Fallback for blockers / in-app browsers: same-tab navigation.
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        window.location.href = url;
+      }
     }
 
     // 2) Fire-and-forget backend save — never blocks the user.

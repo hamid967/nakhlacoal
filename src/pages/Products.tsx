@@ -13,6 +13,7 @@ import {
   type PriceUnit,
 } from '@/data/pricing';
 import { useCart } from '@/contexts/CartContext';
+import { ZoomableImage } from '@/components/ZoomableImage';
 import { toast } from 'sonner';
 
 type Category = {
@@ -649,34 +650,31 @@ function ProductCard({
 
   return (
     <article className="group relative flex flex-col h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe">
-      <Link
-        to={targetUrl}
-        className={`relative block aspect-[3/4] overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}
-      >
+      <div className={`relative h-44 sm:h-48 overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}>
         {product.hero_image ? (
-          <img
+          <ZoomableImage
             src={product.hero_image}
             alt={name}
-            loading="lazy"
-            decoding="async"
-            className={`w-full h-full transition-transform duration-1000 group-hover:scale-105 ${
-              isMark ? 'object-contain p-6' : isPoster ? 'object-contain' : 'object-cover'
-            }`}
+            caption={name}
+            isAr={isAr}
+            className="h-full w-full"
+            imgClassName={isMark ? 'object-contain p-4' : isPoster ? 'object-contain p-2' : 'object-cover'}
           />
         ) : (
-          <div
+          <Link
+            to={targetUrl}
             aria-hidden
             className="absolute inset-0 bg-gradient-to-br from-dark via-dark-2 to-dark-3 flex items-center justify-center text-gold/25 font-editorial-bold text-6xl"
           >
             {String(index + 1).padStart(2, '0')}
-          </div>
+          </Link>
         )}
         {product.is_featured ? (
-          <span className="absolute top-3 start-3 px-2 py-1 text-[10px] uppercase tracking-[0.22em] bg-gold text-dark font-semibold">
+          <span className="pointer-events-none absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] uppercase tracking-[0.22em] bg-gold text-dark font-semibold">
             {isAr ? 'مميز' : 'Featured'}
           </span>
         ) : null}
-      </Link>
+      </div>
 
       <div className="p-5 sm:p-6 flex flex-col flex-1">
         <div className="text-[10px] uppercase tracking-[0.28em] text-gold-ink mb-2">

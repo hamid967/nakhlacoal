@@ -7,9 +7,7 @@ import { listQuotes, deleteQuote, clearQuotes, type SavedQuote } from '@/lib/quo
 import { exportQuoteToPdf } from '@/lib/exportQuotePdf';
 import { products } from '@/data/products';
 import { toast } from 'sonner';
-
-const WHATSAPP_NUMBER = '966540060085';
-const ORDER_EMAIL = 'nakhlacoal@gmail.com';
+import { brand, WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
 const fmt = (n: number) => new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 2 }).format(n);
 const labelOf = (slug: string) => products.find((p) => p.slug === slug)?.nameAr || slug;
@@ -64,9 +62,17 @@ export default function Quotes() {
   const resend = (q: SavedQuote, channel: 'whatsapp' | 'email') => {
     const text = quoteText(q);
     if (channel === 'whatsapp') {
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      if (WHATSAPP_NUMBER) {
+        window.open(waLink(text), '_blank', 'noopener');
+      } else {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        toast.info('تم نسخ تفاصيل العرض — سيتم تحديث رقم التواصل قريباً');
+      }
+    } else if (brand.footer.email) {
+      window.location.href = `mailto:${brand.footer.email}?subject=${encodeURIComponent(`عرض سعر — ${q.customer.name}`)}&body=${encodeURIComponent(text)}`;
     } else {
-      window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(`عرض سعر — ${q.customer.name}`)}&body=${encodeURIComponent(text)}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      toast.info('تم نسخ تفاصيل العرض — سيتم تحديث البريد الإلكتروني قريباً');
     }
   };
 

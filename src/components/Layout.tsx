@@ -5,6 +5,8 @@ import { LuxFooter } from './LuxFooter';
 import { PromoBar } from './commerce/PromoBar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { OfflineIndicator } from './PWAInstallButton';
+import { StoreScrollProgress, TemplateCustomizerDrawer } from './TemplateCustomizerBar';
+import { useSiteTemplate } from '@/lib/siteTemplate';
 import { useTranslation } from 'react-i18next';
 
 // Lazy-load the floating AI/WhatsApp widget — heavy and not LCP-critical.
@@ -23,6 +25,7 @@ const WhatsAppFab = lazy(() =>
 export function Layout() {
   const { pathname } = useLocation();
   const { i18n } = useTranslation();
+  const tpl = useSiteTemplate();
   const isAr = i18n.language?.startsWith('ar');
   const isAssistant = pathname.startsWith('/assistant');
 
@@ -32,6 +35,7 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      <StoreScrollProgress />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[200] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg"
@@ -40,7 +44,7 @@ export function Layout() {
       </a>
       <LuxNav />
       {/* Spacer for the fixed nav */}
-      <div aria-hidden className="h-[var(--nav-h)] shrink-0" />
+      <div aria-hidden className={`${tpl.headerStyle === 'floating' ? 'h-[calc(var(--nav-h)+14px)]' : 'h-[var(--nav-h)]'} shrink-0`} />
       {!isAssistant && <PromoBar />}
       <main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
         <Outlet />
@@ -51,6 +55,7 @@ export function Layout() {
         </div>
       )}
       <MobileBottomNav />
+      {!isAssistant && <TemplateCustomizerDrawer />}
       <OfflineIndicator />
       <Suspense fallback={null}>
         <WhatsAppFab />

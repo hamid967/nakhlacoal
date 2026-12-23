@@ -1,32 +1,16 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Box, Flame, Image as ImageIcon, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, Flame, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { getProduct } from '@/data/products';
 import { availableUnits, bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/pricing';
-import { DISC_COUNT, PRODUCT_PATH, productImages, thumbUrl } from '@/data/alNakhlaProduct';
+import { DISC_COUNT, imgUrl, PRODUCT_PATH, productImages, thumbUrl } from '@/data/alNakhlaProduct';
 import { COCONUT_ORIGINAL_LIST } from '@/data/coconutOriginalGallery';
-import { NkPicture } from '@/components/alnakhla/NkPicture';
 import { useCart } from '@/contexts/CartContext';
+import { ZoomableImage } from '@/components/ZoomableImage';
+import { useSiteTemplate } from '@/lib/siteTemplate';
 import { HomeSection, HomeHeading } from './HomeSection';
-import { HomeImg } from './HomeImg';
 import { INCENSE_GALLERY_FILES, PRODUCT_IMAGES } from './homeImages';
-
-const CoconutHero3D = lazy(() => import('@/features/three/CoconutHero3D'));
-
-function canCreateWebGL(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
-  try {
-    if (new URLSearchParams(window.location.search).has('noWebGL')) return false;
-    const probe = document.createElement('canvas');
-    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /** The four retail lines, with short shop names (the catalogue keeps the long ones). */
 const LINES = [
@@ -49,21 +33,19 @@ function initialOrderSelection(slug: string): CardOrderState {
 
 /**
  * 2 · Shop (B2C):
- * - Flagship Original Al Nakhla 1kg 100% Natural Coconut Charcoal (Luxury 3D + 7-poster gallery)
+ * - Flagship Original Al Nakhla 1kg 100% Natural Coconut Charcoal (7-poster gallery)
  * - Flagship Al Nakhla Incense Charcoal (80 discs) gallery
- * - Four retail lines with inline weight/unit & quantity selectors
+ * - Four retail lines with inline weight/unit, quantity selectors, card style presets, and Quick View modal
  */
 export function HomeShop() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
   const lang = ar ? 'ar' : 'en';
   const { add, setOpen } = useCart();
+  const tpl = useSiteTemplate();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [activeCoconutIdx, setActiveCoconutIdx] = useState(0);
-  const [webglReady] = useState(() => canCreateWebGL());
-  const [coconutViewMode, setCoconutViewMode] = useState<'3d' | '2d'>(() =>
-    canCreateWebGL() ? '3d' : '2d',
-  );
+  const [quickViewSlug, setQuickViewSlug] = useState<string | null>(null);
   const [selections, setSelections] = useState<Record<string, CardOrderState>>(() => ({
     incense: initialOrderSelection('incense'),
     coconut: initialOrderSelection('coconut'),
@@ -101,6 +83,20 @@ export function HomeShop() {
   const incenseSel = getSelection('incense');
   const incenseUnitPrice = bestPrice('incense', incenseSel.qty, incenseSel.unit);
 
+  const cardSurfaceClass =
+    tpl.cardStyle === 'bordered'
+      ? 'border-2 border-gold/40 bg-surface transition-colors hover:border-gold'
+      : tpl.cardStyle === 'minimal'
+        ? 'border border-transparent bg-surface-2/65 transition-colors hover:bg-surface'
+        : 'border border-border bg-card shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-card';
+
+  const quickViewLine = quickViewSlug ? LINES.find((l) => l.slug === quickViewSlug) ?? null : null;
+  const quickViewProduct = quickViewLine ? getProduct(quickViewLine.slug) : null;
+  const quickViewUnits = quickViewLine ? availableUnits(quickViewLine.slug) : [];
+  const quickViewSel = quickViewLine ? getSelection(quickViewLine.slug) : null;
+  const quickViewUnitPrice =
+    quickViewLine && quickViewSel ? bestPrice(quickViewLine.slug, quickViewSel.qty, quickViewSel.unit) : 0;
+
   return (
     <HomeSection id="shop" labelledBy="shop-title">
       <HomeHeading
@@ -109,94 +105,37 @@ export function HomeShop() {
         title={ar ? 'فحم النخلة الأصلي ومنتجاتنا' : 'Original Al Nakhla & Our Range'}
         lead={
           ar
-            ? 'تصفّح معرض عبوة فحم النخلة للبخور (80 قرصاً) والنموذج الثلاثي الأبعاد الفاخر لعبوة فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100%.'
-            : 'Explore our Al Nakhla Quick-Light Incense Coal (80 discs) and the interactive 3D showcase for Original 1 kg 100% Natural Coconut Charcoal.'
+            ? 'تصفّح معرض عبوة فحم النخلة للبخور (80 قرصاً) وعبوة فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100%.'
+            : 'Explore our Al Nakhla Quick-Light Incense Coal (80 discs) and our Original 1 kg 100% Natural Coconut Charcoal gallery.'
         }
         action={<Link to="/products" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المنتجات' : 'All products'}</Link>}
       />
 
-      {/* Showcase 1: Original Al Nakhla 1kg 100% Coconut Charcoal (Luxury 3D Model + 7 Posters) */}
+      {/* Showcase 1: Original Al Nakhla 1kg 100% Coconut Charcoal (Lightweight 7-Poster Gallery) */}
       {activeCoconut && (
         <div className="mb-10 overflow-hidden rounded-brand-lg border border-gold/35 bg-surface shadow-soft">
           <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
-            <div className="lg:col-span-5">
-              {/* 3D / 2D Showcase Mode Switcher */}
-              {webglReady && (
-                <div className="mx-auto mb-2.5 flex max-w-[440px] items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold tracking-wide text-gold-ink">
-                    {coconutViewMode === '3d'
-                      ? ar
-                        ? 'عرض ثلاثي الأبعاد تفاعلي · 360°'
-                        : 'Interactive 3D Studio · 360°'
-                      : ar
-                        ? 'عرض الصورة الأصلية'
-                        : 'Original Poster View'}
-                  </span>
-                  <div
-                    role="group"
-                    aria-label={ar ? 'تبديل العرض ثلاثي الأبعاد والصورة' : 'Switch between 3D model and poster'}
-                    className="inline-flex rounded-brand-sm border border-gold/35 bg-background p-0.5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setCoconutViewMode('3d')}
-                      aria-pressed={coconutViewMode === '3d'}
-                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
-                        coconutViewMode === '3d'
-                          ? 'bg-gold text-[#0B120F]'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      <Box className="h-3.5 w-3.5" aria-hidden />
-                      <span>{ar ? 'نموذج 3D' : '3D Model'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCoconutViewMode('2d')}
-                      aria-pressed={coconutViewMode === '2d'}
-                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
-                        coconutViewMode === '2d'
-                          ? 'bg-gold text-[#0B120F]'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      <ImageIcon className="h-3.5 w-3.5" aria-hidden />
-                      <span>{ar ? 'الصورة' : 'Poster'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="relative mx-auto aspect-[3/4] max-w-[440px] overflow-hidden rounded-brand-md border border-gold/40 bg-[#0B120F] shadow-card">
-                {coconutViewMode === '3d' && webglReady ? (
-                  <Suspense
-                    fallback={
-                      <img
-                        src={activeCoconut.src}
-                        alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
-                        className="h-full w-full object-contain bg-[#0d0b09]"
-                      />
-                    }
-                  >
-                    <CoconutHero3D
-                      posterSrc={activeCoconut.src}
-                      posterLabel={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
-                      isAr={ar}
-                    />
-                  </Suspense>
-                ) : (
-                  <img
-                    src={activeCoconut.src}
-                    alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full bg-[#0d0b09] object-contain"
-                  />
-                )}
+            <div className="lg:col-span-4">
+              <div className="relative mx-auto aspect-[4/5] max-w-[300px] overflow-hidden rounded-brand-md border border-gold/40 bg-[#0B120F] shadow-card">
+                <ZoomableImage
+                  src={activeCoconut.src}
+                  alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
+                  caption={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
+                  gallery={COCONUT_ORIGINAL_LIST.map((p) => ({
+                    src: p.src,
+                    alt: ar ? p.labelAr : p.labelEn,
+                    caption: ar ? p.labelAr : p.labelEn,
+                  }))}
+                  galleryIndex={activeCoconutIdx}
+                  onGalleryIndexChange={setActiveCoconutIdx}
+                  isAr={ar}
+                  className="h-full w-full bg-[#0d0b09]"
+                  imgClassName="object-contain"
+                />
               </div>
 
               <div
-                className="mx-auto mt-3 grid max-w-[440px] grid-cols-7 gap-1.5"
+                className="mx-auto mt-2.5 grid max-w-[300px] grid-cols-7 gap-1"
                 role="tablist"
                 aria-label={ar ? 'معرض صور فحم النخلة الأصلي 1 كجم' : 'Original Al Nakhla 1kg gallery'}
               >
@@ -227,7 +166,7 @@ export function HomeShop() {
               </div>
             </div>
 
-            <div className="flex flex-col lg:col-span-7">
+            <div className="flex flex-col lg:col-span-8">
               <span className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
                 <Sparkles className="h-4 w-4" aria-hidden />
                 {ar ? 'علامة مسجلة · فحم طبيعي 100% من قشر جوز الهند' : 'Registered Mark · 100% Natural Coconut Shell'}
@@ -368,46 +307,55 @@ export function HomeShop() {
       {activePhoto && (
         <div className="mb-12 overflow-hidden rounded-brand-lg border border-gold/30 bg-surface shadow-soft">
           <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
-            <div className="lg:col-span-6">
-              <div className="relative aspect-square overflow-hidden rounded-brand-md border border-border/60 bg-surface-3">
-                <NkPicture
-                  file={activePhoto.file}
+            <div className="lg:col-span-4">
+              <div className="mx-auto max-w-[300px]">
+                <ZoomableImage
+                  src={imgUrl(activePhoto.file, 800, 'webp')}
                   alt={activePhoto.alt[lang]}
-                  sizes="(min-width: 1024px) 520px, 100vw"
-                  className="h-full w-full object-cover"
+                  caption={activePhoto.label[lang]}
+                  gallery={FEATURED_INCENSE_IMAGES.map((img) => ({
+                    src: imgUrl(img.file, 800, 'webp'),
+                    alt: img.alt[lang],
+                    caption: img.label[lang],
+                  }))}
+                  galleryIndex={activePhotoIdx}
+                  onGalleryIndexChange={setActivePhotoIdx}
+                  isAr={ar}
+                  className="aspect-square rounded-brand-md border border-border/60 bg-surface-3"
+                  imgClassName="object-cover"
                 />
-              </div>
-              <div className="mt-3 grid grid-cols-5 gap-2" role="tablist" aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}>
-                {FEATURED_INCENSE_IMAGES.map((img, idx) => {
-                  const selected = idx === activePhotoIdx;
-                  return (
-                    <button
-                      key={img.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      aria-label={img.label[lang]}
-                      onClick={() => setActivePhotoIdx(idx)}
-                      className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 transition ${
-                        selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={thumbUrl(img.file)}
-                        alt={img.label[lang]}
-                        width={160}
-                        height={160}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  );
-                })}
+                <div className="mt-2.5 grid grid-cols-5 gap-1.5" role="tablist" aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}>
+                  {FEATURED_INCENSE_IMAGES.map((img, idx) => {
+                    const selected = idx === activePhotoIdx;
+                    return (
+                      <button
+                        key={img.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-label={img.label[lang]}
+                        onClick={() => setActivePhotoIdx(idx)}
+                        className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 transition ${
+                          selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={thumbUrl(img.file)}
+                          alt={img.label[lang]}
+                          width={160}
+                          height={160}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col lg:col-span-6">
+            <div className="flex flex-col lg:col-span-8">
               <span className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
                 <Flame className="h-4 w-4" aria-hidden />
                 {ar ? `علامة مسجلة · ${DISC_COUNT} قرصاً` : `Registered Trademark · ${DISC_COUNT} Discs`}
@@ -524,7 +472,7 @@ export function HomeShop() {
         </div>
       )}
 
-      {/* Four Retail Lines with inline weight/unit & quantity selectors */}
+      {/* Four Retail Lines with inline weight/unit, quantity selectors & Quick View */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {LINES.map((line) => {
           const p = getProduct(line.slug);
@@ -534,22 +482,45 @@ export function HomeShop() {
           const unitPrice = bestPrice(line.slug, sel.qty, sel.unit);
           const lineSubtotal = unitPrice * sel.qty;
           return (
-            <li key={line.slug} className="group flex flex-col overflow-hidden rounded-brand-lg border border-border bg-card transition-shadow hover:shadow-card">
-              <Link to={line.to} aria-label={ar ? line.ar : line.en}>
-                <HomeImg
-                  image={PRODUCT_IMAGES[line.slug]}
-                  alt={ar ? line.ar : line.en}
-                  sizes="(min-width: 1280px) 296px, (min-width: 1024px) 23vw, 48vw"
-                  className="aspect-[3/4]"
-                  imgClassName="transition-transform duration-500 group-hover:scale-105"
-                />
-              </Link>
+            <li
+              key={line.slug}
+              className={`group flex flex-col overflow-hidden rounded-brand-lg ${cardSurfaceClass}`}
+            >
+              <ZoomableImage
+                src={PRODUCT_IMAGES[line.slug].src}
+                alt={ar ? line.ar : line.en}
+                caption={ar ? line.ar : line.en}
+                isAr={ar}
+                className={`h-44 sm:h-48 w-full ${
+                  PRODUCT_IMAGES[line.slug].fit === 'contain'
+                    ? 'bg-[#faf7f0] p-3'
+                    : PRODUCT_IMAGES[line.slug].fit === 'poster'
+                      ? 'bg-[#0d0b09] p-2'
+                      : 'bg-surface-3'
+                }`}
+                imgClassName={
+                  PRODUCT_IMAGES[line.slug].fit === 'cover' ? 'object-cover' : 'object-contain'
+                }
+              />
               <div className="flex flex-1 flex-col gap-2 p-4">
-                <div>
-                  <h3 className="!font-body text-base font-bold !leading-snug sm:text-lg">
-                    <Link to={line.to} className="hover:text-gold-ink">{ar ? line.ar : line.en}</Link>
-                  </h3>
-                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{ar ? line.noteAr : line.noteEn}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="!font-body text-base font-bold !leading-snug sm:text-lg">
+                      <Link to={line.to} className="hover:text-gold-ink">{ar ? line.ar : line.en}</Link>
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{ar ? line.noteAr : line.noteEn}</p>
+                  </div>
+                  {tpl.showQuickView && (
+                    <button
+                      type="button"
+                      onClick={() => setQuickViewSlug(line.slug)}
+                      title={ar ? 'معاينة سريعة' : 'Quick view'}
+                      aria-label={ar ? `معاينة سريعة لـ ${line.ar}` : `Quick view ${line.en}`}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-brand-sm border border-border bg-background text-muted-foreground transition hover:border-gold hover:text-gold-ink"
+                    >
+                      <Eye className="h-4 w-4" aria-hidden />
+                    </button>
+                  )}
                 </div>
 
                 {/* Inline Weight / Unit Selector */}
@@ -645,6 +616,150 @@ export function HomeShop() {
       <p className="mt-6 text-xs text-muted-foreground">
         {ar ? 'الأسعار قبل ضريبة القيمة المضافة 15%.' : 'Prices exclude 15% VAT.'}
       </p>
+
+      {/* Modern Product Quick View Modal */}
+      {quickViewLine && quickViewProduct && quickViewSel && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={ar ? `معاينة سريعة — ${quickViewLine.ar}` : `Quick view — ${quickViewLine.en}`}
+          onClick={() => setQuickViewSlug(null)}
+        >
+          <div
+            className="relative grid w-full max-w-2xl overflow-hidden rounded-brand-lg border border-gold/35 bg-card text-foreground shadow-2xl sm:grid-cols-12"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setQuickViewSlug(null)}
+              aria-label={ar ? 'إغلاق المعاينة' : 'Close quick view'}
+              className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-brand-sm border border-border bg-card/90 text-foreground transition hover:border-gold hover:text-gold-ink"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+
+            <div className="flex items-center justify-center bg-[#0d0b09] p-6 sm:col-span-5">
+              <img
+                src={PRODUCT_IMAGES[quickViewLine.slug].src}
+                alt={ar ? quickViewLine.ar : quickViewLine.en}
+                className="max-h-64 w-full object-contain"
+              />
+            </div>
+
+            <div className="flex flex-col justify-between gap-4 p-5 sm:col-span-7 sm:p-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-ink">
+                  {ar ? 'معاينة سريعة · فحم النخلة الأصلي' : 'Quick View · Original Al Nakhla'}
+                </p>
+                <h3 className="mt-1 text-xl font-bold text-foreground">
+                  {ar ? quickViewLine.ar : quickViewLine.en}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {ar ? quickViewLine.noteAr : quickViewLine.noteEn}
+                </p>
+
+                <ul className="mt-3 space-y-1.5 text-xs text-foreground/85">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />
+                    {ar ? 'شهادة جودة وفحص مخبري معتمد (SGS / SASO)' : 'Lab-verified quality (SGS / SASO)'}
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />
+                    {ar ? 'شحن سريع لجميع مناطق المملكة مع تتبع فوري' : 'Fast KSA-wide delivery with live tracking'}
+                  </li>
+                </ul>
+
+                <div className="mt-4">
+                  <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
+                    {ar ? 'اختر الوحدة والكمية' : 'Choose unit & quantity'}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickViewUnits.map((u) => {
+                      const active = quickViewSel.unit === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnit(quickViewLine.slug, u)}
+                          className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-gold bg-gold text-[#0B120F]'
+                              : 'border-border bg-background text-muted-foreground hover:border-gold/50 hover:text-foreground'
+                          }`}
+                        >
+                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-2xl font-bold tabular-nums text-gold-ink">
+                      {(quickViewUnitPrice * quickViewSel.qty).toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                    </span>{' '}
+                    <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                  </div>
+                  <div className="inline-flex items-center rounded-brand-sm border border-border bg-background">
+                    <button
+                      type="button"
+                      onClick={() => setQty(quickViewLine.slug, quickViewSel.qty - 1)}
+                      aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                      className="grid h-9 w-9 place-items-center text-foreground hover:bg-muted"
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                    <span className="min-w-8 text-center text-sm font-bold tabular-nums">{quickViewSel.qty}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQty(quickViewLine.slug, quickViewSel.qty + 1)}
+                      aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                      className="grid h-9 w-9 place-items-center text-foreground hover:bg-muted"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn-gold flex-1"
+                    onClick={() => {
+                      add({
+                        slug: quickViewProduct.slug,
+                        nameAr: quickViewLine.ar,
+                        nameEn: quickViewLine.en,
+                        image: quickViewProduct.image,
+                        unit: quickViewSel.unit,
+                        qty: quickViewSel.qty,
+                      });
+                      setQuickViewSlug(null);
+                      setOpen(true);
+                    }}
+                  >
+                    <ShoppingBag className="h-4 w-4" aria-hidden />
+                    {ar ? 'أضف للسلة الآن' : 'Add to cart'}
+                  </button>
+                  <Link
+                    to={quickViewLine.to}
+                    onClick={() => setQuickViewSlug(null)}
+                    className="btn-ghost-gold"
+                  >
+                    {ar ? 'التفاصيل' : 'Full page'}
+                    <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </HomeSection>
   );
 }
+

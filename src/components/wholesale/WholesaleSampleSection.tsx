@@ -9,8 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-
-const WHATSAPP = '966540060085';
+import { waLink } from '@/lib/brand';
 
 const FACILITY_TYPES = [
   { id: 'restaurant', ar: 'مطعم / مشويات', en: 'Restaurant / Grill' },
@@ -72,7 +71,7 @@ export default function WholesaleSampleSection({ isAr }: { isAr: boolean }) {
           .filter(Boolean)
           .join('\n');
 
-    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    return waLink(text);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

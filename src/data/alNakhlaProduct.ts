@@ -1,4 +1,4 @@
-import { WHATSAPP_NUMBER } from '@/lib/brand';
+import { waLink } from '@/lib/brand';
 
 /**
  * مصدر البيانات المركزي لمنتج «فحم النخلة للبخور».
@@ -283,7 +283,7 @@ export const inquiryMessage = [
   PRODUCT_URL,
 ].join('\n');
 
-export const whatsappUrl = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export const whatsappUrl = (message: string) => waLink(message);
 export const orderUrl = (quantity: number) => whatsappUrl(orderMessage(quantity));
 export const inquiryUrl = () => whatsappUrl(inquiryMessage);
 

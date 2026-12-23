@@ -1,10 +1,9 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, MessageCircle, Bug } from 'lucide-react';
+import { waLink } from '@/lib/brand';
 
 interface Props { children: ReactNode }
 interface State { error: Error | null; info: ErrorInfo | null; showDetails: boolean }
-
-const WHATSAPP = '966540060085';
 
 function classify(err: Error): { title: string; hint: string; links: { label: string; href: string; icon?: any }[] } {
   const msg = `${err?.name ?? ''} ${err?.message ?? ''}`.toLowerCase();
@@ -22,7 +21,7 @@ function classify(err: Error): { title: string; hint: string; links: { label: st
       hint: 'يبدو أن هناك انقطاعًا في الشبكة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.',
       links: [
         { label: 'إعادة المحاولة', href: 'reload', icon: RefreshCw },
-        { label: 'تواصل عبر واتساب', href: `https://wa.me/${WHATSAPP}`, icon: MessageCircle },
+        { label: 'تواصل معنا', href: waLink('support'), icon: MessageCircle },
       ],
     };
   }
@@ -49,7 +48,7 @@ function classify(err: Error): { title: string; hint: string; links: { label: st
     links: [
       { label: 'إعادة تحميل', href: 'reload', icon: RefreshCw },
       { label: 'الرئيسية', href: '/', icon: Home },
-      { label: 'إبلاغ عبر واتساب', href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('واجهت خطأ في موقع فحم النخلة: ' + (err?.message ?? ''))}`, icon: Bug },
+      { label: 'إبلاغ عن المشكلة', href: waLink('واجهت خطأ في موقع فحم النخلة: ' + (err?.message ?? '')), icon: Bug },
     ],
   };
 }

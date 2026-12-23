@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Receipt, Printer, Search, MessageCircle, X, FileCheck2, Calendar, Building2 } from 'lucide-react';
+import { Receipt, Printer, Search, Download, Loader2, X, Eye } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { BrandLogo } from '@/components/BrandLogo';
+import { LuxuryInvoiceTemplate } from '@/components/commerce/LuxuryInvoiceTemplate';
+import { exportInvoiceElementToPdf } from '@/lib/exportInvoicePdf';
 
 type InvoiceLine = {
   description: string;
@@ -30,8 +31,8 @@ const SELLER_INFO = {
   cr: '7011423162',
   vat: '314632743400003',
   city: 'جدة — المملكة العربية السعودية',
-  phone: '+966 54 006 0085',
-  email: 'nakhlacoal@gmail.com',
+  phone: '',
+  email: '',
 };
 
 const STATUS_META: Record<PortalInvoice['status'], { label: string; cls: string }> = {
@@ -93,8 +94,28 @@ export default function PortalInvoices() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | PortalInvoice['status']>('all');
   const [selected, setSelected] = useState<PortalInvoice | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const displayName = user?.email?.split('@')[0] || 'عميل فحم النخلة';
+
+  const openSampleInvoice = () => {
+    const sampleNo = `INV-${new Date().getFullYear()}-0001`;
+    setSelected({
+      id: 'sample-preview',
+      invoiceNo: sampleNo,
+      orderNo: 'ORD-2026-1042',
+      date: new Date().toISOString(),
+      customerName: displayName,
+      city: 'جدة',
+      status: 'issued',
+      subtotal: 1275,
+      vat: 191.25,
+      total: 1466.25,
+      lines: [
+        { description: 'فحم النخلة الأصلي — جوز الهند الطبيعي 100% (كرتون 10 كجم)', qty: 5, unitPrice: 255 },
+      ],
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -193,17 +214,16 @@ export default function PortalInvoices() {
       <div className="a-page-header print:hidden">
         <div>
           <h1>الفواتير الضريبية (ZATCA)</h1>
-          <p>استعرض واطبع فواتيرك الضريبية المعتمدة بنسبة 15% أو شاركها مباشرة مع فريق المحاسبة.</p>
+          <p>استعرض واطبع فواتيرك الضريبية المعتمدة بنسبة 15% بتصميم فحم النخلة الفاخر وباركود رقم الفاتورة.</p>
         </div>
-        <a
-          href={`https://wa.me/966540060085?text=${encodeURIComponent('مرحباً فحم النخلة، أرغب بطلب نسخة مختومة من فواتيري الضريبية.')}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={openSampleInvoice}
           className="a-btn"
         >
-          <MessageCircle className="w-4 h-4" />
-          طلب فاتورة مختومة
-        </a>
+          <Eye className="w-4 h-4" />
+          معاينة قالب الفاتورة
+        </button>
       </div>
 
       {/* KPIs */}
@@ -320,119 +340,83 @@ export default function PortalInvoices() {
         </div>
       )}
 
-      {/* Printable Tax Invoice Modal */}
+      {/* Printable Luxury Tax Invoice Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-6 overflow-y-auto print:static print:bg-transparent print:p-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6 overflow-y-auto print:static print:bg-transparent print:p-0">
           <div
-            className="a-card w-full max-w-2xl p-5 sm:p-7 space-y-5 my-auto print:border-0 print:shadow-none print:max-w-none"
+            className="w-full max-w-4xl rounded-xl overflow-hidden bg-[#FCFBF7] shadow-2xl my-auto max-h-[92vh] overflow-y-auto print:border-0 print:shadow-none print:max-w-none print:max-h-none"
             role="dialog"
             aria-modal="true"
             aria-label={`فاتورة ضريبية ${selected.invoiceNo}`}
           >
-            <div className="flex items-start justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--a-border)' }}>
-              <div className="flex items-center gap-3">
-                <BrandLogo alt="فحم النخلة" className="w-12 h-12 rounded-xl object-contain" />
-                <div>
-                  <h2 className="a-display text-lg">{SELLER_INFO.name}</h2>
-                  <p className="text-xs" style={{ color: 'var(--a-text-muted)' }}>
-                    {SELLER_INFO.nameEn} · {SELLER_INFO.city}
-                  </p>
-                  <p className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--a-text-muted)' }}>
-                    س.ت: {SELLER_INFO.cr} · الرقم الضريبي: {SELLER_INFO.vat}
-                  </p>
-                </div>
+            <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0E1A15] text-[#FBF7EC] border-b border-[#C8A45D]/40 print:hidden">
+              <div className="text-sm font-semibold">
+                فاتورة ضريبية فاخرة — <span className="font-mono text-[#F3D78A]">{selected.invoiceNo}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="a-icon-btn print:hidden"
-                aria-label="إغلاق المعاينة"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-3 text-xs p-3.5 rounded-xl" style={{ background: 'var(--a-surface-2)' }}>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <FileCheck2 className="w-3.5 h-3.5" style={{ color: 'var(--a-palm)' }} />
-                  فاتورة ضريبية مبسطة
-                </div>
-                <div>رقم الفاتورة: <strong className="font-mono">{selected.invoiceNo}</strong></div>
-                <div>رقم الطلب: <strong className="font-mono">{selected.orderNo}</strong></div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--a-palm)' }} />
-                  بيانات العميل
-                </div>
-                <div>العميل: <strong>{selected.customerName}</strong></div>
-                <div className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
-                  {new Date(selected.date).toLocaleDateString('ar-SA', { dateStyle: 'long' })} · {selected.city}
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A45D] px-3.5 py-2 text-xs font-bold text-[#0B1611] hover:bg-[#DFC17B] transition whitespace-nowrap"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  طباعة
+                </button>
+                <button
+                  type="button"
+                  disabled={downloadingPdf}
+                  onClick={async () => {
+                    setDownloadingPdf(true);
+                    try {
+                      await exportInvoiceElementToPdf('portal-luxury-invoice', `${selected.invoiceNo}.pdf`);
+                    } finally {
+                      setDownloadingPdf(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A45D]/60 bg-white/5 px-3.5 py-2 text-xs font-semibold text-[#F4D98E] hover:bg-white/10 disabled:opacity-60 transition whitespace-nowrap"
+                >
+                  {downloadingPdf ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                  تنزيل PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-md p-2 hover:bg-white/10"
+                  aria-label="إغلاق المعاينة"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            <div className="overflow-x-auto border rounded-xl" style={{ borderColor: 'var(--a-border)' }}>
-              <table className="a-table">
-                <thead>
-                  <tr>
-                    <th>البيان</th>
-                    <th>الكمية</th>
-                    <th>سعر الوحدة</th>
-                    <th className="text-end">الإجمالي</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selected.lines.map((line, i) => (
-                    <tr key={i}>
-                      <td>{line.description}</td>
-                      <td className="font-mono">{line.qty}</td>
-                      <td className="font-mono">{line.unitPrice.toFixed(2)} ر.س</td>
-                      <td className="text-end font-mono font-semibold">
-                        {(line.qty * line.unitPrice).toFixed(2)} ر.س
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="ms-auto w-full sm:w-72 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--a-text-muted)' }}>الإجمالي قبل الضريبة</span>
-                <span className="font-mono">{selected.subtotal.toFixed(2)} ر.س</span>
-              </div>
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--a-text-muted)' }}>ضريبة القيمة المضافة (15%)</span>
-                <span className="font-mono">{selected.vat.toFixed(2)} ر.س</span>
-              </div>
-              <div className="flex justify-between text-base font-bold pt-2 border-t" style={{ borderColor: 'var(--a-border)' }}>
-                <span>الإجمالي المستحق</span>
-                <span className="font-mono" style={{ color: 'var(--a-palm)' }}>
-                  {selected.total.toFixed(2)} ر.س
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t print:hidden" style={{ borderColor: 'var(--a-border)' }}>
-              <a
-                href={`https://wa.me/966540060085?text=${encodeURIComponent(
-                  `مرحباً فحم النخلة، استفسار حول الفاتورة الضريبية رقم ${selected.invoiceNo} بقيمة ${selected.total.toFixed(2)} ر.س`,
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="a-btn a-btn-ghost"
-              >
-                <MessageCircle className="w-4 h-4" />
-                مشاركة عبر واتساب
-              </a>
-              <button type="button" onClick={handlePrint} className="a-btn">
-                <Printer className="w-4 h-4" />
-                طباعة / حفظ PDF
-              </button>
-            </div>
+            <LuxuryInvoiceTemplate
+              containerId="portal-luxury-invoice"
+              invoiceNo={selected.invoiceNo}
+              orderRef={selected.orderNo}
+              issueDate={selected.date}
+              status={selected.status}
+              isAr
+              seller={{
+                nameAr: SELLER_INFO.name,
+                nameEn: SELLER_INFO.nameEn,
+                cr: SELLER_INFO.cr,
+                vatNumber: SELLER_INFO.vat,
+              }}
+              customer={{
+                name: selected.customerName,
+                city: selected.city,
+              }}
+              items={selected.lines.map((line) => ({
+                description: line.description,
+                quantity: line.qty,
+                unitPrice: line.unitPrice,
+                lineTotal: line.qty * line.unitPrice,
+              }))}
+              subtotal={selected.subtotal}
+              vatRate={0.15}
+              vatAmount={selected.vat}
+              grandTotal={selected.total}
+            />
           </div>
         </div>
       )}

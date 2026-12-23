@@ -1,4 +1,4 @@
-export const WHATSAPP_NUMBER = '966540060085';
+export const WHATSAPP_NUMBER = '';
 
 /**
  * مصدر البيانات المركزي لمنتج «فحم النخلة للبخور».
@@ -285,7 +285,8 @@ export const inquiryMessage = [
   PRODUCT_URL,
 ].join('\n');
 
-export const whatsappUrl = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export const whatsappUrl = (message: string) =>
+  WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}` : '/contact';
 export const orderUrl = (quantity: number) => whatsappUrl(orderMessage(quantity));
 export const inquiryUrl = () => whatsappUrl(inquiryMessage);
 
@@ -334,9 +335,9 @@ export function faqJsonLd(lang: 'ar' | 'en') {
 
 /* ──────────────────────────── بيانات التواصل (من brand.ts الأصلي، الموثقة فقط) ──────────────────────────── */
 export const contact = {
-  phoneDisplay: '+966 54 006 0085',
-  phoneHref: 'tel:+966540060085',
-  email: 'nakhlacoal@gmail.com',
+  phoneDisplay: '',
+  phoneHref: '',
+  email: '',
   address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية',
   legalName: 'شركة فحم النخلة',
   cr: '7011423162',

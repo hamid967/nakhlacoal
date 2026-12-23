@@ -1,79 +1,300 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Box, Truck, ShieldCheck, BadgePercent, Headset } from 'lucide-react';
-import { HomeImg } from './HomeImg';
+import {
+  ArrowLeft,
+  BadgePercent,
+  Flame,
+  Headset,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+} from 'lucide-react';
+import { ZoomableImage } from '@/components/ZoomableImage';
+import { useSiteTemplate } from '@/lib/siteTemplate';
+import { useCart } from '@/contexts/CartContext';
+import { availableUnits, bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/pricing';
+import { getProduct } from '@/data/products';
 import { HERO_IMAGE } from './homeImages';
 
+const QUICK_CATEGORIES = [
+  { to: '/products/al-nakhla-coal', ar: 'فحم البخور 80 قرصاً', en: 'Incense 80 Discs' },
+  { to: '/products/coconut', ar: 'جوز الهند الطبيعي 100%', en: '100% Coconut' },
+  { to: '/products/hookah', ar: 'فحم المعسل والشيشة', en: 'Hookah Cubes' },
+  { to: '/products/bbq', ar: 'فحم الشواء والرحلات', en: 'BBQ Charcoal' },
+  { to: '/wholesale', ar: 'توريد المطاعم والجملة', en: 'Wholesale B2B' },
+  { to: '/export', ar: 'التصدير الدولي', en: 'Global Export' },
+] as const;
+
 /**
- * 1 · Hero — text first, image second. The image is a bounded 4:5 panel
- * (16:10 on phones), never full-bleed, so it can't overpower the headline.
- * Two separate paths: B2C → #shop, B2B → #trade.
+ * 1 · Hero — supports 3 modern layouts controlled by the site template engine:
+ *   - editorial-split (balanced editorial split + zoomable product frame)
+ *   - cinematic-banner (deep obsidian-emerald luxury campaign frame)
+ *   - commerce-showcase (instant above-the-fold quick-add featured card)
  */
 export function HomeHero() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
+  const tpl = useSiteTemplate();
+  const { add, setOpen } = useCart();
+
+  const featuredSlug = 'coconut';
+  const featuredProduct = getProduct(featuredSlug);
+  const featuredUnits = availableUnits(featuredSlug);
+  const [quickUnit, setQuickUnit] = useState<PriceUnit>(featuredUnits[0] ?? 'kg');
+  const quickPrice = bestPrice(featuredSlug, 1, quickUnit);
+
   const trust = ar
-    ? [[Truck, 'توصيل لجميع مدن المملكة'], [ShieldCheck, 'فحص مخبري لكل دفعة'], [BadgePercent, 'أسعار جملة وتصدير'], [Headset, 'دعم عبر واتساب']] as const
-    : [[Truck, 'Delivery across KSA'], [ShieldCheck, 'Lab-tested batches'], [BadgePercent, 'Wholesale & export pricing'], [Headset, 'WhatsApp support']] as const;
+    ? ([
+        [Truck, 'توصيل لجميع مدن المملكة'],
+        [ShieldCheck, 'فحص مخبري لكل دفعة'],
+        [BadgePercent, 'أسعار جملة وتصدير'],
+        [Headset, 'دعم مبيعات سريع'],
+      ] as const)
+    : ([
+        [Truck, 'Delivery across KSA'],
+        [ShieldCheck, 'Lab-tested batches'],
+        [BadgePercent, 'Wholesale & export pricing'],
+        [Headset, 'Fast sales support'],
+      ] as const);
+
+  const isCinematic = tpl.heroLayout === 'cinematic-banner';
+  const isCommerce = tpl.heroLayout === 'commerce-showcase';
 
   return (
-    <section aria-labelledby="home-hero-title" className="bg-background !pb-12 !pt-10 lg:!pb-16 lg:!pt-14">
-      <div className="mx-auto grid w-full max-w-content items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-        {/* Top-aligned on purpose: centring against the fixed-height image made
-            the whole block jump when the web font swapped in (CLS). */}
-        <div className="lg:col-span-6 lg:pt-12">
-          <p className="eyebrow">{ar ? 'من سوق الفحم في جدة' : "From Jeddah's Charcoal Souq"}</p>
-          <h1 id="home-hero-title" className="mt-3">
-            {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
-          </h1>
-          <p className="lead mt-5">
-            {ar
-              ? 'فحم المعسل والبخور والشواء وجوز الهند بمواصفات ثابتة: رطوبة أقل من 8%، ورماد أقل من 3%، واحتراق يدوم 4–5 ساعات.'
-              : 'Hookah, incense, BBQ and coconut charcoal with consistent specs: under 8% moisture, under 3% ash, and a 4–5 hour burn.'}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/products/al-nakhla-coal" className="btn-gold">
-              {ar ? 'فحم النخلة للبخور' : 'Al Nakhla Incense Coal'}
-            </Link>
-            <a href="#trademarks" className="btn-ghost-gold">
-              {ar ? 'العلامات المسجلة' : 'Registered Trademarks'}
-              <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
-            </a>
-            <Link to="/showroom" className="btn-ghost-gold">
-              <Box className="h-4 w-4" aria-hidden />
-              {ar ? 'المعرض ثلاثي الأبعاد' : '3D Showroom'}
-            </Link>
+    <section
+      aria-labelledby="home-hero-title"
+      className="bg-background !pb-10 !pt-8 lg:!pb-14 lg:!pt-12"
+    >
+      <div className="mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8">
+        {/* Main Hero Frame */}
+        <div
+          className={
+            isCinematic
+              ? 'relative overflow-hidden rounded-brand-lg border border-[#C8A45D]/40 p-6 sm:p-10 lg:p-12 text-[#FBF7EC] shadow-luxe'
+              : ''
+          }
+          style={
+            isCinematic
+              ? {
+                  background:
+                    'linear-gradient(135deg, #0B1611 0%, #132820 55%, #0D1B15 100%)',
+                }
+              : undefined
+          }
+        >
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Editorial Copy Column */}
+            <div className="lg:col-span-7">
+              <p
+                className={
+                  isCinematic
+                    ? 'text-xs font-semibold uppercase tracking-[0.22em] text-[#E6C985]'
+                    : 'eyebrow'
+                }
+              >
+                {ar ? 'من سوق الفحم في جدة · علامة مسجلة' : "From Jeddah's Charcoal Souq · Registered Mark"}
+              </p>
+
+              <h1
+                id="home-hero-title"
+                className={`mt-3 ${isCinematic ? 'text-[#FBF7EC]' : 'text-foreground'}`}
+              >
+                {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
+              </h1>
+
+              <p
+                className={`lead mt-4 ${
+                  isCinematic ? '!text-[#DCD7C9]' : ''
+                }`}
+              >
+                {ar
+                  ? 'فحم المعسل والبخور والشواء وجوز الهند بمواصفات ثابتة: رطوبة أقل من 8%، ورماد أقل من 3%، واحتراق يدوم 4–5 ساعات.'
+                  : 'Hookah, incense, BBQ and coconut charcoal with consistent specs: under 8% moisture, under 3% ash, and a 4–5 hour burn.'}
+              </p>
+
+              {/* Spec Highlights Inline Text Row (zero-pill discipline) */}
+              <div
+                className={`mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium ${
+                  isCinematic ? 'text-[#E6C985]' : 'text-gold-ink'
+                }`}
+              >
+                <span className="tabular-nums">{ar ? 'كربون ثابت 85%' : '85% Fixed Carbon'}</span>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">{ar ? 'رماد أقل من 3%' : '< 3% Ash'}</span>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">{ar ? 'حرارة 750°م' : '750°C Peak Heat'}</span>
+                <span aria-hidden>·</span>
+                <span>{ar ? 'فاتورة ZATCA ضريبية' : 'ZATCA VAT Invoice'}</span>
+              </div>
+
+              {/* Primary & Secondary CTAs */}
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link to="/products/al-nakhla-coal" className="btn-gold">
+                  <Flame className="h-4 w-4" aria-hidden />
+                  {ar ? 'تسوق فحم النخلة للبخور' : 'Shop Al Nakhla Incense'}
+                </Link>
+                <a
+                  href="#shop"
+                  className={
+                    isCinematic
+                      ? 'inline-flex min-h-12 items-center justify-center gap-2 rounded-brand-sm border border-[#E6C985]/45 px-5 py-2.5 text-sm font-semibold text-[#FBF7EC] hover:border-[#E6C985] hover:bg-white/5 transition'
+                      : 'btn-ghost-gold'
+                  }
+                >
+                  {ar ? 'تصفح كل الأصناف' : 'Browse All Lines'}
+                  <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
+                </a>
+              </div>
+
+              <p
+                className={`mt-4 text-sm ${
+                  isCinematic ? 'text-[#CFC9B9]' : 'text-muted-foreground'
+                }`}
+              >
+                {ar
+                  ? 'للأفراد: اطلب مباشرة من المتجر. للمطاعم والموزعين والمستوردين: '
+                  : 'Retail buyers order from the shop. Restaurants, distributors and importers: '}
+                <Link
+                  to="/quote"
+                  className={`font-semibold underline underline-offset-4 ${
+                    isCinematic ? 'text-[#F3D78A]' : 'text-gold-ink'
+                  }`}
+                >
+                  {ar ? 'اطلب عينة أو عرض سعر' : 'request a sample or quote'}
+                </Link>
+              </p>
+            </div>
+
+            {/* Right Visual / Instant Commerce Column */}
+            <div className="lg:col-span-5 flex justify-center">
+              {isCommerce && featuredProduct ? (
+                <div className="w-full max-w-[360px] rounded-brand-lg border border-gold/40 bg-surface p-4 shadow-luxe space-y-3.5">
+                  <div className="flex items-center justify-between text-xs text-gold-ink font-semibold">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                      {ar ? 'الأكثر طلباً — طلب فوري' : 'Bestseller · Quick Order'}
+                    </span>
+                    <span className="font-mono tabular-nums text-muted-foreground">100% Natural</span>
+                  </div>
+                  <ZoomableImage
+                    src={HERO_IMAGE.src}
+                    alt={ar ? 'فحم النخلة الأصلي' : 'Original Palm Charcoal'}
+                    isAr={ar}
+                    priority
+                    className="aspect-[4/3] w-full rounded-brand-md border border-border/60 bg-surface-3"
+                    imgClassName="object-cover object-center"
+                  />
+                  <div>
+                    <h2 className="!font-body text-base font-bold text-foreground">
+                      {ar ? 'فحم النخلة الأصلي — جوز الهند الطبيعي' : 'Original Al Nakhla — Natural Coconut'}
+                    </h2>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                      {featuredUnits.map((u) => {
+                        const active = quickUnit === u;
+                        return (
+                          <button
+                            key={u}
+                            type="button"
+                            onClick={() => setQuickUnit(u)}
+                            className={`rounded-brand-sm border py-1.5 text-xs font-semibold transition ${
+                              active
+                                ? 'border-gold bg-gold text-[#0B120F]'
+                                : 'border-border bg-background text-muted-foreground hover:border-gold/50'
+                            }`}
+                          >
+                            {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-border">
+                    <div>
+                      <span className="text-xl font-bold font-mono tabular-nums text-gold-ink">
+                        {quickPrice.toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                      </span>{' '}
+                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-gold !min-h-10 !px-4 !py-2 !text-xs"
+                      onClick={() => {
+                        add({
+                          slug: featuredProduct.slug,
+                          nameAr: 'فحم النخلة الأصلي — جوز الهند',
+                          nameEn: 'Original Al Nakhla — Coconut',
+                          image: featuredProduct.image,
+                          unit: quickUnit,
+                          qty: 1,
+                        });
+                        setOpen(true);
+                      }}
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
+                      {ar ? 'أضف للسلة' : 'Add to cart'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <ZoomableImage
+                  src={HERO_IMAGE.src}
+                  alt={
+                    ar
+                      ? 'عبوة فحم النخلة للبخور سريع الاشتعال بجانب مبخرة نحاسية وأقراص الفحم'
+                      : 'Al Nakhla quick-light incense charcoal pack beside brass burner and charcoal discs'
+                  }
+                  isAr={ar}
+                  priority
+                  className={`max-w-[300px] sm:max-w-[340px] aspect-square rounded-brand-lg border ${
+                    isCinematic ? 'border-[#C8A45D]/50 bg-[#0B120F]' : 'border-border/60 bg-surface-3'
+                  } shadow-luxe`}
+                  imgClassName="object-cover object-center"
+                />
+              )}
+            </div>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {ar ? 'للأفراد: اطلب مباشرة من المتجر. للمطاعم والموزعين والمستوردين: ' : 'Retail buyers order from the shop. Restaurants, distributors and importers: '}
-            <Link to="/quote" className="font-semibold text-gold-ink underline underline-offset-4">
-              {ar ? 'اطلب عينة أو عرض سعر' : 'request a sample or quote'}
-            </Link>
-          </p>
         </div>
 
-        <div className="lg:col-span-6">
-          <HomeImg
-            image={HERO_IMAGE}
-            alt={ar ? 'عبوة فحم النخلة للبخور سريع الاشتعال بجانب مبخرة نحاسية وأقراص الفحم' : 'Al Nakhla quick-light incense charcoal pack beside brass burner and charcoal discs'}
-            sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
-            className="aspect-square rounded-brand-lg border border-border/60 shadow-luxe lg:max-h-[540px] lg:w-full"
-            imgClassName="object-center"
-            priority
-          />
-        </div>
+        {/* Modern Quick Category Jump Bar */}
+        {tpl.showQuickCategoryBar && (
+          <nav
+            aria-label={ar ? 'وصول سريع للتصنيفات' : 'Quick category shortcuts'}
+            className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+          >
+            {QUICK_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.to}
+                to={cat.to}
+                className="shrink-0 whitespace-nowrap rounded-brand-md border border-border bg-surface px-4 py-2 text-xs font-semibold text-foreground transition hover:border-gold hover:text-gold-ink"
+              >
+                {ar ? cat.ar : cat.en}
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        {/* Trust Proof Strip */}
+        {tpl.showTrustStrip && (
+          <ul
+            className="mt-8 grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+            aria-label={ar ? 'مزايا الشراء' : 'Why buy from us'}
+          >
+            {trust.map(([Icon, text]) => (
+              <li
+                key={text}
+                className="flex items-center gap-3 rounded-brand-md border border-border bg-surface p-3 text-sm font-medium"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-gold-hi">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      <ul className="mx-auto mt-12 grid w-full max-w-content grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4 lg:px-8" aria-label={ar ? 'مزايا الشراء' : 'Why buy from us'}>
-        {trust.map(([Icon, text]) => (
-          <li key={text} className="flex items-center gap-3 rounded-brand-md border border-border bg-surface p-3 text-sm font-medium">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-gold-hi">
-              <Icon className="h-5 w-5" aria-hidden />
-            </span>
-            {text}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

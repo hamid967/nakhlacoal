@@ -39,6 +39,7 @@ import { brand, waLink } from '@/lib/brand';
 import { useCart, type CartUnit } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import ProductReviews from '@/components/ProductReviews';
+import { ZoomableImage } from '@/components/ZoomableImage';
 import { track } from '@/hooks/useTrack';
 
 type Variant = {
@@ -359,73 +360,85 @@ export default function ProductDetail() {
             </ol>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-            {/* Gallery */}
-            <div>
-              <div
-                className={`relative overflow-hidden border border-border/60 ${
-                  activeImage && activeImage.includes('/assets/aistudio/')
-                    ? 'aspect-[3/4] bg-[#0d0b09]'
-                    : activeImage && /trademark-\d/i.test(activeImage)
-                      ? 'aspect-square bg-[#faf7f0]'
-                      : 'aspect-square bg-dark'
-                }`}
-              >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            {/* Compact Zoomable Gallery */}
+            <div className="lg:col-span-5">
+              <div className="mx-auto max-w-[320px] sm:max-w-[350px]">
                 {activeImage ? (
-                  <img
+                  <ZoomableImage
                     src={activeImage}
                     alt={name}
-                    className={`w-full h-full ${
-                      /trademark-\d/i.test(activeImage)
-                        ? 'object-contain p-8'
-                        : activeImage.includes('/assets/aistudio/')
-                          ? 'object-contain'
-                          : 'object-cover'
+                    caption={name}
+                    gallery={product.product_images.map((img) => ({
+                      src: img.url,
+                      alt: (isAr ? img.alt_ar : img.alt_en) ?? name,
+                      caption: (isAr ? img.alt_ar : img.alt_en) ?? name,
+                    }))}
+                    galleryIndex={Math.max(
+                      0,
+                      product.product_images.findIndex((img) => img.url === activeImage),
+                    )}
+                    onGalleryIndexChange={(idx) => {
+                      const nextImg = product.product_images[idx];
+                      if (nextImg) setActiveImage(nextImg.url);
+                    }}
+                    isAr={isAr}
+                    priority
+                    className={`rounded-2xl border border-border/60 ${
+                      activeImage.includes('/assets/aistudio/')
+                        ? 'aspect-[4/5] bg-[#0d0b09] p-2'
+                        : /trademark-\d/i.test(activeImage)
+                          ? 'aspect-square bg-[#faf7f0] p-6'
+                          : 'aspect-square bg-dark'
                     }`}
-                    loading="eager"
-                    decoding="async"
+                    imgClassName={
+                      /trademark-\d/i.test(activeImage) || activeImage.includes('/assets/aistudio/')
+                        ? 'object-contain'
+                        : 'object-cover'
+                    }
                   />
                 ) : (
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-br from-dark via-dark-2 to-dark-3 flex items-center justify-center text-gold/25 font-editorial-bold text-8xl"
+                    className="aspect-square rounded-2xl border border-border/60 bg-gradient-to-br from-dark via-dark-2 to-dark-3 flex items-center justify-center text-gold/25 font-editorial-bold text-7xl"
                   >
                     ★
                   </div>
                 )}
+
+                {product.product_images.length > 1 ? (
+                  <ul role="list" className="mt-3 grid grid-cols-5 sm:grid-cols-7 gap-1.5">
+                    {product.product_images.map((img) => {
+                      const thumbIsMark = /trademark-\d/i.test(img.url);
+                      return (
+                        <li key={img.id}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveImage(img.url)}
+                            aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
+                            className={`aspect-square w-full overflow-hidden rounded-lg border transition-all ${
+                              thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-[#0d0b09]'
+                            } ${
+                              activeImage === img.url ? 'border-gold ring-2 ring-gold/30' : 'border-border/60 hover:border-foreground/40'
+                            }`}
+                          >
+                            <img
+                              src={img.url}
+                              alt=""
+                              className={`w-full h-full ${thumbIsMark ? 'object-contain' : 'object-cover'}`}
+                              loading="lazy"
+                            />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </div>
-              {product.product_images.length > 1 ? (
-                <ul role="list" className="mt-4 grid grid-cols-4 sm:grid-cols-7 gap-2">
-                  {product.product_images.map((img) => {
-                    const thumbIsMark = /trademark-\d/i.test(img.url);
-                    return (
-                      <li key={img.id}>
-                        <button
-                          type="button"
-                          onClick={() => setActiveImage(img.url)}
-                          aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
-                          className={`aspect-[3/4] w-full overflow-hidden border transition-all ${
-                            thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-[#0d0b09]'
-                          } ${
-                            activeImage === img.url ? 'border-gold ring-2 ring-gold/30' : 'border-border/60 hover:border-foreground/40'
-                          }`}
-                        >
-                          <img
-                            src={img.url}
-                            alt=""
-                            className={`w-full h-full ${thumbIsMark ? 'object-contain' : 'object-cover'}`}
-                            loading="lazy"
-                          />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
             </div>
 
             {/* Details */}
-            <div>
+            <div className="lg:col-span-7">
               {catName ? (
                 <p className="text-[10px] uppercase tracking-[0.32em] text-gold-ink mb-4">{catName}</p>
               ) : null}
@@ -598,12 +611,14 @@ export default function ProductDetail() {
                 </Link>
               </div>
 
-              <p className="mt-4 text-[11px] text-muted-foreground">
-                {isAr ? 'أو تواصل هاتفياً:' : 'Or call directly:'}{' '}
-                <a href={`tel:${brand.footer.phone.replace(/\s/g, '')}`} className="text-foreground hover:text-gold-hi" dir="ltr">
-                  {brand.footer.phone}
-                </a>
-              </p>
+              {brand.footer.phone ? (
+                <p className="mt-4 text-[11px] text-muted-foreground">
+                  {isAr ? 'أو تواصل هاتفياً:' : 'Or call directly:'}{' '}
+                  <a href={`tel:${brand.footer.phone.replace(/\s/g, '')}`} className="text-foreground hover:text-gold-hi" dir="ltr">
+                    {brand.footer.phone}
+                  </a>
+                </p>
+              ) : null}
 
               {/* Story */}
               {story ? (

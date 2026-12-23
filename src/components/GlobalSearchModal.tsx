@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Award,
   Box,
-  Compass,
   HelpCircle,
   MessageCircle,
   Search,
@@ -41,15 +40,6 @@ const QUICK_DESTINATIONS: QuickDestination[] = [
     descEn: 'Search by order number, phone, or recent saved orders',
     keywords: 'track order shipping تتبع شحنة طلب بوليصة',
     icon: Truck,
-  },
-  {
-    to: '/showroom',
-    ar: 'المعرض ثلاثي الأبعاد 3D',
-    en: '3D Interactive Showroom',
-    descAr: 'جولة تفاعلية للمبخرة الملكية ومكعبات المعسل والعبوات',
-    descEn: 'Explore Royal Mabkhara, hookah cubes & packs in 3D',
-    keywords: 'showroom 3d معرض ثلاثي ابعاد مبخرة',
-    icon: Compass,
   },
   {
     to: '/wholesale',

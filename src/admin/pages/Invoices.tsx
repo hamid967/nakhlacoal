@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { FileText, Plus, Search, Eye, Loader2, X, Download, Printer, CheckCircle2 } from 'lucide-react';
-import QRCode from 'qrcode';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { FileText, Plus, Search, Eye, Loader2, X, Download, Printer, CheckCircle2, SlidersHorizontal } from 'lucide-react';
 import { buildZatcaQr } from '@/lib/zatca';
+import { LuxuryInvoiceTemplate } from '@/components/commerce/LuxuryInvoiceTemplate';
+import { exportInvoiceElementToPdf } from '@/lib/exportInvoicePdf';
 
 type Invoice = {
   id: string;
@@ -70,6 +70,7 @@ export default function AdminInvoices() {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [sampleOpen, setSampleOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -103,7 +104,7 @@ export default function AdminInvoices() {
   );
 
   const updateStatus = async (inv: Invoice, status: Invoice['status']) => {
-    const patch: any = { status };
+    const patch: Partial<Pick<Invoice, 'status' | 'qr_payload'>> = { status };
     if (status === 'issued' && !inv.qr_payload) {
       patch.qr_payload = buildZatcaQr({
         sellerName: inv.seller_name,
@@ -137,13 +138,27 @@ export default function AdminInvoices() {
             {rows.length} فاتورة · متوافقة مع ZATCA المرحلة الأولى
           </p>
         </div>
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium"
-          style={{ background: 'var(--a-accent)', color: '#fff' }}
-        >
-          <Plus className="h-4 w-4" /> فاتورة من طلب
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/settings?tab=invoice"
+            className="a-btn a-btn-ghost"
+          >
+            <SlidersHorizontal className="h-4 w-4" /> تخصيص القالب والمنشأة
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSampleOpen(true)}
+            className="a-btn a-btn-ghost"
+          >
+            <Eye className="h-4 w-4" /> معاينة قالب الفاتورة
+          </button>
+          <button
+            onClick={() => setCreateOpen(true)}
+            className="a-btn"
+          >
+            <Plus className="h-4 w-4" /> فاتورة من طلب
+          </button>
+        </div>
       </header>
 
       <div
@@ -255,6 +270,7 @@ export default function AdminInvoices() {
       )}
 
       {previewId && <InvoicePreview id={previewId} onClose={() => setPreviewId(null)} />}
+      {sampleOpen && <SampleLuxuryInvoiceModal onClose={() => setSampleOpen(false)} />}
     </div>
   );
 }
@@ -372,11 +388,105 @@ function CreateFromOrderModal({
   );
 }
 
+function SampleLuxuryInvoiceModal({ onClose }: { onClose: () => void }) {
+  const [downloading, setDownloading] = useState(false);
+  const sampleInvoiceNo = `INV-${new Date().getFullYear()}-0042`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6 overflow-y-auto print:static print:bg-transparent print:p-0" onClick={onClose}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-4xl rounded-xl overflow-hidden bg-[#FCFBF7] shadow-2xl max-h-[92vh] overflow-y-auto print:border-0 print:shadow-none print:max-w-none print:max-h-none"
+      >
+        <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0E1A15] text-[#FBF7EC] border-b border-[#C8A45D]/40 print:hidden">
+          <div className="text-sm font-semibold">
+            معاينة قالب الفاتورة الفاخر — <span className="font-mono text-[#F3D78A]">{sampleInvoiceNo}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A45D] px-3.5 py-2 text-xs font-bold text-[#0B1611] hover:bg-[#DFC17B] transition whitespace-nowrap"
+            >
+              <Printer className="h-3.5 w-3.5" /> طباعة
+            </button>
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                try {
+                  await exportInvoiceElementToPdf('admin-sample-luxury-invoice', `${sampleInvoiceNo}.pdf`);
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A45D]/60 bg-white/5 px-3.5 py-2 text-xs font-semibold text-[#F4D98E] hover:bg-white/10 disabled:opacity-60 transition whitespace-nowrap"
+            >
+              {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+              تنزيل PDF
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-md p-2 hover:bg-white/10"
+              aria-label="إغلاق"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <LuxuryInvoiceTemplate
+          containerId="admin-sample-luxury-invoice"
+          invoiceNo={sampleInvoiceNo}
+          orderRef="ORD-2026-1042"
+          issueDate={new Date().toISOString()}
+          status="paid"
+          paymentMethodLabel="تحويل بنكي معتمد"
+          isAr
+          customer={{
+            name: 'مجموعة الضيافة الفاخرة للمطاعم',
+            company: 'شركة مذاق جدة للتموين التجاري',
+            vatNumber: '310482910400003',
+            city: 'جدة',
+            address: 'طريق الملك عبدالعزيز، حي الشاطئ',
+          }}
+          items={[
+            {
+              description: 'فحم النخلة الأصلي — جوز الهند الطبيعي 100%',
+              descriptionEn: 'Al-Nakhla Premium 100% Coconut Shell Charcoal',
+              quantity: 20,
+              unit: 'كرتون',
+              unitPrice: 255,
+              lineTotal: 5100,
+            },
+            {
+              description: 'فحم النخلة للبخور — سريع الاشتعال (80 قرصاً)',
+              descriptionEn: 'Al-Nakhla Quick-Light Incense Charcoal (80 Discs)',
+              quantity: 10,
+              unit: 'كرتون',
+              unitPrice: 45,
+              lineTotal: 450,
+            },
+          ]}
+          subtotal={5550}
+          shippingFee={0}
+          vatRate={0.15}
+          vatAmount={832.5}
+          grandTotal={6382.5}
+          notes="توريد معتمد مع شهادة التحليل المختبري وجودة فحم النخلة الأصلية."
+        />
+      </div>
+    </div>
+  );
+}
+
 function InvoicePreview({ id, onClose }: { id: string; onClose: () => void }) {
   const [inv, setInv] = useState<Invoice | null>(null);
   const [items, setItems] = useState<InvoiceItem[]>([]);
-  const [qr, setQr] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -387,186 +497,97 @@ function InvoicePreview({ id, onClose }: { id: string; onClose: () => void }) {
       const invoice = i.data as Invoice | null;
       setInv(invoice);
       setItems((it.data as InvoiceItem[]) || []);
-      if (invoice) {
-        const payload =
-          invoice.qr_payload ||
-          buildZatcaQr({
-            sellerName: invoice.seller_name,
-            vatNumber: invoice.seller_vat_number,
-            timestamp: new Date(invoice.created_at).toISOString(),
-            total: Number(invoice.grand_total_sar),
-            vatAmount: Number(invoice.vat_amount_sar),
-          });
-        const dataUrl = await QRCode.toDataURL(payload, { margin: 1, width: 180 });
-        setQr(dataUrl);
-      }
       setLoading(false);
     })();
   }, [id]);
 
   const downloadPdf = async () => {
     if (!inv) return;
-    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(18);
-    doc.text('TAX INVOICE', 40, 50);
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`Invoice #: ${inv.invoice_no}`, 40, 72);
-    doc.text(`Date: ${inv.issue_date}`, 40, 86);
-    doc.text(`Seller: ${inv.seller_name}`, 40, 110);
-    doc.text(`VAT: ${inv.seller_vat_number}`, 40, 124);
-    doc.text(`Buyer: ${inv.buyer_name}`, 40, 148);
-    if (inv.buyer_vat_number) doc.text(`Buyer VAT/CR: ${inv.buyer_vat_number}`, 40, 162);
-
-    autoTable(doc, {
-      startY: 190,
-      head: [['#', 'Description', 'Qty', 'Unit', 'Price', 'Total']],
-      body: items.map((it, idx) => [
-        idx + 1,
-        it.description,
-        Number(it.quantity).toFixed(2),
-        it.unit,
-        Number(it.unit_price_sar).toFixed(2),
-        Number(it.line_total_sar).toFixed(2),
-      ]),
-      theme: 'grid',
-      headStyles: { fillColor: [22, 78, 60] },
-    });
-
-    const endY = (doc as any).lastAutoTable.finalY + 20;
-    doc.text(`Subtotal: ${Number(inv.subtotal_sar).toFixed(2)} SAR`, 360, endY);
-    doc.text(`VAT (${(Number(inv.vat_rate) * 100).toFixed(0)}%): ${Number(inv.vat_amount_sar).toFixed(2)} SAR`, 360, endY + 16);
-    doc.setFont('helvetica', 'bold');
-    doc.text(`Total: ${Number(inv.grand_total_sar).toFixed(2)} SAR`, 360, endY + 36);
-
-    if (qr) doc.addImage(qr, 'PNG', 40, endY, 110, 110);
-    doc.save(`${inv.invoice_no}.pdf`);
+    setDownloading(true);
+    try {
+      await exportInvoiceElementToPdf('admin-luxury-invoice-print', `${inv.invoice_no}.pdf`);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6 overflow-y-auto print:static print:bg-transparent print:p-0"
+      onClick={onClose}
+    >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-xl border max-h-[92vh] overflow-y-auto"
-        style={{ background: '#fff', borderColor: 'var(--a-border)' }}
+        className="w-full max-w-4xl rounded-xl overflow-hidden bg-[#FCFBF7] shadow-2xl max-h-[92vh] overflow-y-auto print:border-0 print:shadow-none print:max-w-none print:max-h-none"
       >
-        <div className="sticky top-0 flex items-center justify-between p-3 border-b bg-white/95 backdrop-blur z-10">
-          <h2 className="text-base font-semibold">معاينة الفاتورة</h2>
-          <div className="flex items-center gap-2">
+        <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0E1A15] text-[#FBF7EC] border-b border-[#C8A45D]/40 print:hidden">
+          <h2 className="text-sm font-semibold">
+            معاينة الفاتورة الضريبية {inv ? `— ${inv.invoice_no}` : ''}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded border"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A45D] px-3.5 py-2 text-xs font-bold text-[#0B1611] hover:bg-[#DFC17B] transition whitespace-nowrap"
             >
               <Printer className="h-3.5 w-3.5" /> طباعة
             </button>
             <button
-              onClick={downloadPdf}
-              className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded text-white"
-              style={{ background: 'var(--a-accent)' }}
+              type="button"
+              onClick={() => void downloadPdf()}
+              disabled={downloading || !inv}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A45D]/60 bg-white/5 px-3.5 py-2 text-xs font-semibold text-[#F4D98E] hover:bg-white/10 disabled:opacity-60 transition whitespace-nowrap"
             >
-              <Download className="h-3.5 w-3.5" /> تنزيل PDF
+              {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+              تنزيل PDF
             </button>
-            <button onClick={onClose} className="p-1 rounded hover:bg-black/5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-md p-2 hover:bg-white/10"
+              aria-label="إغلاق"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {loading || !inv ? (
-          <div className="p-10 text-center">
-            <Loader2 className="h-5 w-5 animate-spin inline" />
+          <div className="p-12 text-center">
+            <Loader2 className="h-5 w-5 animate-spin inline text-[#7D6027]" />
           </div>
         ) : (
-          <div id="invoice-print" className="p-8 text-sm text-neutral-900 bg-white" dir="rtl">
-            <div className="flex items-start justify-between border-b pb-4 mb-4">
-              <div>
-                <h1 className="text-2xl font-bold">فاتورة ضريبية</h1>
-                <p className="text-xs text-neutral-500 mt-1">TAX INVOICE</p>
-              </div>
-              <div className="text-left text-xs space-y-1">
-                <div>
-                  <span className="text-neutral-500">رقم: </span>
-                  <span className="font-mono">{inv.invoice_no}</span>
-                </div>
-                <div>
-                  <span className="text-neutral-500">التاريخ: </span>
-                  {inv.issue_date}
-                </div>
-                <div>
-                  <span className="text-neutral-500">الحالة: </span>
-                  {statusLabel[inv.status]}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mb-5">
-              <div className="rounded border p-3">
-                <p className="text-[11px] text-neutral-500 mb-1">البائع</p>
-                <p className="font-semibold">{inv.seller_name}</p>
-                <p className="text-xs">الرقم الضريبي: {inv.seller_vat_number}</p>
-              </div>
-              <div className="rounded border p-3">
-                <p className="text-[11px] text-neutral-500 mb-1">المشتري</p>
-                <p className="font-semibold">{inv.buyer_name}</p>
-                {inv.buyer_vat_number && <p className="text-xs">الرقم الضريبي: {inv.buyer_vat_number}</p>}
-                {inv.buyer_address && <p className="text-xs">{inv.buyer_address}</p>}
-              </div>
-            </div>
-
-            <table className="w-full text-sm border-collapse mb-5">
-              <thead className="bg-neutral-100 text-right">
-                <tr>
-                  <th className="border px-2 py-1">#</th>
-                  <th className="border px-2 py-1">الوصف</th>
-                  <th className="border px-2 py-1">الكمية</th>
-                  <th className="border px-2 py-1">الوحدة</th>
-                  <th className="border px-2 py-1">السعر</th>
-                  <th className="border px-2 py-1">الإجمالي</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((it, idx) => (
-                  <tr key={it.id}>
-                    <td className="border px-2 py-1">{idx + 1}</td>
-                    <td className="border px-2 py-1">{it.description}</td>
-                    <td className="border px-2 py-1">{Number(it.quantity).toFixed(2)}</td>
-                    <td className="border px-2 py-1">{it.unit}</td>
-                    <td className="border px-2 py-1">{Number(it.unit_price_sar).toFixed(2)}</td>
-                    <td className="border px-2 py-1">{Number(it.line_total_sar).toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="flex items-start justify-between gap-6">
-              <div className="shrink-0">
-                {qr && <img src={qr} alt="ZATCA QR" className="w-32 h-32 border rounded" />}
-                <p className="text-[10px] text-neutral-500 mt-1 text-center">ZATCA QR</p>
-              </div>
-              <div className="text-sm space-y-1 min-w-[220px]">
-                <div className="flex justify-between">
-                  <span>المجموع قبل الضريبة</span>
-                  <span>{Number(inv.subtotal_sar).toFixed(2)} ر.س</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>الضريبة ({(Number(inv.vat_rate) * 100).toFixed(0)}%)</span>
-                  <span>{Number(inv.vat_amount_sar).toFixed(2)} ر.س</span>
-                </div>
-                <div className="flex justify-between border-t pt-1 font-bold text-base">
-                  <span>الإجمالي</span>
-                  <span>{Number(inv.grand_total_sar).toFixed(2)} ر.س</span>
-                </div>
-              </div>
-            </div>
-
-            {inv.notes && (
-              <div className="mt-4 text-xs text-neutral-600">
-                <strong>ملاحظات: </strong>
-                {inv.notes}
-              </div>
-            )}
-          </div>
+          <LuxuryInvoiceTemplate
+            containerId="admin-luxury-invoice-print"
+            invoiceNo={inv.invoice_no}
+            orderRef={inv.order_id ? inv.order_id.slice(0, 10).toUpperCase() : undefined}
+            issueDate={inv.issue_date || inv.created_at}
+            dueDate={inv.due_date}
+            status={inv.status}
+            isAr
+            seller={{
+              nameAr: inv.seller_name || 'شركة فحم النخلة التجارية',
+              vatNumber: inv.seller_vat_number || '314632743400003',
+            }}
+            customer={{
+              name: inv.buyer_name,
+              vatNumber: inv.buyer_vat_number ?? undefined,
+              address: inv.buyer_address ?? undefined,
+            }}
+            items={items.map((it) => ({
+              description: it.description,
+              quantity: Number(it.quantity),
+              unit: it.unit,
+              unitPrice: Number(it.unit_price_sar),
+              lineTotal: Number(it.line_total_sar),
+            }))}
+            subtotal={Number(inv.subtotal_sar)}
+            vatRate={Number(inv.vat_rate) || 0.15}
+            vatAmount={Number(inv.vat_amount_sar)}
+            grandTotal={Number(inv.grand_total_sar)}
+            qrPayload={inv.qr_payload}
+            notes={inv.notes}
+          />
         )}
       </div>
     </div>

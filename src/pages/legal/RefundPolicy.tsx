@@ -41,7 +41,7 @@ export default function RefundPolicy() {
 
           <h2>خطوات الاسترجاع</h2>
           <ol>
-            <li>تواصل معنا عبر البريد <a href="mailto:nakhlacoal@gmail.com">nakhlacoal@gmail.com</a> أو واتساب <a href="https://wa.me/966540060085">+966 54 006 0085</a>.</li>
+            <li>تواصل معنا عبر <a href="/contact">صفحة التواصل</a>.</li>
             <li>أرفق رقم الفاتورة وصور المنتج.</li>
             <li>يتم تنسيق الاستلام العكسي أو زيارة مندوبنا.</li>
             <li>بعد الفحص، يُعاد المبلغ إلى وسيلة الدفع الأصلية خلال <strong>7 أيام عمل</strong>.</li>
@@ -77,7 +77,7 @@ export default function RefundPolicy() {
 
           <h2>How to return</h2>
           <ol>
-            <li>Contact <a href="mailto:nakhlacoal@gmail.com">nakhlacoal@gmail.com</a> or WhatsApp <a href="https://wa.me/966540060085">+966 54 006 0085</a>.</li>
+            <li>Reach out to us via our <a href="/contact">Contact page</a>.</li>
             <li>Include your invoice number and product photos.</li>
             <li>We arrange reverse pickup.</li>
             <li>After inspection, refunds return to the original payment method within <strong>7 business days</strong>.</li>

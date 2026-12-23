@@ -30,12 +30,12 @@ const mdComponents = {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { BrandLogo } from '@/components/BrandLogo';
+import { waLink } from '@/lib/brand';
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string };
 
 const STORAGE_KEY = 'palm-assistant-widget-v1';
 const ORDER_STORAGE_KEY = 'palm-assistant-pending-order-v1';
-const WHATSAPP_NUMBER = '966540060085';
 
 
 const greet: Msg = {
@@ -271,7 +271,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   const finalize = async (order: Record<string, any>) => {
     setSubmitting(true);
     const waText = buildWa(order);
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+    const waUrl = waLink(waText);
     try {
       const { data, error } = await supabase.functions.invoke('submit-order', { body: order });
       if (error || !data?.ok) throw new Error(error?.message || data?.error || 'failed');
@@ -410,7 +410,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   const contextSummary = lastAssistantMsg
     ? `مرحباً فحم النخلة 👋\n\nأكمل معكم من مساعد فحم النخلة:\n${lastUserMsg ? `\n• استفساري: ${lastUserMsg.content.slice(0, 200)}\n` : ''}• آخر رد المساعد:\n"${lastAssistantMsg.content.replace(/[#*`_>]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim().slice(0, 400)}"\n\nأرجو المتابعة 🙏`
     : 'مرحباً فحم النخلة 👋، أرغب بطلب فحم.';
-  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(contextSummary)}`;
+  const waHref = waLink(contextSummary);
 
   const lastAssistant = [...messages].reverse().find(m => m.role === 'assistant' && m.content.trim());
   const preview = lastAssistant?.content.replace(/[#*`_>\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);

@@ -30,6 +30,8 @@ export function Gallery({ images, isAr, priorityFirst = true }: Props) {
   const n = images.length;
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const [hoverZoom, setHoverZoom] = useState(false);
+  const [hoverOrigin, setHoverOrigin] = useState({ x: 50, y: 50 });
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
@@ -82,10 +84,35 @@ export function Gallery({ images, isAr, priorityFirst = true }: Props) {
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => { drag.current = null; }}
+          onMouseEnter={() => setHoverZoom(true)}
+          onMouseLeave={() => {
+            setHoverZoom(false);
+            setHoverOrigin({ x: 50, y: 50 });
+          }}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            setHoverOrigin({ x, y });
+          }}
         >
           {images.map((img, i) =>
             visited.has(i) ? (
-              <div key={img.id} className="nk-slide" data-active={i === index ? '1' : '0'} aria-hidden={i !== index}>
+              <div
+                key={img.id}
+                className="nk-slide"
+                data-active={i === index ? '1' : '0'}
+                aria-hidden={i !== index}
+                style={
+                  i === index
+                    ? {
+                        transformOrigin: `${hoverOrigin.x}% ${hoverOrigin.y}%`,
+                        transform: hoverZoom ? 'scale(1.65)' : 'scale(1)',
+                        transition: 'opacity 0.55s ease, transform 0.18s ease-out',
+                      }
+                    : undefined
+                }
+              >
                 <NkPicture
                   file={img.file}
                   alt={L(img.alt)}
@@ -260,7 +287,18 @@ function Lightbox({
         </div>
       </header>
 
-      <div className="nk-lb-stage">
+      <div
+        className="nk-lb-stage"
+        onWheel={(e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.25 : -0.25;
+          setZoom((prev) => {
+            const nextZ = Math.max(1, Math.min(3.5, Math.round((prev + delta) * 100) / 100));
+            if (nextZ === 1) setPan({ x: 0, y: 0 });
+            return nextZ;
+          });
+        }}
+      >
         <div
           ref={frameRef}
           className="nk-lb-frame"

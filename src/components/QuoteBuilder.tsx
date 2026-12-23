@@ -10,9 +10,7 @@ import { PRICING, VAT_RATE, bestPrice, availableUnits } from '@/data/pricing';
 import { saveQuote } from '@/lib/quoteStore';
 import { exportQuoteToPdf } from '@/lib/exportQuotePdf';
 import { toast } from 'sonner';
-
-const WHATSAPP_NUMBER = '966540060085';
-const ORDER_EMAIL = 'nakhlacoal@gmail.com';
+import { brand, WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
 type Line = { slug: string; qty: number; unit: 'kg' | 'carton' | 'ton' };
 
@@ -132,14 +130,24 @@ export function QuoteForm({ initialSlug, compact = false }: { initialSlug?: stri
   const sendWhatsApp = async () => {
     if (!validate()) return;
     await persist('whatsapp');
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summaryText())}`, '_blank', 'noopener');
+    if (WHATSAPP_NUMBER) {
+      window.open(waLink(summaryText()), '_blank', 'noopener');
+    } else {
+      navigator.clipboard?.writeText(summaryText()).catch(() => {});
+      toast.info('تم حفظ العرض ونسخ تفاصيله — سيتم تحديث رقم التواصل قريباً');
+    }
   };
 
   const sendEmail = async () => {
     if (!validate()) return;
     await persist('email');
-    const subject = `طلب عرض سعر — ${customer.name}`;
-    window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryText())}`;
+    if (brand.footer.email) {
+      const subject = `طلب عرض سعر — ${customer.name}`;
+      window.location.href = `mailto:${brand.footer.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryText())}`;
+    } else {
+      navigator.clipboard?.writeText(summaryText()).catch(() => {});
+      toast.info('تم حفظ العرض ونسخ تفاصيله — سيتم تحديث البريد الإلكتروني قريباً');
+    }
   };
 
   return (

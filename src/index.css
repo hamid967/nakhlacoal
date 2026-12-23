@@ -1067,3 +1067,155 @@ textarea {
   }
 }
 
+/* =================================================================
+   Modern Storefront Template System (Skins · Radius · Density · Scale)
+   Controlled via /admin/website or live Template Customizer
+   ================================================================= */
+
+/* Skin 2: Majlis Obsidian — Luxury Dark Theme (WCAG AA pairs) */
+:root[data-store-skin="majlis-obsidian"] {
+  --background: 158 28% 7%;
+  --foreground: 42 38% 93%;
+  --surface: 158 24% 11%;
+  --surface-2: 158 22% 14%;
+  --surface-3: 158 20% 18%;
+
+  --dark: 158 30% 9%;
+  --dark-2: 158 26% 12%;
+  --dark-3: 158 22% 16%;
+  --dark-line: 158 18% 24%;
+  --dark-foreground: 42 38% 94%;
+  --dark-muted: 42 18% 74%;
+  --palm-deep: 42 62% 58%;
+
+  --gold: 42 65% 60%;
+  --gold-hi: 42 74% 74%;
+  --gold-lo: 42 70% 72%;
+  --gold-ink: 42 72% 72%;
+  --palm: 156 42% 42%;
+
+  --card: 158 24% 11%;
+  --card-foreground: 42 38% 93%;
+  --popover: 158 26% 10%;
+  --popover-foreground: 42 38% 93%;
+  --primary: 42 65% 58%;
+  --primary-foreground: 158 32% 8%;
+  --secondary: 158 22% 15%;
+  --secondary-foreground: 42 34% 92%;
+  --muted: 158 20% 15%;
+  --muted-foreground: 42 16% 72%;
+  --accent: 42 65% 58%;
+  --accent-foreground: 158 32% 8%;
+  --border: 158 18% 22%;
+  --input: 158 22% 14%;
+  --ring: 42 70% 62%;
+  --shadow-luxe: 0 30px 60px -24px rgba(0, 0, 0, 0.65), 0 4px 16px -6px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-store-skin="majlis-obsidian"] .bg-dark,
+:root[data-store-skin="majlis-obsidian"] .bg-dark-2,
+:root[data-store-skin="majlis-obsidian"] .bg-coal,
+:root[data-store-skin="majlis-obsidian"] .section-dark,
+:root[data-store-skin="majlis-obsidian"] .surface-dark {
+  --foreground: 42 38% 94%;
+  --gold-ink: 42 72% 72%;
+  --muted-foreground: 42 18% 74%;
+}
+
+/* Skin 3: Sand Minimal — Architectural Warm Stone & Slate */
+:root[data-store-skin="sand-minimal"] {
+  --background: 40 20% 98%;
+  --foreground: 220 14% 12%;
+  --surface: 0 0% 100%;
+  --surface-2: 38 14% 94%;
+  --surface-3: 36 12% 88%;
+  --dark: 38 16% 95%;
+  --dark-2: 38 14% 91%;
+  --dark-foreground: 220 14% 12%;
+  --dark-muted: 220 8% 36%;
+  --gold: 38 52% 48%;
+  --gold-hi: 38 62% 62%;
+  --gold-lo: 36 60% 30%;
+  --gold-ink: 36 60% 30%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 14% 12%;
+  --primary: 220 18% 14%;
+  --primary-foreground: 40 20% 98%;
+  --muted: 38 14% 94%;
+  --muted-foreground: 220 9% 38%;
+  --border: 36 12% 85%;
+}
+
+/* Skin 4: Emerald Heritage — Botanical Sage Linen & Deep Emerald */
+:root[data-store-skin="emerald-heritage"] {
+  --background: 144 22% 96%;
+  --foreground: 158 52% 11%;
+  --surface: 140 24% 99%;
+  --surface-2: 146 20% 91%;
+  --surface-3: 146 18% 84%;
+  --dark: 152 24% 91%;
+  --dark-2: 152 22% 86%;
+  --dark-foreground: 158 52% 11%;
+  --dark-muted: 158 20% 28%;
+  --gold: 40 58% 51%;
+  --gold-hi: 41 68% 66%;
+  --gold-lo: 38 68% 26%;
+  --gold-ink: 38 68% 26%;
+  --card: 140 24% 99%;
+  --primary: 158 56% 14%;
+  --border: 148 16% 80%;
+}
+
+/* Corner Geometry Presets */
+:root[data-store-radius="architectural"] .rounded-brand-lg { border-radius: 6px; }
+:root[data-store-radius="architectural"] .rounded-brand-md { border-radius: 4px; }
+:root[data-store-radius="architectural"] .rounded-brand-sm { border-radius: 2px; }
+
+:root[data-store-radius="modern"] .rounded-brand-lg { border-radius: 16px; }
+:root[data-store-radius="modern"] .rounded-brand-md { border-radius: 12px; }
+:root[data-store-radius="modern"] .rounded-brand-sm { border-radius: 8px; }
+
+:root[data-store-radius="soft"] .rounded-brand-lg { border-radius: 24px; }
+:root[data-store-radius="soft"] .rounded-brand-md { border-radius: 18px; }
+:root[data-store-radius="soft"] .rounded-brand-sm { border-radius: 12px; }
+
+/* Density & Typography Scale */
+:root[data-store-density="compact"] {
+  --section-y: clamp(2.5rem, 4.5vw, 4.25rem);
+}
+
+:root[data-store-font="large"] body {
+  font-size: 18.5px;
+}
+
+/* Header Variant Styles */
+.lux-nav-solid {
+  background: hsl(var(--dark)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lux-nav-floating {
+  top: 10px !important;
+  inset-inline: 12px !important;
+  max-width: 1320px;
+  margin-inline: auto;
+  border-radius: 16px;
+  border: 1px solid hsl(var(--gold) / 0.28);
+  box-shadow: 0 20px 50px -24px rgba(10, 22, 17, 0.35);
+}
+
+/* Scroll Progress Hairline */
+.store-scroll-progress {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  height: 2.5px;
+  z-index: 80;
+  background: linear-gradient(90deg, hsl(var(--gold)), hsl(var(--gold-hi)));
+  transform-origin: start;
+  pointer-events: none;
+  transition: width 80ms linear;
+}
+
+

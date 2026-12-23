@@ -8,6 +8,7 @@ import { HomeShop } from '@/components/home/HomeShop';
 import { HomeQuality } from '@/components/home/HomeQuality';
 import { HomeTrade } from '@/components/home/HomeTrade';
 import { HomeJournal } from '@/components/home/HomeJournal';
+import CharcoalFinderAndBundles from '@/components/commerce/CharcoalFinderAndBundles';
 import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
 
 /**
@@ -20,7 +21,12 @@ import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
 const SECTIONS: Record<HomeSectionId, ReactNode> = {
   hero: <HomeHero />,
   trademarks: <HomeTrademarks />,
-  shop: <HomeShop />,
+  shop: (
+    <>
+      <HomeShop />
+      <CharcoalFinderAndBundles />
+    </>
+  ),
   quality: <HomeQuality />,
   trade: <HomeTrade />,
   journal: <HomeJournal />,

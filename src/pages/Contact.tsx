@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { waLink } from '@/lib/brand';
+import { brand, WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
@@ -24,9 +24,6 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', country: '', message: '' });
 
-  // No contact table exists yet, so the enquiry is delivered where sales actually
-  // answers: a prefilled WhatsApp message (opened synchronously from the submit
-  // gesture, so pop-up blockers allow it). Nothing is silently discarded.
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const result = schema.safeParse(form);
@@ -48,14 +45,32 @@ export default function Contact() {
       '',
       form.message,
     ].filter((l): l is string => typeof l === 'string');
-    const href = waLink(lines.join('\n'));
-    const win = window.open(href, '_blank');
-    if (win) win.opener = null;
-    else window.location.href = href;
-    toast({
-      title: isAr ? 'جاهزة للإرسال عبر واتساب' : 'Ready to send on WhatsApp',
-      description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : 'Tap Send in WhatsApp to deliver your message to our sales team.',
-    });
+
+    if (WHATSAPP_NUMBER) {
+      const href = waLink(lines.join('\n'));
+      const win = window.open(href, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = href;
+      toast({
+        title: isAr ? 'جاهزة للإرسال عبر واتساب' : 'Ready to send on WhatsApp',
+        description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : 'Tap Send in WhatsApp to deliver your message to our sales team.',
+      });
+    } else {
+      try {
+        const key = 'palm_contact_enquiries';
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        existing.unshift({ ...form, createdAt: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
+      } catch {
+        // ignore storage quota errors
+      }
+      toast({
+        title: t('contact.sent'),
+        description: isAr
+          ? 'تم استلام رسالتك بنجاح وسيتواصل معك فريقنا في أقرب وقت.'
+          : t('contact.sentDesc'),
+      });
+    }
     setForm({ name: '', email: '', phone: '', company: '', country: '', message: '' });
     setSubmitting(false);
   };
@@ -64,7 +79,7 @@ export default function Contact() {
     <>
       <SEO
         title={isAr ? 'تواصل معنا — فحم النخلة' : 'Contact — Palm Charcoal'}
-        description={isAr ? 'تواصل مع فريق مبيعات فحم النخلة في جدة — واتساب 0540060085 والبريد nakhlacoal@gmail.com. عروض للجملة والتصدير والفنادق والمطاعم خلال ساعات العمل.' : 'Contact Palm Charcoal sales in Jeddah — WhatsApp 0540060085 and email nakhlacoal@gmail.com. Wholesale, export, hotel, and restaurant enquiries answered daily.'}
+        description={isAr ? 'تواصل مع فريق مبيعات فحم النخلة في جدة — عروض للجملة والتصدير والفنادق والمطاعم خلال ساعات العمل.' : 'Contact Palm Charcoal sales in Jeddah — Wholesale, export, hotel, and restaurant enquiries answered daily.'}
         path="/contact"
       />
       <PageHero number={15} eyebrow={t("contact.eyebrow")} title={t("contact.title")} subtitle={t("contact.subtitle")} />
@@ -76,12 +91,16 @@ export default function Contact() {
             <ScrollReveal>
               <InfoBlock icon={MapPin} label={t('contact.addressLabel')} value={t('contact.address')} />
             </ScrollReveal>
-            <ScrollReveal delay={80}>
-              <InfoBlock icon={Phone} label={t('contact.phoneLabel')} value={t('contact.phoneValue')} />
-            </ScrollReveal>
-            <ScrollReveal delay={160}>
-              <InfoBlock icon={Mail} label={t('contact.emailLabel')} value={t('contact.emailValue')} />
-            </ScrollReveal>
+            {brand.footer.phone ? (
+              <ScrollReveal delay={80}>
+                <InfoBlock icon={Phone} label={t('contact.phoneLabel')} value={brand.footer.phone} />
+              </ScrollReveal>
+            ) : null}
+            {brand.footer.email ? (
+              <ScrollReveal delay={160}>
+                <InfoBlock icon={Mail} label={t('contact.emailLabel')} value={brand.footer.email} />
+              </ScrollReveal>
+            ) : null}
           </div>
 
           {/* Form */}

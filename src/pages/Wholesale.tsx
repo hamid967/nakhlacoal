@@ -8,10 +8,9 @@ import { ScrollReveal } from '@/components/ScrollReveal';
 import WholesaleSampleSection from '@/components/wholesale/WholesaleSampleSection';
 import RestaurantConsumptionCalculator from '@/components/wholesale/RestaurantConsumptionCalculator';
 import PrintableQuoteModal from '@/components/wholesale/PrintableQuoteModal';
+import { waLink } from '@/lib/brand';
 
 type TierKey = 'restaurant' | 'lounge' | 'distributor' | 'container';
-
-const WHATSAPP = '966540060085';
 
 const TIERS: {
   key: TierKey;
@@ -205,7 +204,7 @@ export default function Wholesale() {
 
               <div className="mt-6 flex flex-col gap-3">
                 <a
-                  href={`https://wa.me/${WHATSAPP}?text=${waMsg}`}
+                  href={waLink(decodeURIComponent(waMsg))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-gold w-full justify-center"

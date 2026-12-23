@@ -23,8 +23,7 @@ import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-
-const WHATSAPP = '966540060085';
+import { brand, waLink } from '@/lib/brand';
 
 const COUNTRIES = [
   { flag: '🇸🇦', ar: 'السعودية', en: 'Saudi Arabia' },
@@ -230,10 +229,12 @@ export default function ExportPage() {
         ];
 
     const plainText = summaryLines.filter(Boolean).join('\n');
-    const waUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(plainText)}`;
-    const mailtoUrl = `mailto:nakhlacoal@gmail.com?subject=${encodeURIComponent(
-      `Export Inquiry ${ref} — ${form.company.trim()}`,
-    )}&body=${encodeURIComponent(plainText)}`;
+    const waUrl = waLink(plainText);
+    const mailtoUrl = brand.footer.email
+      ? `mailto:${brand.footer.email}?subject=${encodeURIComponent(
+          `Export Inquiry ${ref} — ${form.company.trim()}`,
+        )}&body=${encodeURIComponent(plainText)}`
+      : '/contact';
 
     setSubmitted({ ref, savedToDb, waUrl, mailtoUrl });
     setSubmitting(false);

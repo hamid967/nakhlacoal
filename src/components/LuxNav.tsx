@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck } from 'lucide-react';
+import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck, Moon, Sun } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { patchSiteTemplate, useSiteTemplate } from '@/lib/siteTemplate';
 
 // Modals (and their PDF/forms dependencies) load only when first opened.
 const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -28,7 +29,6 @@ const navItems: NavEntry[] = [
     columns: [
       { to: '/products/al-nakhla-coal', titleAr: 'فحم النخلة للبخور', titleEn: 'Al Nakhla Incense Coal', descAr: '80 قرصاً سريع الاشتعال — صور المنتج الأصلية', descEn: '80 quick-light discs — authentic gallery' },
       { to: '/products', titleAr: 'كل المنتجات', titleEn: 'All Products', descAr: 'تشكيلة فحم النخلة الكاملة', descEn: 'Full Palm Charcoal range' },
-      { to: '/showroom', titleAr: 'المعرض ثلاثي الأبعاد 3D', titleEn: '3D Interactive Showroom', descAr: 'استكشف المبخرة والمكعبات والتغليف بتقنية 3D', descEn: 'Inspect mabkhara, cubes & box in 3D' },
       { to: '/catalog', titleAr: 'الكتالوج PDF', titleEn: 'Catalog PDF', descAr: 'كتالوج مطبوع للجملة', descEn: 'Printable wholesale catalog' },
       { to: '/wholesale', titleAr: 'الجملة', titleEn: 'Wholesale', descAr: 'أسعار وشروط الجملة', descEn: 'B2B pricing & terms' },
       { to: '/export', titleAr: 'التصدير', titleEn: 'Export', descAr: 'حلول التصدير الدولية', descEn: 'Global export solutions' },
@@ -57,6 +57,8 @@ export function LuxNav() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<string | null>(null);
+  const tpl = useSiteTemplate();
+  const isDarkSkin = tpl.skin === 'majlis-obsidian';
   const closeTimer = useRef<number | null>(null);
   const location = useLocation();
 
@@ -106,8 +108,12 @@ export function LuxNav() {
     <>
       <nav
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 lux-emerald-nav surface-dark ${
-          scrolled ? 'shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)]' : ''
-        }`}
+          tpl.headerStyle === 'floating'
+            ? 'lux-nav-floating'
+            : tpl.headerStyle === 'solid'
+              ? 'lux-nav-solid'
+              : ''
+        } ${scrolled ? 'shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)]' : ''}`}
         aria-label={isAr ? 'القائمة الرئيسية' : 'Main navigation'}
         onMouseLeave={scheduleClose}
       >
@@ -185,6 +191,21 @@ export function LuxNav() {
               className="lux-emerald-icon-btn w-11 h-11"
             >
               <Search className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })
+              }
+              aria-label={
+                isDarkSkin
+                  ? isAr ? 'التبديل للوضع النهاري' : 'Switch to light theme'
+                  : isAr ? 'التبديل للوضع الليلي الفاخر' : 'Switch to luxury dark theme'
+              }
+              title={isDarkSkin ? (isAr ? 'الوضع النهاري' : 'Light Mode') : (isAr ? 'الوضع الليلي الفاخر' : 'Dark Mode')}
+              className="lux-emerald-icon-btn w-10 h-10"
+            >
+              {isDarkSkin ? <Sun className="w-4 h-4 text-gold-hi" /> : <Moon className="w-4 h-4" />}
             </button>
             <Link
               to="/track"

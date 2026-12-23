@@ -8,7 +8,7 @@ import { QuoteForm } from '@/components/QuoteBuilder';
 import { QuoteRequestForm } from '@/components/QuoteRequestForm';
 import { PRICING } from '@/data/pricing';
 import { toast } from 'sonner';
-import { waLink, WHATSAPP_NUMBER } from '@/lib/brand';
+import { brand, waLink, WHATSAPP_NUMBER } from '@/lib/brand';
 
 // Strict URL param schemas — reject anything that isn't a clean slug/SKU.
 const SlugSchema = z.string().trim().min(1).max(80).regex(/^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/i);
@@ -31,7 +31,6 @@ const LiveQuoteSchema = z.object({
 });
 type LiveQuote = z.infer<typeof LiveQuoteSchema>;
 
-const ORDER_EMAIL = 'nakhlacoal@gmail.com';
 
 const PRESETS: { label: string; text: string }[] = [
   { label: 'مطعم/مشواة', text: 'مرحباً، أحتاج عرض سعر لفحم مطاعم بكميات شهرية منتظمة. ما الأنسب لي؟' },
@@ -261,40 +260,51 @@ export default function Quote() {
 
             <div className="glass-card rounded-2xl border p-5 space-y-3">
               <h3 className="font-bold flex items-center gap-2">
-                <Clock className="size-4 text-gold-ink" /> تفضّل بالتواصل المباشر
+                <Clock className="size-4 text-gold-ink" /> أوقات العمل والتواصل
               </h3>
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
-              >
-                <MessageCircle className="size-5 text-whatsapp" />
-                <div>
-                  <div className="text-sm font-semibold">واتساب المبيعات</div>
-                  <div className="text-xs text-muted-foreground" dir="ltr">+966 54 006 0085</div>
-                </div>
-              </a>
-              <a
-                href={`tel:+${WHATSAPP_NUMBER}`}
-                className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
-              >
-                <Phone className="size-5 text-gold-ink" />
-                <div>
-                  <div className="text-sm font-semibold">اتصال مباشر</div>
-                  <div className="text-xs text-muted-foreground" dir="ltr">+966 54 006 0085</div>
-                </div>
-              </a>
-              <a
-                href={`mailto:${ORDER_EMAIL}`}
-                className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
-              >
-                <Mail className="size-5 text-gold-ink" />
-                <div>
-                  <div className="text-sm font-semibold">البريد الإلكتروني</div>
-                  <div className="text-xs text-muted-foreground" dir="ltr">{ORDER_EMAIL}</div>
-                </div>
-              </a>
+              {WHATSAPP_NUMBER ? (
+                <a
+                  href={waLink('quote')}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
+                >
+                  <MessageCircle className="size-5 text-whatsapp" />
+                  <div>
+                    <div className="text-sm font-semibold">واتساب المبيعات</div>
+                    <div className="text-xs text-muted-foreground" dir="ltr">{brand.footer.phone}</div>
+                  </div>
+                </a>
+              ) : null}
+              {brand.footer.phone ? (
+                <a
+                  href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
+                  className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
+                >
+                  <Phone className="size-5 text-gold-ink" />
+                  <div>
+                    <div className="text-sm font-semibold">اتصال مباشر</div>
+                    <div className="text-xs text-muted-foreground" dir="ltr">{brand.footer.phone}</div>
+                  </div>
+                </a>
+              ) : null}
+              {brand.footer.email ? (
+                <a
+                  href={`mailto:${brand.footer.email}`}
+                  className="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/40 transition"
+                >
+                  <Mail className="size-5 text-gold-ink" />
+                  <div>
+                    <div className="text-sm font-semibold">البريد الإلكتروني</div>
+                    <div className="text-xs text-muted-foreground" dir="ltr">{brand.footer.email}</div>
+                  </div>
+                </a>
+              ) : null}
+              {!brand.footer.phone && !brand.footer.email ? (
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  أرسل طلبك عبر النموذج أعلاه وسيتواصل معك فريق المبيعات — يتم تحديث بيانات الاتصال المباشر قريباً.
+                </p>
+              ) : null}
               <p className="text-[11px] text-muted-foreground pt-2 border-t">
                 ساعات العمل: السبت – الخميس · 8 صباحاً – 9 مساءً
               </p>
