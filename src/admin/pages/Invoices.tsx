@@ -475,7 +475,7 @@ function SampleLuxuryInvoiceModal({ onClose }: { onClose: () => void }) {
           vatRate={0.15}
           vatAmount={832.5}
           grandTotal={6382.5}
-          notes="توريد معتمد مع شهادة التحليل المختبري وجودة فحم النخلة الأصلية."
+          notes="توريد فحم النخلة."
         />
       </div>
     </div>

@@ -1,70 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
-import { AssistantWidget } from './AssistantWidget';
-import { BrandLogo } from '@/components/BrandLogo';
+import { MessageCircle } from 'lucide-react';
+import { WHATSAPP_NUMBER, waLink } from '@/lib/brand';
 
+/** Floating "order on WhatsApp" button. Hidden while no number is configured. */
 export function WhatsAppFab() {
-  const { pathname } = useLocation();
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  // Click-outside to close
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent | TouchEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('touchstart', onDown);
-    document.addEventListener('keydown', onEsc);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('touchstart', onDown);
-      document.removeEventListener('keydown', onEsc);
-    };
-  }, [open]);
-
-  // Allow other pages (e.g. /quote) to open the assistant via custom event
-  useEffect(() => {
-    const onOpen = () => setOpen(true);
-    window.addEventListener('palm:open-assistant', onOpen);
-    return () => window.removeEventListener('palm:open-assistant', onOpen);
-  }, []);
-
-  if (pathname.startsWith('/assistant')) return null;
+  if (!WHATSAPP_NUMBER) return null;
 
   return (
-    <div ref={wrapRef}>
-      <AssistantWidget open={open} onClose={() => setOpen(false)} />
-
-      {/* Branded AI FAB — displays official Palm Charcoal logo medallion */}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={isAr ? 'مساعد فحم النخلة — اضغط هنا للطلب' : 'Palm Charcoal AI — tap to order'}
-        aria-expanded={open}
-        className={`fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] lg:bottom-6 end-3.5 sm:end-5 lg:end-6 z-50 w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full flex items-center justify-center group transition-all duration-500 ease-out ${
-          open ? 'scale-90' : 'scale-100 hover:scale-[1.08]'
-        }`}
-        style={{
-          background: 'conic-gradient(from 220deg at 50% 50%, hsl(var(--gold-hi)), hsl(var(--gold)) 35%, hsl(var(--dark)) 60%, hsl(var(--gold)) 90%, hsl(var(--gold-hi)))',
-          boxShadow: '0 0 0 1px hsl(var(--gold) / 0.55), 0 12px 40px -6px hsl(var(--gold) / 0.55), inset 0 1px 0 hsl(var(--gold-hi) / 0.6)',
-        }}
-      >
-        <span className="relative w-[48px] h-[48px] sm:w-[52px] sm:h-[52px] rounded-full bg-gradient-to-b from-[hsl(var(--dark))] to-[hsl(0_0%_5%)] flex items-center justify-center overflow-hidden ring-1 ring-gold/40">
-          <span className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ${open ? 'opacity-0 scale-50 rotate-45' : 'opacity-100 scale-100 rotate-0'}`}>
-            <BrandLogo variant="badge" eager alt="" className="w-11 h-11 sm:w-12 sm:h-12" />
-          </span>
-          <span className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ${open ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-90'}`}>
-            <X className="w-6 h-6 text-gold-hi" />
-          </span>
-        </span>
-      </button>
-    </div>
+    <a
+      href={waLink('order')}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={isAr ? 'اطلب عبر واتساب' : 'Order on WhatsApp'}
+      className="fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] lg:bottom-6 end-3.5 sm:end-5 lg:end-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-primary-foreground shadow-lg transition hover:bg-whatsapp-hover"
+    >
+      <MessageCircle className="h-7 w-7" aria-hidden />
+    </a>
   );
 }

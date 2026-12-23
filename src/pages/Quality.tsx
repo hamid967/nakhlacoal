@@ -2,11 +2,25 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useInView, useMotionValue, useTransform, animate } from 'framer-motion';
 import {
-  Award, ShieldCheck, Globe, FileText, Download, Cpu, FlaskConical,
-  Trees, Flame, Snowflake, Filter, Package, ClipboardCheck, Ship,
-  Sparkles, Thermometer, Droplets, Wind, Mountain, Zap,
+  ShieldCheck,
+  FileText,
+  Download,
+  Cpu,
+  FlaskConical,
+  Trees,
+  Flame,
+  Snowflake,
+  Filter,
+  Package,
+  ClipboardCheck,
+  Ship,
+  Sparkles,
+  Thermometer,
+  Droplets,
+  Wind,
+  Mountain,
+  Zap,
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Link } from 'react-router-dom';
 import { SEO } from '@/components/SEO';
 import { SectionHeader, Stat } from '@/components/ui-lux';
@@ -146,14 +160,6 @@ const timeline = [
   { icon: Ship, t: 'الموافقة على التصدير', d: 'إصدار شهادات المنشأ والفحص الجمركي.' },
 ];
 
-const certificates = [
-  { name: 'ISO 9001', code: 'CERT-ISO-9001-2015', desc: 'نظام إدارة الجودة العالمي يضمن تكرار الأداء وضبط العمليات في كل دفعة إنتاج.', icon: Award },
-  { name: 'SASO', code: 'SASO-SA-2026-001', desc: 'مطابقة المواصفات السعودية للوقود الصلب والفحم الطبيعي.', icon: ShieldCheck },
-  { name: 'شهادة التصدير', code: 'EU-GCC-EXP-2026', desc: 'اعتماد التصدير إلى دول الخليج والاتحاد الأوروبي ودول مجلس التعاون.', icon: Globe },
-  { name: 'تقرير فحص الجودة', code: 'QC-RPT-2026-Q2', desc: 'تقرير مخبري دوري لكل دفعة إنتاج موقع من المختبر المعتمد.', icon: FileText },
-  { name: 'سلامة التلامس الغذائي', code: 'FOOD-SAFE-EU-10', desc: 'مطابقة معايير التلامس الغذائي الأوروبية EU 10/2011.', icon: ShieldCheck },
-];
-
 const counters = [
   { v: 10, s: '+', l: 'دولة تصدير' },
   { v: 5000, s: '+', l: 'عميل حول العالم' },
@@ -185,7 +191,6 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 export default function Quality() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
-  const [openCert, setOpenCert] = useState<number | null>(null);
   const { latest, updatedAt } = useLiveLabReport();
 
   const liveGauges = latest
@@ -217,19 +222,13 @@ export default function Quality() {
         { '@type': 'PropertyValue', name: 'Max Temperature', value: '750°C' },
       ],
     },
-    hasCredential: certificates.map((c) => ({
-      '@type': 'EducationalOccupationalCredential',
-      name: c.name,
-      identifier: c.code,
-      description: c.desc,
-    })),
   };
 
   return (
     <>
       <SEO
         title={isAr ? 'الجودة — فحم النخلة' : 'Quality — Palm Charcoal'}
-        description="كل دفعة من فحم النخلة مقيسة ومعتمدة في مختبرنا الداخلي: قيمة حرارية، نسبة الرماد، الرطوبة، والمواد المتطايرة — مع شهادات ISO ومطابقة للمعايير السعودية والدولية للتصدير."
+        description="كل دفعة من فحم النخلة تُفحص قبل الشحن: قيمة حرارية ونسبة رماد ورطوبة ومواد متطايرة."
         path="/quality"
         jsonLd={jsonLd}
       />
@@ -390,48 +389,6 @@ export default function Quality() {
           </div>
         </div>
       </section>
-
-      {/* Certificates */}
-      <section className="section bg-surface-2/40 border-y border-gold/10">
-        <div className="container">
-          <SectionTitle eyebrow="الشهادات والاعتمادات" title="جودة موثقة عالمياً" />
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {certificates.map((c, i) => (
-              <motion.button
-                key={c.code} onClick={() => setOpenCert(i)}
-                initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-                whileHover={{ y: -8 }}
-                className="clay-card text-start p-8 rounded-2xl hover:border-gold/60 hover:shadow-gold transition-all"
-              >
-                <c.icon className="w-10 h-10 text-gold-hi mb-5" />
-                <h3 className="font-arabic font-bold text-xl mb-2">{c.name}</h3>
-                <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-mono mb-4">{c.code}</p>
-                <p className="text-sm text-foreground/70 font-arabic leading-relaxed line-clamp-3">{c.desc}</p>
-                <span className="inline-block mt-5 text-xs font-arabic text-gold-ink">اضغط للعرض ←</span>
-              </motion.button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Dialog open={openCert !== null} onOpenChange={() => setOpenCert(null)}>
-        <DialogContent className="max-w-2xl">
-          {openCert !== null && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-arabic text-2xl">{certificates[openCert].name}</DialogTitle>
-              </DialogHeader>
-              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-dark to-dark-2 flex flex-col items-center justify-center text-background border border-gold/30">
-                {(() => { const I = certificates[openCert].icon; return <I className="w-20 h-20 text-gold-hi mb-4" />; })()}
-                <p className="font-arabic text-lg">{certificates[openCert].name}</p>
-                <p className="text-xs font-mono text-gold-hi/70 mt-2">{certificates[openCert].code}</p>
-              </div>
-              <p className="font-arabic text-foreground/70 leading-loose mt-4">{certificates[openCert].desc}</p>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* AI Verification */}
       <section className="section">

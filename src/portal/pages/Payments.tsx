@@ -92,7 +92,7 @@ export default function PortalPayments() {
       try {
         const { data } = await supabase
           .from('orders')
-          .select('id, created_at, total, status, payment_method, city')
+          .select('id, created_at, grand_total_sar, status, payment_method, city')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(50);
@@ -100,7 +100,7 @@ export default function PortalPayments() {
         const cloudRows: PaymentRow[] = ((data ?? []) as Array<{
           id: string;
           created_at: string;
-          total: number | null;
+          grand_total_sar: number | null;
           status: string | null;
           payment_method?: string | null;
           city?: string | null;
@@ -120,7 +120,7 @@ export default function PortalPayments() {
             ref: o.id.slice(0, 8).toUpperCase(),
             createdAt: o.created_at,
             method,
-            amount: Number(o.total ?? 0),
+            amount: Number(o.grand_total_sar ?? 0),
             status,
             city: o.city || 'جدة',
             source: 'cloud',

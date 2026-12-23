@@ -1,8 +1,6 @@
 {
   "name": "فحم النخلة | Palm Charcoal",
-  "description": "فحم النخلة — منصة فحم سعودي فاخر للمعسل والشواء والبخور والمطاعم والتصدير الدولي مع مساعد ذكي لخدمة العملاء والطلبات.",
+  "description": "فحم النخلة — منصة فحم سعودي فاخر للمعسل والشواء والبخور والمطاعم والتصدير الدولي.",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }

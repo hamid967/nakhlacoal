@@ -45,7 +45,6 @@ const Studio = lazy(() => import('@/pages/Studio'));
 const Auth = lazy(() => import('@/pages/Auth'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const Profile = lazy(() => import('@/pages/Profile'));
-const Assistant = lazy(() => import('@/pages/Assistant'));
 const Quote = lazy(() => import('@/pages/Quote'));
 const QuoteTrack = lazy(() => import('@/pages/QuoteTrack'));
 const Quotes = lazy(() => import('@/pages/Quotes'));
@@ -79,7 +78,6 @@ const AdminTracking = lazy(() => import('@/admin/pages/Tracking'));
 const AdminInvoices = lazy(() => import('@/admin/pages/Invoices'));
 const AdminShipments = lazy(() => import('@/admin/pages/Shipments'));
 const AdminWebVitals = lazy(() => import('@/admin/pages/WebVitals'));
-const AdminChatAnalytics = lazy(() => import('@/admin/pages/ChatAnalytics'));
 const AdminCoupons = lazy(() => import('@/admin/pages/Coupons'));
 const AdminAccounts = lazy(() => import('@/admin/pages/Accounts'));
 const AdminWebsite = lazy(() => import('@/admin/pages/Website'));
@@ -111,19 +109,7 @@ const AdminWarehouses = lazy(() => import('@/admin/pages/Warehouses'));
 const AdminWhatsApp = lazy(() => import('@/admin/pages/WhatsApp'));
 const AdminGrowth = lazy(() => import('@/admin/pages/Growth'));
 const AdminAutomations = lazy(() => import('@/admin/pages/Automations'));
-const AdminCopilot = lazy(() => import('@/admin/pages/Copilot'));
 const AdminNotifications = lazy(() => import('@/admin/pages/Notifications'));
-const AdminExport = lazy(() => import('@/admin/pages/Export'));
-const AdminQuality = lazy(() => import('@/admin/pages/Quality'));
-const AdminCertificates = lazy(() => import('@/admin/pages/Certificates'));
-const AdminCategories = lazy(() => import('@/admin/pages/Categories'));
-const AdminSuppliers = lazy(() => import('@/admin/pages/Suppliers'));
-const AdminAiCenter = lazy(() => import('@/admin/pages/AiCenter'));
-const AdminSeo = lazy(() => import('@/admin/pages/Seo'));
-const AdminBlog = lazy(() => import('@/admin/pages/Blog'));
-const AdminMedia = lazy(() => import('@/admin/pages/Media'));
-const AdminRoles = lazy(() => import('@/admin/pages/Roles'));
-const AdminSecurity = lazy(() => import('@/admin/pages/Security'));
 
 const Pos = lazy(() => import('@/pages/Pos'));
 
@@ -142,10 +128,7 @@ const PortalShipments = lazy(() => import('@/portal/pages/Shipments'));
 const PortalShipmentDetail = lazy(() => import('@/portal/pages/ShipmentDetail'));
 const PortalInvoices = lazy(() => import('@/portal/pages/Invoices'));
 const PortalAddresses = lazy(() => import('@/portal/pages/Addresses'));
-const PortalCertificates = lazy(() => import('@/portal/pages/Certificates'));
 const PortalPayments = lazy(() => import('@/portal/pages/Payments'));
-const PortalNotifications = lazy(() => import('@/portal/pages/Notifications'));
-const PortalMessages = lazy(() => import('@/portal/pages/Messages'));
 const PortalLogin = lazy(() => import('@/portal/pages/Login'));
 
 const queryClient = new QueryClient({
@@ -231,10 +214,9 @@ export default function App() {
                   <Route path="/orders" element={<Navigate to="/portal" replace />} />
                   <Route path="/for/:slug" element={<AudienceLanding />} />
                   <Route path="/lp/:slug" element={<CampaignLanding />} />
-                  <Route path="/studio" element={<ProtectedRoute><Studio /></ProtectedRoute>} />
+                  <Route path="/studio" element={<ProtectedRoute requireAnyRole={['sales']}><Studio /></ProtectedRoute>} />
+                  <Route path="/assistant/*" element={<Navigate to="/contact" replace />} />
                   <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                  <Route path="/assistant" element={<Assistant />} />
-                  <Route path="/assistant/:threadId" element={<Assistant />} />
                 </Route>
                 <Route path="/showroom" element={<Navigate to="/products" replace />} />
                 <Route path="/admin/login" element={<Navigate to="/auth" replace />} />
@@ -249,7 +231,6 @@ export default function App() {
                   <Route path="shipments" element={<AdminShipments />} />
                   <Route path="analytics" element={<AdminReports />} />
                   <Route path="web-vitals" element={<AdminWebVitals />} />
-                  <Route path="chats" element={<AdminChatAnalytics />} />
                   <Route path="settings" element={<AdminSettings />} />
                   <Route path="tracking" element={<AdminTracking />} />
                   <Route path="trademarks" element={<AdminTrademarks />} />
@@ -277,19 +258,7 @@ export default function App() {
                   <Route path="whatsapp" element={<AdminWhatsApp />} />
                   <Route path="growth" element={<AdminGrowth />} />
                   <Route path="automations" element={<AdminAutomations />} />
-                  <Route path="copilot" element={<AdminCopilot />} />
                   <Route path="notifications" element={<AdminNotifications />} />
-                  <Route path="export" element={<AdminExport />} />
-                  <Route path="quality" element={<AdminQuality />} />
-                  <Route path="certificates" element={<AdminCertificates />} />
-                  <Route path="categories" element={<AdminCategories />} />
-                  <Route path="suppliers" element={<AdminSuppliers />} />
-                  <Route path="ai-center" element={<AdminAiCenter />} />
-                  <Route path="seo" element={<AdminSeo />} />
-                  <Route path="blog" element={<AdminBlog />} />
-                  <Route path="media" element={<AdminMedia />} />
-                  <Route path="roles" element={<AdminRoles />} />
-                  <Route path="security" element={<AdminSecurity />} />
 
                   <Route path="*" element={<AdminPlaceholder />} />
                 </Route>
@@ -310,10 +279,7 @@ export default function App() {
                   <Route path="catalog" element={<PortalCatalog />} />
                   <Route path="products" element={<PortalCatalog />} />
                   <Route path="trademarks" element={<PortalTrademarks />} />
-                  <Route path="certificates" element={<PortalCertificates />} />
                   <Route path="favorites" element={<PortalFavorites />} />
-                  <Route path="notifications" element={<PortalNotifications />} />
-                  <Route path="messages" element={<PortalMessages />} />
                   <Route path="support" element={<PortalSupport />} />
                   <Route path="addresses" element={<PortalAddresses />} />
                   <Route path="profile" element={<PortalProfile />} />

@@ -4,12 +4,10 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   ArrowRight,
-  Award,
   BadgeCheck,
   Calculator,
   Check,
   Droplets,
-  FileCheck2,
   Flame,
   Loader2,
   MessageCircle,
@@ -811,7 +809,7 @@ export default function ProductDetail() {
 
             {/* Enhanced Technical Specifications & Official Certifications */}
             <section
-              aria-label={isAr ? 'المواصفات الفنية والشهادات المعتمدة' : 'Technical Specifications & Certifications'}
+              aria-label={isAr ? 'المواصفات الفنية' : 'Technical Specifications'}
               className={`${calcUnits.length > 0 && calcBaseUnitPrice > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-6`}
             >
               <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-7">
@@ -891,60 +889,6 @@ export default function ProductDetail() {
                     </div>
                   </div>
                 ) : null}
-              </div>
-
-              {/* Official Certifications & Compliance */}
-              <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-5 h-5 text-gold-hi" aria-hidden />
-                    <h3 className="font-editorial-bold text-xl text-foreground">
-                      {isAr ? 'الشهادات المعتمدة والامتثال' : 'Verified Certifications & Compliance'}
-                    </h3>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs">
-                    <Link to="/quality" className="text-gold-hi hover:underline underline-offset-4">
-                      {isAr ? 'معايير الجودة' : 'Quality Lab'}
-                    </Link>
-                    <Link to="/portal/certificates" className="text-muted-foreground hover:text-gold-hi underline underline-offset-4">
-                      {isAr ? 'تحميل الشهادات' : 'Download Certs'}
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-3 gap-3">
-                  {[
-                    {
-                      code: 'PC-LAB-2026-01',
-                      title: isAr ? 'تحليل مخبري معتمد' : 'Lab Analysis Report',
-                      desc: isAr ? 'نسبة كربون ثابت عالية ورماد أبيض منخفض.' : 'Verified high fixed carbon & ultra-low white ash.',
-                    },
-                    {
-                      code: 'PC-MSDS-2026-02',
-                      title: isAr ? 'شهادة السلامة MSDS' : 'MSDS Safety Sheet',
-                      desc: isAr ? 'اجتياز فحص عدم الاشتعال الذاتي للتخزين والشحن.' : 'Self-heating test passed for safe storage & shipping.',
-                    },
-                    {
-                      code: 'CR 7011423162',
-                      title: isAr ? 'توريد وفوترة ZATCA' : 'ZATCA Commercial Ready',
-                      desc: isAr ? 'فواتير ضريبية إلكترونية رسمية للمطاعم والموزعين.' : 'Official e-invoicing for HoReCa & distributors.',
-                    },
-                  ].map((cert) => (
-                    <div
-                      key={cert.code}
-                      className="rounded-xl border border-gold/20 bg-background/60 p-3.5 space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <FileCheck2 className="w-4 h-4 text-gold-hi shrink-0" aria-hidden />
-                        <span className="font-mono text-[10px] text-muted-foreground" dir="ltr">
-                          {cert.code}
-                        </span>
-                      </div>
-                      <div className="text-xs font-bold text-foreground">{cert.title}</div>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground">{cert.desc}</p>
-                    </div>
-                  ))}
-                </div>
               </div>
             </section>
           </div>

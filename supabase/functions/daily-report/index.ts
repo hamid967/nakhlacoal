@@ -2,10 +2,12 @@
 // Scheduled via pg_cron (see scheduled SQL in project setup).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { buildCors } from "../_shared/cors.ts";
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   const corsHeaders = buildCors(req, "GET, POST, OPTIONS");
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,

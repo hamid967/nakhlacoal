@@ -692,10 +692,6 @@ export function HomeShop() {
                 <ul className="mt-3 space-y-1.5 text-xs text-foreground/85">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />
-                    {ar ? 'شهادة جودة وفحص مخبري معتمد (SGS / SASO)' : 'Lab-verified quality (SGS / SASO)'}
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold-ink" aria-hidden />
                     {ar ? 'شحن سريع لجميع مناطق المملكة مع تتبع فوري' : 'Fast KSA-wide delivery with live tracking'}
                   </li>
                 </ul>

@@ -30,6 +30,14 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ skipped: true, reason: 'disabled' }), { headers: jhdr });
     }
 
+    // One alert per quote: this endpoint is reachable with the public key.
+    const { data: prior } = await admin
+      .from('email_log').select('id')
+      .eq('template', 'admin-new-quote-alert').eq('entity_id', quoteId).eq('status', 'sent').limit(1);
+    if (prior && prior.length) {
+      return new Response(JSON.stringify({ skipped: true, reason: 'already sent' }), { headers: jhdr });
+    }
+
     const recipient = (settings?.admin_notify_email || DEFAULT_ADMIN_EMAIL).trim();
 
     const { data: q, error } = await admin

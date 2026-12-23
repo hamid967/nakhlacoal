@@ -328,8 +328,14 @@ export default function Studio() {
             src={image}
             alt="Generated marketing visual"
             isAr={isAr}
-            onDownload={() => downloadImage(image)}
           />
+          <button
+            type="button"
+            onClick={() => downloadImage(image)}
+            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-gold/40 px-4 text-sm hover:bg-gold/10"
+          >
+            {isAr ? "تنزيل الصورة" : "Download image"}
+          </button>
           <p className="mt-2 text-[11px] text-muted-foreground text-center">
             {isAr ? "اسحب للتحريك • عجلة/قرص للتكبير • نقر مزدوج لإعادة الضبط" : "Drag to pan • wheel / pinch to zoom • double-click to reset"}
           </p>

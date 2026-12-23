@@ -2,26 +2,15 @@ import { Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
 const TITLES: Record<string, string> = {
-  '/admin/categories': 'التصنيفات',
   '/admin/brands': 'العلامات التجارية',
   '/admin/wholesale': 'الجملة',
-  '/admin/export': 'التصدير',
-  '/admin/suppliers': 'الموردون',
   '/admin/warehouse': 'المستودع',
-  '/admin/quality': 'مراقبة الجودة',
-  '/admin/certificates': 'الشهادات',
   '/admin/invoices': 'الفواتير',
   '/admin/payments': 'المدفوعات',
   '/admin/marketing': 'التسويق',
-  '/admin/ai-center': 'مركز الذكاء الاصطناعي',
   '/admin/website': 'محرر الموقع',
-  '/admin/seo': 'تحسين محركات البحث',
-  '/admin/blog': 'المعرفة والمدونة',
-  '/admin/media': 'مكتبة الوسائط',
   '/admin/users': 'المستخدمون',
-  '/admin/roles': 'الأدوار والصلاحيات',
   '/admin/logs': 'سجل النظام',
-  '/admin/security': 'الأمان',
 };
 
 export default function AdminPlaceholder() {

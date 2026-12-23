@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
     if (quote.invited_at) return json({ skipped: "already_invited" }, 200);
 
     const email = String(quote.email).trim().toLowerCase();
-    const origin = req.headers.get("origin") ?? "https://alnakhlacoal.com";
-    const redirectTo = `${origin}/reset-password`;
+    // Never derive this from the request: a forged Origin would receive the account link.
+    const redirectTo = "https://alnakhlacoal.com/auth/reset";
 
     // 2. Find existing auth user by email
     let userId: string | null = null;
@@ -115,10 +115,10 @@ Deno.serve(async (req) => {
       metadata: { quoteId, email, userId, customerId },
     }).select().maybeSingle().then(() => null).catch(() => null);
 
-    return json({ ok: true, userId, customerId, invited }, 200);
+    return json({ ok: true }, 200);
   } catch (e: any) {
     console.error("[invite-quote-customer]", e?.message ?? e);
-    return json({ error: e?.message ?? "unexpected_error" }, 500);
+    return json({ error: "internal_error" }, 500);
   }
 });
 

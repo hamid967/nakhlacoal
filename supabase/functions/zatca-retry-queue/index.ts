@@ -3,6 +3,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { buildCors } from "../_shared/cors.ts";
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -10,6 +11,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 Deno.serve(async (req) => {
   const cors = buildCors(req, "POST, GET, OPTIONS");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!(await isStaffOrInternal(req))) return forbidden(cors);
 
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
   const summary: Record<string, unknown> = { retried: 0, queued: 0, errors: [] as string[] };

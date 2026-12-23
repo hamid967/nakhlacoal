@@ -2,7 +2,6 @@ import { useState, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
-  Award,
   Box,
   CheckCircle2,
   Clock,
@@ -51,7 +50,6 @@ const TRADE_TERMS = [
   { icon: Package, arLabel: 'الحد الأدنى للطلب', enLabel: 'MOQ', arVal: '500 كجم', enVal: '500 KG' },
   { icon: Clock, arLabel: 'مدة التجهيز', enLabel: 'Lead time', arVal: '7–14 يوماً', enVal: '7–14 days' },
   { icon: Box, arLabel: 'التغليف OEM', enLabel: 'Packaging', arVal: 'تعبئة خاصة ✓', enVal: 'Custom OEM ✓' },
-  { icon: Award, arLabel: 'الاعتمادات', enLabel: 'Certifications', arVal: 'ISO 9001 · SASO', enVal: 'ISO 9001 · SASO' },
   { icon: CreditCard, arLabel: 'الدفع', enLabel: 'Payment', arVal: 'T/T · L/C', enVal: 'T/T · L/C' },
   { icon: Ship, arLabel: 'ميناء الشحن', enLabel: 'Shipping', arVal: 'FOB جدة / CIF', enVal: 'FOB Jeddah / CIF' },
 ];
@@ -63,27 +61,6 @@ const EXPORT_DOCUMENTS = [
     enTitle: 'Saudi Certificate of Origin (Chamber of Commerce)',
     arDesc: 'مصدّقة من الغرفة التجارية لتسهيل الإعفاء الجمركي بدول الخليج والاتفاقيات الثنائية.',
     enDesc: 'Attested by the Saudi Chamber of Commerce for preferential GCC & customs clearance.',
-  },
-  {
-    code: 'MSDS / IMDG',
-    arTitle: 'تقرير السلامة وعدم الاشتعال الذاتي (MSDS & SHT)',
-    enTitle: 'MSDS & Self-Heating Test (IMDG Class 4.2)',
-    arDesc: 'معتمد لخطوط الشحن البحري العالمية لإثبات أمان الشحنة وسلامتها في الحاويات المغلقة.',
-    enDesc: 'Certified for international ocean carriers confirming non-self-heating container safety.',
-  },
-  {
-    code: 'SGS / LAB',
-    arTitle: 'تقرير تحليل المختبر (الرماد، الرطوبة، السعرات)',
-    enTitle: 'Lab Quality Analysis (Ash, Moisture & Calorific)',
-    arDesc: 'شهادة فحص دُفعة الإنتاج تثبت نسبة رماد أقل من 2.5% ورطوبة منخفضة وكربون ثابت عالٍ.',
-    enDesc: 'Batch test report verifying <2.5% ash, low moisture, and high fixed carbon content.',
-  },
-  {
-    code: 'ISO / SASO',
-    arTitle: 'شهادات المطابقة والجودة (ISO 9001 & SASO)',
-    enTitle: 'ISO 9001 & SASO Conformity Certificates',
-    arDesc: 'ضمان ثبات الجودة والتصنيع وفق المواصفات القياسية السعودية والدولية.',
-    enDesc: 'Consistent manufacturing compliance with Saudi SASO and ISO 9001 standards.',
   },
   {
     code: 'CI + PL',
@@ -252,7 +229,7 @@ export default function ExportPage() {
         description={
           isAr
             ? t('exportPage.subtitle')
-            : 'Supplying premium Saudi charcoal worldwide — MOQ 500 KG, FOB Jeddah, ISO 9001 / SASO / MSDS certified.'
+            : 'Supplying premium Saudi charcoal worldwide — MOQ 500 KG, FOB Jeddah.'
         }
         path="/export"
       />

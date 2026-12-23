@@ -1,6 +1,7 @@
 // Pull new marketplace orders (Amazon SP-API, Noon) and import them into public.orders.
 // Runs every 5 minutes via pg_cron.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -83,6 +84,7 @@ function normalizeNoon(o: Record<string, unknown>) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

@@ -54,10 +54,6 @@ createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
     <HelmetProvider>
       <BrowserRouter
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
       >
         <App />
         {DevErrorPanel && (

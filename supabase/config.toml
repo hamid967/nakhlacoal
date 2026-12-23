@@ -3,17 +3,6 @@ project_id = "qvmytuikwemhmwuevckt"
 [functions.ai-studio]
 verify_jwt = false
 
-[functions.chat-assistant]
-verify_jwt = false
-
-[functions.submit-order]
-verify_jwt = false
-
-[functions.verify-captcha]
-verify_jwt = false
-
-
-
 [functions.send-shipment-notification]
 verify_jwt = false
 
@@ -27,4 +16,12 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.admin-users]
+verify_jwt = false
+
+# Called by Moyasar / Meta, which cannot send a Supabase JWT.
+# Both functions authenticate the payload themselves and fail closed.
+[functions.payments-webhook]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
 verify_jwt = false

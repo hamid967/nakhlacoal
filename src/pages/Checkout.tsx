@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  CreditCard,
   Landmark,
   Loader2,
   MapPin,
@@ -49,7 +48,7 @@ const Schema = z.object({
   city: z.string().trim().min(2).max(80),
   address: z.string().trim().min(4).max(300),
   notes: z.string().trim().max(500).optional(),
-  payment_method: z.enum(['cash_on_delivery', 'bank_transfer', 'moyasar']),
+  payment_method: z.enum(['cash_on_delivery', 'bank_transfer']),
 });
 
 type ConfirmedOrder = {
@@ -69,7 +68,7 @@ type ConfirmedOrder = {
   phone: string;
   city: string;
   address: string;
-  paymentMethod: 'cash_on_delivery' | 'bank_transfer' | 'moyasar';
+  paymentMethod: 'cash_on_delivery' | 'bank_transfer';
 };
 
 const QUICK_CITIES_AR = ['جدة', 'الرياض', 'الدمام', 'مكة المكرمة', 'المدينة المنورة', 'الخبر'];
@@ -161,6 +160,7 @@ export default function Checkout() {
     Boolean(initialSaved?.contact_name || initialSaved?.phone || initialSaved?.city),
   );
   const [loading, setLoading] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(true);
   const [saveToAddressBook, setSaveToAddressBook] = useState(true);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -177,7 +177,7 @@ export default function Checkout() {
     city: initialSaved?.city ?? '',
     address: initialSaved?.address ?? '',
     notes: '',
-    payment_method: 'cash_on_delivery' as 'cash_on_delivery' | 'bank_transfer' | 'moyasar',
+    payment_method: 'cash_on_delivery' as 'cash_on_delivery' | 'bank_transfer',
   });
 
   useEffect(() => {
@@ -487,6 +487,7 @@ export default function Checkout() {
     }
 
     setLoading(true);
+    setSubmitFailed(false);
     const snapshotItems = [...items];
     const snapshotSubtotal = subtotal;
     const snapshotCoupon = discount > 0 ? coupon : null;
@@ -552,11 +553,11 @@ export default function Checkout() {
           legal_accepted_at: createdAt,
         } as never);
 
-        if (!insertRes.error && snapshotCoupon) {
-          void recordCouponUsage(snapshotCoupon);
-        }
+        if (insertRes.error) throw insertRes.error;
 
-        if (!insertRes.error && user?.id) {
+        if (snapshotCoupon) void recordCouponUsage(snapshotCoupon);
+
+        if (user?.id) {
           const { data: latest } = await supabase
             .from('orders')
             .select('id')
@@ -565,21 +566,10 @@ export default function Checkout() {
             .limit(1)
             .maybeSingle();
           const dbId = (latest as { id: string } | null)?.id;
-          if (dbId) {
-            persistedRef = dbId.slice(0, 8).toUpperCase();
-            if (form.payment_method === 'moyasar') {
-              const { data: session, error: sessErr } = await supabase.functions.invoke(
-                'payments-create-session',
-                { body: { order_id: dbId } },
-              );
-              if (!sessErr && session?.redirect_url) {
-                clear();
-                window.location.href = session.redirect_url as string;
-                return;
-              }
-            }
-          }
+          if (dbId) persistedRef = dbId.slice(0, 8).toUpperCase();
         }
+      } else {
+        throw new Error('orders backend not configured');
       }
 
       // Auto-save buyer delivery profile for faster future checkouts
@@ -684,7 +674,11 @@ export default function Checkout() {
           : 'Order recorded — invoice and WhatsApp confirmation ready',
       );
     } catch {
-      toast.error(isAr ? 'تعذر إتمام الطلب، يمكنك إرساله مباشرة عبر واتساب' : 'Could not submit online — use WhatsApp below');
+      // The cart is kept so the customer can retry or send the same order on WhatsApp.
+      setSubmitFailed(true);
+      toast.error(
+        isAr ? 'لم يُحفظ طلبك. أعد المحاولة أو أرسله عبر واتساب.' : 'Your order was not saved. Retry or send it on WhatsApp.',
+      );
     } finally {
       setLoading(false);
     }
@@ -911,11 +905,10 @@ export default function Checkout() {
             <legend className="mb-2 text-sm font-semibold">
               {isAr ? 'طريقة الدفع المفضلة' : 'Preferred payment method'}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2">
               {[
                 { id: 'cash_on_delivery', icon: Truck, ar: 'عند الاستلام', en: 'Cash on delivery' },
                 { id: 'bank_transfer', icon: Landmark, ar: 'تحويل بنكي', en: 'Bank transfer' },
-                { id: 'moyasar', icon: CreditCard, ar: 'مدى / بطاقة', en: 'Mada / Card' },
               ].map((m) => {
                 const Icon = m.icon;
                 const active = form.payment_method === m.id;
@@ -926,7 +919,7 @@ export default function Checkout() {
                     onClick={() =>
                       setForm((f) => ({
                         ...f,
-                        payment_method: m.id as 'cash_on_delivery' | 'bank_transfer' | 'moyasar',
+                        payment_method: m.id as 'cash_on_delivery' | 'bank_transfer',
                       }))
                     }
                     aria-pressed={active}
@@ -987,6 +980,23 @@ export default function Checkout() {
               )}
             </span>
           </label>
+
+          {submitFailed && (
+            <div role="alert" className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+              <p className="font-semibold text-destructive">
+                {isAr ? 'لم يُحفظ طلبك ولم يصلنا بعد.' : 'Your order was not saved and has not reached us.'}
+              </p>
+              <a
+                href={liveWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-whatsapp px-4 font-bold text-primary-foreground hover:bg-whatsapp-hover"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                {isAr ? 'أرسل الطلب نفسه عبر واتساب' : 'Send this order on WhatsApp'}
+              </a>
+            </div>
+          )}
 
           <button
             type="submit"

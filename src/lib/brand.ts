@@ -18,9 +18,9 @@ export const brand = {
       'فحم النخلة — فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد، للبيوت والمقاهي والجملة والتصدير.',
     copyrightYear: 2025,
     address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية / Charcoal Souq, Al-Balad, Jeddah, Kingdom of Saudi Arabia',
-    phone: '',
-    whatsapp: '',
-    email: '',
+    phone: '+966 54 006 0085',
+    whatsapp: 'https://wa.me/966540060085',
+    email: 'nakhlacoal@gmail.com',
   },
 
   // Small stamps / labels used across the site
@@ -36,7 +36,7 @@ export const brand = {
 } as const
 
 /** Base WhatsApp number (E.164, no plus). Empty until updated later. */
-export const WHATSAPP_NUMBER = ''
+export const WHATSAPP_NUMBER: string = '966540060085'
 
 /** Default prefilled WhatsApp messages (Arabic-first, English fallback). */
 export const WHATSAPP_MESSAGES = {

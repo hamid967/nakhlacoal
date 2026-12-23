@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { products } from '@/data/products';
 import { MessageCircle, ArrowRight, ArrowLeft, Check, User, Building2, Store, Globe2 } from 'lucide-react';
@@ -82,7 +83,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
       : `🌴 *New Order — Palm Charcoal*\n\n👤 Customer: ${cust?.en}\n\n📦 Items:\n${lines}\n\n📊 Total: ${totalKg} kg\n\n☎️ Contact:\n• Name: ${contact.name}\n• Phone: ${contact.phone}\n• City: ${contact.city}\n${contact.notes ? `\nNotes: ${contact.notes}` : ''}`;
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!validateContact()) return;
     setSubmitting(true);
     const summary = buildSummary();
@@ -96,23 +97,32 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
       }
     }
 
-    // 2) Fire-and-forget backend save — never blocks the user.
-    supabase.functions
-      .invoke('submit-order', {
-        body: {
-          customer_type: customer,
-          items,
-          total_kg: totalKg,
-          name: contact.name,
-          phone: contact.phone,
-          city: contact.city,
-          notes: contact.notes || null,
-          source: 'wizard',
-        },
-      })
-      .catch((e) => console.warn('submit-order failed (non-blocking):', e));
-
+    // 2) Store the order. RLS allows guests to insert; staff confirm the price later.
+    const { data: auth } = await supabase.auth.getSession();
+    const { error } = await supabase.from('orders').insert({
+      user_id: auth.session?.user.id ?? null,
+      product_type: items.length === 1 ? items[0].slug : 'mixed',
+      quantity: totalKg,
+      unit: 'kg',
+      company_name: isAr ? 'طلب أفراد' : 'Individual',
+      contact_name: contact.name,
+      phone: contact.phone,
+      city: contact.city,
+      business_type: customer,
+      notes: contact.notes || null,
+      items,
+    });
     setSubmitting(false);
+
+    if (error) {
+      toast.error(
+        isAr
+          ? 'لم يُحفظ الطلب في النظام. أرسل رسالة واتساب ليصلنا طلبك.'
+          : 'The order was not saved. Send the WhatsApp message so it reaches us.',
+      );
+      return;
+    }
+    toast.success(isAr ? 'تم تسجيل طلبك' : 'Your order was saved');
     handleOpenChange(false);
   };
 

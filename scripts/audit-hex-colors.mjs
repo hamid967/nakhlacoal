@@ -18,7 +18,6 @@ const ALLOWLIST = new Set([
   // External brand colors (social, OAuth, WhatsApp)
   'src/components/Footer.tsx',
   'src/features/auth/OAuthButtons.tsx',
-  'src/components/AssistantWidget.tsx',
   'src/components/OrderModal.tsx',
   'src/components/QuoteBuilder.tsx',
   // Trademark color metadata (data, not styling)

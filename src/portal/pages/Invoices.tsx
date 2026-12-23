@@ -128,17 +128,17 @@ export default function PortalInvoices() {
         try {
           const { data } = await supabase
             .from('orders')
-            .select('id, order_number, created_at, total_sar, status, customer_name, city, product_type, quantity, unit')
-            .or(`user_id.eq.${user.id}${user.email ? `,email.eq.${user.email}` : ''}`)
+            .select('id, created_at, grand_total_sar, status, contact_name, city, product_type, quantity, unit')
+            .eq('user_id', user.id)
             .order('created_at', { ascending: false })
             .limit(40);
 
           if (data && Array.isArray(data)) {
             for (const row of data as Array<Record<string, unknown>>) {
-              const total = Number(row.total_sar) || 0;
+              const total = Number(row.grand_total_sar) || 0;
               const subtotal = +(total / 1.15).toFixed(2);
               const vat = +(total - subtotal).toFixed(2);
-              const orderNo = String(row.order_number || row.id || '').slice(0, 14);
+              const orderNo = String(row.id || '').slice(0, 8).toUpperCase();
               const qty = Number(row.quantity) || 1;
               const unitPrice = qty > 0 ? +(subtotal / qty).toFixed(2) : subtotal;
               const rowStatus = String(row.status || 'issued').toLowerCase();
@@ -153,7 +153,7 @@ export default function PortalInvoices() {
                 invoiceNo: `ZATCA-${orderNo.replace(/[^A-Z0-9]/gi, '').slice(-8).toUpperCase()}`,
                 orderNo,
                 date: String(row.created_at || new Date().toISOString()),
-                customerName: String(row.customer_name || displayName),
+                customerName: String(row.contact_name || displayName),
                 city: String(row.city || 'جدة'),
                 status,
                 subtotal,

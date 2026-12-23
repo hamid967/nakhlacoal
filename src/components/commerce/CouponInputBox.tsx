@@ -102,7 +102,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
                 void handleApply();
               }
             }}
-            placeholder={isAr ? 'كود الخصم (مثال: NAKHLA10)' : 'Promo code (e.g. NAKHLA10)'}
+            placeholder={isAr ? 'كود الخصم' : 'Promo code'}
             dir="ltr"
             aria-label={isAr ? 'كود الخصم' : 'Promo code'}
             className={`w-full rounded-lg border border-[hsl(var(--input))] bg-[hsl(var(--background))] px-3 font-mono text-xs uppercase outline-none focus:border-[hsl(var(--gold-hi))] ${
