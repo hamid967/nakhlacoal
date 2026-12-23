@@ -1,20 +1,39 @@
 /**
  * Official visual showcase for «فحم النخلة الأصلي — 1 كجم»
  * (100% Natural Coconut-Shell Charcoal Cubes for All Purposes).
+ * Optimized responsive WebP assets live under /images/products/coconut/*.
  */
 export type CoconutPoster = {
   id: 'main' | 'hookah' | 'bbq' | 'restaurants' | 'incense' | 'cooking' | 'gatherings';
   src: string;
+  thumbSrc: string;
+  highResSrc: string;
   labelAr: string;
   labelEn: string;
   descAr: string;
   descEn: string;
 };
 
+function posterUrls(id: CoconutPoster['id']) {
+  return {
+    thumbSrc: `/images/products/coconut/coconut-${id}-480.webp`,
+    src: `/images/products/coconut/coconut-${id}-800.webp`,
+    highResSrc: `/images/products/coconut/coconut-${id}-1024.webp`,
+  };
+}
+
+export function coconutSrcSet(id: CoconutPoster['id']): string {
+  return [
+    `/images/products/coconut/coconut-${id}-480.webp 480w`,
+    `/images/products/coconut/coconut-${id}-800.webp 800w`,
+    `/images/products/coconut/coconut-${id}-1024.webp 1024w`,
+  ].join(', ');
+}
+
 export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster> = {
   main: {
     id: 'main',
-    src: '/assets/aistudio/Gemini_Generated_Image_2bca42a568cc2005_29fcc2a9.jpeg',
+    ...posterUrls('main'),
     labelAr: 'فحم النخلة الأصلي · 1 كجم',
     labelEn: 'Original Al Nakhla · 1 kg',
     descAr: 'فحم طبيعي 100% من قشر جوز الهند — حرارة متساوية ويدوم طويلاً لجميع الأغراض.',
@@ -22,7 +41,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   hookah: {
     id: 'hookah',
-    src: '/assets/aistudio/Gemini_Generated_Image_4193d45cc613d13c__3__3d6d1a65.jpeg',
+    ...posterUrls('hookah'),
     labelAr: 'جلسات الشيشة والمعسّل',
     labelEn: 'Hookah & Shisha Sessions',
     descAr: 'مكعبات متماسكة تحافظ على النكهة الأصلية دون تغيير الطعم.',
@@ -30,7 +49,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   incense: {
     id: 'incense',
-    src: '/assets/aistudio/Gemini_Generated_Image_19579a9a5d0d9870_ef280875.jpeg',
+    ...posterUrls('incense'),
     labelAr: 'للبخور والعود',
     labelEn: 'Incense & Oud',
     descAr: 'جمر متوهج يدوم طويلاً ويُبرز عبير البخور والعود الأصيل.',
@@ -38,7 +57,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   bbq: {
     id: 'bbq',
-    src: '/assets/aistudio/Gemini_Generated_Image_4193d45cc613d13c_183207a2.jpeg',
+    ...posterUrls('bbq'),
     labelAr: 'الشواء الخارجي والرحلات',
     labelEn: 'Outdoor BBQ & Trips',
     descAr: 'حرارة متساوية وثابتة دون لهب مفاجئ لشواء مثالي في الرحلات.',
@@ -46,7 +65,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   restaurants: {
     id: 'restaurants',
-    src: '/assets/aistudio/Gemini_Generated_Image_4193d45cc613d13c__4__e0ce9010.jpeg',
+    ...posterUrls('restaurants'),
     labelAr: 'المطاعم والمقاهي',
     labelEn: 'Restaurants & Cafés',
     descAr: 'ثبات في الأداء وسهولة في التخزين والنقل للاستخدام التجاري.',
@@ -54,7 +73,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   cooking: {
     id: 'cooking',
-    src: '/assets/aistudio/Gemini_Generated_Image_4193d45cc613d13c__1__937b2dd7.jpeg',
+    ...posterUrls('cooking'),
     labelAr: 'الطهي التقليدي والبطيء',
     labelEn: 'Traditional & Slow Cooking',
     descAr: 'حرارة مستمرة وفترة اشتعال ممتدة للطهي التقليدي والقدور.',
@@ -62,7 +81,7 @@ export const COCONUT_ORIGINAL_POSTERS: Record<CoconutPoster['id'], CoconutPoster
   },
   gatherings: {
     id: 'gatherings',
-    src: '/assets/aistudio/Gemini_Generated_Image_4193d45cc613d13c__2__41f4a9b0.jpeg',
+    ...posterUrls('gatherings'),
     labelAr: 'التجمعات العائلية والفعاليات',
     labelEn: 'Family Gatherings & Events',
     descAr: 'خيار واحد لجميع الأغراض في طلعاتك وتجمعاتك العائلية.',

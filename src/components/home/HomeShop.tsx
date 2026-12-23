@@ -25,6 +25,7 @@ const FEATURED_INCENSE_IMAGES = productImages.filter((img) =>
 );
 
 type CardOrderState = { unit: PriceUnit; qty: number };
+type ShowcaseTab = 'incense' | 'coconut';
 
 function initialOrderSelection(slug: string): CardOrderState {
   const units = availableUnits(slug);
@@ -33,9 +34,9 @@ function initialOrderSelection(slug: string): CardOrderState {
 
 /**
  * 2 · Shop (B2C):
- * - Flagship Original Al Nakhla 1kg 100% Natural Coconut Charcoal (7-poster gallery)
- * - Flagship Al Nakhla Incense Charcoal (80 discs) gallery
- * - Four retail lines with inline weight/unit, quantity selectors, card style presets, and Quick View modal
+ * - Unified Tabbed Flagship Showcase (Incense 80 Discs | Original Coconut 1 kg)
+ *   keeping both galleries interactive without stacking giant cards or repeating Hero images
+ * - Four retail lines with unique square studio photography, inline selectors, and Quick View modal
  */
 export function HomeShop() {
   const { i18n } = useTranslation();
@@ -43,6 +44,7 @@ export function HomeShop() {
   const lang = ar ? 'ar' : 'en';
   const { add, setOpen } = useCart();
   const tpl = useSiteTemplate();
+  const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>('incense');
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [activeCoconutIdx, setActiveCoconutIdx] = useState(0);
   const [quickViewSlug, setQuickViewSlug] = useState<string | null>(null);
@@ -105,18 +107,55 @@ export function HomeShop() {
         title={ar ? 'فحم النخلة الأصلي ومنتجاتنا' : 'Original Al Nakhla & Our Range'}
         lead={
           ar
-            ? 'تصفّح معرض عبوة فحم النخلة للبخور (80 قرصاً) وعبوة فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100%.'
-            : 'Explore our Al Nakhla Quick-Light Incense Coal (80 discs) and our Original 1 kg 100% Natural Coconut Charcoal gallery.'
+            ? 'اختر بين معرض عبوة فحم النخلة للبخور (80 قرصاً) ومعرض فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100%.'
+            : 'Switch between our Al Nakhla Quick-Light Incense Coal (80 discs) and Original 1 kg 100% Natural Coconut Charcoal galleries.'
         }
         action={<Link to="/products" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المنتجات' : 'All products'}</Link>}
       />
 
-      {/* Showcase 1: Flagship Al Nakhla Incense Charcoal (80 Discs) — Featured in Products */}
-      {activePhoto && (
-        <div className="mb-10 overflow-hidden rounded-brand-lg border border-gold/35 bg-surface shadow-soft">
-          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
+      {/* Unified Tabbed Flagship Showcase */}
+      <div className="mb-12 overflow-hidden rounded-brand-lg border border-gold/35 bg-surface shadow-soft">
+        <div
+          className="flex flex-wrap items-center gap-2 border-b border-border/70 bg-surface-2/60 p-3 sm:px-6"
+          role="tablist"
+          aria-label={ar ? 'اختيار المعرض المميز' : 'Select flagship product showcase'}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={showcaseTab === 'incense'}
+            onClick={() => setShowcaseTab('incense')}
+            className={`inline-flex items-center gap-2 rounded-brand-sm border px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              showcaseTab === 'incense'
+                ? 'border-gold bg-gold text-[#0B120F] shadow-sm'
+                : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
+            }`}
+          >
+            <Flame className="h-4 w-4" aria-hidden />
+            {ar ? `فحم البخور · ${DISC_COUNT} قرصاً` : `Incense Coal · ${DISC_COUNT} Discs`}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={showcaseTab === 'coconut'}
+            onClick={() => setShowcaseTab('coconut')}
+            className={`inline-flex items-center gap-2 rounded-brand-sm border px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              showcaseTab === 'coconut'
+                ? 'border-gold bg-gold text-[#0B120F] shadow-sm'
+                : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
+            }`}
+          >
+            <Sparkles className="h-4 w-4" aria-hidden />
+            {ar ? 'جوز الهند الأصلي · 1 كجم' : 'Original Coconut · 1 kg'}
+          </button>
+        </div>
+
+        {/* Tab 1: Incense Charcoal (80 Discs) */}
+        {showcaseTab === 'incense' && activePhoto && (
+          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8" role="tabpanel">
             <div className="lg:col-span-4">
-              <div className="mx-auto max-w-[300px]">
+              <div className="mx-auto max-w-[320px]">
                 <ZoomableImage
                   src={imgUrl(activePhoto.file, 800, 'webp')}
                   alt={activePhoto.alt[lang]}
@@ -129,10 +168,14 @@ export function HomeShop() {
                   galleryIndex={activePhotoIdx}
                   onGalleryIndexChange={setActivePhotoIdx}
                   isAr={ar}
-                  className="aspect-square rounded-brand-md border border-border/60 bg-surface-3"
+                  className="aspect-square rounded-brand-md border border-border/70 bg-surface-2"
                   imgClassName="object-cover"
                 />
-                <div className="mt-2.5 grid grid-cols-5 gap-1.5" role="tablist" aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}>
+                <div
+                  className="mt-2.5 grid grid-cols-5 gap-1.5"
+                  role="tablist"
+                  aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}
+                >
                   {FEATURED_INCENSE_IMAGES.map((img, idx) => {
                     const selected = idx === activePhotoIdx;
                     return (
@@ -143,7 +186,7 @@ export function HomeShop() {
                         aria-selected={selected}
                         aria-label={img.label[lang]}
                         onClick={() => setActivePhotoIdx(idx)}
-                        className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 transition ${
+                        className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 bg-surface-2 transition ${
                           selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
                         }`}
                       >
@@ -194,7 +237,6 @@ export function HomeShop() {
                 </div>
               </dl>
 
-              {/* Direct unit + quantity selector for Incense Charcoal */}
               {incenseProduct && (
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
                   <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوحدة' : 'Select pack unit'}>
@@ -277,61 +319,59 @@ export function HomeShop() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Showcase 2: Original Al Nakhla 1kg 100% Coconut Charcoal (Lightweight 7-Poster Gallery) */}
-      {activeCoconut && (
-        <div className="mb-12 overflow-hidden rounded-brand-lg border border-gold/30 bg-surface shadow-soft">
-          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
+        {/* Tab 2: Original Al Nakhla 1kg Coconut Charcoal (Optimized 7-Poster Gallery) */}
+        {showcaseTab === 'coconut' && activeCoconut && (
+          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8" role="tabpanel">
             <div className="lg:col-span-4">
-              <div className="relative mx-auto aspect-[4/5] max-w-[300px] overflow-hidden rounded-brand-md border border-gold/40 bg-[#0B120F] shadow-card">
+              <div className="mx-auto max-w-[300px]">
                 <ZoomableImage
                   src={activeCoconut.src}
                   alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
                   caption={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
                   gallery={COCONUT_ORIGINAL_LIST.map((p) => ({
-                    src: p.src,
+                    src: p.highResSrc,
                     alt: ar ? p.labelAr : p.labelEn,
                     caption: ar ? p.labelAr : p.labelEn,
                   }))}
                   galleryIndex={activeCoconutIdx}
                   onGalleryIndexChange={setActiveCoconutIdx}
                   isAr={ar}
-                  className="h-full w-full bg-[#0d0b09]"
-                  imgClassName="object-contain"
+                  className="aspect-[4/5] rounded-brand-md border border-gold/35 bg-surface-2 shadow-card"
+                  imgClassName="object-contain p-1.5"
                 />
-              </div>
 
-              <div
-                className="mx-auto mt-2.5 grid max-w-[300px] grid-cols-7 gap-1"
-                role="tablist"
-                aria-label={ar ? 'معرض صور فحم النخلة الأصلي 1 كجم' : 'Original Al Nakhla 1kg gallery'}
-              >
-                {COCONUT_ORIGINAL_LIST.map((poster, idx) => {
-                  const selected = idx === activeCoconutIdx;
-                  return (
-                    <button
-                      key={poster.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      aria-label={ar ? poster.labelAr : poster.labelEn}
-                      onClick={() => setActiveCoconutIdx(idx)}
-                      className={`relative aspect-[3/4] overflow-hidden rounded-brand-sm border-2 bg-[#0d0b09] transition ${
-                        selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={poster.src}
-                        alt={ar ? poster.labelAr : poster.labelEn}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  );
-                })}
+                <div
+                  className="mt-2.5 grid grid-cols-7 gap-1"
+                  role="tablist"
+                  aria-label={ar ? 'معرض صور فحم النخلة الأصلي 1 كجم' : 'Original Al Nakhla 1kg gallery'}
+                >
+                  {COCONUT_ORIGINAL_LIST.map((poster, idx) => {
+                    const selected = idx === activeCoconutIdx;
+                    return (
+                      <button
+                        key={poster.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-label={ar ? poster.labelAr : poster.labelEn}
+                        onClick={() => setActiveCoconutIdx(idx)}
+                        className={`relative aspect-[3/4] overflow-hidden rounded-brand-sm border-2 bg-surface-2 transition ${
+                          selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={poster.thumbSrc}
+                          alt={ar ? poster.labelAr : poster.labelEn}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -350,7 +390,6 @@ export function HomeShop() {
                 {ar ? activeCoconut.descAr : activeCoconut.descEn}
               </p>
 
-              {/* Quick use-case selector pills tied to the 7 posters */}
               <div className="mt-5 flex flex-wrap gap-2">
                 {COCONUT_ORIGINAL_LIST.map((poster, idx) => {
                   const selected = idx === activeCoconutIdx;
@@ -386,7 +425,6 @@ export function HomeShop() {
                 </div>
               </dl>
 
-              {/* Direct unit + quantity selector for Original Al Nakhla Coconut */}
               {coconutProduct && (
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
                   <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوزن والعبوة' : 'Select pack unit'}>
@@ -469,10 +507,10 @@ export function HomeShop() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Four Retail Lines with inline weight/unit, quantity selectors & Quick View */}
+      {/* Four Retail Lines — unified square studio frames, zero duplicate images */}
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {LINES.map((line) => {
           const p = getProduct(line.slug);
@@ -491,16 +529,8 @@ export function HomeShop() {
                 alt={ar ? line.ar : line.en}
                 caption={ar ? line.ar : line.en}
                 isAr={ar}
-                className={`h-44 sm:h-48 w-full ${
-                  PRODUCT_IMAGES[line.slug].fit === 'contain'
-                    ? 'bg-[#faf7f0] p-3'
-                    : PRODUCT_IMAGES[line.slug].fit === 'poster'
-                      ? 'bg-[#0d0b09] p-2'
-                      : 'bg-surface-3'
-                }`}
-                imgClassName={
-                  PRODUCT_IMAGES[line.slug].fit === 'cover' ? 'object-cover' : 'object-contain'
-                }
+                className="aspect-square w-full bg-surface-2"
+                imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -639,11 +669,11 @@ export function HomeShop() {
               <X className="h-4 w-4" aria-hidden />
             </button>
 
-            <div className="flex items-center justify-center bg-[#0d0b09] p-6 sm:col-span-5">
+            <div className="flex items-center justify-center bg-surface-2 sm:col-span-5">
               <img
                 src={PRODUCT_IMAGES[quickViewLine.slug].src}
                 alt={ar ? quickViewLine.ar : quickViewLine.en}
-                className="max-h-64 w-full object-contain"
+                className="aspect-square h-full w-full object-cover"
               />
             </div>
 
@@ -762,4 +792,3 @@ export function HomeShop() {
     </HomeSection>
   );
 }
-

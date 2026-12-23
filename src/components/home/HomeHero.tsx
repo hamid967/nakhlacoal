@@ -188,7 +188,7 @@ export function HomeHero() {
                     caption={ar ? 'فحم النخلة الأصلي · جوز الهند 1 كجم' : 'Original Al Nakhla · 1 kg Coconut'}
                     isAr={ar}
                     priority
-                    className="mx-auto aspect-[4/5] max-h-[270px] w-full rounded-brand-md border border-gold/30 bg-[#0d0b09]"
+                    className="mx-auto aspect-[4/5] max-h-[270px] w-full rounded-brand-md border border-gold/30 bg-surface-2"
                     imgClassName="object-contain p-1.5"
                   />
                   <div>
@@ -254,7 +254,7 @@ export function HomeHero() {
                   isAr={ar}
                   priority
                   className={`w-full max-w-[290px] sm:max-w-[330px] aspect-[4/5] rounded-brand-lg border ${
-                    isCinematic ? 'border-[#C8A45D]/55 bg-[#0d0b09]' : 'border-gold/35 bg-[#0d0b09]'
+                    isCinematic ? 'border-[#C8A45D]/55 bg-black/30' : 'border-gold/35 bg-surface-2'
                   } shadow-luxe`}
                   imgClassName="object-contain p-2"
                 />

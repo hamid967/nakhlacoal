@@ -25,13 +25,6 @@ function classify(err: Error): { title: string; hint: string; links: { label: st
       ],
     };
   }
-  if (/webgl|three|context lost/.test(msg)) {
-    return {
-      title: 'تعذّر تشغيل الرسوم ثلاثية الأبعاد',
-      hint: 'متصفحك أو جهازك لا يدعم WebGL بشكل كامل. يمكنك متابعة التصفح من الصفحة الرئيسية.',
-      links: [{ label: 'العودة للرئيسية', href: '/', icon: Home }],
-    };
-  }
   if (/permission denied|rls|401|403|unauthor/.test(msg)) {
     return {
       title: 'صلاحيات غير كافية',

@@ -209,7 +209,8 @@ export default function Products() {
           const staticBySlug = new Map(STATIC_PRODUCT_ROWS.map((s) => [s.slug, s]));
           const enriched = data.map((row) => {
             const fallback = staticBySlug.get(row.slug);
-            return fallback && !row.hero_image
+            const usesLegacyHeavyAsset = row.hero_image?.includes('/assets/aistudio/');
+            return fallback && (!row.hero_image || usesLegacyHeavyAsset)
               ? { ...row, hero_image: fallback.hero_image }
               : row;
           });
@@ -597,7 +598,7 @@ function isTrademarkSrc(url: string | null): boolean {
 
 function isPosterSrc(url: string | null): boolean {
   if (!url) return false;
-  return url.includes('/assets/aistudio/');
+  return url.includes('/images/products/coconut/') || url.includes('/assets/aistudio/');
 }
 
 function ProductCard({
@@ -662,7 +663,7 @@ function ProductCard({
 
   return (
     <article className="group relative flex flex-col h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe">
-      <div className={`relative h-44 sm:h-48 overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}>
+      <div className={`relative aspect-square overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-surface-2'}`}>
         {product.hero_image ? (
           <ZoomableImage
             src={product.hero_image}
@@ -670,7 +671,7 @@ function ProductCard({
             caption={name}
             isAr={isAr}
             className="h-full w-full"
-            imgClassName={isMark ? 'object-contain p-4' : isPoster ? 'object-contain p-2' : 'object-cover'}
+            imgClassName={isMark ? 'object-contain p-4' : isPoster ? 'object-contain p-2' : 'object-cover transition-transform duration-500 group-hover:scale-[1.03]'}
           />
         ) : (
           <Link

@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, Package, ShoppingCart, Truck, Sparkles } from 'lucide-react';
+import { Home, Package, ShoppingCart, Truck } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { BrandLogo } from '@/components/BrandLogo';
 
 /**
  * Unified thumb-zone bottom navigation bar for Mobile and iPad Portrait (< 1024px).
@@ -14,7 +15,7 @@ export function MobileBottomNav() {
   const isAr = i18n.language?.startsWith('ar');
 
   // Hide inside full-screen Assistant so the chat composer sits cleanly at the bottom
-  if (pathname.startsWith('/assistant') || pathname.startsWith('/showroom')) {
+  if (pathname.startsWith('/assistant')) {
     return null;
   }
 
@@ -71,7 +72,7 @@ export function MobileBottomNav() {
 
         <Link to="/assistant" className={tabClass(isAssistant)} aria-current={isAssistant ? 'page' : undefined}>
           {isAssistant && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
-          <Sparkles className="w-5 h-5 text-gold-ink" aria-hidden />
+          <BrandLogo variant="badge" alt="" className="w-6 h-6" />
           <span className="text-[11px] leading-none">{isAr ? 'المساعد' : 'Assistant'}</span>
         </Link>
       </div>

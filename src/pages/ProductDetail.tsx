@@ -385,14 +385,16 @@ export default function ProductDetail() {
                     isAr={isAr}
                     priority
                     className={`rounded-2xl border border-border/60 ${
-                      activeImage.includes('/assets/aistudio/')
-                        ? 'aspect-[4/5] bg-[#0d0b09] p-2'
+                      activeImage.includes('/images/products/coconut/') || activeImage.includes('/assets/aistudio/')
+                        ? 'aspect-[4/5] bg-surface-2 p-2'
                         : /trademark-\d/i.test(activeImage)
                           ? 'aspect-square bg-[#faf7f0] p-6'
-                          : 'aspect-square bg-dark'
+                          : 'aspect-square bg-surface-2'
                     }`}
                     imgClassName={
-                      /trademark-\d/i.test(activeImage) || activeImage.includes('/assets/aistudio/')
+                      /trademark-\d/i.test(activeImage) ||
+                      activeImage.includes('/images/products/coconut/') ||
+                      activeImage.includes('/assets/aistudio/')
                         ? 'object-contain'
                         : 'object-cover'
                     }
@@ -417,7 +419,7 @@ export default function ProductDetail() {
                             onClick={() => setActiveImage(img.url)}
                             aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
                             className={`aspect-square w-full overflow-hidden rounded-lg border transition-all ${
-                              thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-[#0d0b09]'
+                              thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-surface-2'
                             } ${
                               activeImage === img.url ? 'border-gold ring-2 ring-gold/30' : 'border-border/60 hover:border-foreground/40'
                             }`}

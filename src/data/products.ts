@@ -1,6 +1,11 @@
 import { imgUrl } from '@/data/alNakhlaProduct';
 import { COCONUT_ORIGINAL_LIST, COCONUT_ORIGINAL_POSTERS } from '@/data/coconutOriginalGallery';
 import tm4 from '@/assets/trademarks/trademark-4.webp';
+import productCoconutImg from '@/assets/product-coconut.jpg';
+import productHookahImg from '@/assets/product-hookah.jpg';
+import productBbqImg from '@/assets/product-bbq.jpg';
+import productLumpImg from '@/assets/product-lump.jpg';
+import productBoxImg from '@/assets/product-box.jpg';
 
 export type ProductSpec = {
   burn: string;
@@ -46,7 +51,7 @@ const INCENSE_GALLERY = [
   COCONUT_ORIGINAL_POSTERS.incense.src,
 ];
 
-const ALL_COCONUT_POSTERS = COCONUT_ORIGINAL_LIST.map((p) => p.src);
+const ALL_COCONUT_POSTERS = [productCoconutImg, ...COCONUT_ORIGINAL_LIST.map((p) => p.src)];
 
 export const products: Product[] = [
   {
@@ -89,13 +94,13 @@ export const products: Product[] = [
   },
   {
     slug: 'hookah',
-    image: COCONUT_ORIGINAL_POSTERS.hookah.src,
+    image: productHookahImg,
     gallery: [
+      productHookahImg,
       COCONUT_ORIGINAL_POSTERS.hookah.src,
-      COCONUT_ORIGINAL_POSTERS.main.src,
       COCONUT_ORIGINAL_POSTERS.restaurants.src,
     ],
-    isPosterImage: true,
+    isPosterImage: false,
     category: 'shisha',
     useCases: ['lounge', 'home'],
     nameAr: 'فحم المعسل والشيشة — فحم النخلة الأصلي',
@@ -112,14 +117,14 @@ export const products: Product[] = [
   },
   {
     slug: 'bbq',
-    image: COCONUT_ORIGINAL_POSTERS.bbq.src,
+    image: productBbqImg,
     gallery: [
+      productBbqImg,
       COCONUT_ORIGINAL_POSTERS.bbq.src,
       COCONUT_ORIGINAL_POSTERS.cooking.src,
       COCONUT_ORIGINAL_POSTERS.gatherings.src,
-      COCONUT_ORIGINAL_POSTERS.main.src,
     ],
-    isPosterImage: true,
+    isPosterImage: false,
     category: 'bbq',
     useCases: ['home', 'outdoor'],
     nameAr: 'فحم الشواء والرحلات — فحم النخلة الأصلي',
@@ -136,13 +141,13 @@ export const products: Product[] = [
   },
   {
     slug: 'compressed',
-    image: COCONUT_ORIGINAL_POSTERS.restaurants.src,
+    image: productLumpImg,
     gallery: [
+      productLumpImg,
       COCONUT_ORIGINAL_POSTERS.restaurants.src,
       COCONUT_ORIGINAL_POSTERS.cooking.src,
-      COCONUT_ORIGINAL_POSTERS.main.src,
     ],
-    isPosterImage: true,
+    isPosterImage: false,
     category: 'commercial',
     useCases: ['restaurant'],
     nameAr: 'فحم المطاعم والمقاهي — فحم النخلة الأصلي',
@@ -159,9 +164,9 @@ export const products: Product[] = [
   },
   {
     slug: 'export',
-    image: tm4,
-    gallery: [tm4, COCONUT_ORIGINAL_POSTERS.main.src],
-    isTrademarkImage: true,
+    image: productBoxImg,
+    gallery: [productBoxImg, tm4, COCONUT_ORIGINAL_POSTERS.main.src],
+    isTrademarkImage: false,
     category: 'export',
     useCases: ['export'],
     nameAr: 'علبة التصدير الفاخرة — علامة باعشن',

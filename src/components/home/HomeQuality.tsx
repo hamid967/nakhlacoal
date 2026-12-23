@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Droplets, Flame, Gem, Timer, Sprout, Microscope, Package, Ship } from 'lucide-react';
+import { ZoomableImage } from '@/components/ZoomableImage';
 import { HomeSection, HomeHeading } from './HomeSection';
-import { CharcoalFinder } from './CharcoalFinder';
+import { QUALITY_STRIP_IMAGES } from './homeImages';
 
-/** 3 · Specs + process + interactive charcoal finder & visual comparison. */
+/** 3 · Specs + process + authentic visual craft strip (duplicate CharcoalFinder removed). */
 export function HomeQuality() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
@@ -25,7 +26,7 @@ export function HomeQuality() {
     <HomeSection id="quality" labelledBy="quality-title" tone="muted">
       <HomeHeading
         id="quality-title"
-        eyebrow={ar ? 'الجودة والمقارنة' : 'Quality & Comparison'}
+        eyebrow={ar ? 'الجودة والأصل' : 'Quality & Origin'}
         title={ar ? 'مواصفات ثابتة في كل دفعة' : 'Consistent specs, every batch'}
       />
 
@@ -54,7 +55,31 @@ export function HomeQuality() {
         ))}
       </ol>
 
-      <CharcoalFinder ar={ar} />
+      <ul className="mt-12 grid gap-5 md:grid-cols-3" aria-label={ar ? 'لمحات من مراحل الجودة' : 'Quality & origin gallery'}>
+        {QUALITY_STRIP_IMAGES.map((item) => {
+          const title = ar ? item.titleAr : item.titleEn;
+          const caption = ar ? item.captionAr : item.captionEn;
+          return (
+            <li
+              key={title}
+              className="group overflow-hidden rounded-brand-lg border border-border bg-surface shadow-soft transition hover:border-gold/45"
+            >
+              <ZoomableImage
+                src={item.image.src}
+                alt={title}
+                caption={title}
+                isAr={ar}
+                className="aspect-[16/10] w-full bg-surface-2"
+                imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="p-4">
+                <h3 className="!font-body text-base font-bold !leading-snug text-foreground">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{caption}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </HomeSection>
   );
 }
