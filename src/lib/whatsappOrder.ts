@@ -11,6 +11,9 @@ export interface CustomerOrderMeta {
   address?: string;
   paymentMethod?: 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
   notes?: string;
+  couponCode?: string;
+  discount?: number;
+  shippingFee?: number;
 }
 
 const PAYMENT_LABEL = {
@@ -49,8 +52,20 @@ export function buildOrderWhatsAppText(
     }
     lines.push('');
     lines.push(`المجموع الفرعي: ${fmtSar(subtotal, true)} ر.س`);
+    if (customer?.discount && customer.discount > 0) {
+      lines.push(
+        `خصم الكوبون${customer.couponCode ? ` (${customer.couponCode})` : ''}: -${fmtSar(customer.discount, true)} ر.س`,
+      );
+    }
+    if (typeof customer?.shippingFee === 'number') {
+      lines.push(
+        customer.shippingFee === 0
+          ? 'الشحن والتوصيل: مجاني'
+          : `الشحن والتوصيل: ${fmtSar(customer.shippingFee, true)} ر.س`,
+      );
+    }
     lines.push(`ضريبة القيمة المضافة (15%): ${fmtSar(vat, true)} ر.س`);
-    lines.push(`*الإجمالي شامل الضريبة: ${fmtSar(total, true)} ر.س*`);
+    lines.push(`*الإجمالي المستحق شامل الضريبة: ${fmtSar(total, true)} ر.س*`);
 
     if (customer?.contactName || customer?.phone || customer?.city) {
       lines.push('');
@@ -78,8 +93,20 @@ export function buildOrderWhatsAppText(
     }
     lines.push('');
     lines.push(`Subtotal: ${fmtSar(subtotal, false)} SAR`);
+    if (customer?.discount && customer.discount > 0) {
+      lines.push(
+        `Coupon Discount${customer.couponCode ? ` (${customer.couponCode})` : ''}: -${fmtSar(customer.discount, false)} SAR`,
+      );
+    }
+    if (typeof customer?.shippingFee === 'number') {
+      lines.push(
+        customer.shippingFee === 0
+          ? 'Shipping: Free'
+          : `Shipping: ${fmtSar(customer.shippingFee, false)} SAR`,
+      );
+    }
     lines.push(`VAT (15%): ${fmtSar(vat, false)} SAR`);
-    lines.push(`*Total (incl. VAT): ${fmtSar(total, false)} SAR*`);
+    lines.push(`*Grand Total (incl. VAT): ${fmtSar(total, false)} SAR*`);
 
     if (customer?.contactName || customer?.phone || customer?.city) {
       lines.push('');

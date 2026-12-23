@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { bestPrice, VAT_RATE } from '@/data/pricing';
+import { computeCouponDiscount, type AppliedCoupon } from '@/lib/checkoutHelpers';
 
 export type CartUnit = 'kg' | 'carton' | 'ton';
 export type CartItem = {
@@ -15,8 +16,14 @@ type CartCtx = {
   items: CartItem[];
   count: number;
   subtotal: number;
+  coupon: AppliedCoupon | null;
+  discount: number;
+  discountedSubtotal: number;
+  couponMinNotMet: boolean;
   vat: number;
   total: number;
+  applyCoupon: (coupon: AppliedCoupon) => void;
+  removeCoupon: () => void;
   add: (item: Omit<CartItem, 'qty'> & { qty?: number }) => void;
   remove: (slug: string, unit?: CartUnit) => void;
   setQty: (slug: string, qty: number, unit?: CartUnit) => void;
@@ -27,10 +34,19 @@ type CartCtx = {
 
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = 'palmcharcoal_cart_v1';
+const COUPON_KEY = 'palmcharcoal_coupon_v1';
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+  });
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(() => {
+    try {
+      const raw = localStorage.getItem(COUPON_KEY);
+      return raw ? (JSON.parse(raw) as AppliedCoupon) : null;
+    } catch {
+      return null;
+    }
   });
   const [open, setOpen] = useState(false);
 
@@ -38,15 +54,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
 
+  useEffect(() => {
+    if (coupon) {
+      localStorage.setItem(COUPON_KEY, JSON.stringify(coupon));
+    } else {
+      localStorage.removeItem(COUPON_KEY);
+    }
+  }, [coupon]);
+
   const value = useMemo<CartCtx>(() => {
     const subtotal = items.reduce((s, i) => s + bestPrice(i.slug, i.qty, i.unit) * i.qty, 0);
-    const vat = subtotal * VAT_RATE;
+    const couponMinNotMet = Boolean(coupon && coupon.minOrderSar > 0 && subtotal < coupon.minOrderSar);
+    const discount = computeCouponDiscount(coupon, subtotal);
+    const discountedSubtotal = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+    const vat = Math.round(discountedSubtotal * VAT_RATE * 100) / 100;
+    const total = Math.round((discountedSubtotal + vat) * 100) / 100;
+
     return {
       items,
       count: items.reduce((s, i) => s + i.qty, 0),
       subtotal,
+      coupon,
+      discount,
+      discountedSubtotal,
+      couponMinNotMet,
       vat,
-      total: subtotal + vat,
+      total,
+      applyCoupon: (next) => setCoupon(next),
+      removeCoupon: () => setCoupon(null),
       add: (it) => setItems((prev) => {
         const idx = prev.findIndex((p) => p.slug === it.slug && p.unit === it.unit);
         const qty = Math.max(1, it.qty ?? 1);
@@ -69,11 +104,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
               : i,
           ),
         ),
-      clear: () => setItems([]),
+      clear: () => {
+        setItems([]);
+        setCoupon(null);
+      },
       open,
       setOpen,
     };
-  }, [items, open]);
+  }, [items, coupon, open]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -82,8 +120,14 @@ const noopCart: CartCtx = {
   items: [],
   count: 0,
   subtotal: 0,
+  coupon: null,
+  discount: 0,
+  discountedSubtotal: 0,
+  couponMinNotMet: false,
   vat: 0,
   total: 0,
+  applyCoupon: () => {},
+  removeCoupon: () => {},
   add: () => {},
   remove: () => {},
   setQty: () => {},

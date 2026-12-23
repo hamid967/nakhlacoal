@@ -6,6 +6,7 @@ const MAX_ITEMS = 4;
 type Ctx = {
   items: string[];
   toggle: (slug: string) => void;
+  replace: (slugs: string[]) => void;
   remove: (slug: string) => void;
   clear: () => void;
   has: (slug: string) => boolean;
@@ -41,6 +42,10 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const replace = useCallback((slugs: string[]) => {
+    setItems(Array.from(new Set(slugs)).slice(0, MAX_ITEMS));
+  }, []);
+
   const remove = useCallback((slug: string) => {
     setItems((prev) => prev.filter((s) => s !== slug));
   }, []);
@@ -49,7 +54,9 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   const has = useCallback((slug: string) => items.includes(slug), [items]);
 
   return (
-    <CompareContext.Provider value={{ items, toggle, remove, clear, has, isFull: items.length >= MAX_ITEMS }}>
+    <CompareContext.Provider
+      value={{ items, toggle, replace, remove, clear, has, isFull: items.length >= MAX_ITEMS }}
+    >
       {children}
     </CompareContext.Provider>
   );

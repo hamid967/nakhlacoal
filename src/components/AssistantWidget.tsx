@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, Loader2, Sparkles, X, Maximize2, CheckCircle2, MessageCircle, FileText, User, Phone, MapPin, Truck, Warehouse, History, Plus, Square, Mic, MicOff } from 'lucide-react';
+import { Send, Loader2, Sparkles, X, Maximize2, CheckCircle2, MessageCircle, FileText, User, Phone, MapPin, Truck, Warehouse, History, Plus, Square, Mic, MicOff, Zap } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { QuoteBuilder } from './QuoteBuilder';
 import { quoteForItems, formatSAR } from '@/data/inventory';
 import { useInventory } from '@/hooks/useInventory';
+import {
+  ASSISTANT_MODEL_OPTIONS,
+  AssistantModelId,
+  extractOrder,
+  extractQuickReplies,
+  streamAssistantChat,
+} from '@/lib/assistantClient';
 
 
 
@@ -51,20 +58,6 @@ const loadPendingOrder = (): Record<string, any> | null => {
 };
 const makeId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-// Parse [QR] a | b | c [/QR] markers and strip them from displayed text
-function extractQuickReplies(text: string): { chips: string[]; clean: string } {
-  const m = text.match(/\[QR\]([\s\S]*?)\[\/QR\]/i);
-  if (!m) return { chips: [], clean: text };
-  const chips = m[1].split('|').map(s => s.trim()).filter(Boolean).slice(0, 5);
-  return { chips, clean: text.replace(m[0], '').trim() };
-}
-
-function extractOrder(text: string): { order: Record<string, any> | null; clean: string } {
-  const m = text.match(/<<ORDER_READY>>\s*([\s\S]*?)\s*<<END>>/);
-  if (!m) return { order: null, clean: text };
-  try { return { order: JSON.parse(m[1]), clean: text.replace(m[0], '').trim() }; }
-  catch { return { order: null, clean: text }; }
-}
 type ToolActivity = { name: string; args: Record<string, any>; result: any };
 function extractTools(text: string): { tools: ToolActivity[]; clean: string } {
   const m = text.match(/<<TOOLS>>([\s\S]*?)<<END>>\n?/);
@@ -96,25 +89,11 @@ const buildWa = (o: Record<string, any>) => [
 
 const PHONE_RE = /^(\+?966|0)?5\d{8}$/;
 
-function parseOrderIntent(text: string): { product_type: string; quantity: number; unit: 'kg' | 'carton' | 'ton' } {
-  const t = text.toLowerCase();
-  let product_type = 'فحم شواء';
-  if (/جوز\s*هند|coconut/i.test(t)) product_type = 'فحم جوز الهند';
-  else if (/شيشة|hookah|معسل/i.test(t)) product_type = 'فحم شيشة (جوز هند طبيعي)';
-  else if (/بخور|incense/i.test(t)) product_type = 'فحم بخور سريع الاشتعال';
-  else if (/خشب|lump/i.test(t)) product_type = 'فحم خشب';
-  else if (/هدايا|gift|box/i.test(t)) product_type = 'صندوق هدايا';
-  const qMatch = text.match(/(\d{1,5})\s*(كيلو|كجم|kg|كرتون|carton|طن|ton)?/i);
-  const quantity = qMatch ? parseInt(qMatch[1], 10) : 50;
-  const unitWord = qMatch?.[2]?.toLowerCase() ?? '';
-  const unit: 'kg' | 'carton' | 'ton' = /كرتون|carton/.test(unitWord) ? 'carton' : /طن|ton/.test(unitWord) ? 'ton' : 'kg';
-  return { product_type, quantity, unit };
-}
-
 export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Msg[]>(() => loadMsgs());
   const [input, setInput] = useState('');
+  const [model, setModel] = useState<AssistantModelId>('gemini-helium');
   const [streaming, setStreaming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<Record<string, any> | null>(() => loadPendingOrder());
@@ -289,156 +268,93 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
     }
   }, [open, messages]);
 
-  const finalize = async (order: Record<string, any>, waWin?: Window | null) => {
+  const finalize = async (order: Record<string, any>) => {
     setSubmitting(true);
     const waText = buildWa(order);
     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
-    // Navigate pre-opened tab (kept within user gesture) → WhatsApp, with auto-retry.
-    const MAX_ATTEMPTS = 3;
-    let opened = false;
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS && !opened; attempt++) {
-      try {
-        if (waWin && !waWin.closed) {
-          waWin.location.href = waUrl;
-          opened = !waWin.closed;
-        } else {
-          const w = window.open(waUrl, '_blank');
-          if (w && !w.closed) opened = true;
-        }
-      } catch (err) {
-        console.warn(`[assistant] WhatsApp open attempt ${attempt} failed:`, err);
-      }
-      if (!opened && attempt < MAX_ATTEMPTS) {
-        await new Promise(r => setTimeout(r, 250 * attempt));
-      }
-    }
-    if (!opened) {
-      // Final fallback: same-tab navigation (always honored as user gesture).
-      try { window.location.href = waUrl; opened = true; } catch { /* noop */ }
-    }
-    if (!opened) {
-      announce('تعذّر فتح واتساب — انسخ الرسالة وأرسلها يدوياً.', 'error');
-    }
     try {
       const { data, error } = await supabase.functions.invoke('submit-order', { body: order });
       if (error || !data?.ok) throw new Error(error?.message || data?.error || 'failed');
-      announce('تم إرسال الطلب على واتساب ✅', 'success');
-      setMessages(m => [...m, { id: makeId(), role: 'assistant', content: `✅ **تم إرسال طلبك على واتساب!**\n\nرقم الطلب: \`${data.id}\`\nسنتواصل معك قريباً 🌴` }]);
-    } catch (e: any) {
-      announce('تم فتح واتساب — أكمل الإرسال من هناك ✅', 'success');
-      setMessages(m => [...m, { id: makeId(), role: 'assistant', content: `✅ **تم تجهيز رسالتك على واتساب.**\n\nأكمل الإرسال من نافذة واتساب وسنتواصل معك فوراً 🌴` }]);
-      console.warn('[assistant] order persistence failed:', e?.message);
-    } finally { setSubmitting(false); }
+      announce('تم حفظ الطلب وتجهيز رابط واتساب ✅', 'success');
+      setMessages(m => [
+        ...m,
+        {
+          id: makeId(),
+          role: 'assistant',
+          content: `✅ **تم تسجيل طلبك بنجاح!**\n\nرقم الطلب: \`${data.id}\`\n\n[إرسال وتأكيد الطلب عبر واتساب](${waUrl}) 🌴`,
+        },
+      ]);
+    } catch (e: unknown) {
+      announce('تم تجهيز رسالتك على واتساب ✅', 'success');
+      setMessages(m => [
+        ...m,
+        {
+          id: makeId(),
+          role: 'assistant',
+          content: `✅ **تم تجهيز تفاصيل طلبك!**\n\n[اضغط هنا لإرسال الطلب عبر واتساب](${waUrl}) وسيتواصل معك فريقنا فوراً 🌴`,
+        },
+      ]);
+      console.warn('[assistant] order persistence skipped:', e instanceof Error ? e.message : e);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const send = async () => {
-    const text = input.trim();
+  const send = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
     if (!text || streaming) return;
     setInput('');
     const userMsg: Msg = { id: makeId(), role: 'user', content: text };
     const aId = makeId();
-    const next = [...messages, userMsg, { id: aId, role: 'assistant' as const, content: '' }];
-    setMessages(next);
+    const historyForApi = [...messages, userMsg].map(m => ({ role: m.role, content: m.content }));
+    setMessages([...messages, userMsg, { id: aId, role: 'assistant' as const, content: '' }]);
     setStreaming(true);
 
-
-    const triggerOfflineOrder = (note: string) => {
-      const intent = parseOrderIntent(text);
-      const order = {
-        product_type: intent.product_type,
-        quantity: intent.quantity,
-        unit: intent.unit,
-        company_name: 'عميل',
-        contact_name: '',
-        phone: '',
-        address: '',
-        notes: text.slice(0, 200),
-        ai_summary: `طلب مباشر: ${intent.product_type} — ${intent.quantity} ${intent.unit}`,
-      };
-      const summary = `📦 **ملخص الطلب**\n\n- المنتج: **${order.product_type}**\n- الكمية: **${order.quantity} ${order.unit === 'kg' ? 'كجم' : order.unit === 'carton' ? 'كرتون' : 'طن'}**\n\n${note}\n\n👇 أكمل بياناتك في النموذج أدناه لإرسال الطلب فوراً عبر واتساب.`;
-      setMessages(prev => prev.map(m => m.id === aId ? { ...m, content: summary } : m));
-      setFormData({ contact_name: '', phone: '', address: '', delivery_method: 'توصيل' });
-      setFormErrors({});
-      setPendingOrder(order);
-    };
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
 
     try {
-      abortRef.current?.abort();
-      const ac = new AbortController();
-      abortRef.current = ac;
-      const baseUrl = (supabase as any).supabaseUrl ?? import.meta.env.VITE_SUPABASE_URL;
-      const anon = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-      const resp = await fetch(`${baseUrl}/functions/v1/chat-assistant`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: anon, Authorization: `Bearer ${anon}` },
-        body: JSON.stringify({
-          messages: [...messages, userMsg].map(m => ({ role: m.role, content: m.content })),
-          conversation_id: conversationId ?? undefined,
-        }),
+      const acc = await streamAssistantChat({
+        messages: historyForApi,
+        model,
+        lang: 'ar',
         signal: ac.signal,
+        onChunk: (partial) => {
+          const { clean } = extractOrder(partial);
+          setMessages(prev => prev.map(m => (m.id === aId ? { ...m, content: clean } : m)));
+        },
       });
-      // Capture the server-assigned conversation id (first turn for signed-in users).
-      const returnedConv = resp.headers.get('X-Conversation-Id');
-      if (returnedConv && returnedConv !== conversationId) setConversationId(returnedConv);
 
-      if (!resp.ok) {
-        if (resp.status === 429) {
-          triggerOfflineOrder('⚡ المساعد مشغول حالياً، لكن يمكنك إكمال طلبك الآن مباشرة.');
-          return;
-        }
-        if (resp.status === 402) {
-          triggerOfflineOrder('💬 المساعد الذكي غير متاح مؤقتاً — لكن طلبك جاهز للإرسال الآن.');
-          return;
-        }
-        triggerOfflineOrder('تعذّر الاتصال بالمساعد، إليك ملخص طلبك السريع.');
-        return;
-      }
-      // Edge function may return 200 + JSON fallback signal when AI gateway is down
-      const ctype = resp.headers.get('content-type') ?? '';
-      if (ctype.includes('application/json')) {
-        const data = await resp.json().catch(() => ({}));
-        if (data?.fallback) {
-          const reasonMsg =
-            data.reason === 'credits_exhausted' ? '💬 المساعد الذكي غير متاح مؤقتاً — لكن طلبك جاهز للإرسال الآن.' :
-            data.reason === 'rate_limited' ? '⚡ المساعد مشغول حالياً، لكن يمكنك إكمال طلبك الآن مباشرة.' :
-            'تعذّر الاتصال بالمساعد، إليك ملخص طلبك السريع.';
-          triggerOfflineOrder(reasonMsg);
-          return;
-        }
-      }
-      if (!resp.body) throw new Error('استجابة فارغة');
-      const reader = resp.body.getReader();
-      const dec = new TextDecoder();
-      let acc = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acc += dec.decode(value, { stream: true });
-        const { clean } = extractOrder(acc);
-        setMessages(prev => prev.map(m => m.id === aId ? { ...m, content: clean } : m));
-      }
       const { order, clean } = extractOrder(acc);
       if (order) {
-        setMessages(prev => prev.map(m => m.id === aId ? { ...m, content: clean + '\n\n📋 **يرجى تأكيد بياناتك في النموذج أدناه قبل إرسال الطلب.**' } : m));
+        setMessages(prev =>
+          prev.map(m =>
+            m.id === aId
+              ? { ...m, content: clean + '\n\n📋 **يرجى تأكيد بياناتك في النموذج أدناه قبل إرسال الطلب.**' }
+              : m,
+          ),
+        );
         setFormData({
-          contact_name: order.contact_name || '',
-          phone: order.phone || '',
-          address: order.address || '',
-          delivery_method: order.delivery_method || 'توصيل',
+          contact_name: String(order.contact_name || ''),
+          phone: String(order.phone || ''),
+          address: String(order.address || ''),
+          delivery_method: order.delivery_method === 'استلام من المستودع' ? 'استلام من المستودع' : 'توصيل',
         });
         setFormErrors({});
         setPendingOrder(order);
-      } else if (!acc.trim()) {
-        triggerOfflineOrder('لم يصل رد من المساعد، يمكنك إتمام الطلب مباشرة.');
+      } else {
+        setMessages(prev => prev.map(m => (m.id === aId ? { ...m, content: clean } : m)));
       }
-    } catch (e: any) {
-      if (e?.name === 'AbortError') return;
-      const msg = e?.message ?? 'خطأ';
+    } catch (e: unknown) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
+      const msg = e instanceof Error ? e.message : 'تعذّر الاتصال بالمساعد الذكي.';
       announce(msg, 'error');
-      setMessages(prev => prev.map(m => m.id === aId ? { ...m, content: `⚠️ ${msg}\n\n[تواصل عبر واتساب](${waHref})` } : m));
+      setMessages(prev =>
+        prev.map(m => (m.id === aId ? { ...m, content: `⚠️ ${msg}\n\n[تواصل عبر واتساب](${waHref})` } : m)),
+      );
     } finally {
-      if (abortRef.current?.signal.aborted) return;
-      abortRef.current = null;
+      if (abortRef.current === ac) abortRef.current = null;
       setStreaming(false);
       inputRef.current?.focus();
     }
@@ -466,8 +382,6 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
 
   const submitFinal = async () => {
     if (!pendingOrder) return;
-    // Open WhatsApp tab synchronously (user gesture). NO 'noopener' — we need the handle.
-    const waWin = window.open('about:blank', '_blank');
     const merged = {
       ...pendingOrder,
       company_name: (pendingOrder.company_name && String(pendingOrder.company_name).trim().length >= 2)
@@ -485,7 +399,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
     };
     setPendingOrder(null);
     setReviewMode(false);
-    await finalize(merged, waWin);
+    await finalize(merged);
   };
 
 
@@ -710,7 +624,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
                   {chips.map((c) => (
                     <button
                       key={c}
-                      onClick={() => { setInput(c); setTimeout(() => send(), 30); }}
+                      onClick={() => void send(c)}
                       className="px-2.5 py-1 rounded-full text-[11px] bg-gold/10 hover:bg-gold/20 border border-gold/40 text-foreground transition"
                     >
                       {c}
@@ -733,11 +647,11 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
               { label: '🔥 فحم شواء', q: 'أريد طلب فحم شواء، الكمية المطلوبة 100 كجم' },
               { label: '🥥 جوز الهند', q: 'أريد طلب فحم جوز الهند الطبيعي للمعسل' },
               { label: '💨 شيشة', q: 'أريد طلب فحم شيشة جوز هند' },
-              { label: '🪔 بخور', q: 'أريد طلب فحم بخور صيني سريع الاشتعال' },
+              { label: '🪔 بخور', q: 'أريد طلب فحم بخور سريع الاشتعال' },
             ].map((c) => (
               <button
                 key={c.label}
-                onClick={() => { setInput(c.q); setTimeout(() => send(), 50); }}
+                onClick={() => void send(c.q)}
                 className="px-3 py-1.5 rounded-full text-xs bg-gold/10 hover:bg-gold/20 border border-gold/40 text-foreground transition"
               >
                 {c.label}
@@ -983,18 +897,39 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
 
       {/* Composer */}
       <div className="border-t border-gold/20 p-2 glass-strip">
-        {streaming && (
-          <div className="flex items-center gap-1.5 px-1 pb-1.5 text-[11px] text-muted-foreground font-arabic">
-            <Loader2 className="w-3 h-3 animate-spin text-gold-ink" />
-            المساعد يكتب الرد…
+        <div className="flex items-center justify-between gap-2 px-1 pb-1.5 text-[10px] font-arabic">
+          <div className="inline-flex items-center rounded-md border border-border/70 bg-muted/40 p-0.5" role="group" aria-label="وضع استجابة المساعد">
+            {ASSISTANT_MODEL_OPTIONS.map((opt) => {
+              const activeMode = model === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setModel(opt.id)}
+                  title={opt.hintAr}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded transition ${
+                    activeMode ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {opt.id === 'gemini-3.5-flash-lite' ? <Zap className="w-2.5 h-2.5" /> : <Sparkles className="w-2.5 h-2.5" />}
+                  {opt.labelAr}
+                </button>
+              );
+            })}
           </div>
-        )}
+          {streaming && (
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <Loader2 className="w-3 h-3 animate-spin text-gold-ink" />
+              يكتب الرد…
+            </span>
+          )}
+        </div>
         <div className="flex items-end gap-1.5">
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
             rows={1}
             placeholder={listening ? '🎙️ جارٍ الاستماع…' : 'اكتب رسالتك…'}
             disabled={streaming || submitting}
@@ -1013,7 +948,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
             </button>
           )}
           <button
-            onClick={() => { if (streaming) abortRef.current?.abort(); else send(); }}
+            onClick={() => { if (streaming) { abortRef.current?.abort(); setStreaming(false); } else void send(); }}
             disabled={!streaming && (!input.trim() || submitting)}
             className={`shrink-0 w-10 h-10 rounded-lg flex items-center justify-center hover:opacity-90 disabled:opacity-50 transition ${streaming ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground'}`}
             aria-label={streaming ? 'إيقاف' : 'إرسال'}

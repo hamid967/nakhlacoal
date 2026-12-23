@@ -1,8 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { CheckCircle2, XCircle, Send, Loader2, ExternalLink, RefreshCw, Search, X } from 'lucide-react';
+import { CheckCircle2, XCircle, Send, Loader2, ExternalLink, RefreshCw, Search, X, MessageCircle, Sparkles } from 'lucide-react';
 import { logActivity } from '@/admin/lib/activity';
+import {
+  PRESET_WHATSAPP_TEMPLATES,
+  formatPhoneDisplay,
+  isValidPhoneDigits,
+  normalizePhoneDigits,
+  renderTemplatePreview,
+} from '@/admin/data/whatsappTemplates';
 
 type QR = {
   id: string;
@@ -39,6 +47,93 @@ export default function AdminQuotes() {
   const [query, setQuery] = useState<string>('');
   const [active, setActive] = useState<QR | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sendingWaId, setSendingWaId] = useState<string | null>(null);
+  const [autoWaOnPrice, setAutoWaOnPrice] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('palm_admin_quote_auto_wa');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleAutoWa = () => {
+    setAutoWaOnPrice((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('palm_admin_quote_auto_wa', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      toast.success(
+        next
+          ? 'تم تفعيل إرسال قالب واتساب تلقائياً عند تسعير العرض'
+          : 'تم إيقاف الإرسال التلقائي — يمكنك الإرسال يدوياً من كل عرض سعر',
+      );
+      return next;
+    });
+  };
+
+  const buildQuoteTemplate = (q: QR) => {
+    const isSample = q.unit === 'sample_kit';
+    const templateName = isSample ? 'sample_dispatched' : 'wholesale_quote_ready';
+    const preset = PRESET_WHATSAPP_TEMPLATES.find((t) => t.name === templateName);
+    const companyOrName = (q.company_name || q.full_name || 'عميلنا العزيز').trim();
+    const quoteRef = `QT-${q.id.slice(0, 8).toUpperCase()}`;
+    const totalStr = q.quoted_price_sar
+      ? String(Math.round(Number(q.quoted_price_sar)))
+      : `${q.quantity} ${q.unit}`;
+    const params = isSample
+      ? [companyOrName, q.destination?.trim() || 'المملكة العربية السعودية']
+      : [companyOrName, quoteRef, totalStr];
+    const rendered = preset ? renderTemplatePreview(preset.body, params) : `[${templateName}]`;
+    return { templateName, titleAr: preset?.titleAr ?? templateName, params, rendered };
+  };
+
+  const sendQuoteWhatsApp = async (q: QR) => {
+    const digits = normalizePhoneDigits(q.phone || '');
+    if (!isValidPhoneDigits(digits)) {
+      toast.error('رقم الجوال غير صالح للإرسال عبر واتساب');
+      return;
+    }
+    const tpl = buildQuoteTemplate(q);
+    setSendingWaId(q.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('whatsapp-send', {
+        body: {
+          action: 'send',
+          to: digits,
+          template: tpl.templateName,
+          language: 'ar',
+          parameters: tpl.params,
+          rendered_body: tpl.rendered,
+        },
+      });
+      if (error) {
+        let msg = error.message || 'تعذر إرسال قالب واتساب';
+        let notCfg = false;
+        if ('context' in error && error.context && typeof (error.context as Response).json === 'function') {
+          try {
+            const parsed = (await (error.context as Response).clone().json()) as Record<string, unknown>;
+            if (typeof parsed.error === 'string' && parsed.error) msg = parsed.error;
+            if (parsed.error_code === 'meta_not_configured') notCfg = true;
+          } catch {
+            // ignore parse failure
+          }
+        }
+        if (notCfg) toast.warning('مفاتيح Meta Cloud API غير مضبوطة على الخادم بعد.');
+        else toast.error(msg);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(typeof data?.error === 'string' ? data.error : 'رفضت Meta إرسال القالب');
+        return;
+      }
+      toast.success(`تم إرسال قالب "${tpl.titleAr}" إلى ${formatPhoneDisplay(digits)}`);
+    } finally {
+      setSendingWaId(null);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -106,6 +201,10 @@ export default function AdminQuotes() {
             else toast.success('تم إرسال إشعار بريدي للعميل');
           });
       }
+      // Auto-dispatch Meta WhatsApp template when quote is marked priced
+      if (next === 'priced' && autoWaOnPrice && q.phone) {
+        await sendQuoteWhatsApp({ ...q, status: next, ...extra } as QR);
+      }
       toast.success('تم التحديث');
       await load();
       setActive((a) => (a && a.id === q.id ? { ...a, status: next, ...extra } as QR : a));
@@ -163,17 +262,28 @@ export default function AdminQuotes() {
 
   return (
     <div className="space-y-5">
-      <header className="a-page-header">
+      <header className="a-page-header flex-wrap">
         <div>
           <p className="a-crumbs">CRM · عروض الأسعار</p>
           <h1>طلبات عروض الأسعار</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--a-text-muted)' }}>
-            متابعة، تسعير، وقبول طلبات عروض الأسعار الواردة من العملاء.
+            متابعة، تسعير، وإرسال جاهزية عروض الأسعار عبر قوالب واتساب Meta مباشرة.
           </p>
         </div>
-        <button onClick={load} className="a-btn a-btn-ghost">
-          <RefreshCw className="w-4 h-4" /> تحديث
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleAutoWa}
+            aria-pressed={autoWaOnPrice}
+            className={`a-btn a-btn-sm ${autoWaOnPrice ? 'a-btn-palm' : 'a-btn-ghost border border-[var(--a-border)]'}`}
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            واتساب عند التسعير: {autoWaOnPrice ? 'مفعّل' : 'متوقف'}
+          </button>
+          <button onClick={load} className="a-btn a-btn-ghost">
+            <RefreshCw className="w-4 h-4" /> تحديث
+          </button>
+        </div>
       </header>
 
       {/* status filter chips */}
@@ -261,9 +371,25 @@ export default function AdminQuotes() {
                       {new Date(q.created_at).toLocaleDateString('ar-SA')}
                     </td>
                     <td className="p-3">
-                      <button onClick={() => setActive(q)} className="a-btn a-btn-ghost">
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={sendingWaId === q.id}
+                          onClick={() => sendQuoteWhatsApp(q)}
+                          className="a-btn a-btn-ghost py-1 px-2 text-[var(--a-palm)]"
+                          title="إرسال قالب واتساب جاهزية العرض عبر Meta"
+                          aria-label="إرسال قالب واتساب"
+                        >
+                          {sendingWaId === q.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <MessageCircle className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        <button onClick={() => setActive(q)} className="a-btn a-btn-ghost py-1 px-2" aria-label="عرض التفاصيل">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -330,6 +456,50 @@ export default function AdminQuotes() {
                 style={{ borderColor: 'var(--a-border)', background: 'var(--a-surface-2)' }}
               />
             </div>
+
+            {/* Direct Meta WhatsApp Quote Template Card */}
+            {(() => {
+              const tpl = buildQuoteTemplate(active);
+              const digits = normalizePhoneDigits(active.phone || '');
+              const validPhone = isValidPhoneDigits(digits);
+              return (
+                <div className="a-card p-3.5 bg-[var(--a-surface-2)] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--a-text)]">
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--a-palm)]" />
+                      قالب واتساب Meta ({tpl.templateName})
+                    </span>
+                    <Link
+                      to="/admin/whatsapp"
+                      className="text-[11px] font-medium text-[var(--a-palm)] hover:underline"
+                    >
+                      صندوق واتساب
+                    </Link>
+                  </div>
+                  <p className="rounded-lg border border-[var(--a-border)] bg-[var(--a-surface)] p-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[var(--a-text)]">
+                    {tpl.rendered}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={!validPhone || sendingWaId === active.id}
+                    onClick={() => sendQuoteWhatsApp(active)}
+                    className="a-btn w-full justify-center text-xs disabled:opacity-50"
+                  >
+                    {sendingWaId === active.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        جارٍ الإرسال عبر Meta...
+                      </>
+                    ) : (
+                      <>
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        إرسال القالب إلى {validPhone ? formatPhoneDisplay(digits) : 'العميل'}
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })()}
 
             <div className="grid grid-cols-2 gap-2 pt-3 border-t" style={{ borderColor: 'var(--a-border)' }}>
               <button disabled={busy} onClick={() => updateStatus(active, 'under_review')} className="a-btn a-btn-ghost">

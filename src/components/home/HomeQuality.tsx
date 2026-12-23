@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Droplets, Flame, Gem, Timer, Sprout, Microscope, Package, Ship } from 'lucide-react';
 import { HomeSection, HomeHeading } from './HomeSection';
+import { CharcoalFinder } from './CharcoalFinder';
 
-/** 3 · Specs + process in one band. Icons only (48px), no photography. */
+/** 3 · Specs + process + interactive charcoal finder & visual comparison. */
 export function HomeQuality() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
@@ -24,7 +25,7 @@ export function HomeQuality() {
     <HomeSection id="quality" labelledBy="quality-title" tone="muted">
       <HomeHeading
         id="quality-title"
-        eyebrow={ar ? 'الجودة' : 'Quality'}
+        eyebrow={ar ? 'الجودة والمقارنة' : 'Quality & Comparison'}
         title={ar ? 'مواصفات ثابتة في كل دفعة' : 'Consistent specs, every batch'}
       />
 
@@ -52,6 +53,8 @@ export function HomeQuality() {
           </li>
         ))}
       </ol>
+
+      <CharcoalFinder ar={ar} />
     </HomeSection>
   );
 }

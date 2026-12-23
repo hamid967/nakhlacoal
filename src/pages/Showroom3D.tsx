@@ -6,13 +6,17 @@ import {
   ArrowRight,
   Award,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
+  Compass,
   ExternalLink,
   Flame,
   Images,
   Layers,
   Pause,
   Play,
+  ShoppingCart,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -23,6 +27,8 @@ import { hasWebGL } from '@/lib/hasWebGL';
 import { trademarks } from '@/data/trademarks';
 import { COCONUT_ORIGINAL_LIST } from '@/data/coconutOriginalGallery';
 import { imgUrl, visibleImages } from '@/data/alNakhlaProduct';
+import { useCart } from '@/contexts/CartContext';
+import ShowroomShopBar from '@/features/three/ShowroomShopBar';
 import {
   PalmShowroomEngine,
   type CameraPresetId,
@@ -63,10 +69,73 @@ interface LightboxItem {
   linkTo?: string;
 }
 
+const TOUR_STOPS: Array<{
+  model: ShowroomModelId;
+  camera: CameraPresetId;
+  mood: LightingMood;
+  explode: number;
+  titleAr: string;
+  titleEn: string;
+  captionAr: string;
+  captionEn: string;
+}> = [
+  {
+    model: 'gallery',
+    camera: 'hero',
+    mood: 'majlis',
+    explode: 0,
+    titleAr: 'العلامات التجارية الخمس المسجلة',
+    titleEn: 'Five Registered Saudi Trademarks',
+    captionAr: 'فحم النخلة، نخلان، المركاز، النخلتين، وباعشن — ملكية فكرية موثّقة لدى الهيئة السعودية.',
+    captionEn: 'Palm Charcoal, Nakhlan, Al-Markaz, Al-Nakhlatain & Baashen — officially registered in KSA.',
+  },
+  {
+    model: 'mabkhara',
+    camera: 'detail',
+    mood: 'warmGold',
+    explode: 0,
+    titleAr: 'المبخرة الملكية — فحم النخلة للبخور',
+    titleEn: 'Royal Mabkhara — Quick-Light Incense Coal',
+    captionAr: '80 قرصاً سريع الاشتعال خلال 10 ثوانٍ بدون رائحة أو دخان يحافظ على نقاء العود.',
+    captionEn: '80 quick-light discs igniting in 10 seconds with zero odor to preserve pure oud aroma.',
+  },
+  {
+    model: 'hookah',
+    camera: 'detail',
+    mood: 'majlis',
+    explode: 18,
+    titleAr: 'مكعبات فحم جوز الهند الفاخر للمعسل',
+    titleEn: 'Premium Coconut Shisha Cubes',
+    captionAr: 'فحم قشر جوز الهند الطبيعي 100% — اشتعال ثابت لأكثر من 90 دقيقة ورماد أبيض أقل من 2%.',
+    captionEn: '100% natural coconut shell charcoal — 90+ min steady burn with under 2% white ash.',
+  },
+  {
+    model: 'exportBox',
+    camera: 'front',
+    mood: 'lab',
+    explode: 24,
+    titleAr: 'تعبئة التصدير الدولي والجملة (OEM)',
+    titleEn: 'Global Export & OEM Packaging',
+    captionAr: 'كرتون تصدير مقوّى ومقاوم للرطوبة مطابق لمواصفات SASO و ISO 9001 للشحن البحري.',
+    captionEn: 'Reinforced moisture-resistant export cartons compliant with SASO & ISO 9001 sea freight.',
+  },
+  {
+    model: 'productsWall',
+    camera: 'hero',
+    mood: 'warmGold',
+    explode: 0,
+    titleAr: 'معرض العبوات الأصلية والصور الواقعية',
+    titleEn: 'Authentic Product Pack Gallery',
+    captionAr: 'استعرض جميع العبوات الأصلية وأضف الكمية المطلوبة مباشرة إلى سلتك من الأسفل.',
+    captionEn: 'Inspect authentic packs and add your preferred quantity directly to your cart below.',
+  },
+];
+
 export default function Showroom3D() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
   const BackArrow = isAr ? ArrowRight : ArrowLeft;
+  const { count: cartCount, setOpen: setCartOpen } = useCart();
 
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<PalmShowroomEngine | null>(null);
@@ -87,6 +156,46 @@ export default function Showroom3D() {
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTab, setMediaTab] = useState<MediaTab>('trademarks');
   const [lightboxItem, setLightboxItem] = useState<LightboxItem | null>(null);
+  const [tourActive, setTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  const applyTourStop = (index: number) => {
+    const safeIdx = ((index % TOUR_STOPS.length) + TOUR_STOPS.length) % TOUR_STOPS.length;
+    const stop = TOUR_STOPS[safeIdx];
+    setTourStep(safeIdx);
+    setModel(stop.model);
+    setCameraPreset(stop.camera);
+    setMood(stop.mood);
+    setExplode(stop.explode);
+    setAutoRotate(true);
+    engineRef.current?.setModel(stop.model);
+    engineRef.current?.setMood(stop.mood);
+    engineRef.current?.setExplode(stop.explode / 100);
+    engineRef.current?.setCameraPreset(stop.camera);
+    engineRef.current?.setAutoRotate(true);
+  };
+
+  // Advance guided tour automatically every 6.5s while active
+  useEffect(() => {
+    if (!tourActive || mediaOpen || Boolean(lightboxItem)) return;
+    const timer = window.setInterval(() => {
+      setTourStep((prev) => {
+        const next = (prev + 1) % TOUR_STOPS.length;
+        const stop = TOUR_STOPS[next];
+        setModel(stop.model);
+        setCameraPreset(stop.camera);
+        setMood(stop.mood);
+        setExplode(stop.explode);
+        engineRef.current?.setModel(stop.model);
+        engineRef.current?.setMood(stop.mood);
+        engineRef.current?.setExplode(stop.explode / 100);
+        engineRef.current?.setCameraPreset(stop.camera);
+        engineRef.current?.setAutoRotate(true);
+        return next;
+      });
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [tourActive, mediaOpen, lightboxItem]);
 
   // Initialize Three.js engine once in isolated ref container
   useEffect(() => {
@@ -114,6 +223,10 @@ export default function Showroom3D() {
           setMediaOpen(false);
           return;
         }
+        if (tourActive) {
+          setTourActive(false);
+          return;
+        }
         if (inspectedPart) {
           setInspectedPart(null);
         }
@@ -125,9 +238,20 @@ export default function Showroom3D() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxItem, mediaOpen, inspectedPart]);
+  }, [lightboxItem, mediaOpen, inspectedPart, tourActive]);
+
+  const handleToggleTour = () => {
+    if (tourActive) {
+      setTourActive(false);
+    } else {
+      setInspectedPart(null);
+      setTourActive(true);
+      applyTourStop(0);
+    }
+  };
 
   const handleModelChange = (id: ShowroomModelId) => {
+    setTourActive(false);
     setModel(id);
     setCameraPreset('hero');
     engineRef.current?.setModel(id);
@@ -162,6 +286,7 @@ export default function Showroom3D() {
   };
 
   const tempC = Math.round(25 + (heat / 100) * 725);
+  const currentTourStop = TOUR_STOPS[tourStep];
 
   return (
     <>
@@ -292,31 +417,111 @@ export default function Showroom3D() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
+            {webglSupported && (
+              <button
+                type="button"
+                onClick={handleToggleTour}
+                aria-pressed={tourActive}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-sm border px-3 text-xs font-semibold transition-colors ${
+                  tourActive
+                    ? 'border-[#E6C985] bg-[#CFA94F] text-[#0B120F]'
+                    : 'border-[#CFA94F]/45 bg-[#122019]/95 text-[#EBD293] hover:border-[#E6C985] hover:bg-[#192D23]'
+                }`}
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden sm:inline">
+                  {tourActive
+                    ? isAr
+                      ? 'إيقاف الجولة'
+                      : 'Stop Tour'
+                    : isAr
+                      ? 'جولة تلقائية'
+                      : 'Guided Tour'}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setMediaOpen(true)}
               className="inline-flex h-10 items-center gap-2 rounded-sm border border-[#CFA94F]/45 bg-[#122019]/95 px-3 text-xs font-semibold text-[#EBD293] transition-colors hover:border-[#E6C985] hover:bg-[#192D23]"
             >
               <Images className="h-3.5 w-3.5 text-[#CFA94F]" aria-hidden />
-              <span>
+              <span className="hidden md:inline">
                 {isAr
                   ? `العلامات والمنتجات (${totalMediaCount})`
                   : `Brands & Photos (${totalMediaCount})`}
               </span>
             </button>
 
-            <Link
-              to="/quote"
-              className="hidden h-10 items-center rounded-sm bg-[#CFA94F] px-3.5 text-xs font-semibold text-[#0B120F] transition-colors hover:bg-[#E6C985] sm:inline-flex"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              aria-label={isAr ? 'فتح السلة' : 'Open cart'}
+              className="relative inline-flex h-10 items-center gap-1.5 rounded-sm border border-[#CFA94F]/45 bg-[#122019]/95 px-3 text-xs font-semibold text-[#EBD293] transition-colors hover:border-[#E6C985] hover:bg-[#192D23]"
             >
-              {isAr ? 'طلب عرض سعر' : 'Request Quote'}
-            </Link>
+              <ShoppingCart className="h-4 w-4 text-[#CFA94F]" aria-hidden />
+              <span className="hidden sm:inline">{isAr ? 'السلة' : 'Cart'}</span>
+              {cartCount > 0 && (
+                <span className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#CFA94F] px-1 font-mono text-[10px] font-bold text-[#0B120F]">
+                  {cartCount}
+                </span>
+              )}
+            </button>
 
             <div className="rounded-sm border border-[#CFA94F]/25 bg-[#0D1612]/95 p-0.5">
               <LanguageToggle compact />
             </div>
           </div>
         </header>
+
+        {/* Guided Tour Floating Caption Strip (top-center, unobtrusive, zero backdrop-filter) */}
+        {tourActive && !mediaOpen && !lightboxItem && (
+          <div
+            role="status"
+            className="fixed left-1/2 top-16 z-20 flex w-[min(560px,92vw)] -translate-x-1/2 items-center gap-3 rounded-sm border border-[#CFA94F]/50 bg-[#0D1612]/95 px-4 py-2.5 shadow-xl"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="rounded-sm bg-[#CFA94F] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0B120F]">
+                  {tourStep + 1} / {TOUR_STOPS.length}
+                </span>
+                <p className="truncate text-xs font-semibold text-[#EBD293]">
+                  {isAr ? currentTourStop.titleAr : currentTourStop.titleEn}
+                </p>
+              </div>
+              <p className="mt-1 line-clamp-2 text-[11px] text-[#C9D3CE]">
+                {isAr ? currentTourStop.captionAr : currentTourStop.captionEn}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => applyTourStop(tourStep - 1)}
+                aria-label={isAr ? 'المحطة السابقة' : 'Previous stop'}
+                className="grid h-7 w-7 place-items-center rounded-sm border border-[#CFA94F]/30 bg-[#121F19] text-[#EBD293] hover:border-[#E6C985]"
+              >
+                {isAr ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => applyTourStop(tourStep + 1)}
+                aria-label={isAr ? 'المحطة التالية' : 'Next stop'}
+                className="grid h-7 w-7 place-items-center rounded-sm border border-[#CFA94F]/30 bg-[#121F19] text-[#EBD293] hover:border-[#E6C985]"
+              >
+                {isAr ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTourActive(false)}
+                aria-label={isAr ? 'إيقاف الجولة' : 'Stop tour'}
+                className="grid h-7 w-7 place-items-center rounded-sm text-[#C9D3CE] hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Compact Top-Center Inspected Part Chip (appears only on click, never blocks center) */}
         {inspectedPart && !mediaOpen && (
@@ -582,6 +787,9 @@ export default function Showroom3D() {
                   </div>
                 </div>
               </div>
+
+              {/* Direct Quick-Buy Strip linked to global CartContext */}
+              <ShowroomShopBar model={model} isAr={isAr} />
             </div>
           </div>
         )}

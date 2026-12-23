@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowLeft, Search, X, Loader2 } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Search, X, Loader2, ShoppingBag, Plus, Minus, Check } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { products as STATIC_PRODUCTS } from '@/data/products';
-import { PRICING } from '@/data/pricing';
+import {
+  PRICING,
+  UNIT_LABELS,
+  availableUnits,
+  bestPrice,
+  type PriceUnit,
+} from '@/data/pricing';
+import { useCart } from '@/contexts/CartContext';
+import { toast } from 'sonner';
 
 type Category = {
   id: string;
@@ -592,17 +600,59 @@ function ProductCard({
   isAr: boolean;
   Arrow: typeof ArrowRight;
 }) {
+  const { add, setOpen } = useCart();
   const name = isAr ? product.name_ar : product.name_en;
   const tagline = isAr ? product.tagline_ar : product.tagline_en;
   const isMark = isTrademarkSrc(product.hero_image);
   const isPoster = isPosterSrc(product.hero_image);
   const targetUrl = product.slug === 'incense' ? '/products/al-nakhla-coal' : `/products/${product.slug}`;
+
+  const units = useMemo<PriceUnit[]>(() => {
+    const found = availableUnits(product.slug);
+    return found.length > 0 ? found : ['carton'];
+  }, [product.slug]);
+
+  const [unit, setUnit] = useState<PriceUnit>(units[0]);
+  const [qty, setQty] = useState<number>(1);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const unitPrice = useMemo(() => {
+    const p = bestPrice(product.slug, qty, unit);
+    return p > 0 ? p : Number(product.base_price ?? 0);
+  }, [product.slug, product.base_price, qty, unit]);
+
+  const lineTotal = unitPrice * qty;
+
+  const handleAddToCart = () => {
+    add({
+      slug: product.slug,
+      nameAr: product.name_ar,
+      nameEn: product.name_en,
+      unit,
+      qty,
+      image: product.hero_image ?? undefined,
+    });
+    setJustAdded(true);
+    toast.success(
+      isAr
+        ? `تمت إضافة ${qty} ${UNIT_LABELS[unit].ar} من ${product.name_ar} إلى السلة`
+        : `Added ${qty} ${UNIT_LABELS[unit].en} of ${product.name_en} to cart`,
+      {
+        action: {
+          label: isAr ? 'عرض السلة' : 'View Cart',
+          onClick: () => setOpen(true),
+        },
+      },
+    );
+    setTimeout(() => setJustAdded(false), 1400);
+  };
+
   return (
-    <Link
-      to={targetUrl}
-      className="group relative block h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe hover:-translate-y-1"
-    >
-      <div className={`relative aspect-[3/4] overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}>
+    <article className="group relative flex flex-col h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe">
+      <Link
+        to={targetUrl}
+        className={`relative block aspect-[3/4] overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-[#0d0b09]'}`}
+      >
         {product.hero_image ? (
           <img
             src={product.hero_image}
@@ -626,29 +676,115 @@ function ProductCard({
             {isAr ? 'مميز' : 'Featured'}
           </span>
         ) : null}
-      </div>
+      </Link>
 
-      <div className="p-5 sm:p-6">
+      <div className="p-5 sm:p-6 flex flex-col flex-1">
         <div className="text-[10px] uppercase tracking-[0.28em] text-gold-ink mb-2">
           0{index + 1} / {String(total).padStart(2, '0')}
         </div>
-        <h3 className="font-editorial-bold text-xl text-foreground leading-tight mb-2 group-hover:text-gold-ink transition-colors">
-          {name}
-        </h3>
+        <Link to={targetUrl} className="block">
+          <h3 className="font-editorial-bold text-xl text-foreground leading-tight mb-2 group-hover:text-gold-ink transition-colors">
+            {name}
+          </h3>
+        </Link>
         {tagline ? (
-          <p className="text-sm text-muted-foreground leading-relaxed mb-5">{tagline}</p>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4 line-clamp-2">{tagline}</p>
         ) : null}
 
-        <div className="flex items-center justify-between pt-4 border-t border-border/60 text-xs">
-          <span className="text-gold-ink font-semibold" dir="ltr">
-            {product.base_price != null ? FMT_SAR.format(Number(product.base_price)) : (isAr ? 'اطلب عرض سعر' : 'Quote')}
-          </span>
-          <span className="inline-flex items-center gap-1 uppercase tracking-[0.22em] text-gold-hi group-hover:text-gold transition-colors">
-            {isAr ? 'التفاصيل' : 'Details'}
-            <Arrow aria-hidden className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-          </span>
+        {/* Inline Unit & Quantity Controls */}
+        <div className="mt-auto space-y-3 pt-4 border-t border-border/60">
+          {/* Unit selector */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {units.map((u) => {
+              const active = unit === u;
+              return (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => {
+                    setUnit(u);
+                    setQty(1);
+                  }}
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 text-[11px] font-medium border transition ${
+                    active
+                      ? 'border-gold bg-gold/15 text-gold-hi'
+                      : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                  }`}
+                >
+                  {UNIT_LABELS[u][isAr ? 'ar' : 'en']}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Price + Quantity Stepper */}
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-gold-ink font-semibold text-sm" dir="ltr">
+                {unitPrice > 0
+                  ? FMT_SAR.format(lineTotal)
+                  : (isAr ? 'حسب الطلب' : 'On request')}
+              </div>
+              {unitPrice > 0 && qty > 1 && (
+                <div className="text-[10px] text-muted-foreground" dir="ltr">
+                  {FMT_SAR.format(unitPrice)} / {UNIT_LABELS[unit][isAr ? 'ar' : 'en']}
+                </div>
+              )}
+            </div>
+
+            <div className="inline-flex items-center border border-border bg-surface">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                aria-label={isAr ? 'إنقاص الكمية' : 'Decrease quantity'}
+                className="w-7 h-7 flex items-center justify-center text-foreground hover:bg-gold/10 transition"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+              <span className="w-8 text-center text-xs font-mono font-semibold text-foreground">
+                {qty}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(999, q + 1))}
+                aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}
+                className="w-7 h-7 flex items-center justify-center text-foreground hover:bg-gold/10 transition"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          {/* Add to Cart + Details */}
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="btn-gold flex-1 justify-center py-2 px-3 text-xs"
+            >
+              {justAdded ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  {isAr ? 'أُضيف للسلة' : 'Added'}
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  {isAr ? 'أضف للسلة' : 'Add to Cart'}
+                </>
+              )}
+            </button>
+            <Link
+              to={targetUrl}
+              className="inline-flex items-center gap-1 px-3 py-2 text-xs border border-border text-muted-foreground hover:border-gold hover:text-gold-hi transition-colors"
+            >
+              {isAr ? 'التفاصيل' : 'Details'}
+              <Arrow aria-hidden className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

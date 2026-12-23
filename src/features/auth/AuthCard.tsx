@@ -37,7 +37,7 @@ export function AuthCard({ isAr, onSuccess }: Props) {
             {t('لوحة تحكم فحم النخلة — للمسؤولين والموظفين', 'Palm Charcoal dashboard — staff only')}
           </p>
         </header>
-        <UsernameLoginForm isAr={isAr} onSuccess={onSuccess} submitLabel={t('دخول لوحة التحكم', 'Open dashboard')} />
+        <UsernameLoginForm isAr={isAr} onSuccess={onSuccess} submitLabel={t('دخول لوحة التحكم', 'Open dashboard')} allowAdminSetup />
         <p className="mt-5 text-center text-xs text-muted-foreground">
           {t('عميل؟ ', 'Customer? ')}
           <a href="/portal/login" className="font-semibold text-gold-ink hover:underline">{t('دخول بوابة العملاء', 'Customer portal sign in')}</a>

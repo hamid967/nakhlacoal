@@ -13,6 +13,18 @@ export default defineConfig(({ mode }) => ({
     host: "0.0.0.0",
     port: 3000,
   },
+  optimizeDeps: {
+    include: [
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-select",
+      "@radix-ui/react-accordion",
+      "@radix-ui/react-dropdown-menu",
+      "framer-motion",
+      "react-helmet-async",
+      "lucide-react",
+    ],
+  },
   plugins: [
     react(),
     imagetools({

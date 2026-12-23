@@ -11,14 +11,30 @@ import {
   Landmark,
   Loader2,
   MessageCircle,
+  PackageSearch,
+  Printer,
+  RotateCcw,
   Truck,
   User,
 } from 'lucide-react';
 import { useCart, type CartItem } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
-import { bestPrice, UNIT_LABELS } from '@/data/pricing';
+import { bestPrice, UNIT_LABELS, VAT_RATE } from '@/data/pricing';
 import { buildOrderWhatsAppText, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
+import { loadRecentOrders, saveRecentOrder } from '@/lib/recentOrders';
+import {
+  calculateShipping,
+  clearBuyerProfile,
+  loadSavedBuyerProfile,
+  recordCouponUsage,
+  saveBuyerProfile,
+} from '@/lib/checkoutHelpers';
+import { CouponInputBox } from '@/components/commerce/CouponInputBox';
+import {
+  PrintableInvoiceModal,
+  type PrintableInvoiceData,
+} from '@/components/commerce/PrintableInvoiceModal';
 import { SeoHead } from '@/components/SeoHead';
 import { toast } from 'sonner';
 
@@ -36,14 +52,22 @@ const Schema = z.object({
 
 type ConfirmedOrder = {
   ref: string;
+  createdAt: string;
   items: CartItem[];
   subtotal: number;
+  discount: number;
+  couponCode?: string;
+  shippingFee: number;
   vat: number;
   total: number;
   whatsappUrl: string;
   whatsappText: string;
   contactName: string;
+  companyName?: string;
+  phone: string;
   city: string;
+  address: string;
+  paymentMethod: 'cash_on_delivery' | 'bank_transfer' | 'moyasar';
 };
 
 const QUICK_CITIES_AR = ['جدة', 'الرياض', 'الدمام', 'مكة المكرمة', 'المدينة المنورة', 'الخبر'];
@@ -55,24 +79,30 @@ function generateOrderRef(): string {
 }
 
 export default function Checkout() {
-  const { items, subtotal, vat, total, clear } = useCart();
+  const { items, subtotal, coupon, discount, discountedSubtotal, add, clear } = useCart();
   const { user } = useAuth();
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
   const navigate = useNavigate();
+  const recentOrders = loadRecentOrders();
 
+  const initialSaved = loadSavedBuyerProfile();
+  const [hasSavedProfile, setHasSavedProfile] = useState(
+    Boolean(initialSaved?.contact_name || initialSaved?.phone || initialSaved?.city),
+  );
   const [loading, setLoading] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(true);
   const [copied, setCopied] = useState(false);
   const [confirmed, setConfirmed] = useState<ConfirmedOrder | null>(null);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [form, setForm] = useState({
-    buyer_type: 'individual' as 'individual' | 'business',
-    contact_name: '',
-    phone: '',
-    email: user?.email ?? '',
-    company_name: '',
-    city: '',
-    address: '',
+    buyer_type: (initialSaved?.buyer_type ?? 'individual') as 'individual' | 'business',
+    contact_name: initialSaved?.contact_name ?? '',
+    phone: initialSaved?.phone ?? '',
+    email: initialSaved?.email ?? user?.email ?? '',
+    company_name: initialSaved?.company_name ?? '',
+    city: initialSaved?.city ?? '',
+    address: initialSaved?.address ?? '',
     notes: '',
     payment_method: 'cash_on_delivery' as 'cash_on_delivery' | 'bank_transfer' | 'moyasar',
   });
@@ -82,7 +112,12 @@ export default function Checkout() {
 
   const quickCities = isAr ? QUICK_CITIES_AR : QUICK_CITIES_EN;
 
-  const liveWhatsAppUrl = buildOrderWhatsAppUrl(items, subtotal, vat, total, isAr, {
+  const shipping = calculateShipping(discountedSubtotal, form.city, items);
+  const taxableBase = Math.max(0, Math.round((discountedSubtotal + shipping.shippingFee) * 100) / 100);
+  const checkoutVat = Math.round(taxableBase * VAT_RATE * 100) / 100;
+  const grandTotal = Math.round((taxableBase + checkoutVat) * 100) / 100;
+
+  const liveWhatsAppUrl = buildOrderWhatsAppUrl(items, subtotal, checkoutVat, grandTotal, isAr, {
     contactName: form.contact_name.trim() || undefined,
     phone: form.phone.trim() || undefined,
     companyName: form.buyer_type === 'business' ? form.company_name.trim() || undefined : undefined,
@@ -90,14 +125,50 @@ export default function Checkout() {
     address: form.address.trim() || undefined,
     paymentMethod: form.payment_method,
     notes: form.notes.trim() || undefined,
+    couponCode: discount > 0 ? coupon?.code : undefined,
+    discount: discount > 0 ? discount : undefined,
+    shippingFee: shipping.shippingFee,
   });
 
+  const handleClearSaved = () => {
+    clearBuyerProfile();
+    setHasSavedProfile(false);
+    setForm((f) => ({
+      ...f,
+      buyer_type: 'individual',
+      contact_name: '',
+      phone: '',
+      company_name: '',
+      city: '',
+      address: '',
+    }));
+    toast.success(isAr ? 'تم مسح بيانات التوصيل المحفوظة' : 'Saved delivery details cleared');
+  };
+
   if (confirmed) {
+    const invoicePayload: PrintableInvoiceData = {
+      ref: confirmed.ref,
+      createdAt: confirmed.createdAt,
+      items: confirmed.items,
+      subtotal: confirmed.subtotal,
+      discount: confirmed.discount,
+      couponCode: confirmed.couponCode,
+      shippingFee: confirmed.shippingFee,
+      vat: confirmed.vat,
+      total: confirmed.total,
+      contactName: confirmed.contactName,
+      companyName: confirmed.companyName,
+      phone: confirmed.phone,
+      city: confirmed.city,
+      address: confirmed.address,
+      paymentMethod: confirmed.paymentMethod,
+    };
+
     return (
       <div className="container max-w-2xl px-4 py-12" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
           title={isAr ? 'تم تسجيل طلبك | فحم النخلة' : 'Order Confirmed | Palm Charcoal'}
-          description={isAr ? 'تم استلام طلبك بنجاح ويمكنك إرسال تفاصيله فوراً عبر واتساب.' : 'Your Palm Charcoal order has been recorded and is ready to send via WhatsApp.'}
+          description={isAr ? 'تم استلام طلبك بنجاح ويمكنك طباعة الفاتورة أو إرسال تفاصيله عبر واتساب.' : 'Your Palm Charcoal order has been recorded with printable VAT invoice and WhatsApp confirmation.'}
           noindex
         />
         <div className="rounded-2xl border border-[hsl(var(--gold-hi)/0.35)] bg-[hsl(var(--card))] p-6 text-center shadow-soft sm:p-10">
@@ -128,8 +199,39 @@ export default function Checkout() {
                 );
               })}
             </ul>
+
+            <div className="mt-3 space-y-1.5 border-t border-[hsl(var(--border))] pt-3 text-xs text-[hsl(var(--muted-foreground))]">
+              {confirmed.discount > 0 && (
+                <div className="flex justify-between text-emerald-500">
+                  <span>
+                    {isAr ? 'خصم الكوبون' : 'Coupon Discount'}
+                    {confirmed.couponCode ? ` (${confirmed.couponCode})` : ''}
+                  </span>
+                  <span className="font-semibold tabular-nums">
+                    -{fmt(confirmed.discount)} {isAr ? 'ر.س' : 'SAR'}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>{isAr ? 'الشحن والتوصيل' : 'Shipping'}</span>
+                <span className="tabular-nums">
+                  {confirmed.shippingFee === 0
+                    ? isAr
+                      ? 'مجاني'
+                      : 'Free'
+                    : `${fmt(confirmed.shippingFee)} ${isAr ? 'ر.س' : 'SAR'}`}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : 'VAT (15%)'}</span>
+                <span className="tabular-nums">
+                  {fmt(confirmed.vat)} {isAr ? 'ر.س' : 'SAR'}
+                </span>
+              </div>
+            </div>
+
             <div className="mt-3 flex justify-between border-t border-[hsl(var(--border))] pt-3 text-base font-bold">
-              <span>{isAr ? 'الإجمالي شامل الضريبة (15%)' : 'Total (incl. 15% VAT)'}</span>
+              <span>{isAr ? 'الإجمالي المستحق شامل الضريبة' : 'Grand Total (incl. 15% VAT)'}</span>
               <span className="tabular-nums text-[hsl(var(--gold-hi))]">
                 {fmt(confirmed.total)} {isAr ? 'ر.س' : 'SAR'}
               </span>
@@ -148,6 +250,17 @@ export default function Checkout() {
             </a>
             <button
               type="button"
+              onClick={() => setInvoiceOpen(true)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] px-5 py-3.5 text-sm font-bold text-[hsl(var(--ink))] transition hover:opacity-90"
+            >
+              <Printer className="h-4 w-4" aria-hidden />
+              <span>{isAr ? 'طباعة / حفظ الفاتورة (PDF)' : 'Print / Save Invoice (PDF)'}</span>
+            </button>
+          </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(confirmed.whatsappText);
@@ -158,11 +271,18 @@ export default function Checkout() {
                   toast.error(isAr ? 'تعذر النسخ' : 'Could not copy');
                 }
               }}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[hsl(var(--gold-hi)/0.4)] px-5 py-3.5 text-sm font-semibold transition hover:bg-[hsl(var(--muted))]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[hsl(var(--gold-hi)/0.35)] px-4 py-2.5 text-xs font-semibold transition hover:bg-[hsl(var(--muted))]"
             >
-              {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ ملخص الطلب' : 'Copy Order Summary')}</span>
             </button>
+            <Link
+              to="/track"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[hsl(var(--border))] px-4 py-2.5 text-xs font-semibold transition hover:border-[hsl(var(--gold-hi)/0.45)]"
+            >
+              <PackageSearch className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
+              <span>{isAr ? 'تتبع حالة الطلب' : 'Track Your Order'}</span>
+            </Link>
           </div>
 
           <Link
@@ -172,13 +292,20 @@ export default function Checkout() {
             {isAr ? 'العودة للصفحة الرئيسية' : 'Back to Home'}
           </Link>
         </div>
+
+        <PrintableInvoiceModal
+          open={invoiceOpen}
+          onOpenChange={setInvoiceOpen}
+          isAr={isAr}
+          invoice={invoicePayload}
+        />
       </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-4">
+      <div className="container max-w-2xl px-4 py-14" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
           title={isAr ? 'إتمام الطلب' : 'Checkout'}
           description={isAr ? 'أكمل شراء منتجات فحم النخلة بأمان وسرعة.' : 'Complete your Palm Charcoal order quickly and securely.'}
@@ -194,6 +321,56 @@ export default function Checkout() {
             {isAr ? 'تصفح المنتجات' : 'Browse products'}
           </button>
         </div>
+
+        {recentOrders.length > 0 && (
+          <div className="mt-10 rounded-2xl border border-[hsl(var(--gold-hi)/0.25)] bg-[hsl(var(--card))] p-5">
+            <h2 className="font-display text-lg font-bold">
+              {isAr ? 'طلباتك الأخيرة (إعادة طلب سريعة)' : 'Your Recent Orders (One-Tap Reorder)'}
+            </h2>
+            <div className="mt-4 space-y-3">
+              {recentOrders.slice(0, 3).map((order) => (
+                <div
+                  key={order.ref}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-3.5"
+                >
+                  <div>
+                    <p className="font-mono text-xs font-bold text-[hsl(var(--gold-hi))]" dir="ltr">
+                      {order.ref}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
+                      {order.items.map((it) => `${isAr ? it.nameAr : it.nameEn} × ${it.qty}`).join(' · ')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-bold tabular-nums">
+                      {fmt(order.total)} {isAr ? 'ر.س' : 'SAR'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        for (const it of order.items) {
+                          add({
+                            slug: it.slug,
+                            nameAr: it.nameAr,
+                            nameEn: it.nameEn,
+                            image: it.image,
+                            unit: it.unit,
+                            qty: it.qty,
+                          });
+                        }
+                        toast.success(isAr ? 'تمت استعادة الطلب إلى السلة' : 'Order restored to cart');
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[hsl(var(--gold-hi))] px-3 py-1.5 text-xs font-bold text-[hsl(var(--ink))]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                      <span>{isAr ? 'إعادة الطلب' : 'Reorder'}</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -219,8 +396,12 @@ export default function Checkout() {
     setLoading(true);
     const snapshotItems = [...items];
     const snapshotSubtotal = subtotal;
-    const snapshotVat = vat;
-    const snapshotTotal = total;
+    const snapshotCoupon = discount > 0 ? coupon : null;
+    const snapshotDiscount = discount;
+    const snapshotShippingFee = shipping.shippingFee;
+    const snapshotVat = checkoutVat;
+    const snapshotTotal = grandTotal;
+    const createdAt = new Date().toISOString();
     const ref = generateOrderRef();
     const companyValue =
       form.buyer_type === 'business' && form.company_name.trim()
@@ -235,17 +416,20 @@ export default function Checkout() {
       if (isSupabaseConfigured) {
         const first = snapshotItems[0];
         const totalQty = snapshotItems.reduce((s, i) => s + i.qty, 0);
-        const unitPrice = snapshotSubtotal / Math.max(totalQty, 1);
+        const unitPrice = discountedSubtotal / Math.max(totalQty, 1);
 
         const pricingSnapshot = {
           currency: 'SAR',
-          vat_rate: 0.15,
+          vat_rate: VAT_RATE,
           subtotal: Math.round(snapshotSubtotal * 100) / 100,
+          coupon_code: snapshotCoupon?.code ?? null,
+          discount_sar: Math.round(snapshotDiscount * 100) / 100,
+          shipping_fee_sar: Math.round(snapshotShippingFee * 100) / 100,
           vat: Math.round(snapshotVat * 100) / 100,
           total: Math.round(snapshotTotal * 100) / 100,
           items: snapshotItems.map((i) => ({ slug: i.slug, qty: i.qty, unit: i.unit })),
-          computed_at: new Date().toISOString(),
-          source: 'client_cart_v2',
+          computed_at: createdAt,
+          source: 'client_cart_v3',
         };
 
         const insertRes = await supabase.from('orders').insert({
@@ -272,8 +456,12 @@ export default function Checkout() {
             unit: i.unit,
           })),
           pricing_snapshot: pricingSnapshot,
-          legal_accepted_at: new Date().toISOString(),
+          legal_accepted_at: createdAt,
         } as never);
+
+        if (!insertRes.error && snapshotCoupon) {
+          void recordCouponUsage(snapshotCoupon);
+        }
 
         if (!insertRes.error && user?.id) {
           const { data: latest } = await supabase
@@ -301,24 +489,36 @@ export default function Checkout() {
         }
       }
 
-      // Persist order locally as well so customers always retain their confirmation record
-      try {
-        const key = 'palmcharcoal_recent_orders_v1';
-        const existing = JSON.parse(localStorage.getItem(key) || '[]');
-        const next = [
-          {
-            ref: persistedRef,
-            createdAt: new Date().toISOString(),
-            total: snapshotTotal,
-            city: form.city.trim(),
-            items: snapshotItems,
-          },
-          ...(Array.isArray(existing) ? existing.slice(0, 9) : []),
-        ];
-        localStorage.setItem(key, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota errors
-      }
+      // Auto-save buyer delivery profile for faster future checkouts
+      saveBuyerProfile({
+        buyer_type: form.buyer_type,
+        contact_name: form.contact_name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        company_name: form.company_name.trim(),
+        city: form.city.trim(),
+        address: form.address.trim(),
+      });
+
+      // Persist full order locally for Recent Orders, Reorder, Track, and Printable Receipt
+      saveRecentOrder({
+        ref: persistedRef,
+        createdAt,
+        subtotal: snapshotSubtotal,
+        discount: snapshotDiscount,
+        couponCode: snapshotCoupon?.code,
+        shippingFee: snapshotShippingFee,
+        vat: snapshotVat,
+        total: snapshotTotal,
+        city: form.city.trim(),
+        address: form.address.trim(),
+        companyName: form.buyer_type === 'business' ? form.company_name.trim() || undefined : undefined,
+        contactName: form.contact_name.trim(),
+        phone: form.phone.trim(),
+        paymentMethod: form.payment_method,
+        status: 'new',
+        items: snapshotItems,
+      });
 
       const meta = {
         ref: persistedRef,
@@ -329,6 +529,9 @@ export default function Checkout() {
         address: form.address.trim(),
         paymentMethod: form.payment_method,
         notes: form.notes.trim() || undefined,
+        couponCode: snapshotCoupon?.code,
+        discount: snapshotDiscount,
+        shippingFee: snapshotShippingFee,
       };
       const whatsappText = buildOrderWhatsAppText(
         snapshotItems,
@@ -350,16 +553,28 @@ export default function Checkout() {
       clear();
       setConfirmed({
         ref: persistedRef,
+        createdAt,
         items: snapshotItems,
         subtotal: snapshotSubtotal,
+        discount: snapshotDiscount,
+        couponCode: snapshotCoupon?.code,
+        shippingFee: snapshotShippingFee,
         vat: snapshotVat,
         total: snapshotTotal,
         whatsappUrl,
         whatsappText,
         contactName: form.contact_name.trim(),
+        companyName: form.buyer_type === 'business' ? form.company_name.trim() || undefined : undefined,
+        phone: form.phone.trim(),
         city: form.city.trim(),
+        address: form.address.trim(),
+        paymentMethod: form.payment_method,
       });
-      toast.success(isAr ? 'تم تسجيل الطلب — يمكنك إرساله الآن عبر واتساب' : 'Order recorded — ready to send via WhatsApp');
+      toast.success(
+        isAr
+          ? 'تم تسجيل الطلب — الفاتورة الضريبية ورسالة واتساب جاهزتان'
+          : 'Order recorded — invoice and WhatsApp confirmation ready',
+      );
     } catch {
       toast.error(isAr ? 'تعذر إتمام الطلب، يمكنك إرساله مباشرة عبر واتساب' : 'Could not submit online — use WhatsApp below');
     } finally {
@@ -371,7 +586,7 @@ export default function Checkout() {
     <div className="container max-w-5xl px-4 py-10" dir={isAr ? 'rtl' : 'ltr'}>
       <SeoHead
         title={isAr ? 'إتمام الطلب السريع | فحم النخلة' : 'Quick Checkout | Palm Charcoal'}
-        description={isAr ? 'أكمل طلبك بخطوة واحدة مع خيار الإرسال المباشر عبر واتساب.' : 'Complete your Palm Charcoal order in one step with instant WhatsApp confirmation.'}
+        description={isAr ? 'أكمل طلبك بخطوة واحدة مع خيار كود الخصم وحاسبة الشحن والفاتورة الفورية.' : 'Complete your Palm Charcoal order with promo codes, KSA shipping calculation, and instant VAT invoice.'}
         noindex
       />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -383,24 +598,35 @@ export default function Checkout() {
             {isAr ? 'إتمام الطلب' : 'Checkout'}
           </h1>
         </div>
-        <a
-          href={liveWhatsAppUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#123020] px-4 py-2.5 text-sm font-bold text-[#7CF4A8] transition hover:bg-[#173D29]"
-        >
-          <MessageCircle className="h-4 w-4" aria-hidden />
-          <span>{isAr ? 'اختصار: اطلب عبر واتساب مباشرة' : 'Shortcut: Order via WhatsApp'}</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-3">
+          {hasSavedProfile && (
+            <button
+              type="button"
+              onClick={handleClearSaved}
+              className="text-xs text-[hsl(var(--muted-foreground))] underline underline-offset-4 hover:text-foreground"
+            >
+              {isAr ? 'مسح البيانات المحفوظة' : 'Clear saved info'}
+            </button>
+          )}
+          <a
+            href={liveWhatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#123020] px-4 py-2.5 text-sm font-bold text-[#7CF4A8] transition hover:bg-[#173D29]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            <span>{isAr ? 'اختصار: اطلب عبر واتساب مباشرة' : 'Shortcut: Order via WhatsApp'}</span>
+          </a>
+        </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[1fr,370px]">
+      <div className="grid gap-6 md:grid-cols-[1fr,380px]">
         <form
           onSubmit={submit}
           noValidate
           className="space-y-5 rounded-2xl border border-[hsl(var(--gold-hi)/0.22)] bg-[hsl(var(--card))] p-5 sm:p-7"
         >
-          {/* Individual vs Business toggle (no mandatory company for retail buyers) */}
+          {/* Individual vs Business toggle */}
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
               {isAr ? 'نوع العميل' : 'Customer Type'}
@@ -488,6 +714,11 @@ export default function Checkout() {
                 </button>
               ))}
             </div>
+            <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
+              {isAr
+                ? `${shipping.zoneAr} · المدة المتوقعة: ${shipping.etaAr}`
+                : `${shipping.zoneEn} · Estimated: ${shipping.etaEn}`}
+            </p>
           </div>
 
           <Field
@@ -586,7 +817,7 @@ export default function Checkout() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] py-3.5 text-base font-bold text-[hsl(var(--ink))] transition hover:opacity-90 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{isAr ? 'تأكيد الطلب وتجهيز رسالة واتساب' : 'Confirm Order & Prepare WhatsApp'}</span>
+            <span>{isAr ? 'تأكيد الطلب وإصدار الفاتورة' : 'Confirm Order & Issue Invoice'}</span>
           </button>
         </form>
 
@@ -594,6 +825,43 @@ export default function Checkout() {
           <h2 className="font-display text-lg font-bold">
             {isAr ? 'ملخص السلة' : 'Order Summary'}
           </h2>
+
+          {/* Free-shipping meter */}
+          <div className="space-y-1.5 border-b border-[hsl(var(--border))] pb-4">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-1.5">
+                <Truck
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    shipping.isFreeShipping ? 'text-emerald-500' : 'text-[hsl(var(--gold-hi))]'
+                  }`}
+                  aria-hidden
+                />
+                {shipping.isFreeShipping ? (
+                  <span className="font-semibold text-emerald-500">
+                    {isAr ? 'شحن مجاني مفعّل لطلبك' : 'Free shipping unlocked'}
+                  </span>
+                ) : (
+                  <span className="text-[hsl(var(--muted-foreground))]">
+                    {isAr
+                      ? `متبقي ${fmt(shipping.remainingForFree)} ر.س للشحن المجاني`
+                      : `${fmt(shipping.remainingForFree)} SAR away from free shipping`}
+                  </span>
+                )}
+              </span>
+              <span className="font-mono text-[11px] tabular-nums text-[hsl(var(--muted-foreground))]">
+                {shipping.progressPercent}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  shipping.isFreeShipping ? 'bg-emerald-500' : 'bg-[hsl(var(--gold-hi))]'
+                }`}
+                style={{ width: `${shipping.progressPercent}%` }}
+              />
+            </div>
+          </div>
+
           <ul className="space-y-2.5 text-sm">
             {items.map((i) => {
               const lineTotal = bestPrice(i.slug, i.qty, i.unit) * i.qty;
@@ -613,19 +881,50 @@ export default function Checkout() {
               );
             })}
           </ul>
+
+          {/* Live Admin Coupon Box */}
+          <div className="border-t border-[hsl(var(--border))] pt-3">
+            <CouponInputBox isAr={isAr} />
+          </div>
+
           <div className="space-y-1.5 border-t border-[hsl(var(--border))] pt-3 text-sm">
             <div className="flex justify-between">
               <span>{isAr ? 'المجموع الفرعي' : 'Subtotal'}</span>
-              <span className="tabular-nums">{fmt(subtotal)} {isAr ? 'ر.س' : 'SAR'}</span>
+              <span className="tabular-nums">
+                {fmt(subtotal)} {isAr ? 'ر.س' : 'SAR'}
+              </span>
+            </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-emerald-500">
+                <span>
+                  {isAr ? 'خصم الكوبون' : 'Coupon Discount'}
+                  {coupon?.code ? ` (${coupon.code})` : ''}
+                </span>
+                <span className="font-semibold tabular-nums">
+                  -{fmt(discount)} {isAr ? 'ر.س' : 'SAR'}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between text-[hsl(var(--muted-foreground))]">
+              <span>{isAr ? 'الشحن والتوصيل' : 'Shipping'}</span>
+              <span className={`tabular-nums ${shipping.isFreeShipping ? 'font-semibold text-emerald-500' : ''}`}>
+                {shipping.isFreeShipping
+                  ? isAr
+                    ? 'مجاني'
+                    : 'Free'
+                  : `${fmt(shipping.shippingFee)} ${isAr ? 'ر.س' : 'SAR'}`}
+              </span>
             </div>
             <div className="flex justify-between text-[hsl(var(--muted-foreground))]">
               <span>{isAr ? 'ضريبة القيمة المضافة 15%' : 'VAT 15%'}</span>
-              <span className="tabular-nums">{fmt(vat)} {isAr ? 'ر.س' : 'SAR'}</span>
+              <span className="tabular-nums">
+                {fmt(checkoutVat)} {isAr ? 'ر.س' : 'SAR'}
+              </span>
             </div>
             <div className="flex justify-between border-t border-[hsl(var(--border))] pt-2 text-lg font-bold">
               <span>{isAr ? 'الإجمالي' : 'Total'}</span>
               <span className="tabular-nums text-[hsl(var(--gold-hi))]">
-                {fmt(total)} {isAr ? 'ر.س' : 'SAR'}
+                {fmt(grandTotal)} {isAr ? 'ر.س' : 'SAR'}
               </span>
             </div>
           </div>

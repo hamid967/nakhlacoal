@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Check, Loader2, MessageCircle, PackageCheck, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, MessageCircle, Minus, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { getProduct as getStaticProduct } from '@/data/products';
-import { PRICING } from '@/data/pricing';
+import { availableUnits, PRICING, type PriceUnit } from '@/data/pricing';
 import { brand, waLink } from '@/lib/brand';
-import { addToCart } from '@/lib/cart';
+import { useCart, type CartUnit } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import ProductReviews from '@/components/ProductReviews';
 import { track } from '@/hooks/useTrack';
@@ -109,13 +109,14 @@ export default function ProductDetail() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
   const Arrow = isAr ? ArrowLeft : ArrowRight;
+  const { add, setOpen } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
@@ -384,53 +385,89 @@ export default function ProductDetail() {
                 </div>
               ) : null}
 
+              {/* Quantity Stepper */}
+              <div className="mt-6 flex items-center gap-4">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {isAr ? 'الكمية' : 'Quantity'}
+                </span>
+                <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    aria-label={isAr ? 'إنقاص الكمية' : 'Decrease quantity'}
+                    className="grid h-10 w-10 place-items-center text-foreground hover:bg-muted"
+                  >
+                    <Minus className="h-4 w-4" aria-hidden />
+                  </button>
+                  <span className="min-w-10 text-center text-sm font-bold tabular-nums">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(500, q + 1))}
+                    aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}
+                    className="grid h-10 w-10 place-items-center text-foreground hover:bg-muted"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden />
+                  </button>
+                </div>
+                {price != null && qty > 1 && (
+                  <span className="text-sm font-bold tabular-nums text-gold-hi" dir="ltr">
+                    {fmtSAR.format(Number(price) * qty)}
+                  </span>
+                )}
+              </div>
+
               {/* CTAs */}
-              <div className="mt-10 flex flex-col sm:flex-row gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
-                  disabled={!variant || variant.stock <= 0 || adding}
-                  onClick={async () => {
+                  disabled={!variant || variant.stock <= 0}
+                  onClick={() => {
                     if (!variant) return;
-                    setAdding(true);
-                    try {
-                      const res = await addToCart({
-                        variantId: variant.id,
-                        unitPrice: Number(variant.price),
-                        qty: 1,
-                      });
-                      window.dispatchEvent(new CustomEvent('cart:updated', { detail: { qty: res.qty } }));
-                      setAdded(true);
-                      toast.success(
-                        isAr ? `تمت الإضافة إلى السلة (${res.qty})` : `Added to cart (${res.qty})`,
-                      );
-                      setTimeout(() => setAdded(false), 1600);
-                    } catch (e) {
-                      const msg = e instanceof Error ? e.message : String(e);
-                      toast.error(isAr ? `تعذّرت الإضافة: ${msg}` : `Failed to add: ${msg}`);
-                    } finally {
-                      setAdding(false);
-                    }
+                    const skuLower = `${variant.sku} ${variant.id}`.toLowerCase();
+                    const inferredUnit: CartUnit = skuLower.includes('ton')
+                      ? 'ton'
+                      : skuLower.includes('carton')
+                        ? 'carton'
+                        : skuLower.includes('kg')
+                          ? 'kg'
+                          : (availableUnits(product.slug)[0] as PriceUnit | undefined) ?? 'kg';
+                    add({
+                      slug: product.slug,
+                      nameAr: product.name_ar,
+                      nameEn: product.name_en,
+                      image: activeImage ?? product.hero_image ?? undefined,
+                      unit: inferredUnit,
+                      qty,
+                    });
+                    setAdded(true);
+                    setOpen(true);
+                    toast.success(
+                      isAr
+                        ? `تمت إضافة ${product.name_ar} إلى السلة (${qty})`
+                        : `Added ${product.name_en} to cart (${qty})`,
+                    );
+                    setTimeout(() => setAdded(false), 1600);
                   }}
                   aria-live="polite"
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 bg-gradient-to-br from-gold-hi to-gold-lo text-dark font-semibold text-sm uppercase tracking-[0.18em] hover:-translate-y-0.5 hover:shadow-glow-gold transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
                 >
-                  {adding ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
-                  ) : added ? (
+                  {added ? (
                     <Check className="w-4 h-4" aria-hidden />
                   ) : (
                     <ShoppingBag className="w-4 h-4" aria-hidden />
                   )}
-                  {adding
-                    ? isAr ? 'جارِ الإضافة…' : 'Adding…'
-                    : added
-                      ? isAr ? 'تمت الإضافة' : 'Added'
-                      : variant && variant.stock <= 0
-                        ? isAr ? 'غير متوفر' : 'Out of stock'
-                        : isAr ? 'أضف إلى السلة' : 'Add to cart'}
+                  {added
+                    ? isAr ? 'تمت الإضافة' : 'Added'
+                    : variant && variant.stock <= 0
+                      ? isAr ? 'غير متوفر' : 'Out of stock'
+                      : isAr ? 'أضف إلى السلة' : 'Add to cart'}
                 </button>
                 <a
-                  href={waLink(waMsg)}
+                  href={waLink(
+                    isAr
+                      ? `${waMsg} — الكمية: ${qty}`
+                      : `${waMsg} — Qty: ${qty}`,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 border border-gold/60 text-gold-hi hover:bg-gold/10 text-sm uppercase tracking-[0.18em] transition-all"

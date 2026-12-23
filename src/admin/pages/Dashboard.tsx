@@ -8,10 +8,18 @@ import {
 import {
   ShoppingBag, DollarSign, Clock, Building2, Globe2, Users, Package, Warehouse,
   Plus, FileText, UserPlus, Download, ArrowUpRight, Activity, Calendar, Award,
+  AlertTriangle, CheckCircle2, FileSpreadsheet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+  AdminReportModal,
+  downloadAdminCsvReport,
+  type AdminReportLowStock,
+  type AdminReportPayload,
+} from '../components/AdminReportModal';
 
 const PALETTE = ['#1A4A00', '#C9A84C', '#2F6A12', '#B58E2E', '#3F6B2A', '#8B5A2B'];
+const DEFAULT_LOW_STOCK_KG = 200;
 
 const toKg = (q: number, unit: string) => {
   const u = (unit || '').toLowerCase();
@@ -29,6 +37,7 @@ export default function AdminDashboard() {
   const [quotes, setQuotes] = useState<any[]>([]);
   const [trademarks, setTrademarks] = useState<any[]>([]);
   const [period, setPeriod] = useState<Period>('day');
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -36,7 +45,7 @@ export default function AdminDashboard() {
         supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(2000),
         supabase.from('inventory_items').select('*'),
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('quote_requests').select('id,status,quoted_price_sar,created_at').order('created_at', { ascending: false }).limit(500),
+        supabase.from('quote_requests').select('id,status,product,quoted_price_sar,created_at').order('created_at', { ascending: false }).limit(500),
         supabase.from('trademarks').select('id,name_ar,registration_no,expires_hijri,is_active').eq('is_active', true),
       ]);
       setOrders(o.data || []);
@@ -142,6 +151,66 @@ export default function AdminDashboard() {
     };
   }, [orders, inv, period, priceOf]);
 
+  const lowStockItems = useMemo<AdminReportLowStock[]>(() => {
+    return inv
+      .map((item) => {
+        const stock = Number(item.in_stock_kg) || 0;
+        const threshold = Number(item.reorder_level_kg || item.min_stock_kg) || DEFAULT_LOW_STOCK_KG;
+        return {
+          id: String(item.id || item.slug || ''),
+          name: String(item.name_ar || item.name || item.slug || 'صنف'),
+          inStockKg: stock,
+          thresholdKg: threshold,
+        };
+      })
+      .filter((item) => item.inStockKg <= item.thresholdKg)
+      .sort((a, b) => a.inStockKg - b.inStockKg);
+  }, [inv]);
+
+  const pendingQuotes = useMemo(
+    () => quotes.filter((q) => ['new', 'under_review'].includes(q.status)),
+    [quotes],
+  );
+  const pendingSampleQuotes = useMemo(
+    () => pendingQuotes.filter((q) => q.product === 'sample_kit').length,
+    [pendingQuotes],
+  );
+  const newOrdersCount = stats.byStatus.new || 0;
+
+  const reportPayload = useMemo<AdminReportPayload>(() => {
+    const periodLabel =
+      period === 'day'
+        ? 'يومي (آخر 14 يوماً)'
+        : period === 'week'
+          ? 'أسبوعي (آخر 8 أسابيع)'
+          : 'شهري (آخر 6 أشهر)';
+    return {
+      periodLabel,
+      generatedAt: new Date().toLocaleString('ar-SA', { dateStyle: 'medium', timeStyle: 'short' }),
+      totalOrders: stats.totalOrders,
+      todaysOrders: stats.todays,
+      pendingOrders: stats.pending,
+      totalRevenueSar: stats.revenue,
+      totalStockKg: stats.stockKg,
+      pendingQuotesCount: pendingQuotes.length,
+      byStatus: stats.byStatus,
+      topProducts: stats.topProducts,
+      lowStockItems,
+      orders: orders.map((o) => ({
+        id: String(o.id || ''),
+        created_at: o.created_at,
+        company_name: o.company_name,
+        contact_name: o.contact_name,
+        product_type: o.product_type,
+        quantity: Number(o.quantity) || 0,
+        unit: o.unit,
+        city: o.city,
+        status: o.status,
+        revenueSar: priceOf(o),
+      })),
+    };
+  }, [period, stats, pendingQuotes.length, lowStockItems, orders, priceOf]);
+
   const STATUS_LABEL: Record<string, string> = {
     new: 'جديد', contacted: 'تم التواصل', confirmed: 'مؤكد',
     shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي',
@@ -162,6 +231,7 @@ export default function AdminDashboard() {
     { label: 'المخزون (كجم)', value: stats.stockKg.toLocaleString('ar-SA'), icon: Warehouse, tint: 'rose', delta: '' },
   ];
 
+  const hasAlerts = lowStockItems.length > 0 || newOrdersCount > 0 || pendingQuotes.length > 0;
 
   return (
     <div className="space-y-6">
@@ -171,21 +241,121 @@ export default function AdminDashboard() {
           <h1>أهلاً بعودتك ✦</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--a-text-muted)' }}>نظرة شاملة على عمليات فحم النخلة اليوم.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/admin/products" className="a-btn a-btn-ghost"><Plus className="w-4 h-4" /> منتج جديد</Link>
           <Link to="/admin/orders" className="a-btn a-btn-palm"><FileText className="w-4 h-4" /> طلب جديد</Link>
-          <button className="a-btn a-btn-gold"><Download className="w-4 h-4" /> تقرير</button>
+          <button
+            type="button"
+            onClick={() => downloadAdminCsvReport(reportPayload)}
+            className="a-btn a-btn-ghost"
+            title="تحميل فوري لملف Excel (CSV)"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => setReportOpen(true)}
+            className="a-btn a-btn-gold"
+          >
+            <Download className="w-4 h-4" /> تقرير
+          </button>
         </div>
       </header>
 
+      {/* Operational Alerts Strip */}
+      <section aria-label="تنبيهات التشغيل العاجلة">
+        {hasAlerts ? (
+          <div className="grid gap-3 md:grid-cols-3">
+            <Link
+              to="/admin/warehouses"
+              className="a-card a-card-hover flex items-start justify-between gap-3 p-4"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: lowStockItems.length > 0 ? 'var(--a-ember)' : 'var(--a-palm)' }}>
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>انخفاض المخزون</span>
+                </div>
+                <div className="text-sm font-semibold tabular-nums">
+                  {lowStockItems.length > 0
+                    ? `${lowStockItems.length.toLocaleString('ar-SA')} أصناف بحاجة لإعادة تزويد`
+                    : 'المخزون ضمن المستوى الآمن'}
+                </div>
+                <p className="truncate text-xs" style={{ color: 'var(--a-text-muted)' }}>
+                  {lowStockItems.length > 0
+                    ? `الأقل: ${lowStockItems[0].name} (${Math.round(lowStockItems[0].inStockKg).toLocaleString('ar-SA')} كجم)`
+                    : `الإجمالي المتوفر ${Math.round(stats.stockKg).toLocaleString('ar-SA')} كجم`}
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+            </Link>
 
+            <Link
+              to="/admin/orders?status=new"
+              className="a-card a-card-hover flex items-start justify-between gap-3 p-4"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: newOrdersCount > 0 ? 'var(--a-ember)' : 'var(--a-palm)' }}>
+                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>طلبات جديدة بانتظار التواصل</span>
+                </div>
+                <div className="text-sm font-semibold tabular-nums">
+                  {newOrdersCount > 0
+                    ? `${newOrdersCount.toLocaleString('ar-SA')} طلبات جديدة لم تُؤكَّد بعد`
+                    : 'تمت متابعة جميع الطلبات الجديدة'}
+                </div>
+                <p className="truncate text-xs" style={{ color: 'var(--a-text-muted)' }}>
+                  إجمالي المعلق (جديد + تواصل): {stats.pending.toLocaleString('ar-SA')}
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+            </Link>
 
+            <Link
+              to="/admin/quotes?status=new"
+              className="a-card a-card-hover flex items-start justify-between gap-3 p-4"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: pendingQuotes.length > 0 ? 'var(--a-palm)' : 'var(--a-text-muted)' }}>
+                  <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>عروض سعر وعينات بانتظار التسعير</span>
+                </div>
+                <div className="text-sm font-semibold tabular-nums">
+                  {pendingQuotes.length > 0
+                    ? `${pendingQuotes.length.toLocaleString('ar-SA')} طلبات بانتظار الرد`
+                    : 'لا توجد عروض سعر معلقة'}
+                </div>
+                <p className="truncate text-xs" style={{ color: 'var(--a-text-muted)' }}>
+                  {pendingSampleQuotes > 0
+                    ? `منها ${pendingSampleQuotes.toLocaleString('ar-SA')} طلبات عينات تجريبية`
+                    : 'يمكن تسعيرها وإرسال قالب واتساب مباشرة'}
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+            </Link>
+          </div>
+        ) : (
+          <div className="a-card flex items-center justify-between gap-3 px-4 py-3 text-xs">
+            <span className="flex items-center gap-2 font-medium" style={{ color: 'var(--a-palm)' }}>
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+              <span>لا توجد تنبيهات تشغيلية عاجلة — المخزون والطلبات والعروض تحت السيطرة.</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="font-semibold underline underline-offset-4"
+              style={{ color: 'var(--a-palm)' }}
+            >
+              معاينة التقرير اليومي
+            </button>
+          </div>
+        )}
+      </section>
 
       {/* KPI — Total orders + per-status breakdown (Untitled UI a-metric) */}
       <section aria-label="نظرة عامة على الطلبات" className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
         <div className="a-metric lg:col-span-1">
           <div className="a-metric-label">إجمالي الطلبات</div>
-          <div className="a-metric-value">{stats.totalOrders.toLocaleString('ar-SA')}</div>
+          <div className="a-metric-value tabular-nums">{stats.totalOrders.toLocaleString('ar-SA')}</div>
           {stats.ordersDelta && (
             <span className={`a-metric-trend ${stats.ordersDelta.startsWith('-') ? 'down' : 'up'}`}>
               <ArrowUpRight className="w-3 h-3" /> {stats.ordersDelta} اليوم
@@ -200,8 +370,8 @@ export default function AdminDashboard() {
               <div className="a-metric-label inline-flex items-center gap-1.5">
                 <span className={`a-dot ${STATUS_DOT[k]}`} /> {STATUS_LABEL[k]}
               </div>
-              <div className="a-metric-value">{n.toLocaleString('ar-SA')}</div>
-              <div className="text-[11px]" style={{ color: 'var(--a-text-muted)' }}>{pct}% من الإجمالي</div>
+              <div className="a-metric-value tabular-nums">{n.toLocaleString('ar-SA')}</div>
+              <div className="text-[11px] tabular-nums" style={{ color: 'var(--a-text-muted)' }}>{pct}% من الإجمالي</div>
             </Link>
           );
         })}
@@ -209,6 +379,12 @@ export default function AdminDashboard() {
 
       {/* This-month band + Quotes + Trademark renewals */}
       <MonthBand orders={orders} quotes={quotes} trademarks={trademarks} priceOf={priceOf} />
+
+      <AdminReportModal
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        payload={reportPayload}
+      />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

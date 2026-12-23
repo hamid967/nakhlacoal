@@ -1,95 +1,625 @@
-import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
-import { SeoHead } from "@/components/SeoHead";
-import { useParallax } from "@/hooks/useParallax";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  CheckCircle2,
+  Clock,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  RotateCcw,
+  Search,
+  ShoppingBag,
+  Truck,
+  XCircle,
+} from 'lucide-react';
+import { SeoHead } from '@/components/SeoHead';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
+import {
+  loadRecentOrders,
+  RECENT_ORDERS_EVENT,
+  type RecentOrder,
+} from '@/lib/recentOrders';
+import { useCart } from '@/contexts/CartContext';
+import { UNIT_LABELS } from '@/data/pricing';
+import { toast } from 'sonner';
 
-const STAGES_AR = ["جديد", "قيد التجهيز", "تم الشحن", "تم التسليم"];
-const STAGES_EN = ["New", "Preparing", "Shipped", "Delivered"];
+const WHATSAPP = '966540060085';
+
+interface TrackedOrder {
+  ref: string;
+  status: string;
+  createdAt: string;
+  contactName?: string;
+  companyName?: string;
+  phone?: string;
+  city?: string;
+  totalSar?: number;
+  productSummary?: string;
+  items?: RecentOrder['items'];
+  source: 'supabase' | 'local';
+}
+
+const STAGES_AR = [
+  { label: 'تم الاستلام', desc: 'تم تسجيل الطلب في النظام' },
+  { label: 'التأكيد والتجهيز', desc: 'تجهيز وتغليف الفحم للشحن' },
+  { label: 'تم الشحن', desc: 'الشحنة في طريقها إليك' },
+  { label: 'تم التسليم', desc: 'وصلت الشحنة بنجاح' },
+];
+
+const STAGES_EN = [
+  { label: 'Received', desc: 'Order registered' },
+  { label: 'Confirmed', desc: 'Packing & preparing' },
+  { label: 'Shipped', desc: 'On the way to you' },
+  { label: 'Delivered', desc: 'Completed' },
+];
+
+function statusToStageIndex(status: string): number {
+  switch (status.toLowerCase()) {
+    case 'completed':
+    case 'delivered':
+      return 3;
+    case 'shipped':
+    case 'in_transit':
+      return 2;
+    case 'confirmed':
+    case 'contacted':
+    case 'preparing':
+    case 'processing':
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+function normalizePhoneTail(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 9 ? digits.slice(-9) : digits;
+}
+
+function mapRecentToTracked(o: RecentOrder): TrackedOrder {
+  return {
+    ref: o.ref,
+    status: o.status || 'new',
+    createdAt: o.createdAt,
+    contactName: o.contactName,
+    phone: o.phone,
+    city: o.city,
+    totalSar: o.total,
+    items: o.items,
+    source: 'local',
+  };
+}
 
 export default function OrderTracking() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const isAr = i18n.language?.startsWith("ar");
-  const stages = isAr ? STAGES_AR : STAGES_EN;
-  useParallax();
+  const isAr = i18n.language?.startsWith('ar');
+  const { add, setOpen } = useCart();
 
-  // Demo: simulate current stage; replace with Supabase fetch when wired
-  const [current, setCurrent] = useState(2);
-  const progress = useMemo(() => (current / (stages.length - 1)) * 100, [current, stages.length]);
+  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>(() => loadRecentOrders());
+  const [query, setQuery] = useState(id ?? '');
+  const [searching, setSearching] = useState(false);
+  const [searchedOnce, setSearchedOnce] = useState(false);
+  const [results, setResults] = useState<TrackedOrder[]>([]);
+  const [selectedRef, setSelectedRef] = useState<string | null>(id ?? null);
+
+  useEffect(() => {
+    const sync = () => setRecentOrders(loadRecentOrders());
+    window.addEventListener(RECENT_ORDERS_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(RECENT_ORDERS_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const runSearch = useCallback(
+    async (rawQuery: string) => {
+      const trimmed = rawQuery.trim();
+      if (!trimmed) {
+        setResults([]);
+        setSearchedOnce(false);
+        return;
+      }
+
+      setSearching(true);
+      setSearchedOnce(true);
+
+      const cleanUpper = trimmed.toUpperCase();
+      const phoneTail = normalizePhoneTail(trimmed);
+      const looksLikePhone = /^\+?\d[\d\s-]{7,}$/.test(trimmed);
+
+      const localList = loadRecentOrders();
+      const localMatches = localList
+        .filter((o) => {
+          if (o.ref.toUpperCase().includes(cleanUpper)) return true;
+          if (looksLikePhone && o.phone && normalizePhoneTail(o.phone) === phoneTail) return true;
+          return false;
+        })
+        .map(mapRecentToTracked);
+
+      const mergedMap = new Map<string, TrackedOrder>();
+      for (const item of localMatches) {
+        mergedMap.set(item.ref.toUpperCase(), item);
+      }
+
+      // Query Supabase orders table when configured (matches by order id prefix or phone tail)
+      if (isSupabaseConfigured) {
+        try {
+          let dbRows: Array<Record<string, unknown>> = [];
+
+          if (looksLikePhone && phoneTail.length >= 8) {
+            const { data } = await supabase
+              .from('orders')
+              .select('id, company_name, contact_name, phone, product_type, quantity, unit, status, city, created_at')
+              .ilike('phone', `%${phoneTail}%`)
+              .order('created_at', { ascending: false })
+              .limit(10);
+            if (Array.isArray(data)) dbRows = data as Array<Record<string, unknown>>;
+          } else {
+            const stripped = trimmed.replace(/^NK-/i, '').replace(/^#/, '');
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(stripped);
+            if (isUuid) {
+              const { data } = await supabase
+                .from('orders')
+                .select('id, company_name, contact_name, phone, product_type, quantity, unit, status, city, created_at')
+                .eq('id', stripped)
+                .limit(5);
+              if (Array.isArray(data)) dbRows = data as Array<Record<string, unknown>>;
+            }
+          }
+
+          for (const row of dbRows) {
+            const rowId = String(row.id ?? '');
+            const ref = `NK-${rowId.slice(0, 8).toUpperCase()}`;
+            const existing = mergedMap.get(ref) ?? mergedMap.get(rowId.toUpperCase());
+            mergedMap.set(ref, {
+              ref,
+              status: String(row.status ?? 'new'),
+              createdAt: String(row.created_at ?? new Date().toISOString()),
+              contactName: (row.contact_name as string) || existing?.contactName,
+              companyName: (row.company_name as string) || undefined,
+              phone: (row.phone as string) || existing?.phone,
+              city: (row.city as string) || existing?.city,
+              totalSar: existing?.totalSar,
+              productSummary: row.product_type
+                ? `${row.product_type} — ${row.quantity ?? 1} ${row.unit ?? ''}`.trim()
+                : undefined,
+              items: existing?.items,
+              source: 'supabase',
+            });
+          }
+        } catch {
+          // Gracefully rely on local recent orders when RLS restricts unauthenticated lookup
+        }
+      }
+
+      const finalList = Array.from(mergedMap.values());
+      setResults(finalList);
+      if (finalList.length > 0) {
+        setSelectedRef(finalList[0].ref);
+      } else {
+        setSelectedRef(null);
+      }
+      setSearching(false);
+    },
+    [],
+  );
+
+  // Run lookup automatically if URL has /track/:id, or preselect latest saved order
+  useEffect(() => {
+    if (id) {
+      setQuery(id);
+      runSearch(id);
+    } else if (recentOrders.length > 0 && !searchedOnce) {
+      const mapped = recentOrders.map(mapRecentToTracked);
+      setResults(mapped);
+      setSelectedRef(mapped[0].ref);
+    }
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activeOrder = useMemo(
+    () => results.find((r) => r.ref === selectedRef) ?? results[0] ?? null,
+    [results, selectedRef],
+  );
+
+  const stages = isAr ? STAGES_AR : STAGES_EN;
+  const isCancelled = activeOrder?.status?.toLowerCase() === 'cancelled';
+  const stageIndex = activeOrder ? statusToStageIndex(activeOrder.status) : 0;
+  const progressPct = (stageIndex / (stages.length - 1)) * 100;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    runSearch(query);
+  };
+
+  const handleSelectSaved = (order: RecentOrder) => {
+    setQuery(order.ref);
+    const tracked = mapRecentToTracked(order);
+    setResults((prev) => {
+      const exists = prev.some((r) => r.ref === order.ref);
+      return exists ? prev : [tracked, ...prev];
+    });
+    setSelectedRef(order.ref);
+    navigate(`/track/${encodeURIComponent(order.ref)}`, { replace: true });
+    runSearch(order.ref);
+  };
+
+  const handleReorder = (order: TrackedOrder) => {
+    if (!order.items || order.items.length === 0) return;
+    for (const item of order.items) {
+      add({
+        slug: item.slug,
+        nameAr: item.nameAr,
+        nameEn: item.nameEn,
+        unit: item.unit,
+        qty: item.qty,
+        image: item.image,
+      });
+    }
+    setOpen(true);
+    toast.success(isAr ? 'تمت إضافة أصناف الطلب إلى السلة' : 'Order items added to cart');
+  };
+
+  const buildWhatsAppHelpUrl = (order?: TrackedOrder | null) => {
+    const refText = order?.ref || query.trim() || 'غير محدد';
+    const text = isAr
+      ? `مرحباً فحم النخلة، أرغب بالاستفسار عن حالة الطلب رقم: ${refText}${order?.city ? `\nالمدينة: ${order.city}` : ''}${order?.totalSar ? `\nالإجمالي: ${order.totalSar} ر.س` : ''}`
+      : `Hello Palm Charcoal, I'd like an update on order #${refText}`;
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+  };
 
   return (
     <>
-      <SeoHead title={isAr ? "تتبع الطلب" : "Track Order"} description={isAr ? "تتبّع حالة طلبك من فحم النخلة لحظة بلحظة حتى الاستلام." : "Track your Palm Charcoal order status in real time until delivery."} noindex />
-      <div className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="lux-parallax lux-parallax-slow pointer-events-none absolute -top-24 -start-20 w-[380px] h-[380px] rounded-full blur-3xl opacity-50"
-          style={{ background: "radial-gradient(closest-side, hsl(var(--gold-hi) / 0.30), transparent)" }}
-        />
-        <div
-          aria-hidden
-          className="lux-parallax lux-parallax-med pointer-events-none absolute top-40 -end-20 w-[320px] h-[320px] rounded-full blur-3xl opacity-40"
-          style={{ background: "radial-gradient(closest-side, hsl(var(--jade) / 0.28), transparent)" }}
-        />
-        <div
-          aria-hidden
-          className="lux-parallax lux-parallax-fast pointer-events-none absolute bottom-10 start-1/3 w-[280px] h-[280px] rounded-full blur-3xl opacity-35"
-          style={{ background: "radial-gradient(closest-side, hsl(var(--gold) / 0.25), transparent)" }}
-        />
+      <SeoHead
+        title={isAr ? 'تتبع الطلب — فحم النخلة' : 'Track Order — Palm Charcoal'}
+        description={
+          isAr
+            ? 'تتبّع حالة طلبك من فحم النخلة برقم الطلب أو رقم الجوال، أو استعرض طلباتك الأخيرة المحفوظة فوراً.'
+            : 'Track your Palm Charcoal order status by order number or phone, or view your recent saved orders.'
+        }
+        noindex
+      />
 
-        <div className="container max-w-4xl py-24 relative">
-          <header className="mb-10">
-            <span className="text-xs tracking-[0.3em] text-gold-ink">12 · ORDER TRACKING</span>
-            <h1 className="font-serif text-4xl mt-2">{isAr ? "تتبع الطلب" : "Order Tracking"}</h1>
-            <p className="text-muted-foreground mt-1">#{id ?? "PC-2025-3487"}</p>
+      <div className="relative overflow-hidden py-20 sm:py-24" dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="container max-w-4xl space-y-8 relative">
+          {/* Header */}
+          <header className="space-y-2">
+            <span className="text-xs uppercase tracking-[0.28em] text-gold-ink">
+              {isAr ? 'تتبع الطلبات والشحن' : 'ORDER TRACKING'}
+            </span>
+            <h1 className="font-serif text-3xl sm:text-5xl text-foreground">
+              {isAr ? 'تتبع طلبك لحظة بلحظة' : 'Track Your Order'}
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+              {isAr
+                ? 'أدخل رقم الطلب أو رقم الجوال للتحقق من حالة التجهيز والشحن، أو اختر مباشرة من طلباتك الأخيرة المحفوظة على هذا الجهاز.'
+                : 'Enter your order reference or phone number to check status, or select from your recent saved orders.'}
+            </p>
           </header>
 
-          {/* Horizontal timeline */}
-          <div className="relative mb-16">
-            <div
-              className="lux-timeline-line absolute top-3 start-0 end-0 h-[2px] rounded-full"
-              style={{ ["--progress" as any]: `${progress}%` }}
-            />
-            <ol className="relative flex justify-between">
-              {stages.map((label, i) => {
-                const active = i <= current;
-                return (
-                  <li key={label} className="flex flex-col items-center gap-2">
+          {/* Search Bar */}
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-gold/25 bg-card/80 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  isAr
+                    ? 'رقم الطلب (مثال: NK-2026...) أو رقم الجوال (05xxxxxxxx)'
+                    : 'Order number (e.g. NK-...) or phone (05xxxxxxxx)'
+                }
+                className="w-full h-11 rounded-xl border border-border bg-background ps-10 pe-4 text-sm text-foreground focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={searching || !query.trim()}
+              className="btn-gold h-11 px-6 justify-center disabled:opacity-50"
+            >
+              {searching ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {isAr ? 'جارٍ البحث...' : 'Searching...'}
+                </>
+              ) : (
+                <>
+                  <Search className="w-4 h-4" />
+                  {isAr ? 'تتبع الطلب' : 'Track'}
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Saved Recent Orders Quick Strip */}
+          {recentOrders.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-gold-ink" />
+                  {isAr ? 'طلباتك الأخيرة على هذا الجهاز' : 'Your Recent Orders on This Device'}
+                </h2>
+                <span className="text-xs text-muted-foreground">
+                  {recentOrders.length} {isAr ? 'طلب' : 'orders'}
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {recentOrders.slice(0, 6).map((ro) => {
+                  const selected = activeOrder?.ref === ro.ref;
+                  return (
+                    <button
+                      key={ro.ref}
+                      type="button"
+                      onClick={() => handleSelectSaved(ro)}
+                      className={`text-start rounded-xl border p-3.5 transition ${
+                        selected
+                          ? 'border-gold bg-gold/10'
+                          : 'border-border bg-card/60 hover:border-gold/50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold text-gold-ink" dir="ltr">
+                          #{ro.ref}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {new Date(ro.createdAt).toLocaleDateString(isAr ? 'ar-SA' : 'en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1.5 truncate">
+                        {ro.items.map((it) => `${isAr ? it.nameAr : it.nameEn} ×${it.qty}`).join('، ')}
+                      </div>
+                      <div className="flex items-center justify-between mt-2 text-xs font-semibold text-foreground">
+                        <span>{ro.city || (isAr ? 'توصيل سريع' : 'Delivery')}</span>
+                        <span className="text-gold-ink">{Math.round(ro.total)} {isAr ? 'ر.س' : 'SAR'}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Active Order Tracking Details */}
+          {activeOrder ? (
+            <section className="rounded-2xl border border-gold/25 bg-card/85 p-6 sm:p-8 space-y-8 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-lg sm:text-xl font-bold text-gold-ink" dir="ltr">
+                      #{activeOrder.ref}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full font-medium ${
+                        isCancelled
+                          ? 'bg-destructive/15 text-destructive'
+                          : 'bg-emerald/15 text-emerald dark:text-gold-hi'
+                      }`}
+                    >
+                      {isCancelled ? (
+                        <XCircle className="w-3.5 h-3.5" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      )}
+                      {isCancelled
+                        ? isAr ? 'ملغي' : 'Cancelled'
+                        : stages[stageIndex].label}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {isAr ? 'تاريخ الطلب:' : 'Ordered:'}{' '}
+                    {new Date(activeOrder.createdAt).toLocaleString(isAr ? 'ar-SA' : 'en-US')}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeOrder.items && activeOrder.items.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setCurrent(i)}
-                      className={`lux-timeline-dot w-6 h-6 rounded-full border-2 ${
-                        active ? "bg-primary border-primary" : "bg-background border-border"
-                      }`}
-                      data-active={i === current}
-                      aria-label={label}
-                    />
-                    <span className={`text-sm ${active ? "text-primary font-medium" : "text-muted-foreground"}`}>
-                      {label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+                      onClick={() => handleReorder(activeOrder)}
+                      className="btn-ghost-gold text-xs py-2 px-3.5"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {isAr ? 'إعادة الطلب' : 'Reorder'}
+                    </button>
+                  )}
+                  <a
+                    href={buildWhatsAppHelpUrl(activeOrder)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-gold text-xs py-2 px-3.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    {isAr ? 'استفسار عبر واتساب' : 'WhatsApp Support'}
+                  </a>
+                </div>
+              </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="glass-luxe lux-glass-hover lux-rise rounded-lg p-6">
-              <h2 className="font-serif text-xl mb-3">{isAr ? "ملخص الطلب" : "Order Summary"}</h2>
-              <p className="text-muted-foreground text-sm">
-                {isAr ? "فحم النخلة الفاخر — 10 صناديق" : "Premium Palm Charcoal — 10 boxes"}
-              </p>
-              <p className="mt-3 font-semibold text-primary">SAR 145.00</p>
+              {/* 4-Stage Progress Bar */}
+              {!isCancelled && (
+                <div className="space-y-4">
+                  <div className="relative pt-1">
+                    <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gold transition-all duration-500"
+                        style={{ width: `${Math.max(8, progressPct)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {stages.map((st, idx) => {
+                      const done = idx <= stageIndex;
+                      const current = idx === stageIndex;
+                      return (
+                        <li
+                          key={st.label}
+                          className={`rounded-xl border p-3 transition ${
+                            current
+                              ? 'border-gold bg-gold/10'
+                              : done
+                                ? 'border-gold/30 bg-background/60'
+                                : 'border-border/60 opacity-60'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                            <span
+                              className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center ${
+                                done
+                                  ? 'bg-gold text-dark font-bold'
+                                  : 'bg-muted text-muted-foreground'
+                              }`}
+                            >
+                              {idx + 1}
+                            </span>
+                            {st.label}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                            {st.desc}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              )}
+
+              {/* Order Summary & Shipping Details */}
+              <div className="grid md:grid-cols-2 gap-5">
+                <div className="rounded-xl border border-border bg-background/60 p-5 space-y-3">
+                  <h3 className="font-semibold text-sm flex items-center gap-2 text-foreground">
+                    <Package className="w-4 h-4 text-gold-ink" />
+                    {isAr ? 'تفاصيل الأصناف' : 'Order Items'}
+                  </h3>
+
+                  {activeOrder.items && activeOrder.items.length > 0 ? (
+                    <ul className="divide-y divide-border/60 text-sm">
+                      {activeOrder.items.map((it) => (
+                        <li
+                          key={`${it.slug}-${it.unit}`}
+                          className="py-2 flex items-center justify-between gap-2"
+                        >
+                          <span className="text-foreground">
+                            {isAr ? it.nameAr : it.nameEn}{' '}
+                            <span className="text-xs text-muted-foreground">
+                              ({UNIT_LABELS[it.unit]?.[isAr ? 'ar' : 'en'] ?? it.unit})
+                            </span>
+                          </span>
+                          <span className="font-mono text-xs text-gold-ink">×{it.qty}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {activeOrder.productSummary ||
+                        (isAr ? 'طلب فحم النخلة الطبيعي' : 'Palm Charcoal order')}
+                    </p>
+                  )}
+
+                  {typeof activeOrder.totalSar === 'number' && (
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between text-sm font-bold">
+                      <span>{isAr ? 'الإجمالي شامل الضريبة' : 'Total (VAT incl.)'}</span>
+                      <span className="text-gold-ink">
+                        {Math.round(activeOrder.totalSar)} {isAr ? 'ر.س' : 'SAR'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border bg-background/60 p-5 space-y-3">
+                  <h3 className="font-semibold text-sm flex items-center gap-2 text-foreground">
+                    <Truck className="w-4 h-4 text-gold-ink" />
+                    {isAr ? 'بيانات التوصيل والتواصل' : 'Delivery & Contact'}
+                  </h3>
+                  <dl className="space-y-2 text-sm">
+                    {activeOrder.contactName && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground">{isAr ? 'المستلم' : 'Recipient'}</dt>
+                        <dd className="font-medium text-foreground">{activeOrder.contactName}</dd>
+                      </div>
+                    )}
+                    {activeOrder.city && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {isAr ? 'المدينة' : 'City'}
+                        </dt>
+                        <dd className="font-medium text-foreground">{activeOrder.city}</dd>
+                      </div>
+                    )}
+                    {activeOrder.phone && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground flex items-center gap-1">
+                          <Phone className="w-3.5 h-3.5" />
+                          {isAr ? 'الجوال' : 'Phone'}
+                        </dt>
+                        <dd className="font-mono text-foreground" dir="ltr">
+                          {activeOrder.phone}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  <p className="text-xs text-muted-foreground pt-2 border-t border-border/60 leading-relaxed">
+                    {isAr
+                      ? 'لتحديث عنوان التوصيل أو طلب رقم بوليصة الشحن الفورية، اضغط زر الاستفسار عبر واتساب أعلاه.'
+                      : 'Need a carrier waybill update or address change? Tap WhatsApp Support above.'}
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : searchedOnce && !searching ? (
+            <div className="rounded-2xl border border-dashed border-gold/30 bg-card/60 p-8 text-center space-y-4">
+              <Package className="w-10 h-10 mx-auto text-gold-ink opacity-70" />
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold text-foreground">
+                  {isAr ? 'لم نجد طلباً مطابقاً بهذا الرقم' : 'No matching order found'}
+                </h2>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  {isAr
+                    ? 'تأكد من صحة رقم الطلب أو رقم الجوال، أو تواصل معنا مباشرة عبر واتساب وسنزودك بحالة شحنتك فوراً.'
+                    : 'Please double-check your order number or phone, or message us directly on WhatsApp for instant help.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3">
+                <a
+                  href={buildWhatsAppHelpUrl(null)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  {isAr ? 'تحقق من طلبي عبر واتساب' : 'Check via WhatsApp'}
+                </a>
+                <Link to="/products" className="btn-ghost-gold">
+                  <ShoppingBag className="w-4 h-4" />
+                  {isAr ? 'تصفح المنتجات' : 'Browse Products'}
+                </Link>
+              </div>
             </div>
-            <div className="glass-luxe lux-glass-hover lux-rise lux-rise-1 rounded-lg p-6">
-              <h2 className="font-serif text-xl mb-3">{isAr ? "الشحن" : "Shipping"}</h2>
-              <p className="text-muted-foreground text-sm">SMSA Express · 1234567890123</p>
-              <p className="mt-3 text-sm">
-                {isAr ? "التسليم المتوقع: 28 مايو" : "Estimated delivery: May 28"}
+          ) : (
+            <div className="rounded-2xl border border-border bg-card/50 p-8 text-center space-y-3">
+              <Truck className="w-10 h-10 mx-auto text-gold-ink opacity-60" />
+              <h2 className="text-base font-semibold text-foreground">
+                {isAr ? 'أدخل رقم طلبك أو جوالك للبدء' : 'Enter your order number or phone to track'}
+              </h2>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                {isAr
+                  ? 'أي طلب تكمله من المتجر سيُحفظ تلقائياً هنا لتتمكن من متابعته أو إعادة طلبه بضغطة زر.'
+                  : 'Any order placed from this browser is automatically saved here for instant tracking and 1-tap reorder.'}
               </p>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </>

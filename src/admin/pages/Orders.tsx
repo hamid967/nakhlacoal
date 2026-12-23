@@ -2,8 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Download, Eye, Phone, Mail, Calendar, MapPin, X, RefreshCw, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Download, Eye, Phone, Mail, Calendar, MapPin, X, RefreshCw, ChevronUp, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import OrderWhatsAppSection from '@/admin/components/OrderWhatsAppSection';
+import {
+  type AdminOrderRecord,
+  dispatchOrderWhatsAppTemplate,
+  mapOrderStatusToTemplate,
+} from '@/admin/data/orderWhatsApp';
 
 type SortKey = 'id' | 'company_name' | 'product_type' | 'quantity' | 'status' | 'created_at';
 type SortDir = 'asc' | 'desc';
@@ -30,6 +36,31 @@ export default function AdminOrders() {
   const [sortKey, setSortKey] = useState<SortKey>(() => (sp.get('sk') as SortKey) || 'created_at');
   const [sortDir, setSortDir] = useState<SortDir>(() => (sp.get('sd') as SortDir) || 'desc');
   const [page, setPage] = useState(() => Math.max(1, parseInt(sp.get('p') || '1', 10) || 1));
+  const [autoWhatsApp, setAutoWhatsApp] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('palm_admin_auto_wa');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleAutoWhatsApp = () => {
+    setAutoWhatsApp((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('palm_admin_auto_wa', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      toast.success(
+        next
+          ? 'تم تفعيل إرسال قوالب واتساب تلقائياً عند تأكيد أو شحن الطلب'
+          : 'تم إيقاف الإرسال التلقائي — يمكنك الإرسال يدوياً من تفاصيل الطلب',
+      );
+      return next;
+    });
+  };
 
   useEffect(() => { const t = setTimeout(() => setQDebounced(q), 250); return () => clearTimeout(t); }, [q]);
   useEffect(() => { setPage(1); }, [qDebounced, status, sortKey, sortDir]);
@@ -132,6 +163,7 @@ export default function AdminOrders() {
 
 
   async function update(id: string, patch: any) {
+    const existing = orders.find((o) => o.id === id) as AdminOrderRecord | undefined;
     const { error } = await supabase.from('orders').update(patch).eq('id', id);
     if (error) { toast.error(error.message); return; }
     setOrders((p) => p.map((o) => o.id === id ? { ...o, ...patch } : o));
@@ -142,18 +174,45 @@ export default function AdminOrders() {
       });
       if (mailErr) toast.error('تعذر إرسال الإشعار البريدي');
       else toast.success('تم إرسال إشعار بريدي للعميل');
+
+      if (autoWhatsApp && existing) {
+        const tpl = mapOrderStatusToTemplate(patch.status);
+        if (tpl && existing.phone) {
+          const waRes = await dispatchOrderWhatsAppTemplate(
+            { ...existing, ...patch },
+            tpl,
+          );
+          if (waRes.ok) {
+            toast.success(waRes.message);
+          } else if (waRes.notConfigured) {
+            toast.warning('مفاتيح Meta Cloud API غير مضبوطة على الخادم بعد لإرسال قالب واتساب.');
+          } else {
+            toast.error(`تعذر إرسال قالب واتساب: ${waRes.message}`);
+          }
+        }
+      }
     }
   }
 
   return (
     <div className="space-y-5">
-      <header className="a-page-header">
+      <header className="a-page-header flex-wrap">
         <div>
           <p className="a-crumbs">OPERATIONS</p>
           <h1>الطلبات</h1>
           <p>{orders.length} طلب إجمالي · {filtered.length} مطابق</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleAutoWhatsApp}
+            aria-pressed={autoWhatsApp}
+            className={`a-btn a-btn-sm ${autoWhatsApp ? 'a-btn-palm' : 'a-btn-ghost border border-[var(--a-border)]'}`}
+            title="إرسال قالب Meta واتساب تلقائياً عند تغيير حالة الطلب إلى مؤكد أو مشحون أو مكتمل"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            واتساب تلقائي: {autoWhatsApp ? 'مفعّل' : 'متوقف'}
+          </button>
           <button onClick={load} className="a-btn a-btn-ghost"><RefreshCw className="w-4 h-4" /> تحديث</button>
           <button onClick={exportCsv} className="a-btn a-btn-gold"><Download className="w-4 h-4" /> تصدير CSV</button>
         </div>
@@ -256,9 +315,20 @@ export default function AdminOrders() {
                     {new Date(o.created_at).toLocaleDateString('ar-SA', { dateStyle: 'medium' })}
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
-                    <button onClick={() => setActive(o)} className="a-btn a-btn-ghost py-1 px-2" aria-label="عرض التفاصيل">
-                      <Eye className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setActive(o)}
+                        className="a-btn a-btn-ghost py-1 px-2 text-[var(--a-palm)]"
+                        title="إرسال قالب واتساب للعميل"
+                        aria-label="إرسال قالب واتساب"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => setActive(o)} className="a-btn a-btn-ghost py-1 px-2" aria-label="عرض التفاصيل">
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -309,6 +379,8 @@ export default function AdminOrders() {
                       ))}
                     </div>
                   </Section>
+
+                  <OrderWhatsAppSection order={live as AdminOrderRecord} />
 
                   <Section title="العميل">
                     <div className="font-semibold">{live.company_name}</div>

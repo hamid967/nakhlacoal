@@ -1,6 +1,8 @@
-import { Minus, Plus } from 'lucide-react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { inquiryUrl, orderUrl, product, specCards } from '@/data/alNakhlaProduct';
+import { getProduct } from '@/data/products';
+import { bestPrice } from '@/data/pricing';
+import { useCart } from '@/contexts/CartContext';
 import { trackWhatsApp } from '@/lib/track';
 import { specIcons } from './icons';
 
@@ -10,8 +12,12 @@ const MAX_QTY = 99;
 
 /** تفاصيل المنتج بجوار المعرض: الاسم، الشارة، الوصف، بطاقات المواصفات، الكمية، أزرار الطلب */
 export function ProductInfo({ isAr, qty, setQty }: Props) {
+  const { add, setOpen } = useCart();
   const L = (b: { ar: string; en: string }) => (isAr ? b.ar : b.en);
   const clamp = (n: number) => Math.min(MAX_QTY, Math.max(1, Math.floor(n) || 1));
+  const unitPrice = bestPrice('incense', qty, 'carton');
+  const subtotal = unitPrice * qty;
+  const incenseCatalogItem = getProduct('incense');
 
   return (
     <div className="space-y-8" dir={isAr ? 'rtl' : 'ltr'}>
@@ -47,53 +53,80 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
       </ul>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-4">
-          <label htmlFor="nk-qty" className="text-sm font-semibold text-foreground">{isAr ? 'الكمية (عبوات)' : 'Quantity (packs)'}</label>
-          <div className="nk-qty" role="group" aria-label={isAr ? 'تحديد الكمية' : 'Select quantity'}>
-            <button type="button" onClick={() => setQty(clamp(qty - 1))} disabled={qty <= 1} aria-label={isAr ? 'تقليل الكمية' : 'Decrease quantity'}>
-              <Minus className="h-4 w-4" aria-hidden />
-            </button>
-            <input
-              id="nk-qty"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={MAX_QTY}
-              value={qty}
-              onChange={(e) => setQty(clamp(Number(e.target.value)))}
-              dir="ltr"
-            />
-            <button type="button" onClick={() => setQty(clamp(qty + 1))} disabled={qty >= MAX_QTY} aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}>
-              <Plus className="h-4 w-4" aria-hidden />
-            </button>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <label htmlFor="nk-qty" className="text-sm font-semibold text-foreground">{isAr ? 'الكمية (عبوات / كرتون)' : 'Quantity (packs)'}</label>
+            <div className="nk-qty" role="group" aria-label={isAr ? 'تحديد الكمية' : 'Select quantity'}>
+              <button type="button" onClick={() => setQty(clamp(qty - 1))} disabled={qty <= 1} aria-label={isAr ? 'تقليل الكمية' : 'Decrease quantity'}>
+                <Minus className="h-4 w-4" aria-hidden />
+              </button>
+              <input
+                id="nk-qty"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_QTY}
+                value={qty}
+                onChange={(e) => setQty(clamp(Number(e.target.value)))}
+                dir="ltr"
+              />
+              <button type="button" onClick={() => setQty(clamp(qty + 1))} disabled={qty >= MAX_QTY} aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}>
+                <Plus className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+          </div>
+          <div className="text-end">
+            <span className="text-2xl font-bold tabular-nums text-gold-ink">
+              {subtotal.toLocaleString(isAr ? 'ar-SA' : 'en-US')}
+            </span>{' '}
+            <span className="text-xs text-muted-foreground">{isAr ? 'ر.س' : 'SAR'}</span>
           </div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => {
+              add({
+                slug: 'incense',
+                nameAr: 'فحم النخلة للبخور (80 قرصاً)',
+                nameEn: 'Al Nakhla Incense Charcoal (80 Discs)',
+                image: incenseCatalogItem?.image,
+                unit: 'carton',
+                qty,
+              });
+              setOpen(true);
+            }}
+            className="btn-gold flex-1"
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden />
+            {isAr ? `أضف للسلة (${qty})` : `Add to Cart (${qty})`}
+          </button>
           <a
             href={orderUrl(qty)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsApp('alnakhla_product_order')}
-            className="btn-gold flex-1"
+            className="btn-ghost-gold flex-1"
           >
-            {isAr ? 'اطلب فحم النخلة الآن' : 'Order Al Nakhla now'}
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            {isAr ? 'اطلب عبر واتساب' : 'Order via WhatsApp'}
           </a>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {isAr
+            ? 'أضف الكمية إلى السلة لإتمام الطلب السريع أو تواصل مباشرة عبر واتساب، كما يمكنك '
+            : 'Add to cart for instant checkout or order directly on WhatsApp, or '}
           <a
             href={inquiryUrl()}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackWhatsApp('alnakhla_product_inquiry')}
-            className="btn-ghost-gold flex-1"
+            className="font-semibold text-gold-ink underline underline-offset-4"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {isAr ? 'استفسر عبر واتساب' : 'Ask on WhatsApp'}
+            {isAr ? 'الاستفسار عن أسعار الجملة' : 'ask about wholesale pricing'}
           </a>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {isAr
-            ? 'يفتح الزر واتساب برسالة جاهزة؛ يؤكد فريق المبيعات السعر والتوفر وخيارات التوصيل.'
-            : 'The button opens WhatsApp with a ready message; our sales team confirms price, availability and delivery.'}
+          .
         </p>
       </div>
     </div>

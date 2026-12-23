@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, ShoppingCart, User, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,6 +10,7 @@ import { useCart } from '@/contexts/CartContext';
 // Modals (and their PDF/forms dependencies) load only when first opened.
 const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
 const QuoteBuilder = lazy(() => import('./QuoteBuilder').then((m) => ({ default: m.QuoteBuilder })));
+const GlobalSearchModal = lazy(() => import('./GlobalSearchModal'));
 
 type MegaItem = { to: string; titleAr: string; titleEn: string; descAr?: string; descEn?: string };
 
@@ -53,9 +54,21 @@ export function LuxNav() {
   const [open, setOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<string | null>(null);
   const closeTimer = useRef<number | null>(null);
   const location = useLocation();
+
+  useEffect(() => {
+    const onCmdK = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onCmdK);
+    return () => window.removeEventListener('keydown', onCmdK);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -163,6 +176,24 @@ export function LuxNav() {
           </ul>
 
           <div className="flex items-center gap-1.5 md:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label={isAr ? 'بحث فوري في الموقع' : 'Search site'}
+              title={isAr ? 'بحث فوري (Ctrl+K)' : 'Quick Search (Ctrl+K)'}
+              className="lux-emerald-icon-btn w-10 h-10"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <Link
+              to="/track"
+              aria-label={isAr ? 'تتبع الطلب' : 'Track Order'}
+              title={isAr ? 'تتبع الطلب' : 'Track Order'}
+              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-2.5 rounded-full border border-gold/25 text-xs text-dark-foreground/90 hover:border-gold hover:text-gold-hi transition-colors"
+            >
+              <Truck className="w-3.5 h-3.5 text-gold" />
+              <span className="hidden xl:inline font-arabic">{isAr ? 'تتبع الطلب' : 'Track'}</span>
+            </Link>
             <AccountButton />
             <CartButton />
 
@@ -335,6 +366,14 @@ export function LuxNav() {
             ))}
           </ul>
           <div className="mt-auto space-y-3 pt-8">
+            <Link
+              to="/track"
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-center gap-2 w-full min-h-11 rounded-full border border-gold/30 text-sm text-gold-hi hover:bg-gold/10 transition"
+            >
+              <Truck className="w-4 h-4" />
+              {isAr ? 'تتبع طلبك' : 'Track Your Order'}
+            </Link>
             <button onClick={() => { setOpen(false); setOrderOpen(true); }} className="btn-gold w-full min-h-12">
               {t('nav.order')}
             </button>
@@ -350,6 +389,7 @@ export function LuxNav() {
       <Suspense fallback={null}>
         {orderOpen && <OrderModal open={orderOpen} onOpenChange={setOrderOpen} />}
         {quoteOpen && <QuoteBuilder open={quoteOpen} onOpenChange={setQuoteOpen} />}
+        {searchOpen && <GlobalSearchModal open={searchOpen} onOpenChange={setSearchOpen} />}
       </Suspense>
     </>
   );

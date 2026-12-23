@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Upload, ArrowRight, ArrowLeft, MessageCircle, Check } from 'lucide-react';
+import { ArrowRight, ArrowLeft, MessageCircle, Check, Printer, Flame } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import WholesaleSampleSection from '@/components/wholesale/WholesaleSampleSection';
+import PrintableQuoteModal from '@/components/wholesale/PrintableQuoteModal';
 
 type TierKey = 'restaurant' | 'lounge' | 'distributor' | 'container';
 
@@ -72,6 +74,7 @@ export default function Wholesale() {
   const [tierIdx, setTierIdx] = useState(1);
   const tier = TIERS[tierIdx];
   const [qty, setQty] = useState(tier.minKg);
+  const [printOpen, setPrintOpen] = useState(false);
 
   // Keep qty ≥ minKg when switching tier
   const effectiveQty = Math.max(qty, tier.minKg);
@@ -210,15 +213,27 @@ export default function Wholesale() {
                   <MessageCircle className="w-4 h-4" />
                   {isAr ? 'تواصل واتساب' : 'WhatsApp us'}
                 </a>
-                <Link
-                  to={`/quote?tier=${tier.key}&qty=${effectiveQty}`}
+                <button
+                  type="button"
+                  onClick={() => setPrintOpen(true)}
                   className="btn-ghost-gold w-full justify-center"
                 >
-                  {isAr ? 'إنشاء عرض سعر رسمي' : 'Build a formal quote'}
-                  <Arrow className="w-4 h-4" />
-                </Link>
-                <Link to="/contact" className="text-sm text-muted-foreground hover:text-gold-hi text-center underline-offset-4 hover:underline">
-                  {isAr ? 'أو راسلنا عبر النموذج' : 'Or contact us via form'}
+                  <Printer className="w-4 h-4" />
+                  {isAr ? 'معاينة وطباعة عرض السعر (PDF)' : 'Print / Save Quote (PDF)'}
+                </button>
+                <a
+                  href="#sample-request"
+                  className="btn-ghost-gold w-full justify-center"
+                >
+                  <Flame className="w-4 h-4" />
+                  {isAr ? 'اطلب عينة تجريبية مجانية' : 'Request Trial Sample Kit'}
+                </a>
+                <Link
+                  to={`/quote?tier=${tier.key}&qty=${effectiveQty}`}
+                  className="text-sm text-muted-foreground hover:text-gold-hi text-center underline-offset-4 hover:underline inline-flex items-center justify-center gap-1 pt-1"
+                >
+                  {isAr ? 'أو أرسل طلب عرض سعر مخصص' : 'Or submit a custom quote request'}
+                  <Arrow className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
@@ -226,34 +241,17 @@ export default function Wholesale() {
         </div>
       </section>
 
-      <section className="section bg-surface border-y border-gold/10" dir={isAr ? 'rtl' : 'ltr'}>
-        <div className="container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <ScrollReveal>
-              <h2 className={`text-4xl md:text-5xl mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                {t('wholesale.register')}
-              </h2>
-              <p className="text-muted-foreground mb-8 leading-relaxed">{t('wholesale.subtitle')}</p>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/contact" className="btn-gold">{t('wholesale.register')}</Link>
-                <button className="btn-ghost-gold">
-                  <Upload className="w-4 h-4" /> {t('wholesale.uploadDocs')}
-                </button>
-              </div>
-            </ScrollReveal>
-            <ScrollReveal delay={100}>
-              <div className="relative aspect-[4/3] rounded-2xl border-luxe-strong overflow-hidden glass-luxe">
-                <div className="absolute inset-0 ember-glow opacity-60 animate-ember" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className={`text-6xl text-gold-hi ${isAr ? 'font-arabic font-bold' : 'font-display italic'}`}>
-                    {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
-                  </span>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
+      <WholesaleSampleSection isAr={isAr} />
+
+      <PrintableQuoteModal
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        isAr={isAr}
+        tierName={isAr ? tier.name.ar : tier.name.en}
+        quantityKg={effectiveQty}
+        pricePerKg={tier.pricePerKg}
+        perks={tier.perks.map((p) => (isAr ? p.ar : p.en))}
+      />
     </>
   );
 }

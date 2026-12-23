@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -6,6 +6,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner';
 import { RouteNoIndex } from '@/components/RouteNoIndex';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initAnalytics, trackPageView } from '@/lib/analytics';
+import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 
 import { Layout } from '@/components/Layout';
 import { CompareBar } from '@/components/CompareBar';
@@ -315,6 +316,7 @@ export default function App() {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/refund-policy" element={<RefundPolicy />} />
                   <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                  <Route path="/track" element={<OrderTracking />} />
                   <Route path="/track/:id" element={<OrderTracking />} />
 
 
