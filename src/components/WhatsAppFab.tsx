@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { AssistantWidget } from './AssistantWidget';
 import { BrandIcon } from '@/components/brand/BrandIcon';
 
 export function WhatsAppFab() {
+  const { pathname } = useLocation();
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith('ar');
   const [open, setOpen] = useState(false);
@@ -34,17 +36,19 @@ export function WhatsAppFab() {
     return () => window.removeEventListener('palm:open-assistant', onOpen);
   }, []);
 
+  if (pathname.startsWith('/assistant')) return null;
+
   return (
     <div ref={wrapRef}>
       <AssistantWidget open={open} onClose={() => setOpen(false)} />
 
-      {/* Branded AI FAB — refined luxury */}
+      {/* Branded AI FAB — positioned cleanly above MobileBottomNav on mobile & iPad portrait */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={isAr ? 'مساعد فحم النخلة — اضغط هنا للطلب' : 'Palm Charcoal AI — tap to order'}
         aria-expanded={open}
-        className={`fixed bottom-24 md:bottom-6 end-4 md:end-6 z-50 w-[60px] h-[60px] rounded-full flex items-center justify-center group transition-all duration-500 ease-out ${
+        className={`fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] lg:bottom-6 end-3.5 sm:end-5 lg:end-6 z-50 w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full flex items-center justify-center group transition-all duration-500 ease-out ${
           open ? 'scale-90 rotate-45' : 'scale-100 rotate-0 hover:scale-[1.08]'
         }`}
         style={{
@@ -52,12 +56,11 @@ export function WhatsAppFab() {
           boxShadow: '0 0 0 1px hsl(var(--gold) / 0.55), 0 12px 40px -6px hsl(var(--gold) / 0.55), inset 0 1px 0 hsl(var(--gold-hi) / 0.6)',
         }}
       >
-        <span className="relative w-[50px] h-[50px] rounded-full bg-gradient-to-b from-[hsl(var(--dark))] to-[hsl(0_0%_5%)] flex items-center justify-center overflow-hidden ring-1 ring-gold/40">
+        <span className="relative w-[46px] h-[46px] sm:w-[50px] sm:h-[50px] rounded-full bg-gradient-to-b from-[hsl(var(--dark))] to-[hsl(0_0%_5%)] flex items-center justify-center overflow-hidden ring-1 ring-gold/40">
           {/* inner subtle glow */}
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_30%,hsl(var(--gold-hi)/0.28),transparent_65%)]" />
           <span className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ${open ? 'opacity-0 scale-50 rotate-45' : 'opacity-100 scale-100 rotate-0'}`}>
-            <BrandIcon name="palmMark" size={28} color="hsl(var(--gold-hi))" />
-
+            <BrandIcon name="palmMark" size={26} color="hsl(var(--gold-hi))" />
           </span>
           <span className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ${open ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-90'}`}>
             <X className="w-6 h-6 text-gold-hi" />

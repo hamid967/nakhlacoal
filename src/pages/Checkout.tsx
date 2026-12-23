@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -10,6 +10,7 @@ import {
   CreditCard,
   Landmark,
   Loader2,
+  MapPin,
   MessageCircle,
   PackageSearch,
   Printer,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useCart, type CartItem } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
+import type { SavedAddress } from '@/portal/pages/Addresses';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { bestPrice, UNIT_LABELS, VAT_RATE } from '@/data/pricing';
 import { buildOrderWhatsAppText, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
@@ -78,6 +80,74 @@ function generateOrderRef(): string {
   return `NKH-${num}`;
 }
 
+function addressBookKey(userId?: string | null): string {
+  return `palm-portal-addresses-v1:${userId || 'guest'}`;
+}
+
+function loadSavedAddresses(userId?: string | null): SavedAddress[] {
+  const keys = userId ? [addressBookKey(userId), addressBookKey(null)] : [addressBookKey(null)];
+  const merged: SavedAddress[] = [];
+  const seen = new Set<string>();
+  for (const key of keys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as SavedAddress[];
+      if (!Array.isArray(parsed)) continue;
+      for (const addr of parsed) {
+        if (!addr?.id || seen.has(addr.id)) continue;
+        seen.add(addr.id);
+        merged.push(addr);
+      }
+    } catch {
+      /* ignore malformed storage */
+    }
+  }
+  return merged;
+}
+
+function saveAddressToBook(
+  userId: string | null | undefined,
+  entry: {
+    label: string;
+    recipient: string;
+    phone: string;
+    city: string;
+    address: string;
+    notes?: string;
+  },
+) {
+  const key = addressBookKey(userId);
+  try {
+    const raw = localStorage.getItem(key);
+    const existing: SavedAddress[] = raw ? (JSON.parse(raw) as SavedAddress[]) : [];
+    const list = Array.isArray(existing) ? existing : [];
+    const normalizedAddr = entry.address.trim().toLowerCase();
+    const normalizedCity = entry.city.trim().toLowerCase();
+    const alreadyExists = list.some(
+      (a) =>
+        a.city.trim().toLowerCase() === normalizedCity &&
+        `${a.district}${a.street ? ` — ${a.street}` : ''}`.trim().toLowerCase() === normalizedAddr,
+    );
+    if (alreadyExists) return;
+    const parts = entry.address.split(/[،,—-]+/).map((p) => p.trim()).filter(Boolean);
+    const nextItem: SavedAddress = {
+      id: `addr-${Date.now().toString(36)}`,
+      label: entry.label,
+      recipient: entry.recipient,
+      phone: entry.phone,
+      city: entry.city,
+      district: parts[0] || entry.address.trim(),
+      street: parts.slice(1).join('، '),
+      notes: entry.notes || undefined,
+      isDefault: list.length === 0,
+    };
+    localStorage.setItem(key, JSON.stringify([nextItem, ...list]));
+  } catch {
+    /* ignore storage quota */
+  }
+}
+
 export default function Checkout() {
   const { items, subtotal, coupon, discount, discountedSubtotal, add, clear } = useCart();
   const { user } = useAuth();
@@ -92,6 +162,9 @@ export default function Checkout() {
   );
   const [loading, setLoading] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(true);
+  const [saveToAddressBook, setSaveToAddressBook] = useState(true);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmed, setConfirmed] = useState<ConfirmedOrder | null>(null);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
@@ -106,6 +179,26 @@ export default function Checkout() {
     notes: '',
     payment_method: 'cash_on_delivery' as 'cash_on_delivery' | 'bank_transfer' | 'moyasar',
   });
+
+  useEffect(() => {
+    setSavedAddresses(loadSavedAddresses(user?.id));
+  }, [user?.id]);
+
+  const applySavedAddress = (addr: SavedAddress) => {
+    const fullAddress = [addr.district, addr.street].filter(Boolean).join(' — ');
+    setSelectedAddressId(addr.id);
+    setForm((f) => ({
+      ...f,
+      contact_name: addr.recipient || f.contact_name,
+      phone: addr.phone || f.phone,
+      city: addr.city || f.city,
+      address: fullAddress || f.address,
+      notes: addr.notes || f.notes,
+    }));
+    toast.success(
+      isAr ? `تم تعبئة العنوان: ${addr.label}` : `Applied saved address: ${addr.label}`,
+    );
+  };
 
   const fmt = (n: number) =>
     new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 }).format(n);
@@ -500,6 +593,21 @@ export default function Checkout() {
         address: form.address.trim(),
       });
 
+      if (saveToAddressBook) {
+        saveAddressToBook(user?.id, {
+          label:
+            form.buyer_type === 'business' && form.company_name.trim()
+              ? form.company_name.trim()
+              : `${form.city.trim()} — ${form.contact_name.trim()}`,
+          recipient: form.contact_name.trim(),
+          phone: form.phone.trim(),
+          city: form.city.trim(),
+          address: form.address.trim(),
+          notes: form.notes.trim() || undefined,
+        });
+        setSavedAddresses(loadSavedAddresses(user?.id));
+      }
+
       // Persist full order locally for Recent Orders, Reorder, Track, and Printable Receipt
       saveRecentOrder({
         ref: persistedRef,
@@ -661,6 +769,58 @@ export default function Checkout() {
             </div>
           </fieldset>
 
+          {/* Saved Addresses Picker from Customer Portal */}
+          {savedAddresses.length > 0 && (
+            <div className="rounded-xl border border-[hsl(var(--gold-hi)/0.28)] bg-[hsl(var(--background)/0.7)] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <MapPin className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
+                  <span>{isAr ? 'اختر من عناوينك المحفوظة' : 'Choose from saved addresses'}</span>
+                </div>
+                <Link
+                  to="/portal/addresses"
+                  className="text-[11px] text-[hsl(var(--gold-hi))] hover:underline underline-offset-4"
+                >
+                  {isAr ? 'إدارة العناوين' : 'Manage addresses'}
+                </Link>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {savedAddresses.map((addr) => {
+                  const active = selectedAddressId === addr.id;
+                  return (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => applySavedAddress(addr)}
+                      aria-pressed={active}
+                      className={`text-start rounded-xl border p-3 transition min-h-[44px] ${
+                        active
+                          ? 'border-[hsl(var(--gold-hi))] bg-[hsl(var(--gold-hi)/0.14)]'
+                          : 'border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:border-[hsl(var(--gold-hi)/0.5)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-foreground truncate">{addr.label}</span>
+                        {addr.isDefault && (
+                          <span className="rounded-full bg-[hsl(var(--gold-hi)/0.15)] px-2 py-0.5 text-[10px] font-semibold text-[hsl(var(--gold-hi))] shrink-0">
+                            {isAr ? 'افتراضي' : 'Default'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+                        {addr.city} — {addr.district}
+                        {addr.street ? `، ${addr.street}` : ''}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+                        {addr.recipient} · <span dir="ltr">{addr.phone}</span>
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label={isAr ? 'الاسم الكامل' : 'Full name'}
@@ -724,10 +884,27 @@ export default function Checkout() {
           <Field
             label={isAr ? 'الحي والعنوان التفصيلي' : 'District & delivery address'}
             value={form.address}
-            onChange={(v) => setForm((f) => ({ ...f, address: v }))}
+            onChange={(v) => {
+              setSelectedAddressId(null);
+              setForm((f) => ({ ...f, address: v }));
+            }}
             placeholder={isAr ? 'الحي، الشارع، رقم المبنى أو المعلم القريب' : 'District, street, building or landmark'}
             required
           />
+
+          <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[hsl(var(--muted-foreground))]">
+            <input
+              type="checkbox"
+              checked={saveToAddressBook}
+              onChange={(e) => setSaveToAddressBook(e.target.checked)}
+              className="h-4 w-4 rounded accent-[hsl(var(--gold-hi))]"
+            />
+            <span>
+              {isAr
+                ? 'حفظ هذا العنوان في دفتر العناوين لتسريع الطلبات القادمة'
+                : 'Save this address to my address book for faster future orders'}
+            </span>
+          </label>
 
           {/* Payment method cards */}
           <fieldset>

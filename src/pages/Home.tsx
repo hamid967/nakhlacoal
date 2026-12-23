@@ -2,7 +2,6 @@ import { Fragment, memo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
-import { StickyMobileCTA } from '@/components/StickyMobileCTA';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeTrademarks } from '@/components/home/HomeTrademarks';
 import { HomeShop } from '@/components/home/HomeShop';
@@ -48,7 +47,6 @@ function HomeInner() {
           .filter((id) => !content.home.hidden.includes(id))
           .map((id) => <Fragment key={id}>{SECTIONS[id]}</Fragment>)}
       </div>
-      <StickyMobileCTA />
     </>
   );
 }

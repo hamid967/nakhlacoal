@@ -308,3 +308,63 @@
   100% { background: transparent;         box-shadow: inset 3px 0 0 transparent; }
 }
 .admin-shell tr.a-row-highlight > td { animation: a-row-pulse 3.2s ease-out both; }
+
+/* ============================================================
+   Responsive Mobile & iPad Ergonomics
+   ============================================================ */
+@media (max-width: 1023px) {
+  .admin-shell .a-page-header {
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .admin-shell .a-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .admin-shell .a-segmented::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-shell .a-page-header h1 {
+    font-size: 19px;
+  }
+  .admin-shell .a-metric {
+    padding: .85rem .95rem;
+  }
+  .admin-shell .a-metric .a-metric-value {
+    font-size: 22px;
+  }
+  .admin-shell .a-table th {
+    padding: .55rem .7rem;
+    white-space: nowrap;
+  }
+  .admin-shell .a-table td {
+    padding: .65rem .7rem;
+    font-size: 13px;
+  }
+  .admin-shell .a-input {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .admin-shell .a-nav-item {
+    min-height: 44px;
+    padding: .6rem .8rem;
+  }
+  .admin-shell .a-btn {
+    min-height: 42px;
+  }
+  .admin-shell .a-btn-sm {
+    min-height: 36px;
+  }
+  .admin-shell .a-icon-btn,
+  .admin-shell .a-page-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

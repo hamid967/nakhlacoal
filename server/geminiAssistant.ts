@@ -235,3 +235,52 @@ export async function createAssistantStream(params: {
 
   throw lastError;
 }
+
+export async function createAdminCopilotResponse(params: {
+  question: string;
+  model?: AssistantModelId;
+  snapshot?: Record<string, unknown>;
+}): Promise<{ answer: string; model: AssistantModelId }> {
+  const ai = getGeminiClient();
+  const model: AssistantModelId = params.model ?? 'gemini-helium';
+
+  const systemInstruction = `أنت "المساعد التنفيذي الذكي لإدارة فحم النخلة" (Palm Charcoal Executive Admin Copilot).
+مهمتك: مساعدة مالك ومدير متجر فحم النخلة في تحليل المبيعات، الطلبات، عروض الأسعار، المخزون، ونقطة البيع POS وتقديم توصيات تشغيلية وتجارية عملية ومباشرة.
+
+## قواعد الرد
+- اكتب بالعربية الواضحة والمختصرة بأسلوب تنفيذي منظم (عناوين قصيرة + نقاط Markdown + جداول عند المقارنة).
+- استند أولاً إلى الأرقام والبيانات الحيّة المرفقة في لقطة المتجر (Store Snapshot). إذا كانت بعض الأرقام صفراً أو غير متوفرة في اللقطة، اذكر ذلك بوضوح وقدّم توصية عملية لرفع الأداء بناءً على كتالوج فحم النخلة الحقيقي.
+- لا تخترع أرقام طلبات أو فواتير غير موجودة في اللقطة؛ التزم بالشفافية التامة.
+- اختم كل رد بقسم قصير: **أفضل خطوة عملية الآن** (توصية واحدة أو اثنتين قابلتين للتنفيذ فوراً).`;
+
+  const snapshotJson = params.snapshot ? JSON.stringify(params.snapshot, null, 2).slice(0, 12000) : '{}';
+  const input = `سؤال المدير:\n${params.question.trim()}\n\nلقطة بيانات المتجر الحالية (JSON):\n${snapshotJson}`;
+  const thinkingLevel = model === 'gemini-3.5-flash-lite' ? 'minimal' : 'low';
+
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const interaction = await ai.interactions.create({
+        model,
+        input,
+        system_instruction: systemInstruction,
+        generation_config: { thinking_level: thinkingLevel },
+        store: false,
+      });
+
+      const answer =
+        interaction.output_text?.trim() ||
+        'لم يتمكن المساعد من استخلاص إجابة كافية. يرجى توضيح السؤال والمحاولة مجدداً.';
+      return { answer, model };
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0 && isTransientError(err)) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError;
+}

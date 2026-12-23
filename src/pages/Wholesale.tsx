@@ -6,6 +6,7 @@ import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import WholesaleSampleSection from '@/components/wholesale/WholesaleSampleSection';
+import RestaurantConsumptionCalculator from '@/components/wholesale/RestaurantConsumptionCalculator';
 import PrintableQuoteModal from '@/components/wholesale/PrintableQuoteModal';
 
 type TierKey = 'restaurant' | 'lounge' | 'distributor' | 'container';
@@ -240,6 +241,8 @@ export default function Wholesale() {
           </ScrollReveal>
         </div>
       </section>
+
+      <RestaurantConsumptionCalculator isAr={isAr} />
 
       <WholesaleSampleSection isAr={isAr} />
 

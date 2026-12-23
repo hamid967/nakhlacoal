@@ -95,6 +95,10 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: false, // project ships its own public/manifest.webmanifest
+      devOptions: {
+        enabled: true,
+        type: 'module',
+      },
     }),
     // Bundle analyzer — writes dist/stats.html on `ANALYZE=1 npm run build`.
     process.env.ANALYZE ? visualizer({

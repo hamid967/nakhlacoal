@@ -420,7 +420,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
       {/* Last-message preview pill (shown when widget is closed) */}
       {!open && preview && preview !== greet.content.replace(/[#*`_>\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) && (
         <div
-          className="fixed bottom-24 end-6 z-40 max-w-[280px] rounded-2xl rounded-br-sm glass-strip !border-gold/30 px-3 py-2 text-xs text-foreground animate-fade-in font-arabic"
+          className="fixed bottom-[calc(136px+env(safe-area-inset-bottom,0px))] lg:bottom-24 end-3.5 sm:end-5 lg:end-6 z-40 max-w-[250px] sm:max-w-[280px] rounded-2xl rounded-br-sm glass-strip !border-gold/30 px-3 py-2 text-xs text-foreground animate-fade-in font-arabic"
           role="status"
           aria-label="آخر رسالة من المساعد"
         >
@@ -432,20 +432,39 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
         </div>
       )}
 
+      {/* Mobile bottom-sheet dim backdrop */}
+      {open && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="إغلاق نافذة المساعد"
+          className="sm:hidden fixed inset-0 z-[65] bg-black/45 backdrop-blur-[1px]"
+        />
+      )}
+
     <div
-      className={`fixed z-50 flex flex-col overflow-hidden origin-bottom-right transition-all duration-300 ease-out
-        bottom-2 end-2 start-2 max-h-[92vh] h-[calc(100vh-5rem)]
-        sm:bottom-24 sm:end-6 sm:start-auto sm:w-[92vw] sm:max-w-[380px] sm:h-[78vh] sm:max-h-[560px]
-        rounded-2xl glass-card !border-gold/30 ${
-        open ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-90 translate-y-4 pointer-events-none'
+      className={`fixed z-[70] flex flex-col overflow-hidden origin-bottom sm:origin-bottom-right transition-all duration-300 ease-out
+        bottom-0 inset-x-0 h-[86dvh] max-h-[86dvh] rounded-t-3xl rounded-b-none
+        sm:bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-24 sm:end-5 lg:end-6 sm:inset-x-auto sm:w-[400px] md:w-[420px] sm:h-[72dvh] sm:max-h-[600px] sm:rounded-2xl
+        glass-card !border-gold/30 ${
+        open ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 sm:scale-90 translate-y-6 sm:translate-y-4 pointer-events-none'
       }`}
       role="dialog"
       aria-hidden={!open}
       aria-label="مساعد فحم النخلة"
     >
+      {/* Mobile sheet handle */}
+      <div
+        className="sm:hidden flex justify-center pt-2 pb-1 shrink-0"
+        style={{ background: 'hsl(var(--dark))' }}
+        aria-hidden
+      >
+        <span className="w-10 h-1 rounded-full bg-cream/25" />
+      </div>
+
       {/* Header — refined luxury */}
       <header
-        className="relative flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2.5 sm:py-3 border-b border-gold/25 text-cream overflow-hidden"
+        className="relative flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2.5 sm:py-3 border-b border-gold/25 text-cream overflow-hidden shrink-0"
         style={{
           background:
             'linear-gradient(135deg, hsl(var(--dark)) 0%, hsl(0 0% 8%) 55%, hsl(var(--dark)) 100%)',
@@ -467,11 +486,11 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
           </p>
           <p className="text-[11px] sm:text-[10px] opacity-80 flex items-center gap-1.5 mt-0.5 font-arabic truncate">
             {streaming ? (
-              <><span className="w-1.5 h-1.5 rounded-full bg-gold-hi animate-pulse" /> يكتب الآن…</>
+              <><Loader2 className="w-3 h-3 animate-spin text-gold-hi" /> يكتب الآن…</>
             ) : submitting ? (
               <><Loader2 className="w-3 h-3 animate-spin" /> جارٍ الإرسال…</>
             ) : (
-              <><span className="w-1.5 h-1.5 rounded-full bg-gold shadow-[0_0_6px_hsl(142_70%_45%)] animate-pulse" /> متصل · مجاني ٢٤/٧</>
+              <>استشارات وتسعير فوري · ٢٤/٧</>
             )}
           </p>
         </div>
@@ -896,7 +915,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
 
 
       {/* Composer */}
-      <div className="border-t border-gold/20 p-2 glass-strip">
+      <div className="border-t border-gold/20 px-2.5 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom,0px))] sm:p-2 glass-strip shrink-0">
         <div className="flex items-center justify-between gap-2 px-1 pb-1.5 text-[10px] font-arabic">
           <div className="inline-flex items-center rounded-md border border-border/70 bg-muted/40 p-0.5" role="group" aria-label="وضع استجابة المساعد">
             {ASSISTANT_MODEL_OPTIONS.map((opt) => {

@@ -6,6 +6,7 @@ import { LanguageToggle } from './LanguageToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
+import { PWAInstallButton } from './PWAInstallButton';
 
 // Modals (and their PDF/forms dependencies) load only when first opened.
 const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -110,21 +111,21 @@ export function LuxNav() {
         aria-label={isAr ? 'القائمة الرئيسية' : 'Main navigation'}
         onMouseLeave={scheduleClose}
       >
-        <div className={`container flex items-center justify-between gap-6 transition-[height] duration-500 ${scrolled ? 'h-[60px]' : 'h-[var(--nav-h)]'}`}>
-          <Link to="/" className="group flex items-center gap-3 shrink-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : 'Palm Charcoal — Home'} data-brand-anchor>
+        <div className={`container flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 transition-[height] duration-500 ${scrolled ? 'h-[56px] md:h-[60px]' : 'h-[var(--nav-h)]'}`}>
+          <Link to="/" className="group flex items-center gap-2 sm:gap-3 shrink-0 min-w-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : 'Palm Charcoal — Home'} data-brand-anchor>
             <BrandLogo
               eager
               variant="badge"
               width={44}
               height={44}
               alt=""
-              className={`transition-all duration-500 group-hover:scale-105 ${scrolled ? 'h-9 w-9' : 'h-11 w-11'}`}
+              className={`transition-all duration-500 group-hover:scale-105 shrink-0 ${scrolled ? 'h-8 w-8 sm:h-9 sm:w-9' : 'h-9 w-9 sm:h-10 sm:w-10 lg:h-11 lg:w-11'}`}
             />
-            <span className="flex flex-col leading-none">
-              <span className={`lux-emerald-wordmark transition-all duration-500 ${scrolled ? 'text-xl' : 'text-[1.6rem]'}`}>
+            <span className="flex flex-col leading-none min-w-0">
+              <span className={`lux-emerald-wordmark whitespace-nowrap transition-all duration-500 ${scrolled ? 'text-lg sm:text-xl' : 'text-lg sm:text-[1.35rem] lg:text-[1.6rem]'}`}>
                 {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
               </span>
-              <span className="mt-1 hidden text-[10px] font-medium uppercase tracking-[0.32em] text-gold sm:block" dir="ltr">
+              <span className="mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.32em] text-gold md:block" dir="ltr">
                 {isAr ? 'Palm Charcoal' : 'فحم النخلة'}
               </span>
             </span>
@@ -175,13 +176,13 @@ export function LuxNav() {
             })}
           </ul>
 
-          <div className="flex items-center gap-1.5 md:gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={isAr ? 'بحث فوري في الموقع' : 'Search site'}
               title={isAr ? 'بحث فوري (Ctrl+K)' : 'Quick Search (Ctrl+K)'}
-              className="lux-emerald-icon-btn w-10 h-10"
+              className="lux-emerald-icon-btn w-11 h-11"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -189,18 +190,19 @@ export function LuxNav() {
               to="/track"
               aria-label={isAr ? 'تتبع الطلب' : 'Track Order'}
               title={isAr ? 'تتبع الطلب' : 'Track Order'}
-              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-2.5 rounded-full border border-gold/25 text-xs text-dark-foreground/90 hover:border-gold hover:text-gold-hi transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 h-10 px-2.5 rounded-full border border-gold/25 text-xs text-dark-foreground/90 hover:border-gold hover:text-gold-hi transition-colors whitespace-nowrap"
             >
               <Truck className="w-3.5 h-3.5 text-gold" />
               <span className="hidden xl:inline font-arabic">{isAr ? 'تتبع الطلب' : 'Track'}</span>
             </Link>
+            <PWAInstallButton variant="header" />
             <AccountButton />
             <CartButton />
 
             <LanguageToggle compact />
             <button
               onClick={() => setOrderOpen(true)}
-              className="hidden md:inline-flex btn-gold !min-h-10 !px-5 !py-2 !text-sm whitespace-nowrap ms-2"
+              className="hidden md:inline-flex btn-gold !min-h-10 !px-4 lg:!px-5 !py-2 !text-sm whitespace-nowrap ms-1 lg:ms-2"
             >
               {t('nav.order')}
             </button>
@@ -314,11 +316,11 @@ export function LuxNav() {
           role="dialog"
           aria-modal="true"
           aria-label={isAr ? 'القائمة' : 'Menu'}
-          className={`surface-dark absolute top-0 start-0 flex h-dvh w-[86vw] max-w-sm flex-col bg-dark text-dark-foreground border-e border-gold/20 ${
+          className={`surface-dark absolute top-0 start-0 flex h-dvh w-[88vw] max-w-[360px] md:max-w-[420px] flex-col bg-dark text-dark-foreground border-e border-gold/20 ${
             open ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
-          } transition-transform duration-500 ease-out p-6 overflow-y-auto shadow-2xl`}
+          } transition-transform duration-500 ease-out p-5 sm:p-6 pb-safe overflow-y-auto shadow-2xl`}
         >
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-5">
             <span className="flex items-center gap-3">
               <BrandLogo variant="badge" width={40} height={40} alt="" className="h-10 w-10" />
               <span className="lux-emerald-wordmark text-2xl">{isAr ? 'فحم النخلة' : 'Palm Charcoal'}</span>
@@ -331,6 +333,14 @@ export function LuxNav() {
               <X className="w-4 h-4" />
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => { setOpen(false); setSearchOpen(true); }}
+            className="mb-4 flex items-center gap-2.5 w-full min-h-11 rounded-xl border border-gold/25 bg-background/40 px-3.5 text-sm text-dark-muted hover:border-gold/50 transition"
+          >
+            <Search className="w-4 h-4 text-gold-ink shrink-0" />
+            <span>{isAr ? 'ابحث في المنتجات والمقالات...' : 'Search products & articles...'}</span>
+          </button>
           <ul className="space-y-1">
             {navItems.map((item) => (
               <li key={item.type === 'link' ? item.to : item.key}>
@@ -338,8 +348,8 @@ export function LuxNav() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `flex min-h-14 items-center border-b border-gold/10 font-display text-xl ${
-                      isActive ? 'text-gold-hi' : 'text-dark-foreground'
+                    `flex min-h-12 items-center border-b border-gold/10 font-display text-xl ${
+                      isActive ? 'text-gold-ink' : 'text-dark-foreground'
                     }`
                   }
                 >
@@ -353,7 +363,7 @@ export function LuxNav() {
                           to={col.to}
                           end
                           className={({ isActive }) =>
-                            `flex min-h-11 items-center text-[15px] font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-dark-muted hover:text-gold-hi'}`
+                            `flex min-h-11 items-center text-[15px] font-arabic transition-colors ${isActive ? 'text-gold-ink font-semibold' : 'text-dark-muted hover:text-gold-ink'}`
                           }
                         >
                           {isAr ? col.titleAr : col.titleEn}
@@ -365,21 +375,32 @@ export function LuxNav() {
               </li>
             ))}
           </ul>
-          <div className="mt-auto space-y-3 pt-8">
-            <Link
-              to="/track"
-              onClick={() => setOpen(false)}
-              className="flex items-center justify-center gap-2 w-full min-h-11 rounded-full border border-gold/30 text-sm text-gold-hi hover:bg-gold/10 transition"
-            >
-              <Truck className="w-4 h-4" />
-              {isAr ? 'تتبع طلبك' : 'Track Your Order'}
-            </Link>
+          <div className="mt-auto space-y-2.5 pt-6 pb-4">
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/track"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-1.5 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
+              >
+                <Truck className="w-4 h-4 text-gold-ink" />
+                {isAr ? 'تتبع الطلب' : 'Track Order'}
+              </Link>
+              <Link
+                to="/portal/login"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-1.5 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
+              >
+                <User className="w-4 h-4 text-gold-ink" />
+                {isAr ? 'بوابة العملاء' : 'Portal'}
+              </Link>
+            </div>
+            <PWAInstallButton variant="drawer" onActionDone={() => setOpen(false)} />
             <button onClick={() => { setOpen(false); setOrderOpen(true); }} className="btn-gold w-full min-h-12">
               {t('nav.order')}
             </button>
             <button
               onClick={() => { setOpen(false); setQuoteOpen(true); }}
-              className="btn-ghost-gold w-full"
+              className="btn-ghost-gold w-full min-h-12"
             >
               {isAr ? 'طلب عرض سعر' : 'Request a quote'}
             </button>

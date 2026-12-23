@@ -130,6 +130,12 @@ const PortalPlaceholder = lazy(() => import('@/portal/pages/Placeholder'));
 const PortalNewOrder = lazy(() => import('@/portal/pages/NewOrder'));
 const PortalShipments = lazy(() => import('@/portal/pages/Shipments'));
 const PortalShipmentDetail = lazy(() => import('@/portal/pages/ShipmentDetail'));
+const PortalInvoices = lazy(() => import('@/portal/pages/Invoices'));
+const PortalAddresses = lazy(() => import('@/portal/pages/Addresses'));
+const PortalCertificates = lazy(() => import('@/portal/pages/Certificates'));
+const PortalPayments = lazy(() => import('@/portal/pages/Payments'));
+const PortalNotifications = lazy(() => import('@/portal/pages/Notifications'));
+const PortalMessages = lazy(() => import('@/portal/pages/Messages'));
 const PortalLogin = lazy(() => import('@/portal/pages/Login'));
 
 const queryClient = new QueryClient({
@@ -186,7 +192,7 @@ export default function App() {
                   <Route path="/products" element={<Products />} />
                   <Route path="/products/al-nakhla-coal" element={<AlNakhlaProduct />} />
                   <Route path="/products/:slug" element={<ProductDetail />} />
-                  <Route path="/compare" element={<ProtectedRoute><Compare /></ProtectedRoute>} />
+                  <Route path="/compare" element={<Compare />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/quality" element={<Quality />} />
                   <Route path="/wholesale" element={<Wholesale />} />
@@ -278,17 +284,17 @@ export default function App() {
                   <Route path="shipments" element={<PortalShipments />} />
                   <Route path="shipments/:id" element={<PortalShipmentDetail />} />
                   <Route path="quotes" element={<PortalQuotes />} />
-                  <Route path="invoices" element={<PortalPlaceholder title="الفواتير" />} />
-                  <Route path="payments" element={<PortalPlaceholder title="المدفوعات" />} />
+                  <Route path="invoices" element={<PortalInvoices />} />
+                  <Route path="payments" element={<PortalPayments />} />
                   <Route path="catalog" element={<PortalCatalog />} />
                   <Route path="products" element={<PortalCatalog />} />
                   <Route path="trademarks" element={<PortalTrademarks />} />
-                  <Route path="certificates" element={<PortalPlaceholder title="الشهادات" />} />
+                  <Route path="certificates" element={<PortalCertificates />} />
                   <Route path="favorites" element={<PortalFavorites />} />
-                  <Route path="notifications" element={<PortalPlaceholder title="الإشعارات" />} />
-                  <Route path="messages" element={<PortalPlaceholder title="الرسائل" />} />
+                  <Route path="notifications" element={<PortalNotifications />} />
+                  <Route path="messages" element={<PortalMessages />} />
                   <Route path="support" element={<PortalSupport />} />
-                  <Route path="addresses" element={<PortalPlaceholder title="العناوين" />} />
+                  <Route path="addresses" element={<PortalAddresses />} />
                   <Route path="profile" element={<PortalProfile />} />
                   <Route path="settings" element={<PortalSettings />} />
                   <Route path="wholesale" element={<WholesaleDashboard />} />

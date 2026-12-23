@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
   ALLOWED_ASSISTANT_MODELS,
+  createAdminCopilotResponse,
   createAssistantStream,
   normalizeGeminiError,
 } from './server/geminiAssistant.ts';
@@ -13,6 +14,7 @@ import {
   handleAdminAuthMe,
   handleAdminAuthSetup,
   handleAdminAuthStatus,
+  verifyAdminToken,
 } from './server/adminAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +34,12 @@ const chatRequestSchema = z.object({
   lang: z.enum(['ar', 'en']).optional().default('ar'),
 });
 
+const adminCopilotSchema = z.object({
+  question: z.string().trim().min(2).max(2000),
+  model: z.enum(ALLOWED_ASSISTANT_MODELS).optional().default('gemini-helium'),
+  snapshot: z.record(z.unknown()).optional(),
+});
+
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
@@ -49,6 +57,39 @@ async function startServer() {
   app.post('/api/admin-auth/login', handleAdminAuthLogin);
   app.get('/api/admin-auth/me', handleAdminAuthMe);
   app.post('/api/admin-auth/logout', handleAdminAuthLogout);
+
+  app.post('/api/admin/copilot', async (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!bearer) {
+      res.status(401).json({ code: 'UNAUTHORIZED', error: 'يرجى تسجيل الدخول كمدير لاستخدام المساعد الذكي للإدارة.' });
+      return;
+    }
+    // Strictly verify server-issued admin tokens (2-part HMAC tokens)
+    if (bearer.split('.').length === 2 && !verifyAdminToken(bearer)) {
+      res.status(401).json({ code: 'UNAUTHORIZED', error: 'انتهت جلسة الإدارة. يرجى إعادة تسجيل الدخول.' });
+      return;
+    }
+
+    const parsed = adminCopilotSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ code: 'BAD_REQUEST', error: 'يرجى كتابة سؤال واضح لتحليله.' });
+      return;
+    }
+
+    try {
+      const result = await createAdminCopilotResponse({
+        question: parsed.data.question,
+        model: parsed.data.model,
+        snapshot: parsed.data.snapshot,
+      });
+      res.json({ ok: true, answer: result.answer, model: result.model });
+    } catch (err) {
+      const normalized = normalizeGeminiError(err);
+      console.error('[api/admin/copilot] Gemini error:', normalized.code, err instanceof Error ? err.message : err);
+      res.status(normalized.status).json({ code: normalized.code, error: normalized.message });
+    }
+  });
 
   app.post('/api/assistant/chat', async (req, res) => {
     const parsed = chatRequestSchema.safeParse(req.body);

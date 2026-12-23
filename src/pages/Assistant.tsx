@@ -12,6 +12,8 @@ import {
   Square,
   Zap,
   ExternalLink,
+  Menu,
+  X,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
@@ -117,11 +119,23 @@ export default function Assistant() {
   const [model, setModel] = useState<AssistantModelId>('gemini-helium');
   const [streaming, setStreaming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [threadsDrawerOpen, setThreadsDrawerOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    setThreadsDrawerOpen(false);
+  }, [threadId]);
+  useEffect(() => {
+    if (!threadsDrawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThreadsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [threadsDrawerOpen]);
 
   useEffect(() => {
     let current = threads;
@@ -301,72 +315,118 @@ export default function Assistant() {
 
   const sortedThreads = [...threads].sort((a, b) => b.updatedAt - a.updatedAt);
 
+  const renderThreadsList = (isDrawer: boolean) => (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          handleCreate();
+          if (isDrawer) setThreadsDrawerOpen(false);
+        }}
+        className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition font-medium text-sm"
+      >
+        <Plus className="w-4 h-4" /> محادثة جديدة
+      </button>
+      <div className="text-xs text-muted-foreground px-1">سجل المحادثات المحفوظة</div>
+      <div className="flex-1 overflow-y-auto space-y-1 -mx-1 px-1 overscroll-contain">
+        {sortedThreads.length === 0 && (
+          <div className="text-center text-xs text-muted-foreground py-6">
+            <MessageSquarePlus className="w-6 h-6 mx-auto mb-2 opacity-50" />
+            لا توجد محادثات بعد
+          </div>
+        )}
+        {sortedThreads.map((t) => (
+          <div
+            key={t.id}
+            className={`group flex items-center gap-2 rounded-lg px-2.5 py-2.5 min-h-[44px] cursor-pointer transition text-sm ${
+              t.id === active?.id ? 'bg-primary/10 text-foreground font-medium' : 'hover:bg-muted/60 text-foreground/80'
+            }`}
+            onClick={() => {
+              navigate(`/assistant/${t.id}`);
+              if (isDrawer) setThreadsDrawerOpen(false);
+            }}
+          >
+            <MessageCircle className="w-4 h-4 shrink-0 opacity-60" />
+            <span className="flex-1 truncate">{t.title}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDelete(t.id);
+              }}
+              className="opacity-100 md:opacity-0 md:group-hover:opacity-100 transition text-muted-foreground hover:text-destructive p-1.5"
+              aria-label="حذف المحادثة"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <>
       <SEO title="مساعد فحم النخلة الذكي" description="مساعد ذكي للاستشارات والأسعار وتجهيز طلبات فحم النخلة خطوة بخطوة" path="/assistant" noindex />
-      <div className="min-h-[calc(100vh-5rem)] bg-background grid md:grid-cols-[280px_1fr]">
-        {/* Threads sidebar */}
-        <aside className="border-e border-border bg-muted/30 p-3 md:p-4 flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={handleCreate}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition font-medium text-sm"
-          >
-            <Plus className="w-4 h-4" /> محادثة جديدة
-          </button>
-          <div className="text-xs text-muted-foreground px-1">سجل المحادثات المحفوظة</div>
-          <div className="flex-1 overflow-y-auto space-y-1 -mx-1 px-1">
-            {sortedThreads.length === 0 && (
-              <div className="text-center text-xs text-muted-foreground py-6">
-                <MessageSquarePlus className="w-6 h-6 mx-auto mb-2 opacity-50" />
-                لا توجد محادثات بعد
-              </div>
-            )}
-            {sortedThreads.map((t) => (
-              <div
-                key={t.id}
-                className={`group flex items-center gap-2 rounded-lg px-2 py-2 cursor-pointer transition text-sm ${
-                  t.id === active?.id ? 'bg-primary/10 text-foreground font-medium' : 'hover:bg-muted/60 text-foreground/80'
-                }`}
-                onClick={() => navigate(`/assistant/${t.id}`)}
-              >
-                <MessageCircle className="w-4 h-4 shrink-0 opacity-60" />
-                <span className="flex-1 truncate">{t.title}</span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(t.id);
-                  }}
-                  className="opacity-0 group-hover:opacity-100 transition text-muted-foreground hover:text-destructive p-1"
-                  aria-label="حذف المحادثة"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
+      <div className="h-[calc(100dvh-var(--nav-h))] bg-background grid md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr] overflow-hidden">
+        {/* Desktop & iPad Threads sidebar */}
+        <aside className="hidden md:flex border-e border-border bg-muted/30 p-3 lg:p-4 flex-col gap-3 min-h-0 overflow-hidden">
+          {renderThreadsList(false)}
         </aside>
 
+        {/* Mobile Threads slide-over drawer */}
+        {threadsDrawerOpen && (
+          <div className="md:hidden fixed inset-0 z-50 flex">
+            <button
+              type="button"
+              aria-label="إغلاق قائمة المحادثات"
+              onClick={() => setThreadsDrawerOpen(false)}
+              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+            />
+            <aside className="relative z-10 w-[84vw] max-w-[300px] h-dvh bg-background border-e border-border p-4 pb-safe flex flex-col gap-3 shadow-2xl">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <span className="font-semibold text-sm">سجل المحادثات</span>
+                <button
+                  type="button"
+                  onClick={() => setThreadsDrawerOpen(false)}
+                  className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-muted transition"
+                  aria-label="إغلاق"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {renderThreadsList(true)}
+            </aside>
+          </div>
+        )}
+
         {/* Chat panel */}
-        <section className="flex flex-col h-[calc(100vh-5rem)]">
+        <section className="flex flex-col h-full min-h-0 min-w-0">
           {/* Header */}
-          <header className="border-b border-border px-4 md:px-6 py-3 flex flex-wrap items-center gap-3 bg-background/95 backdrop-blur">
-            <div className="w-10 h-10 rounded-full bg-dark flex items-center justify-center shrink-0">
-              <BrandLogo alt="" className="w-7 h-7 object-contain" />
+          <header className="border-b border-border px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 flex flex-wrap items-center gap-2 sm:gap-3 bg-background/95 backdrop-blur shrink-0">
+            <button
+              type="button"
+              onClick={() => setThreadsDrawerOpen(true)}
+              className="md:hidden w-10 h-10 rounded-xl border border-border flex items-center justify-center hover:bg-muted transition shrink-0"
+              aria-label="سجل المحادثات"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-dark flex items-center justify-center shrink-0">
+              <BrandLogo alt="" className="w-6 h-6 sm:w-7 sm:h-7 object-contain" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-semibold text-sm md:text-base flex items-center gap-2">
-                مساعد فحم النخلة <Sparkles className="w-4 h-4 text-gold-hi" />
+              <h1 className="font-semibold text-sm md:text-base flex items-center gap-1.5 truncate">
+                مساعد فحم النخلة <Sparkles className="w-4 h-4 text-gold-hi shrink-0" />
               </h1>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="hidden sm:block text-xs text-muted-foreground truncate">
                 استشارات المنتجات، حساب أسعار الجملة والتصدير، وتجهيز الطلبات مباشرة
               </p>
             </div>
 
             {/* Model Speed Switcher */}
             <div
-              className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
+              className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs shrink-0"
               role="group"
               aria-label="وضع استجابة المساعد"
             >
@@ -378,7 +438,7 @@ export default function Assistant() {
                     type="button"
                     onClick={() => setModel(opt.id)}
                     title={opt.hintAr}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition font-medium ${
+                    className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition font-medium ${
                       isSelected
                         ? 'bg-primary text-primary-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground'
@@ -397,7 +457,7 @@ export default function Assistant() {
           </header>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 md:px-6 py-4 space-y-4">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-3 sm:px-4 md:px-6 py-4 space-y-4">
             {active?.messages.map((m, idx) => {
               const isLast = idx === active.messages.length - 1;
               const { chips, clean } =
@@ -405,13 +465,13 @@ export default function Assistant() {
               const showChips = m.role === 'assistant' && isLast && !streaming && chips.length > 0;
 
               return (
-                <div key={m.id} className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div key={m.id} className={`flex gap-2.5 sm:gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {m.role === 'assistant' && (
-                    <div className="w-8 h-8 rounded-full bg-dark flex items-center justify-center shrink-0">
-                      <BrandLogo alt="" className="w-6 h-6 object-contain" />
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-dark flex items-center justify-center shrink-0">
+                      <BrandLogo alt="" className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
                     </div>
                   )}
-                  <div className={`max-w-[82%] ${m.role === 'user' ? 'order-1' : ''}`}>
+                  <div className={`max-w-[88%] sm:max-w-[82%] min-w-0 ${m.role === 'user' ? 'order-1' : ''}`}>
                     {m.role === 'user' ? (
                       <div className="rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm whitespace-pre-wrap">
                         {m.content}
@@ -496,7 +556,7 @@ export default function Assistant() {
           </div>
 
           {/* Composer */}
-          <div className="border-t border-border p-3 md:p-4 bg-background">
+          <div className="border-t border-border px-3 pt-2.5 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-background shrink-0">
             <div className="flex items-end gap-2 max-w-3xl mx-auto">
               <textarea
                 ref={textareaRef}
@@ -509,9 +569,9 @@ export default function Assistant() {
                   }
                 }}
                 rows={1}
-                placeholder="اكتب سؤالك أو تفاصيل طلبك... (Shift+Enter لسطر جديد)"
+                placeholder="اكتب سؤالك أو تفاصيل طلبك..."
                 disabled={streaming || submitting}
-                className="flex-1 resize-none rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 max-h-40 min-h-[48px]"
+                className="flex-1 resize-none rounded-xl border border-border bg-muted/30 px-3.5 sm:px-4 py-3 text-[16px] sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 max-h-36 min-h-[48px]"
               />
               <button
                 type="button"
@@ -532,7 +592,7 @@ export default function Assistant() {
                 {streaming ? <Square className="w-4 h-4" fill="currentColor" /> : <Send className="w-5 h-5 rtl:rotate-180" />}
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground text-center mt-2">
+            <p className="hidden sm:block text-[11px] text-muted-foreground text-center mt-2">
               يمكنك مقارنة الأنواع، حساب الأسعار والضريبة، أو إتمام طلبك وتأكيده عبر واتساب مباشرة
             </p>
           </div>
