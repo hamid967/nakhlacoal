@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowLeft, Search, X, Loader2 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
+import { products as STATIC_PRODUCTS } from '@/data/products';
+import { PRICING } from '@/data/pricing';
 
 type Category = {
   id: string;
@@ -29,6 +31,33 @@ type ProductRow = {
   product_variants: { stock: number | null; is_active: boolean }[] | null;
 };
 
+const STATIC_CATEGORIES: Category[] = [
+  { id: 'bbq', slug: 'bbq', name_ar: 'شواء', name_en: 'BBQ' },
+  { id: 'shisha', slug: 'shisha', name_ar: 'معسل وبخور', name_en: 'Shisha & Incense' },
+  { id: 'commercial', slug: 'commercial', name_ar: 'تجاري ومطاعم', name_en: 'Commercial' },
+  { id: 'export', slug: 'export', name_ar: 'تصدير', name_en: 'Export' },
+];
+
+const STATIC_PRODUCT_ROWS: ProductRow[] = STATIC_PRODUCTS.map((p, idx) => {
+  const catObj = STATIC_CATEGORIES.find((c) => c.slug === p.category) ?? null;
+  const firstPrice = PRICING[p.slug]?.[0]?.sar ?? null;
+  return {
+    id: p.slug,
+    slug: p.slug,
+    name_ar: p.nameAr,
+    name_en: p.nameEn,
+    tagline_ar: p.taglineAr,
+    tagline_en: p.taglineEn,
+    hero_image: p.image,
+    base_price: firstPrice,
+    currency: 'SAR',
+    is_featured: idx < 3,
+    sort_order: idx,
+    category_id: catObj?.id ?? null,
+    categories: catObj ? { slug: catObj.slug, name_ar: catObj.name_ar, name_en: catObj.name_en } : null,
+    product_variants: [{ stock: 100, is_active: true }],
+  };
+});
 
 type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'name';
 
@@ -46,7 +75,7 @@ export default function Products() {
   const Arrow = isAr ? ArrowLeft : ArrowRight;
 
   const [params, setParams] = useSearchParams();
-  const [cats, setCats] = useState<Category[]>([]);
+  const [cats, setCats] = useState<Category[]>(isSupabaseConfigured ? [] : STATIC_CATEGORIES);
   const [items, setItems] = useState<ProductRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +115,10 @@ export default function Products() {
 
   // Categories
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setCats(STATIC_CATEGORIES);
+      return;
+    }
     supabase
       .from('categories')
       .select(sel('id, slug, name_ar, name_en'))
@@ -93,7 +126,10 @@ export default function Products() {
       .order('sort_order')
       .returns<Category[]>()
       .then(({ data, error: e }) => {
-        if (e) return;
+        if (e) {
+          setCats(STATIC_CATEGORIES);
+          return;
+        }
         setCats(data ?? []);
       });
   }, []);
@@ -103,6 +139,39 @@ export default function Products() {
     let cancelled = false;
     setLoading(true);
     setError(null);
+
+    const applyClientFilters = (sourceRows: ProductRow[]) => {
+      let rows = [...sourceRows];
+      if (cat !== 'all') rows = rows.filter((r) => r.categories?.slug === cat);
+      if (q.trim()) {
+        const needle = q.trim().toLowerCase();
+        rows = rows.filter(
+          (r) =>
+            r.name_ar.toLowerCase().includes(needle) ||
+            r.name_en.toLowerCase().includes(needle) ||
+            (r.tagline_ar ?? '').toLowerCase().includes(needle) ||
+            (r.tagline_en ?? '').toLowerCase().includes(needle),
+        );
+      }
+      if (minPrice != null) rows = rows.filter((r) => r.base_price != null && Number(r.base_price) >= minPrice);
+      if (maxPrice != null) rows = rows.filter((r) => r.base_price != null && Number(r.base_price) <= maxPrice);
+      if (stockOnly) {
+        rows = rows.filter((r) =>
+          (r.product_variants ?? []).some((v) => v.is_active && (v.stock ?? 0) > 0),
+        );
+      }
+      if (sort === 'price_asc') rows.sort((a, b) => (a.base_price ?? Infinity) - (b.base_price ?? Infinity));
+      else if (sort === 'price_desc') rows.sort((a, b) => (b.base_price ?? -Infinity) - (a.base_price ?? -Infinity));
+      else if (sort === 'name') rows.sort((a, b) => (isAr ? a.name_ar.localeCompare(b.name_ar) : a.name_en.localeCompare(b.name_en)));
+      else rows.sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || a.sort_order - b.sort_order);
+      return rows;
+    };
+
+    if (!isSupabaseConfigured) {
+      setItems(applyClientFilters(STATIC_PRODUCT_ROWS));
+      setLoading(false);
+      return;
+    }
 
     let query = supabase
       .from('products')
@@ -126,29 +195,9 @@ export default function Products() {
       .then(({ data, error: e }) => {
         if (cancelled) return;
         if (e) {
-          setError(e.message);
-          setItems([]);
+          setItems(applyClientFilters(STATIC_PRODUCT_ROWS));
         } else {
-          let rows = data ?? [];
-          if (cat !== 'all') rows = rows.filter((r) => r.categories?.slug === cat);
-          if (q.trim()) {
-            const needle = q.trim().toLowerCase();
-            rows = rows.filter(
-              (r) =>
-                r.name_ar.toLowerCase().includes(needle) ||
-                r.name_en.toLowerCase().includes(needle) ||
-                (r.tagline_ar ?? '').toLowerCase().includes(needle) ||
-                (r.tagline_en ?? '').toLowerCase().includes(needle),
-            );
-          }
-          if (minPrice != null) rows = rows.filter((r) => r.base_price != null && Number(r.base_price) >= minPrice);
-          if (maxPrice != null) rows = rows.filter((r) => r.base_price != null && Number(r.base_price) <= maxPrice);
-          if (stockOnly) {
-            rows = rows.filter((r) =>
-              (r.product_variants ?? []).some((v) => v.is_active && (v.stock ?? 0) > 0),
-            );
-          }
-          setItems(rows);
+          setItems(applyClientFilters(data ?? []));
         }
         setLoading(false);
       });

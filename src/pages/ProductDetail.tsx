@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Check, Loader2, MessageCircle, PackageCheck, ShoppingBag } from 'lucide-react';
 import { SEO } from '@/components/SEO';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
+import { getProduct as getStaticProduct } from '@/data/products';
+import { PRICING } from '@/data/pricing';
 import { brand, waLink } from '@/lib/brand';
 import { addToCart } from '@/lib/cart';
 import { toast } from 'sonner';
@@ -50,6 +52,50 @@ type Product = {
   product_images: Image[];
 };
 
+const UNIT_LABELS: Record<'kg' | 'carton' | 'ton', { ar: string; en: string }> = {
+  kg: { ar: 'كجم', en: 'kg' },
+  carton: { ar: 'كرتون', en: 'Carton' },
+  ton: { ar: 'طن', en: 'Ton' },
+};
+
+function buildStaticProduct(slug: string): Product | null {
+  const staticP = getStaticProduct(slug);
+  if (!staticP) return null;
+  const tiers = PRICING[slug] ?? [];
+  const variants: Variant[] = tiers.map((tier, idx) => ({
+    id: `${slug}-${tier.unit}-${tier.minQty}`,
+    sku: `${slug.toUpperCase()}-${tier.unit.toUpperCase()}-${tier.minQty}`,
+    label_ar: tier.minQty > 1 ? `${tier.minQty}+ ${UNIT_LABELS[tier.unit].ar}` : `1 ${UNIT_LABELS[tier.unit].ar}`,
+    label_en: tier.minQty > 1 ? `${tier.minQty}+ ${UNIT_LABELS[tier.unit].en}` : `1 ${UNIT_LABELS[tier.unit].en}`,
+    weight_kg: tier.unit === 'kg' ? tier.minQty : null,
+    pack_size: tier.minQty,
+    price: tier.sar,
+    compare_at_price: null,
+    stock: 100,
+    is_active: true,
+    sort_order: idx,
+  }));
+  return {
+    id: staticP.slug,
+    slug: staticP.slug,
+    name_ar: staticP.nameAr,
+    name_en: staticP.nameEn,
+    tagline_ar: staticP.taglineAr,
+    tagline_en: staticP.taglineEn,
+    story_ar: staticP.descAr,
+    story_en: staticP.descEn,
+    hero_image: staticP.image,
+    base_price: tiers[0]?.sar ?? null,
+    currency: 'SAR',
+    is_active: true,
+    categories: { slug: staticP.category, name_ar: staticP.category, name_en: staticP.category },
+    product_variants: variants,
+    product_images: staticP.image
+      ? [{ id: `${slug}-0`, url: staticP.image, alt_ar: staticP.nameAr, alt_en: staticP.nameEn, position: 0 }]
+      : [],
+  };
+}
+
 const sel = (s: string): string => s;
 
 const fmtSAR = new Intl.NumberFormat('en-SA', {
@@ -77,6 +123,25 @@ export default function ProductDetail() {
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
+
+    const applyFallback = () => {
+      const fallbackProduct = buildStaticProduct(slug);
+      if (fallbackProduct) {
+        setProduct(fallbackProduct);
+        setSelectedVariantId(fallbackProduct.product_variants[0]?.id ?? null);
+        setActiveImage(fallbackProduct.product_images[0]?.url ?? fallbackProduct.hero_image);
+      } else {
+        setNotFound(true);
+        setProduct(null);
+      }
+    };
+
+    if (!isSupabaseConfigured) {
+      applyFallback();
+      setLoading(false);
+      return;
+    }
+
     supabase
       .from('products')
       .select(
@@ -91,8 +156,7 @@ export default function ProductDetail() {
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error || !data) {
-          setNotFound(true);
-          setProduct(null);
+          applyFallback();
         } else {
           const p: Product = {
             ...data,
