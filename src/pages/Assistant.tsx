@@ -413,9 +413,7 @@ export default function Assistant() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-dark flex items-center justify-center shrink-0">
-              <BrandLogo alt="" className="w-6 h-6 sm:w-7 sm:h-7 object-contain" />
-            </div>
+            <BrandLogo variant="badge" eager alt="شعار فحم النخلة" className="w-10 h-10 sm:w-11 sm:h-11 shrink-0" />
             <div className="flex-1 min-w-0">
               <h1 className="font-semibold text-sm md:text-base flex items-center gap-1.5 truncate">
                 مساعد فحم النخلة <Sparkles className="w-4 h-4 text-gold-hi shrink-0" />
@@ -468,9 +466,7 @@ export default function Assistant() {
               return (
                 <div key={m.id} className={`flex gap-2.5 sm:gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {m.role === 'assistant' && (
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-dark flex items-center justify-center shrink-0">
-                      <BrandLogo alt="" className="w-5 h-5 sm:w-6 sm:h-6 object-contain" />
-                    </div>
+                    <BrandLogo variant="badge" alt="" className="w-8 h-8 shrink-0" />
                   )}
                   <div className={`max-w-[88%] sm:max-w-[82%] min-w-0 ${m.role === 'user' ? 'order-1' : ''}`}>
                     {m.role === 'user' ? (

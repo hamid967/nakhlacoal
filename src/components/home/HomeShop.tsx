@@ -111,9 +111,178 @@ export function HomeShop() {
         action={<Link to="/products" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المنتجات' : 'All products'}</Link>}
       />
 
-      {/* Showcase 1: Original Al Nakhla 1kg 100% Coconut Charcoal (Lightweight 7-Poster Gallery) */}
-      {activeCoconut && (
+      {/* Showcase 1: Flagship Al Nakhla Incense Charcoal (80 Discs) — Featured in Products */}
+      {activePhoto && (
         <div className="mb-10 overflow-hidden rounded-brand-lg border border-gold/35 bg-surface shadow-soft">
+          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
+            <div className="lg:col-span-4">
+              <div className="mx-auto max-w-[300px]">
+                <ZoomableImage
+                  src={imgUrl(activePhoto.file, 800, 'webp')}
+                  alt={activePhoto.alt[lang]}
+                  caption={activePhoto.label[lang]}
+                  gallery={FEATURED_INCENSE_IMAGES.map((img) => ({
+                    src: imgUrl(img.file, 800, 'webp'),
+                    alt: img.alt[lang],
+                    caption: img.label[lang],
+                  }))}
+                  galleryIndex={activePhotoIdx}
+                  onGalleryIndexChange={setActivePhotoIdx}
+                  isAr={ar}
+                  className="aspect-square rounded-brand-md border border-border/60 bg-surface-3"
+                  imgClassName="object-cover"
+                />
+                <div className="mt-2.5 grid grid-cols-5 gap-1.5" role="tablist" aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}>
+                  {FEATURED_INCENSE_IMAGES.map((img, idx) => {
+                    const selected = idx === activePhotoIdx;
+                    return (
+                      <button
+                        key={img.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-label={img.label[lang]}
+                        onClick={() => setActivePhotoIdx(idx)}
+                        className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 transition ${
+                          selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={thumbUrl(img.file)}
+                          alt={img.label[lang]}
+                          width={160}
+                          height={160}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col lg:col-span-8">
+              <span className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
+                <Flame className="h-4 w-4" aria-hidden />
+                {ar ? `علامة مسجلة · ${DISC_COUNT} قرصاً` : `Registered Trademark · ${DISC_COUNT} Discs`}
+              </span>
+              <h3 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">
+                {ar ? 'فحم النخلة للبخور سريع الاشتعال' : 'Al Nakhla Quick-Light Incense Charcoal'}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {ar
+                  ? 'أقراص فحم بخور عالية الجودة بعبوة أصلية تحمل العلامة المسجلة «فحم النخلة». اشتعال سريع في ثوانٍ، ثبات حرارة متوازن، ويحافظ على رائحة العود والبخور الحقيقية دون دخان كثيف.'
+                  : 'High-grade quick-light incense charcoal discs in the original registered Al Nakhla pack. Ignites in seconds with steady heat that preserves pure oud and bukhoor fragrance.'}
+              </p>
+
+              <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-border/70 py-4 text-center">
+                <div>
+                  <dt className="text-xs text-muted-foreground">{ar ? 'العدد' : 'Count'}</dt>
+                  <dd className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                    {ar ? `${DISC_COUNT} قرصاً` : `${DISC_COUNT} discs`}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{ar ? 'الاشتعال' : 'Ignition'}</dt>
+                  <dd className="mt-1 text-lg font-bold text-foreground">{ar ? 'فوري' : 'Instant'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{ar ? 'الاستخدام' : 'Ideal for'}</dt>
+                  <dd className="mt-1 text-lg font-bold text-foreground">{ar ? 'العود والبخور' : 'Oud & Incense'}</dd>
+                </div>
+              </dl>
+
+              {/* Direct unit + quantity selector for Incense Charcoal */}
+              {incenseProduct && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوحدة' : 'Select pack unit'}>
+                    {availableUnits('incense').map((u) => {
+                      const active = incenseSel.unit === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnit('incense', u)}
+                          aria-pressed={active}
+                          className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-gold bg-gold text-[#0B120F]'
+                              : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
+                          }`}
+                        >
+                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
+                      <button
+                        type="button"
+                        onClick={() => setQty('incense', incenseSel.qty - 1)}
+                        aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <span className="min-w-8 text-center text-sm font-bold tabular-nums">{incenseSel.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty('incense', incenseSel.qty + 1)}
+                        aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                    <div className="text-end">
+                      <span className="text-lg font-bold tabular-nums text-gold-ink">
+                        {(incenseUnitPrice * incenseSel.qty).toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                      </span>{' '}
+                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {incenseProduct && (
+                  <button
+                    type="button"
+                    className="btn-gold"
+                    onClick={() => {
+                      add({
+                        slug: incenseProduct.slug,
+                        nameAr: 'فحم النخلة للبخور',
+                        nameEn: 'Al Nakhla Incense Charcoal',
+                        image: incenseProduct.image,
+                        unit: incenseSel.unit,
+                        qty: incenseSel.qty,
+                      });
+                      setOpen(true);
+                    }}
+                  >
+                    <ShoppingBag className="h-4 w-4" aria-hidden />
+                    {ar
+                      ? `أضف للسلة (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].ar})`
+                      : `Add to cart (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].en})`}
+                  </button>
+                )}
+                <Link to={PRODUCT_PATH} className="btn-ghost-gold">
+                  {ar ? 'صفحة فحم البخور الكاملة' : 'Full Incense Coal Page'}
+                  <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Showcase 2: Original Al Nakhla 1kg 100% Coconut Charcoal (Lightweight 7-Poster Gallery) */}
+      {activeCoconut && (
+        <div className="mb-12 overflow-hidden rounded-brand-lg border border-gold/30 bg-surface shadow-soft">
           <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
             <div className="lg:col-span-4">
               <div className="relative mx-auto aspect-[4/5] max-w-[300px] overflow-hidden rounded-brand-md border border-gold/40 bg-[#0B120F] shadow-card">
@@ -295,175 +464,6 @@ export function HomeShop() {
                 )}
                 <Link to="/products/coconut" className="btn-ghost-gold">
                   {ar ? 'تفاصيل المنتج والصور' : 'Product details & photos'}
-                  <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Showcase 2: Flagship Al Nakhla Incense Charcoal (80 Discs) */}
-      {activePhoto && (
-        <div className="mb-12 overflow-hidden rounded-brand-lg border border-gold/30 bg-surface shadow-soft">
-          <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
-            <div className="lg:col-span-4">
-              <div className="mx-auto max-w-[300px]">
-                <ZoomableImage
-                  src={imgUrl(activePhoto.file, 800, 'webp')}
-                  alt={activePhoto.alt[lang]}
-                  caption={activePhoto.label[lang]}
-                  gallery={FEATURED_INCENSE_IMAGES.map((img) => ({
-                    src: imgUrl(img.file, 800, 'webp'),
-                    alt: img.alt[lang],
-                    caption: img.label[lang],
-                  }))}
-                  galleryIndex={activePhotoIdx}
-                  onGalleryIndexChange={setActivePhotoIdx}
-                  isAr={ar}
-                  className="aspect-square rounded-brand-md border border-border/60 bg-surface-3"
-                  imgClassName="object-cover"
-                />
-                <div className="mt-2.5 grid grid-cols-5 gap-1.5" role="tablist" aria-label={ar ? 'معرض صور فحم النخلة للبخور' : 'Al Nakhla incense charcoal gallery'}>
-                  {FEATURED_INCENSE_IMAGES.map((img, idx) => {
-                    const selected = idx === activePhotoIdx;
-                    return (
-                      <button
-                        key={img.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        aria-label={img.label[lang]}
-                        onClick={() => setActivePhotoIdx(idx)}
-                        className={`relative aspect-square overflow-hidden rounded-brand-sm border-2 transition ${
-                          selected ? 'border-gold ring-2 ring-gold/30' : 'border-border/70 opacity-75 hover:opacity-100'
-                        }`}
-                      >
-                        <img
-                          src={thumbUrl(img.file)}
-                          alt={img.label[lang]}
-                          width={160}
-                          height={160}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col lg:col-span-8">
-              <span className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
-                <Flame className="h-4 w-4" aria-hidden />
-                {ar ? `علامة مسجلة · ${DISC_COUNT} قرصاً` : `Registered Trademark · ${DISC_COUNT} Discs`}
-              </span>
-              <h3 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">
-                {ar ? 'فحم النخلة للبخور سريع الاشتعال' : 'Al Nakhla Quick-Light Incense Charcoal'}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {ar
-                  ? 'أقراص فحم بخور عالية الجودة بعبوة أصلية تحمل العلامة المسجلة «فحم النخلة». اشتعال سريع في ثوانٍ، ثبات حرارة متوازن، ويحافظ على رائحة العود والبخور الحقيقية دون دخان كثيف.'
-                  : 'High-grade quick-light incense charcoal discs in the original registered Al Nakhla pack. Ignites in seconds with steady heat that preserves pure oud and bukhoor fragrance.'}
-              </p>
-
-              <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-border/70 py-4 text-center">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{ar ? 'العدد' : 'Count'}</dt>
-                  <dd className="mt-1 text-lg font-bold tabular-nums text-foreground">
-                    {ar ? `${DISC_COUNT} قرصاً` : `${DISC_COUNT} discs`}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{ar ? 'الاشتعال' : 'Ignition'}</dt>
-                  <dd className="mt-1 text-lg font-bold text-foreground">{ar ? 'فوري' : 'Instant'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{ar ? 'الاستخدام' : 'Ideal for'}</dt>
-                  <dd className="mt-1 text-lg font-bold text-foreground">{ar ? 'العود والبخور' : 'Oud & Incense'}</dd>
-                </div>
-              </dl>
-
-              {/* Direct unit + quantity selector for Incense Charcoal */}
-              {incenseProduct && (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
-                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوحدة' : 'Select pack unit'}>
-                    {availableUnits('incense').map((u) => {
-                      const active = incenseSel.unit === u;
-                      return (
-                        <button
-                          key={u}
-                          type="button"
-                          onClick={() => setUnit('incense', u)}
-                          aria-pressed={active}
-                          className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
-                            active
-                              ? 'border-gold bg-gold text-[#0B120F]'
-                              : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
-                          }`}
-                        >
-                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
-                      <button
-                        type="button"
-                        onClick={() => setQty('incense', incenseSel.qty - 1)}
-                        aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
-                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
-                      >
-                        <Minus className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                      <span className="min-w-8 text-center text-sm font-bold tabular-nums">{incenseSel.qty}</span>
-                      <button
-                        type="button"
-                        onClick={() => setQty('incense', incenseSel.qty + 1)}
-                        aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
-                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                    <div className="text-end">
-                      <span className="text-lg font-bold tabular-nums text-gold-ink">
-                        {(incenseUnitPrice * incenseSel.qty).toLocaleString(ar ? 'ar-SA' : 'en-US')}
-                      </span>{' '}
-                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {incenseProduct && (
-                  <button
-                    type="button"
-                    className="btn-gold"
-                    onClick={() => {
-                      add({
-                        slug: incenseProduct.slug,
-                        nameAr: 'فحم النخلة للبخور',
-                        nameEn: 'Al Nakhla Incense Charcoal',
-                        image: incenseProduct.image,
-                        unit: incenseSel.unit,
-                        qty: incenseSel.qty,
-                      });
-                      setOpen(true);
-                    }}
-                  >
-                    <ShoppingBag className="h-4 w-4" aria-hidden />
-                    {ar
-                      ? `أضف للسلة (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].ar})`
-                      : `Add to cart (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].en})`}
-                  </button>
-                )}
-                <Link to={PRODUCT_PATH} className="btn-ghost-gold">
-                  {ar ? 'صفحة فحم البخور الكاملة' : 'Full Incense Coal Page'}
                   <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
                 </Link>
               </div>

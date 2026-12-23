@@ -203,10 +203,22 @@ export default function Products() {
       .returns<ProductRow[]>()
       .then(({ data, error: e }) => {
         if (cancelled) return;
-        if (e) {
+        if (e || !data || data.length === 0) {
           setItems(applyClientFilters(STATIC_PRODUCT_ROWS));
         } else {
-          setItems(applyClientFilters(data ?? []));
+          const staticBySlug = new Map(STATIC_PRODUCT_ROWS.map((s) => [s.slug, s]));
+          const enriched = data.map((row) => {
+            const fallback = staticBySlug.get(row.slug);
+            return fallback && !row.hero_image
+              ? { ...row, hero_image: fallback.hero_image }
+              : row;
+          });
+          const seenSlugs = new Set(enriched.map((r) => r.slug));
+          const merged = [
+            ...enriched,
+            ...STATIC_PRODUCT_ROWS.filter((s) => !seenSlugs.has(s.slug)),
+          ];
+          setItems(applyClientFilters(merged));
         }
         setLoading(false);
       });

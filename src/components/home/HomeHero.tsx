@@ -131,9 +131,9 @@ export function HomeHero() {
 
               {/* Primary & Secondary CTAs */}
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link to="/products/al-nakhla-coal" className="btn-gold">
+                <Link to="/products/coconut" className="btn-gold">
                   <Flame className="h-4 w-4" aria-hidden />
-                  {ar ? 'تسوق فحم النخلة للبخور' : 'Shop Al Nakhla Incense'}
+                  {ar ? 'تسوق فحم النخلة — جوز الهند' : 'Shop Al Nakhla Coconut'}
                 </Link>
                 <a
                   href="#shop"
@@ -180,11 +180,16 @@ export function HomeHero() {
                   </div>
                   <ZoomableImage
                     src={HERO_IMAGE.src}
-                    alt={ar ? 'فحم النخلة الأصلي' : 'Original Palm Charcoal'}
+                    alt={
+                      ar
+                        ? 'فحم النخلة الأصلي — فحم طبيعي 100% من قشر جوز الهند (1 كجم)'
+                        : 'Original Al Nakhla — 100% Natural Coconut Charcoal (1 kg)'
+                    }
+                    caption={ar ? 'فحم النخلة الأصلي · جوز الهند 1 كجم' : 'Original Al Nakhla · 1 kg Coconut'}
                     isAr={ar}
                     priority
-                    className="aspect-[4/3] w-full rounded-brand-md border border-border/60 bg-surface-3"
-                    imgClassName="object-cover object-center"
+                    className="mx-auto aspect-[4/5] max-h-[270px] w-full rounded-brand-md border border-gold/30 bg-[#0d0b09]"
+                    imgClassName="object-contain p-1.5"
                   />
                   <div>
                     <h2 className="!font-body text-base font-bold text-foreground">
@@ -242,15 +247,16 @@ export function HomeHero() {
                   src={HERO_IMAGE.src}
                   alt={
                     ar
-                      ? 'عبوة فحم النخلة للبخور سريع الاشتعال بجانب مبخرة نحاسية وأقراص الفحم'
-                      : 'Al Nakhla quick-light incense charcoal pack beside brass burner and charcoal discs'
+                      ? 'فحم النخلة الأصلي — فحم طبيعي 100% من قشر جوز الهند لجميع الأغراض (1 كجم)'
+                      : 'Original Al Nakhla 100% natural coconut-shell charcoal pack (1 kg)'
                   }
+                  caption={ar ? 'فحم النخلة الأصلي · 100% جوز الهند' : 'Original Al Nakhla · 100% Coconut'}
                   isAr={ar}
                   priority
-                  className={`max-w-[300px] sm:max-w-[340px] aspect-square rounded-brand-lg border ${
-                    isCinematic ? 'border-[#C8A45D]/50 bg-[#0B120F]' : 'border-border/60 bg-surface-3'
+                  className={`w-full max-w-[290px] sm:max-w-[330px] aspect-[4/5] rounded-brand-lg border ${
+                    isCinematic ? 'border-[#C8A45D]/55 bg-[#0d0b09]' : 'border-gold/35 bg-[#0d0b09]'
                   } shadow-luxe`}
-                  imgClassName="object-cover object-center"
+                  imgClassName="object-contain p-2"
                 />
               )}
             </div>

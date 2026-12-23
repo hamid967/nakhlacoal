@@ -425,7 +425,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
           aria-label="آخر رسالة من المساعد"
         >
           <div className="flex items-center gap-1.5 mb-1 text-[10px] text-muted-foreground">
-            <BrandLogo alt="" className="w-3 h-3 object-contain" />
+            <BrandLogo variant="badge" alt="" className="w-4 h-4" />
             مساعد فحم النخلة
           </div>
           <p className="line-clamp-2 leading-snug">{preview}{preview && preview.length >= 90 ? '…' : ''}</p>
@@ -471,12 +471,12 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
         }}
       >
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_10%_0%,hsl(var(--gold)/0.18),transparent_55%)] pointer-events-none" aria-hidden />
-        <div
-          className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center ring-1 ring-gold/40 shadow-glow-gold-sm shrink-0"
-          style={{ background: 'radial-gradient(circle at 30% 25%, hsl(var(--gold-hi)/0.35), hsl(0 0% 6%) 70%)' }}
-        >
-          <BrandLogo alt="" className="w-7 h-7 sm:w-7 sm:h-7 object-contain drop-shadow-[0_0_6px_hsl(var(--gold-hi)/0.5)]" />
-        </div>
+        <BrandLogo
+          variant="badge"
+          eager
+          alt="شعار فحم النخلة"
+          className="relative w-10 h-10 sm:w-10 sm:h-10 shrink-0"
+        />
         <div className="relative flex-1 min-w-0">
           <p className="text-sm sm:text-[13px] font-bold flex items-center gap-1.5 font-arabic tracking-wide truncate">
             <span className="bg-gradient-to-l from-gold-hi via-cream to-gold-hi bg-clip-text text-transparent truncate">
@@ -595,9 +595,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
           return (
           <div key={m.id} className={`flex gap-2 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {m.role === 'assistant' && (
-              <div className="w-6 h-6 rounded-full bg-dark flex items-center justify-center shrink-0">
-                <BrandLogo alt="" className="w-4 h-4 object-contain" />
-              </div>
+              <BrandLogo variant="badge" alt="" className="w-7 h-7 shrink-0" />
             )}
             <div className="max-w-[85%]">
               {m.role === 'assistant' && tools.length > 0 && (

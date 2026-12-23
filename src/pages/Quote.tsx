@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { QuoteForm } from '@/components/QuoteBuilder';
 import { QuoteRequestForm } from '@/components/QuoteRequestForm';
+import { BrandLogo } from '@/components/BrandLogo';
 import { PRICING } from '@/data/pricing';
 import { toast } from 'sonner';
 import { brand, waLink, WHATSAPP_NUMBER } from '@/lib/brand';
@@ -186,9 +187,12 @@ export default function Quote() {
           {/* Assistant side panel */}
           <aside className="space-y-4">
             <div className="glass-card rounded-2xl border border-gold/30 p-5 bg-gradient-to-br from-gold/10 via-transparent to-transparent">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="size-5 text-gold-ink" />
-                <h3 className="font-bold">مساعد فحم النخلة</h3>
+              <div className="flex items-center gap-2.5 mb-3">
+                <BrandLogo variant="badge" alt="شعار فحم النخلة" className="w-9 h-9 shrink-0" />
+                <h3 className="font-bold flex items-center gap-1.5">
+                  مساعد فحم النخلة
+                  <Sparkles className="size-4 text-gold-ink" />
+                </h3>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
                 مستشار ذكي يرشّح لك المنتج المناسب، يحسب الكميات، ويجهّز الطلب نيابةً عنك بأسلوب احترافي.

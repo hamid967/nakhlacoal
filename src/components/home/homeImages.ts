@@ -35,7 +35,7 @@ function posterImage(src: string): HomeImage {
   };
 }
 
-export const HERO_IMAGE: HomeImage = incenseImage('al-nakhla-01-main');
+export const HERO_IMAGE: HomeImage = posterImage(COCONUT_ORIGINAL_POSTERS.main.src);
 
 export const INCENSE_GALLERY_FILES = [
   'al-nakhla-01-main',
