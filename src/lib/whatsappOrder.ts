@@ -1,0 +1,111 @@
+import { bestPrice, UNIT_LABELS } from '@/data/pricing';
+import { waLink } from '@/lib/brand';
+import type { CartItem } from '@/contexts/CartContext';
+
+export interface CustomerOrderMeta {
+  ref?: string;
+  contactName?: string;
+  phone?: string;
+  companyName?: string;
+  city?: string;
+  address?: string;
+  paymentMethod?: 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
+  notes?: string;
+}
+
+const PAYMENT_LABEL = {
+  moyasar: { ar: 'دفع إلكتروني (مدى / بطاقة / Apple Pay)', en: 'Online Payment (Mada / Card / Apple Pay)' },
+  bank_transfer: { ar: 'تحويل بنكي', en: 'Bank Transfer' },
+  cash_on_delivery: { ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' },
+} as const;
+
+function fmtSar(n: number, isAr: boolean): string {
+  return new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', {
+    maximumFractionDigits: 2,
+  }).format(Math.round(n * 100) / 100);
+}
+
+/** Formats a complete, itemized cart or checkout order message ready for WhatsApp. */
+export function buildOrderWhatsAppText(
+  items: CartItem[],
+  subtotal: number,
+  vat: number,
+  total: number,
+  isAr: boolean,
+  customer?: CustomerOrderMeta,
+): string {
+  const lines: string[] = [];
+
+  if (isAr) {
+    lines.push('السلام عليكم، أرغب بتأكيد الطلب التالي من *فحم النخلة*:');
+    if (customer?.ref) lines.push(`رقم الطلب: ${customer.ref}`);
+    lines.push('');
+    lines.push('*المنتجات:*');
+    for (const item of items) {
+      const unitPrice = bestPrice(item.slug, item.qty, item.unit);
+      const lineTotal = unitPrice * item.qty;
+      const unitLabel = UNIT_LABELS[item.unit]?.ar ?? item.unit;
+      lines.push(`• ${item.nameAr} — ${item.qty} ${unitLabel} (${fmtSar(lineTotal, true)} ر.س)`);
+    }
+    lines.push('');
+    lines.push(`المجموع الفرعي: ${fmtSar(subtotal, true)} ر.س`);
+    lines.push(`ضريبة القيمة المضافة (15%): ${fmtSar(vat, true)} ر.س`);
+    lines.push(`*الإجمالي شامل الضريبة: ${fmtSar(total, true)} ر.س*`);
+
+    if (customer?.contactName || customer?.phone || customer?.city) {
+      lines.push('');
+      lines.push('*بيانات العميل والتوصيل:*');
+      if (customer.contactName) lines.push(`الاسم: ${customer.contactName}`);
+      if (customer.companyName) lines.push(`المنشأة: ${customer.companyName}`);
+      if (customer.phone) lines.push(`الجوال: ${customer.phone}`);
+      if (customer.city) lines.push(`المدينة: ${customer.city}`);
+      if (customer.address) lines.push(`العنوان: ${customer.address}`);
+      if (customer.paymentMethod) {
+        lines.push(`طريقة الدفع: ${PAYMENT_LABEL[customer.paymentMethod].ar}`);
+      }
+      if (customer.notes) lines.push(`ملاحظات: ${customer.notes}`);
+    }
+  } else {
+    lines.push('Hello Palm Charcoal, I would like to confirm the following order:');
+    if (customer?.ref) lines.push(`Order Ref: ${customer.ref}`);
+    lines.push('');
+    lines.push('*Items:*');
+    for (const item of items) {
+      const unitPrice = bestPrice(item.slug, item.qty, item.unit);
+      const lineTotal = unitPrice * item.qty;
+      const unitLabel = UNIT_LABELS[item.unit]?.en ?? item.unit;
+      lines.push(`• ${item.nameEn} — ${item.qty} ${unitLabel} (${fmtSar(lineTotal, false)} SAR)`);
+    }
+    lines.push('');
+    lines.push(`Subtotal: ${fmtSar(subtotal, false)} SAR`);
+    lines.push(`VAT (15%): ${fmtSar(vat, false)} SAR`);
+    lines.push(`*Total (incl. VAT): ${fmtSar(total, false)} SAR*`);
+
+    if (customer?.contactName || customer?.phone || customer?.city) {
+      lines.push('');
+      lines.push('*Customer & Delivery:*');
+      if (customer.contactName) lines.push(`Name: ${customer.contactName}`);
+      if (customer.companyName) lines.push(`Company: ${customer.companyName}`);
+      if (customer.phone) lines.push(`Phone: ${customer.phone}`);
+      if (customer.city) lines.push(`City: ${customer.city}`);
+      if (customer.address) lines.push(`Address: ${customer.address}`);
+      if (customer.paymentMethod) {
+        lines.push(`Payment: ${PAYMENT_LABEL[customer.paymentMethod].en}`);
+      }
+      if (customer.notes) lines.push(`Notes: ${customer.notes}`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+export function buildOrderWhatsAppUrl(
+  items: CartItem[],
+  subtotal: number,
+  vat: number,
+  total: number,
+  isAr: boolean,
+  customer?: CustomerOrderMeta,
+): string {
+  return waLink(buildOrderWhatsAppText(items, subtotal, vat, total, isAr, customer));
+}

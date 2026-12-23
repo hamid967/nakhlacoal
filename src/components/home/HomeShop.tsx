@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Flame, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowLeft, Box, Flame, Image as ImageIcon, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
 import { getProduct } from '@/data/products';
-import { PRICING } from '@/data/pricing';
+import { availableUnits, bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/pricing';
 import { DISC_COUNT, PRODUCT_PATH, productImages, thumbUrl } from '@/data/alNakhlaProduct';
 import { COCONUT_ORIGINAL_LIST } from '@/data/coconutOriginalGallery';
 import { NkPicture } from '@/components/alnakhla/NkPicture';
@@ -11,6 +11,22 @@ import { useCart } from '@/contexts/CartContext';
 import { HomeSection, HomeHeading } from './HomeSection';
 import { HomeImg } from './HomeImg';
 import { INCENSE_GALLERY_FILES, PRODUCT_IMAGES } from './homeImages';
+
+const CoconutHero3D = lazy(() => import('@/features/three/CoconutHero3D'));
+
+function canCreateWebGL(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  try {
+    if (new URLSearchParams(window.location.search).has('noWebGL')) return false;
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** The four retail lines, with short shop names (the catalogue keeps the long ones). */
 const LINES = [
@@ -20,17 +36,22 @@ const LINES = [
   { slug: 'bbq', to: '/products/bbq', ar: 'فحم الشواء والرحلات', en: 'BBQ charcoal', noteAr: 'حرارة متساوية وثابتة دون لهب مفاجئ', noteEn: 'Steady even heat, no flare-ups' },
 ] as const;
 
-const UNIT_AR: Record<string, string> = { kg: 'كجم', carton: 'كرتون', ton: 'طن' };
-
 const FEATURED_INCENSE_IMAGES = productImages.filter((img) =>
   (INCENSE_GALLERY_FILES as readonly string[]).includes(img.file),
 );
 
+type CardOrderState = { unit: PriceUnit; qty: number };
+
+function initialOrderSelection(slug: string): CardOrderState {
+  const units = availableUnits(slug);
+  return { unit: units[0] ?? 'kg', qty: 1 };
+}
+
 /**
  * 2 · Shop (B2C):
+ * - Flagship Original Al Nakhla 1kg 100% Natural Coconut Charcoal (Luxury 3D + 7-poster gallery)
  * - Flagship Al Nakhla Incense Charcoal (80 discs) gallery
- * - Flagship Original Al Nakhla 1kg 100% Natural Coconut Charcoal (7-poster gallery)
- * - Four retail lines with cart actions
+ * - Four retail lines with inline weight/unit & quantity selectors
  */
 export function HomeShop() {
   const { i18n } = useTranslation();
@@ -39,14 +60,46 @@ export function HomeShop() {
   const { add, setOpen } = useCart();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [activeCoconutIdx, setActiveCoconutIdx] = useState(0);
+  const [webglReady] = useState(() => canCreateWebGL());
+  const [coconutViewMode, setCoconutViewMode] = useState<'3d' | '2d'>(() =>
+    canCreateWebGL() ? '3d' : '2d',
+  );
+  const [selections, setSelections] = useState<Record<string, CardOrderState>>(() => ({
+    incense: initialOrderSelection('incense'),
+    coconut: initialOrderSelection('coconut'),
+    hookah: initialOrderSelection('hookah'),
+    bbq: initialOrderSelection('bbq'),
+  }));
+
+  const getSelection = (slug: string): CardOrderState =>
+    selections[slug] ?? initialOrderSelection(slug);
+
+  const setUnit = (slug: string, unit: PriceUnit) => {
+    setSelections((prev) => ({
+      ...prev,
+      [slug]: { unit, qty: prev[slug]?.qty ?? 1 },
+    }));
+  };
+
+  const setQty = (slug: string, nextQty: number) => {
+    setSelections((prev) => {
+      const cur = prev[slug] ?? initialOrderSelection(slug);
+      return {
+        ...prev,
+        [slug]: { ...cur, qty: Math.max(1, Math.min(500, nextQty)) },
+      };
+    });
+  };
 
   const activePhoto = FEATURED_INCENSE_IMAGES[activePhotoIdx] ?? FEATURED_INCENSE_IMAGES[0];
   const activeCoconut = COCONUT_ORIGINAL_LIST[activeCoconutIdx] ?? COCONUT_ORIGINAL_LIST[0];
 
   const incenseProduct = getProduct('incense');
-  const incenseTier = PRICING.incense?.[0];
   const coconutProduct = getProduct('coconut');
-  const coconutTier = PRICING.coconut?.[0];
+  const coconutSel = getSelection('coconut');
+  const coconutUnitPrice = bestPrice('coconut', coconutSel.qty, coconutSel.unit);
+  const incenseSel = getSelection('incense');
+  const incenseUnitPrice = bestPrice('incense', incenseSel.qty, incenseSel.unit);
 
   return (
     <HomeSection id="shop" labelledBy="shop-title">
@@ -56,26 +109,92 @@ export function HomeShop() {
         title={ar ? 'فحم النخلة الأصلي ومنتجاتنا' : 'Original Al Nakhla & Our Range'}
         lead={
           ar
-            ? 'تصفّح معرض عبوة فحم النخلة للبخور (80 قرصاً) وعبوة فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100% لجميع الأغراض.'
-            : 'Explore our Al Nakhla Quick-Light Incense Coal (80 discs) and Original 1 kg 100% Natural Coconut Charcoal for all purposes.'
+            ? 'تصفّح معرض عبوة فحم النخلة للبخور (80 قرصاً) والنموذج الثلاثي الأبعاد الفاخر لعبوة فحم النخلة الأصلي 1 كجم من قشر جوز الهند الطبيعي 100%.'
+            : 'Explore our Al Nakhla Quick-Light Incense Coal (80 discs) and the interactive 3D showcase for Original 1 kg 100% Natural Coconut Charcoal.'
         }
         action={<Link to="/products" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المنتجات' : 'All products'}</Link>}
       />
 
-      {/* Showcase 1: Original Al Nakhla 1kg 100% Coconut Charcoal (All 7 Attached Posters) */}
+      {/* Showcase 1: Original Al Nakhla 1kg 100% Coconut Charcoal (Luxury 3D Model + 7 Posters) */}
       {activeCoconut && (
         <div className="mb-10 overflow-hidden rounded-brand-lg border border-gold/35 bg-surface shadow-soft">
           <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
             <div className="lg:col-span-5">
-              <div className="relative mx-auto aspect-[3/4] max-w-[440px] overflow-hidden rounded-brand-md border border-border/60 bg-[#0d0b09]">
-                <img
-                  src={activeCoconut.src}
-                  alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-contain"
-                />
+              {/* 3D / 2D Showcase Mode Switcher */}
+              {webglReady && (
+                <div className="mx-auto mb-2.5 flex max-w-[440px] items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold tracking-wide text-gold-ink">
+                    {coconutViewMode === '3d'
+                      ? ar
+                        ? 'عرض ثلاثي الأبعاد تفاعلي · 360°'
+                        : 'Interactive 3D Studio · 360°'
+                      : ar
+                        ? 'عرض الصورة الأصلية'
+                        : 'Original Poster View'}
+                  </span>
+                  <div
+                    role="group"
+                    aria-label={ar ? 'تبديل العرض ثلاثي الأبعاد والصورة' : 'Switch between 3D model and poster'}
+                    className="inline-flex rounded-brand-sm border border-gold/35 bg-background p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setCoconutViewMode('3d')}
+                      aria-pressed={coconutViewMode === '3d'}
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
+                        coconutViewMode === '3d'
+                          ? 'bg-gold text-[#0B120F]'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <Box className="h-3.5 w-3.5" aria-hidden />
+                      <span>{ar ? 'نموذج 3D' : '3D Model'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCoconutViewMode('2d')}
+                      aria-pressed={coconutViewMode === '2d'}
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
+                        coconutViewMode === '2d'
+                          ? 'bg-gold text-[#0B120F]'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" aria-hidden />
+                      <span>{ar ? 'الصورة' : 'Poster'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="relative mx-auto aspect-[3/4] max-w-[440px] overflow-hidden rounded-brand-md border border-gold/40 bg-[#0B120F] shadow-card">
+                {coconutViewMode === '3d' && webglReady ? (
+                  <Suspense
+                    fallback={
+                      <img
+                        src={activeCoconut.src}
+                        alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
+                        className="h-full w-full object-contain bg-[#0d0b09]"
+                      />
+                    }
+                  >
+                    <CoconutHero3D
+                      posterSrc={activeCoconut.src}
+                      posterLabel={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
+                      isAr={ar}
+                    />
+                  </Suspense>
+                ) : (
+                  <img
+                    src={activeCoconut.src}
+                    alt={ar ? activeCoconut.labelAr : activeCoconut.labelEn}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full bg-[#0d0b09] object-contain"
+                  />
+                )}
               </div>
+
               <div
                 className="mx-auto mt-3 grid max-w-[440px] grid-cols-7 gap-1.5"
                 role="tablist"
@@ -159,24 +278,80 @@ export function HomeShop() {
                 </div>
               </dl>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                {coconutProduct && coconutTier && (
+              {/* Direct unit + quantity selector for Original Al Nakhla Coconut */}
+              {coconutProduct && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوزن والعبوة' : 'Select pack unit'}>
+                    {availableUnits('coconut').map((u) => {
+                      const active = coconutSel.unit === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnit('coconut', u)}
+                          aria-pressed={active}
+                          className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-gold bg-gold text-[#0B120F]'
+                              : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
+                          }`}
+                        >
+                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
+                      <button
+                        type="button"
+                        onClick={() => setQty('coconut', coconutSel.qty - 1)}
+                        aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <span className="min-w-8 text-center text-sm font-bold tabular-nums">{coconutSel.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty('coconut', coconutSel.qty + 1)}
+                        aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                    <div className="text-end">
+                      <span className="text-lg font-bold tabular-nums text-gold-ink">
+                        {(coconutUnitPrice * coconutSel.qty).toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                      </span>{' '}
+                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {coconutProduct && (
                   <button
                     type="button"
                     className="btn-gold"
                     onClick={() => {
                       add({
                         slug: coconutProduct.slug,
-                        nameAr: 'فحم النخلة الأصلي — 1 كجم جوز الهند',
-                        nameEn: 'Original Al Nakhla — 1 kg Coconut',
+                        nameAr: 'فحم النخلة الأصلي — جوز الهند',
+                        nameEn: 'Original Al Nakhla — Coconut',
                         image: coconutProduct.image,
-                        unit: coconutTier.unit,
+                        unit: coconutSel.unit,
+                        qty: coconutSel.qty,
                       });
                       setOpen(true);
                     }}
                   >
                     <ShoppingBag className="h-4 w-4" aria-hidden />
-                    {ar ? 'أضف للسلة' : 'Add to cart'}
+                    {ar
+                      ? `أضف للسلة (${coconutSel.qty} ${UNIT_LABELS[coconutSel.unit].ar})`
+                      : `Add to cart (${coconutSel.qty} ${UNIT_LABELS[coconutSel.unit].en})`}
                   </button>
                 )}
                 <Link to="/products/coconut" className="btn-ghost-gold">
@@ -263,42 +438,101 @@ export function HomeShop() {
                 </div>
               </dl>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link to={PRODUCT_PATH} className="btn-gold">
-                  {ar ? 'صفحة فحم البخور الكاملة' : 'Full Incense Coal Page'}
-                  <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
-                </Link>
-                {incenseProduct && incenseTier && (
+              {/* Direct unit + quantity selector for Incense Charcoal */}
+              {incenseProduct && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-brand-md border border-border/80 bg-background/70 p-3">
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ar ? 'اختيار الوحدة' : 'Select pack unit'}>
+                    {availableUnits('incense').map((u) => {
+                      const active = incenseSel.unit === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnit('incense', u)}
+                          aria-pressed={active}
+                          className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-gold bg-gold text-[#0B120F]'
+                              : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
+                          }`}
+                        >
+                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
+                      <button
+                        type="button"
+                        onClick={() => setQty('incense', incenseSel.qty - 1)}
+                        aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <span className="min-w-8 text-center text-sm font-bold tabular-nums">{incenseSel.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty('incense', incenseSel.qty + 1)}
+                        aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                    <div className="text-end">
+                      <span className="text-lg font-bold tabular-nums text-gold-ink">
+                        {(incenseUnitPrice * incenseSel.qty).toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                      </span>{' '}
+                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {incenseProduct && (
                   <button
                     type="button"
-                    className="btn-ghost-gold"
+                    className="btn-gold"
                     onClick={() => {
                       add({
                         slug: incenseProduct.slug,
                         nameAr: 'فحم النخلة للبخور',
                         nameEn: 'Al Nakhla Incense Charcoal',
                         image: incenseProduct.image,
-                        unit: incenseTier.unit,
+                        unit: incenseSel.unit,
+                        qty: incenseSel.qty,
                       });
                       setOpen(true);
                     }}
                   >
                     <ShoppingBag className="h-4 w-4" aria-hidden />
-                    {ar ? 'أضف للسلة' : 'Add to cart'}
+                    {ar
+                      ? `أضف للسلة (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].ar})`
+                      : `Add to cart (${incenseSel.qty} ${UNIT_LABELS[incenseSel.unit].en})`}
                   </button>
                 )}
+                <Link to={PRODUCT_PATH} className="btn-ghost-gold">
+                  {ar ? 'صفحة فحم البخور الكاملة' : 'Full Incense Coal Page'}
+                  <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
+                </Link>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Four Retail Lines */}
-      <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      {/* Four Retail Lines with inline weight/unit & quantity selectors */}
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {LINES.map((line) => {
           const p = getProduct(line.slug);
-          const tier = PRICING[line.slug]?.[0];
-          if (!p || !tier) return null;
+          const units = availableUnits(line.slug);
+          if (!p || units.length === 0) return null;
+          const sel = getSelection(line.slug);
+          const unitPrice = bestPrice(line.slug, sel.qty, sel.unit);
+          const lineSubtotal = unitPrice * sel.qty;
           return (
             <li key={line.slug} className="group flex flex-col overflow-hidden rounded-brand-lg border border-border bg-card transition-shadow hover:shadow-card">
               <Link to={line.to} aria-label={ar ? line.ar : line.en}>
@@ -310,26 +544,99 @@ export function HomeShop() {
                   imgClassName="transition-transform duration-500 group-hover:scale-105"
                 />
               </Link>
-              <div className="flex flex-1 flex-col gap-1 p-4">
-                <h3 className="!font-body text-base font-bold !leading-snug sm:text-lg">
-                  <Link to={line.to} className="hover:text-gold-ink">{ar ? line.ar : line.en}</Link>
-                </h3>
-                <p className="text-sm text-muted-foreground">{ar ? line.noteAr : line.noteEn}</p>
-                <p className="mt-auto pt-3">
-                  <span className="text-xl font-bold tabular-nums text-gold-ink">{tier.sar.toLocaleString(ar ? 'ar-SA' : 'en-US')}</span>{' '}
-                  <span className="text-xs text-muted-foreground">{ar ? `ر.س / ${UNIT_AR[tier.unit]}` : `SAR / ${tier.unit}`}</span>
-                </p>
-                <button
-                  type="button"
-                  className="btn-gold mt-3 !min-h-11 w-full !px-3 !py-2 text-sm"
-                  onClick={() => {
-                    add({ slug: p.slug, nameAr: line.ar, nameEn: line.en, image: p.image, unit: tier.unit });
-                    setOpen(true);
-                  }}
-                >
-                  <ShoppingBag className="h-4 w-4" aria-hidden />
-                  {ar ? 'أضف للسلة' : 'Add to cart'}
-                </button>
+              <div className="flex flex-1 flex-col gap-2 p-4">
+                <div>
+                  <h3 className="!font-body text-base font-bold !leading-snug sm:text-lg">
+                    <Link to={line.to} className="hover:text-gold-ink">{ar ? line.ar : line.en}</Link>
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{ar ? line.noteAr : line.noteEn}</p>
+                </div>
+
+                {/* Inline Weight / Unit Selector */}
+                <div className="mt-auto pt-2">
+                  <div
+                    className="grid gap-1"
+                    style={{ gridTemplateColumns: `repeat(${units.length}, minmax(0, 1fr))` }}
+                    role="group"
+                    aria-label={ar ? `اختيار وحدة ${line.ar}` : `Select unit for ${line.en}`}
+                  >
+                    {units.map((u) => {
+                      const active = sel.unit === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnit(line.slug, u)}
+                          aria-pressed={active}
+                          className={`rounded-brand-sm border py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'border-gold bg-gold/15 text-foreground'
+                              : 'border-border bg-background text-muted-foreground hover:border-gold/50 hover:text-foreground'
+                          }`}
+                        >
+                          {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Price + Quantity Stepper row */}
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <p className="leading-tight">
+                      <span className="text-lg font-bold tabular-nums text-gold-ink">
+                        {lineSubtotal.toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                      </span>{' '}
+                      <span className="text-[11px] text-muted-foreground">
+                        {ar ? 'ر.س' : 'SAR'}
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {unitPrice.toLocaleString(ar ? 'ar-SA' : 'en-US')}{' '}
+                        {ar ? `ر.س / ${UNIT_LABELS[sel.unit].ar}` : `SAR / ${UNIT_LABELS[sel.unit].en}`}
+                      </span>
+                    </p>
+
+                    <div className="inline-flex items-center rounded-brand-sm border border-border bg-background">
+                      <button
+                        type="button"
+                        onClick={() => setQty(line.slug, sel.qty - 1)}
+                        aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <span className="min-w-7 text-center text-xs font-bold tabular-nums">{sel.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty(line.slug, sel.qty + 1)}
+                        aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                        className="grid h-8 w-8 place-items-center text-foreground hover:bg-muted"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn-gold mt-3 !min-h-11 w-full !px-3 !py-2 text-sm"
+                    onClick={() => {
+                      add({
+                        slug: p.slug,
+                        nameAr: line.ar,
+                        nameEn: line.en,
+                        image: p.image,
+                        unit: sel.unit,
+                        qty: sel.qty,
+                      });
+                      setOpen(true);
+                    }}
+                  >
+                    <ShoppingBag className="h-4 w-4" aria-hidden />
+                    {ar
+                      ? `أضف للسلة (${sel.qty} ${UNIT_LABELS[sel.unit].ar})`
+                      : `Add (${sel.qty} ${UNIT_LABELS[sel.unit].en})`}
+                  </button>
+                </div>
               </div>
             </li>
           );

@@ -18,8 +18,8 @@ type CartCtx = {
   vat: number;
   total: number;
   add: (item: Omit<CartItem, 'qty'> & { qty?: number }) => void;
-  remove: (slug: string) => void;
-  setQty: (slug: string, qty: number) => void;
+  remove: (slug: string, unit?: CartUnit) => void;
+  setQty: (slug: string, qty: number, unit?: CartUnit) => void;
   clear: () => void;
   open: boolean;
   setOpen: (v: boolean) => void;
@@ -49,7 +49,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       total: subtotal + vat,
       add: (it) => setItems((prev) => {
         const idx = prev.findIndex((p) => p.slug === it.slug && p.unit === it.unit);
-        const qty = it.qty ?? 1;
+        const qty = Math.max(1, it.qty ?? 1);
         if (idx >= 0) {
           const next = [...prev];
           next[idx] = { ...next[idx], qty: next[idx].qty + qty };
@@ -57,8 +57,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
         return [...prev, { ...it, qty }];
       }),
-      remove: (slug) => setItems((p) => p.filter((i) => i.slug !== slug)),
-      setQty: (slug, qty) => setItems((p) => p.map((i) => i.slug === slug ? { ...i, qty: Math.max(1, qty) } : i)),
+      remove: (slug, unit) =>
+        setItems((p) =>
+          p.filter((i) => (unit ? !(i.slug === slug && i.unit === unit) : i.slug !== slug)),
+        ),
+      setQty: (slug, qty, unit) =>
+        setItems((p) =>
+          p.map((i) =>
+            i.slug === slug && (!unit || i.unit === unit)
+              ? { ...i, qty: Math.max(1, qty) }
+              : i,
+          ),
+        ),
       clear: () => setItems([]),
       open,
       setOpen,
