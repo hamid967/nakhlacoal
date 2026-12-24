@@ -54,6 +54,9 @@ export default defineConfig(({ mode }) => ({
         'ibm-plex-sans-arabic-arabic-400-normal',
         'ibm-plex-sans-arabic-arabic-500-normal',
         'ibm-plex-sans-arabic-arabic-600-normal',
+        // Latin digits, dash and spaces inside the Arabic headline and lead.
+        'cormorant-garamond-latin-600-normal',
+        'ibm-plex-sans-arabic-latin-400-normal',
       ],
     }),
     // Service Worker via Workbox — caches static assets, fonts, images, and Supabase Storage
