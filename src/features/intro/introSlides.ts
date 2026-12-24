@@ -8,10 +8,10 @@ import { trademarks } from '@/data/trademarks';
 export type IntroSlideId = 'logo' | 'about' | 'marks' | 'closing';
 
 export const INTRO_SLIDES: { id: IntroSlideId; ms: number }[] = [
-  { id: 'logo', ms: 2400 },
+  { id: 'logo', ms: 3200 },
   { id: 'about', ms: 2800 },
-  { id: 'marks', ms: 3000 },
-  { id: 'closing', ms: 1800 },
+  { id: 'marks', ms: 2400 },
+  { id: 'closing', ms: 1600 },
 ];
 
 export const INTRO_TOTAL_MS = INTRO_SLIDES.reduce((s, x) => s + x.ms, 0);
@@ -27,10 +27,10 @@ export const INTRO_COPY = {
     skip: 'تخطي',
     enter: 'ادخل الموقع',
     company: brand.legal.nameAr,
-    logoLine: 'فحم سعودي فاخر من سوق الفحم في جدة البلد',
-    aboutTitle: 'من نحن',
+    logoLine: 'من سوق الفحم في جدة البلد',
+    aboutTitle: 'جمرةٌ تليق بمجلسك',
     about:
-      'شركة سعودية من سوق الفحم التاريخي في جدة البلد، متخصصة في فحم المعسل وفحم البخور وفحم الشواء. نخدم البيوت والمقاهي والمطاعم وتجّار الجملة، ونصدّر إلى الخارج بمواصفات ثابتة وجودة مفحوصة.',
+      'فحم البخور والمعسل والشواء، للبيوت والمقاهي وتجّار الجملة.',
     facts: [
       'سوق الفحم · جدة البلد',
       `علامات مسجّلة منذ ${firstFiledHijri}هـ`,
@@ -46,10 +46,10 @@ export const INTRO_COPY = {
     skip: 'Skip',
     enter: 'Enter site',
     company: brand.legal.nameEn,
-    logoLine: "Premium Saudi charcoal from Jeddah's historic Charcoal Souq",
-    aboutTitle: 'Who we are',
+    logoLine: "From the Charcoal Souq in Al-Balad, Jeddah",
+    aboutTitle: 'An ember worthy of your majlis',
     about:
-      "A Saudi company from the historic Charcoal Souq in Jeddah's Al-Balad, specialising in hookah, incense and BBQ charcoal. We serve homes, cafés, restaurants and wholesalers, and export abroad with consistent, lab-checked quality.",
+      'Incense, hookah and BBQ charcoal for homes, cafés and wholesalers.',
     facts: [
       'Charcoal Souq · Al-Balad, Jeddah',
       `Registered marks since ${firstFiledHijri} AH`,
