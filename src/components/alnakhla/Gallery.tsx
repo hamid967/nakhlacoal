@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
 import { thumbUrl, type ProductImage } from '@/data/alNakhlaProduct';
 import { NkPicture } from './NkPicture';
 import { IconZoom } from './icons';
+import { tx } from '@/i18n/tx';
 
 type Props = { images: ProductImage[]; isAr: boolean; priorityFirst?: boolean };
 
@@ -50,8 +51,8 @@ export function Gallery({ images, isAr, priorityFirst = true }: Props) {
 
   const onKey = (e: KeyboardEvent) => {
     if (open) return;
-    const fwd = isAr ? 'ArrowLeft' : 'ArrowRight';
-    const back = isAr ? 'ArrowRight' : 'ArrowLeft';
+    const fwd = isAr ? 'ArrowLeft' : tx('ArrowRight');
+    const back = isAr ? 'ArrowRight' : tx('ArrowLeft');
     if (e.key === fwd) { e.preventDefault(); next(); }
     else if (e.key === back) { e.preventDefault(); prev(); }
   };
@@ -72,7 +73,7 @@ export function Gallery({ images, isAr, priorityFirst = true }: Props) {
   };
 
   const cur = images[index];
-  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : b.en);
+  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : tx(b.en));
   const PrevIcon = isAr ? ChevronRight : ChevronLeft;
   const NextIcon = isAr ? ChevronLeft : ChevronRight;
 
@@ -131,14 +132,14 @@ export function Gallery({ images, isAr, priorityFirst = true }: Props) {
           type="button"
           onClick={() => setOpen(true)}
           className="nk-zoom-btn"
-          aria-label={isAr ? 'تكبير الصورة' : 'Enlarge image'}
+          aria-label={isAr ? 'تكبير الصورة' : tx('Enlarge image')}
         >
           <IconZoom className="h-5 w-5" />
         </button>
-        <button type="button" onClick={prev} className="nk-arrow nk-arrow-prev" aria-label={isAr ? 'الصورة السابقة' : 'Previous image'}>
+        <button type="button" onClick={prev} className="nk-arrow nk-arrow-prev" aria-label={isAr ? 'الصورة السابقة' : tx('Previous image')}>
           <PrevIcon className="h-5 w-5" aria-hidden />
         </button>
-        <button type="button" onClick={next} className="nk-arrow nk-arrow-next" aria-label={isAr ? 'الصورة التالية' : 'Next image'}>
+        <button type="button" onClick={next} className="nk-arrow nk-arrow-next" aria-label={isAr ? 'الصورة التالية' : tx('Next image')}>
           <NextIcon className="h-5 w-5" aria-hidden />
         </button>
         <Counter i={index} n={n} className="nk-counter" />
@@ -205,8 +206,8 @@ function Lightbox({
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
-      const fwd = isAr ? 'ArrowLeft' : 'ArrowRight';
-      const back = isAr ? 'ArrowRight' : 'ArrowLeft';
+      const fwd = isAr ? 'ArrowLeft' : tx('ArrowRight');
+      const back = isAr ? 'ArrowRight' : tx('ArrowLeft');
       if (e.key === fwd) { e.preventDefault(); go(index + 1); }
       else if (e.key === back) { e.preventDefault(); go(index - 1); }
       else if (e.key === '+' || e.key === '=') setZoom(MAX_ZOOM);
@@ -259,7 +260,7 @@ function Lightbox({
   };
 
   const img = images[index];
-  const label = isAr ? img.label.ar : img.label.en;
+  const label = isAr ? img.label.ar : tx(img.label.en);
   const PrevIcon = isAr ? ChevronRight : ChevronLeft;
   const NextIcon = isAr ? ChevronLeft : ChevronRight;
 
@@ -268,7 +269,7 @@ function Lightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={isAr ? `معرض صور فحم النخلة — ${label}` : `Al Nakhla image gallery — ${label}`}
+      aria-label={isAr ? `معرض صور فحم النخلة — ${label}` : tx`Al Nakhla image gallery — ${label}`}
       className="nk-lightbox"
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -278,10 +279,10 @@ function Lightbox({
         <Counter i={index} n={n} className="text-sm text-dark-foreground/80" />
         <span className="nk-lb-label">{label}</span>
         <div className="flex items-center gap-1">
-          <button type="button" className="nk-lb-btn" onClick={() => setZoom((z) => (z === 1 ? MAX_ZOOM : 1))} aria-label={isAr ? (zoom === 1 ? 'تكبير' : 'تصغير') : zoom === 1 ? 'Zoom in' : 'Zoom out'}>
+          <button type="button" className="nk-lb-btn" onClick={() => setZoom((z) => (z === 1 ? MAX_ZOOM : 1))} aria-label={isAr ? (zoom === 1 ? 'تكبير' : 'تصغير') : zoom === 1 ? tx('Zoom in') : tx('Zoom out')}>
             {zoom === 1 ? <Plus className="h-5 w-5" aria-hidden /> : <Minus className="h-5 w-5" aria-hidden />}
           </button>
-          <button ref={closeRef} type="button" className="nk-lb-btn" onClick={onClose} aria-label={isAr ? 'إغلاق المعرض' : 'Close gallery'}>
+          <button ref={closeRef} type="button" className="nk-lb-btn" onClick={onClose} aria-label={isAr ? 'إغلاق المعرض' : tx('Close gallery')}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -313,15 +314,15 @@ function Lightbox({
             className="nk-lb-img"
             style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: gesture.current ? 'none' : undefined }}
           >
-            <NkPicture file={img.file} alt={isAr ? img.alt.ar : img.alt.en} sizes="(max-width: 1024px) 100vw, 90vh" priority draggable={false} className="h-full w-full object-contain" />
+            <NkPicture file={img.file} alt={isAr ? img.alt.ar : tx(img.alt.en)} sizes="(max-width: 1024px) 100vw, 90vh" priority draggable={false} className="h-full w-full object-contain" />
           </div>
         </div>
       </div>
 
-      <button type="button" className="nk-lb-nav nk-lb-prev" onClick={() => go(index - 1)} aria-label={isAr ? 'الصورة السابقة' : 'Previous image'}>
+      <button type="button" className="nk-lb-nav nk-lb-prev" onClick={() => go(index - 1)} aria-label={isAr ? 'الصورة السابقة' : tx('Previous image')}>
         <PrevIcon className="h-6 w-6" aria-hidden />
       </button>
-      <button type="button" className="nk-lb-nav nk-lb-next" onClick={() => go(index + 1)} aria-label={isAr ? 'الصورة التالية' : 'Next image'}>
+      <button type="button" className="nk-lb-nav nk-lb-next" onClick={() => go(index + 1)} aria-label={isAr ? 'الصورة التالية' : tx('Next image')}>
         <NextIcon className="h-6 w-6" aria-hidden />
       </button>
     </div>,

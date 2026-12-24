@@ -17,6 +17,7 @@ import { bestPrice, getVolumeDiscount, VAT_RATE } from '@/data/pricing';
 import { useCart } from '@/contexts/CartContext';
 import { waLink } from '@/lib/brand';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import { numberLocale, tx } from '@/i18n/tx';
 
 type VenueId = 'grill' | 'shisha' | 'hotel' | 'events';
 
@@ -128,9 +129,9 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
   const monthlyTotal = Math.round((netSubtotal + vat) * 100) / 100;
 
   const fmt = (n: number) =>
-    new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 0 }).format(n);
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 0 }).format(n);
 
-  const productName = product ? (isAr ? product.nameAr : product.nameEn) : venue.productSlug;
+  const productName = product ? (isAr ? product.nameAr : tx(product.nameEn)) : venue.productSlug;
 
   const handleAddSupplyToCart = () => {
     add({
@@ -145,7 +146,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
     toast.success(
       isAr
         ? `تمت إضافة توريد الشهر (${monthlyCartons} كرتون) إلى السلة`
-        : `Added monthly supply (${monthlyCartons} cartons) to cart`,
+        : tx`Added monthly supply (${monthlyCartons} cartons) to cart`,
     );
   };
 
@@ -158,22 +159,22 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
       id="consumption-calculator"
       className="section border-t border-luxe/60"
       dir={isAr ? 'rtl' : 'ltr'}
-      aria-label={isAr ? 'حاسبة استهلاك المطاعم والمقاهي' : 'Restaurant & Café Consumption Calculator'}
+      aria-label={isAr ? 'حاسبة استهلاك المطاعم والمقاهي' : tx('Restaurant & Café Consumption Calculator')}
     >
       <div className="container">
         <ScrollReveal>
           <div className="max-w-3xl mb-10">
             <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-gold-ink mb-3">
               <Calculator className="w-4 h-4" aria-hidden />
-              <span>{isAr ? 'أداة تخطيط التوريد الشهري' : 'Monthly Supply Planner'}</span>
+              <span>{isAr ? 'أداة تخطيط التوريد الشهري' : tx('Monthly Supply Planner')}</span>
             </div>
             <h2 className={`text-3xl md:text-4xl text-foreground ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-              {isAr ? 'حاسبة استهلاك المطاعم والمقاهي' : 'Restaurant & Café Monthly Consumption Calculator'}
+              {isAr ? 'حاسبة استهلاك المطاعم والمقاهي' : tx('Restaurant & Café Monthly Consumption Calculator')}
             </h2>
             <p className="mt-3 text-base text-muted-foreground leading-relaxed">
               {isAr
                 ? 'حدّد نوع نشاطك وعدد الشوايات أو الطاولات وأيام التشغيل لتحصل فوراً على الكمية الشهرية المناسبة، والمنتج الأنسب، وتكلفة التوريد بخصم الجملة.'
-                : 'Select your venue type, active stations, and operating days to estimate monthly charcoal volume, recommended grade, and wholesale contract pricing.'}
+                : tx('Select your venue type, active stations, and operating days to estimate monthly charcoal volume, recommended grade, and wholesale contract pricing.')}
             </p>
           </div>
         </ScrollReveal>
@@ -184,7 +185,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
             {/* Venue Type */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink mb-3">
-                {isAr ? '1. اختر نوع النشاط التجاري' : '1. Choose Business Type'}
+                {isAr ? '1. اختر نوع النشاط التجاري' : tx('1. Choose Business Type')}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {VENUES.map((v) => {
@@ -210,11 +211,11 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                         <Icon className="w-5 h-5" aria-hidden />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold truncate">{isAr ? v.titleAr : v.titleEn}</div>
+                        <div className="text-sm font-bold truncate">{isAr ? v.titleAr : tx(v.titleEn)}</div>
                         <div className="text-[11px] text-muted-foreground">
                           {isAr
                             ? `~${v.kgPerStationPerDay} كجم / يومياً للوحدة`
-                            : `~${v.kgPerStationPerDay} kg / station / day`}
+                            : tx`~${v.kgPerStationPerDay} kg / station / day`}
                         </div>
                       </div>
                     </button>
@@ -227,7 +228,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <label htmlFor="venue-stations" className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
-                  {isAr ? `2. ${venue.stationLabelAr}` : `2. ${venue.stationLabelEn}`}
+                  {isAr ? `2. ${venue.stationLabelAr}` : `2. ${tx(venue.stationLabelEn)}`}
                 </label>
                 <span className="text-lg font-bold text-gold-hi tabular-nums">{stations}</span>
               </div>
@@ -235,7 +236,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                 <button
                   type="button"
                   onClick={() => setStations((s) => Math.max(1, s - (venue.id === 'shisha' ? 5 : 1)))}
-                  aria-label={isAr ? 'إنقاص العدد' : 'Decrease count'}
+                  aria-label={isAr ? 'إنقاص العدد' : tx('Decrease count')}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-luxe bg-background/60 hover:border-gold"
                 >
                   <Minus className="w-4 h-4" />
@@ -256,7 +257,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                   onClick={() =>
                     setStations((s) => Math.min(venue.maxStations, s + (venue.id === 'shisha' ? 5 : 1)))
                   }
-                  aria-label={isAr ? 'زيادة العدد' : 'Increase count'}
+                  aria-label={isAr ? 'زيادة العدد' : tx('Increase count')}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-luxe bg-background/60 hover:border-gold"
                 >
                   <Plus className="w-4 h-4" />
@@ -267,7 +268,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
             {/* Operating Days */}
             <div>
               <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink mb-3">
-                {isAr ? '3. أيام التشغيل شهرياً' : '3. Operating Days per Month'}
+                {isAr ? '3. أيام التشغيل شهرياً' : tx('3. Operating Days per Month')}
               </span>
               <div className="grid grid-cols-4 gap-2.5">
                 {OPERATING_DAYS.map((d) => {
@@ -284,7 +285,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                           : 'border-luxe bg-background/40 text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {d} {isAr ? 'يوم' : 'd'}
+                      {d} {isAr ? 'يوم' : tx('d')}
                     </button>
                   );
                 })}
@@ -296,16 +297,16 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
               <Flame className="w-5 h-5 text-gold-hi shrink-0 mt-0.5" aria-hidden />
               <div className="space-y-1 text-sm">
                 <div className="font-bold text-foreground">
-                  {isAr ? `المنتج الأنسب لك: ${productName}` : `Recommended: ${productName}`}
+                  {isAr ? `المنتج الأنسب لك: ${productName}` : tx`Recommended: ${productName}`}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  {isAr ? venue.rationaleAr : venue.rationaleEn}
+                  {isAr ? venue.rationaleAr : tx(venue.rationaleEn)}
                 </p>
                 {product?.specs && (
                   <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-semibold text-gold-hi" dir="ltr">
-                    <span>Burn {product.specs.burn}</span>
-                    <span>· Heat {product.specs.heat}</span>
-                    <span>· Ash {product.specs.ash}</span>
+                    <span>{isAr ? "الاحتراق" : tx("Burn")} {tx(product.specs.burn)}</span>
+                    <span>· {isAr ? "الحرارة" : tx("Heat")} {tx(product.specs.heat)}</span>
+                    <span>· {isAr ? "الرماد" : tx("Ash")} {tx(product.specs.ash)}</span>
                   </div>
                 )}
               </div>
@@ -316,57 +317,57 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
           <div className="lg:col-span-5 rounded-3xl border border-gold/35 bg-surface p-6 sm:p-8 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs uppercase tracking-[0.26em] text-gold-ink">
-                {isAr ? 'تقدير التوريد الشهري' : 'Monthly Supply Estimate'}
+                {isAr ? 'تقدير التوريد الشهري' : tx('Monthly Supply Estimate')}
               </span>
               {savingsPct > 0 && (
                 <span className="rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 text-xs font-bold text-gold-hi">
-                  {isAr ? `خصم ${savingsPct}%` : `${savingsPct}% Off`}
+                  {isAr ? `خصم ${savingsPct}%` : tx`${savingsPct}% Off`}
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-luxe bg-background/50 p-4">
-                <div className="text-xs text-muted-foreground">{isAr ? 'الاستهلاك الشهري' : 'Monthly Volume'}</div>
+                <div className="text-xs text-muted-foreground">{isAr ? 'الاستهلاك الشهري' : tx('Monthly Volume')}</div>
                 <div className="mt-1 text-2xl font-bold text-foreground tabular-nums">
-                  {fmt(monthlyKg)} <span className="text-xs font-normal text-muted-foreground">{isAr ? 'كجم' : 'kg'}</span>
+                  {fmt(monthlyKg)} <span className="text-xs font-normal text-muted-foreground">{isAr ? 'كجم' : tx('kg')}</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? `~${fmt(dailyKg)} كجم يومياً` : `~${fmt(dailyKg)} kg / day`}
+                  {isAr ? `~${fmt(dailyKg)} كجم يومياً` : tx`~${fmt(dailyKg)} kg / day`}
                 </div>
               </div>
               <div className="rounded-2xl border border-luxe bg-background/50 p-4">
-                <div className="text-xs text-muted-foreground">{isAr ? 'عدد الكراتين (10 كجم)' : 'Cartons (10 kg)'}</div>
+                <div className="text-xs text-muted-foreground">{isAr ? 'عدد الكراتين (10 كجم)' : tx('Cartons (10 kg)')}</div>
                 <div className="mt-1 text-2xl font-bold text-gold-hi tabular-nums">
-                  {fmt(monthlyCartons)} <span className="text-xs font-normal text-muted-foreground">{isAr ? 'كرتون' : 'ctns'}</span>
+                  {fmt(monthlyCartons)} <span className="text-xs font-normal text-muted-foreground">{isAr ? 'كرتون' : tx('ctns')}</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAr ? volumeDiscount.labelAr : volumeDiscount.labelEn}
+                  {isAr ? volumeDiscount.labelAr : tx(volumeDiscount.labelEn)}
                 </div>
               </div>
             </div>
 
             <div className="rounded-2xl border border-luxe bg-background/50 p-4 space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">{isAr ? 'سعر الكرتون الصافي' : 'Net price / carton'}</span>
+                <span className="text-muted-foreground">{isAr ? 'سعر الكرتون الصافي' : tx('Net price / carton')}</span>
                 <span className="font-bold tabular-nums" dir="ltr">
                   {fmt(netCartonPrice)} SAR
                 </span>
               </div>
               {monthlySavings > 0 && (
                 <div className="flex items-center justify-between text-emerald-400">
-                  <span>{isAr ? 'توفير الجملة الشهري' : 'Monthly bulk savings'}</span>
+                  <span>{isAr ? 'توفير الجملة الشهري' : tx('Monthly bulk savings')}</span>
                   <span className="font-bold tabular-nums" dir="ltr">
                     -{fmt(monthlySavings)} SAR
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : 'VAT (15%)'}</span>
+                <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : tx('VAT (15%)')}</span>
                 <span className="tabular-nums" dir="ltr">{fmt(vat)} SAR</span>
               </div>
               <div className="pt-2.5 border-t border-luxe flex items-baseline justify-between">
-                <span className="font-semibold text-foreground">{isAr ? 'الإجمالي الشهري' : 'Monthly Total'}</span>
+                <span className="font-semibold text-foreground">{isAr ? 'الإجمالي الشهري' : tx('Monthly Total')}</span>
                 <span className="text-3xl font-bold text-gold-hi tabular-nums" dir="ltr">
                   {fmt(monthlyTotal)} <span className="text-sm font-normal text-muted-foreground">SAR</span>
                 </span>
@@ -383,7 +384,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                 <span>
                   {isAr
                     ? `أضف توريد الشهر (${fmt(monthlyCartons)} كرتون) للسلة`
-                    : `Add Monthly Supply (${fmt(monthlyCartons)} Cartons)`}
+                    : tx`Add Monthly Supply (${fmt(monthlyCartons)} Cartons)`}
                 </span>
               </button>
               <a
@@ -393,7 +394,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                 className="btn-ghost-gold w-full justify-center min-h-[48px]"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden />
-                <span>{isAr ? 'اطلب عقد توريد شهري عبر واتساب' : 'Request Monthly Contract on WhatsApp'}</span>
+                <span>{isAr ? 'اطلب عقد توريد شهري عبر واتساب' : tx('Request Monthly Contract on WhatsApp')}</span>
               </a>
             </div>
           </div>

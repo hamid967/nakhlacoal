@@ -6,6 +6,7 @@ import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { getArticle, articles } from '@/data/articles';
 import { imgUrl } from '@/data/alNakhlaProduct';
+import { tx } from '@/i18n/tx';
 
 const DEFAULT_ARTICLE_IMAGE = imgUrl('al-nakhla-03-lifestyle', 1024, 'webp');
 
@@ -17,13 +18,13 @@ export default function ArticleDetail() {
 
   if (!article) return <Navigate to="/articles" replace />;
 
-  const title = isAr ? article.titleAr : article.titleEn;
-  const excerpt = isAr ? article.excerptAr : article.excerptEn;
-  const content = (isAr ? article.contentAr : article.contentEn) ?? [];
+  const title = isAr ? article.titleAr : tx(article.titleEn);
+  const excerpt = isAr ? article.excerptAr : tx(article.excerptEn);
+  const content = (isAr ? article.contentAr : tx(article.contentEn)) ?? [];
   const featuredImage = article.image ?? DEFAULT_ARTICLE_IMAGE;
 
   // Clamp title (~60) and description (~158) for SERP.
-  const brand = isAr ? 'فحم النخلة' : 'Palm Charcoal';
+  const brand = isAr ? 'فحم النخلة' : tx('Palm Charcoal');
   const seoTitle = `${title.length > 55 ? title.slice(0, 55).trim() + '…' : title} | ${brand}`;
   const baseDesc = excerpt?.trim() || article.keywords.slice(0, 6).join(' · ');
   const seoDesc = baseDesc.length > 158 ? baseDesc.slice(0, 155).trim() + '…' : baseDesc;
@@ -58,8 +59,8 @@ export default function ArticleDetail() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: isAr ? 'الرئيسية' : 'Home', item: 'https://alnakhlacoal.com/' },
-      { '@type': 'ListItem', position: 2, name: isAr ? 'المقالات' : 'Articles', item: 'https://alnakhlacoal.com/articles' },
+      { '@type': 'ListItem', position: 1, name: isAr ? 'الرئيسية' : tx('Home'), item: 'https://alnakhlacoal.com/' },
+      { '@type': 'ListItem', position: 2, name: isAr ? 'المقالات' : tx('Articles'), item: 'https://alnakhlacoal.com/articles' },
       { '@type': 'ListItem', position: 3, name: title, item: `https://alnakhlacoal.com${canonical}` },
     ],
   };
@@ -87,16 +88,21 @@ export default function ArticleDetail() {
 
         <div className="flex items-center gap-4 text-xs text-muted-foreground mb-8 pb-6 border-b border-gold/20">
           <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {article.date}</span>
-          <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {article.readMin} {isAr ? 'دقائق قراءة' : 'min read'}</span>
-          <span className="px-2 py-0.5 rounded-full bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold-ink))]">{article.category}</span>
+          <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {article.readMin} {isAr ? 'دقائق قراءة' : tx('min read')}</span>
+          <span className="px-2 py-0.5 rounded-full bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold-ink))]">{tx(article.category)}</span>
         </div>
 
         {content.length === 0 ? (
           <div className="clay-card rounded-2xl p-10 text-center">
-            <p className="text-muted-foreground">{isAr ? 'هذه المقالة قيد التحضير. ترقّب نشرها قريباً.' : 'This article is being prepared. Check back soon.'}</p>
+            <p className="text-muted-foreground">{isAr ? 'هذه المقالة قيد التحضير. ترقّب نشرها قريباً.' : tx('This article is being prepared. Check back soon.')}</p>
           </div>
         ) : (
           <div className="space-y-8 prose-luxe">
+            {!isAr && !i18n.language.startsWith('en') && (
+              <p className="rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-muted-foreground">
+                {tx('The full article is available in Arabic and English.')}
+              </p>
+            )}
             {content.map((s, i) => (
               <motion.section
                 key={i}
@@ -114,16 +120,16 @@ export default function ArticleDetail() {
 
         <div className="mt-12 pt-8 border-t border-gold/20 flex flex-wrap gap-3">
           <Link to="/articles" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-gold transition">
-            {isAr ? <><ArrowRight className="w-4 h-4" /> العودة للمقالات</> : <><ArrowLeft className="w-4 h-4" /> Back to articles</>}
+            {isAr ? <><ArrowRight className="w-4 h-4" /> العودة للمقالات</> : <><ArrowLeft className="w-4 h-4" />{' '}{tx("Back to articles")}</>}
           </Link>
           <Link to="/products" className="ms-auto inline-flex items-center gap-2 text-sm font-semibold text-[hsl(var(--gold-ink))] hover:underline">
-            {isAr ? 'تصفّح منتجاتنا' : 'Browse products'} <ArrowLeft className="w-4 h-4 rtl:hidden" />
+            {isAr ? 'تصفّح منتجاتنا' : tx('Browse products')} <ArrowLeft className="w-4 h-4 rtl:hidden" />
           </Link>
         </div>
       </article>
 
       <section className="container mx-auto px-6 pb-20">
-        <h3 className="font-serif text-xl text-emerald mb-6">{isAr ? 'مقالات ذات صلة' : 'Related articles'}</h3>
+        <h3 className="font-serif text-xl text-emerald mb-6">{isAr ? 'مقالات ذات صلة' : tx('Related articles')}</h3>
         <div className="grid md:grid-cols-3 gap-5">
           {others.map((a) => (
             <Link
@@ -132,8 +138,8 @@ export default function ArticleDetail() {
               className="clay-card rounded-2xl p-5 hover:border-gold/60 hover:shadow-gold transition block"
             >
               <span className="text-[11px] px-2 py-0.5 rounded-full bg-[hsl(var(--gold))]/15 text-[hsl(var(--gold-ink))]">{a.category}</span>
-              <h4 className="font-serif text-base text-emerald mt-3 leading-snug">{isAr ? a.titleAr : a.titleEn}</h4>
-              <p className="mt-2 text-xs text-muted-foreground line-clamp-2">{isAr ? a.excerptAr : a.excerptEn}</p>
+              <h4 className="font-serif text-base text-emerald mt-3 leading-snug">{isAr ? a.titleAr : tx(a.titleEn)}</h4>
+              <p className="mt-2 text-xs text-muted-foreground line-clamp-2">{isAr ? a.excerptAr : tx(a.excerptEn)}</p>
             </Link>
           ))}
         </div>

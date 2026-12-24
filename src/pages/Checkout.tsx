@@ -44,6 +44,7 @@ import {
 } from '@/components/commerce/PrintableInvoiceModal';
 import { SeoHead } from '@/components/SeoHead';
 import { toast } from 'sonner';
+import { numberLocale, tx } from '@/i18n/tx';
 
 const Schema = z.object({
   buyer_type: z.enum(['individual', 'business']),
@@ -205,14 +206,14 @@ export default function Checkout() {
       notes: addr.notes || f.notes,
     }));
     toast.success(
-      isAr ? `تم تعبئة العنوان: ${addr.label}` : `Applied saved address: ${addr.label}`,
+      isAr ? `تم تعبئة العنوان: ${addr.label}` : tx`Applied saved address: ${addr.label}`,
     );
   };
 
   const fmt = (n: number) =>
-    new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 }).format(n);
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 2 }).format(n);
 
-  const quickCities = isAr ? QUICK_CITIES_AR : QUICK_CITIES_EN;
+  const quickCities = isAr ? QUICK_CITIES_AR : tx(QUICK_CITIES_EN);
 
   const shipping = calculateShipping(discountedSubtotal, form.city, items);
   const taxableBase = Math.max(0, Math.round((discountedSubtotal + shipping.shippingFee) * 100) / 100);
@@ -244,7 +245,7 @@ export default function Checkout() {
       city: '',
       address: '',
     }));
-    toast.success(isAr ? 'تم مسح بيانات التوصيل المحفوظة' : 'Saved delivery details cleared');
+    toast.success(isAr ? 'تم مسح بيانات التوصيل المحفوظة' : tx('Saved delivery details cleared'));
   };
 
   if (confirmed) {
@@ -269,25 +270,25 @@ export default function Checkout() {
     return (
       <div className="container max-w-2xl px-4 py-12" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
-          title={isAr ? 'تم تسجيل طلب عرض السعر | فحم النخلة' : 'Quote Request Recorded | Palm Charcoal'}
-          description={isAr ? 'تم استلام طلب عرض السعر بنجاح ويمكنك حفظه كملف PDF أو إرساله عبر واتساب أو البريد الإلكتروني.' : 'Your Palm Charcoal quote request has been recorded with PDF export, WhatsApp, and email handoff.'}
+          title={isAr ? 'تم تسجيل طلب عرض السعر | فحم النخلة' : tx('Quote Request Recorded | Palm Charcoal')}
+          description={isAr ? 'تم استلام طلب عرض السعر بنجاح ويمكنك حفظه كملف PDF أو إرساله عبر واتساب أو البريد الإلكتروني.' : tx('Your Palm Charcoal quote request has been recorded with PDF export, WhatsApp, and email handoff.')}
           noindex
         />
         <div className="rounded-2xl border border-[hsl(var(--gold-hi)/0.35)] bg-[hsl(var(--card))] p-6 text-center shadow-soft sm:p-10">
           <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-[hsl(var(--gold-hi))]" />
           <h1 className="font-display text-2xl font-bold sm:text-3xl">
-            {isAr ? 'تم تسجيل طلب عرض السعر بنجاح!' : 'Quote request submitted!'}
+            {isAr ? 'تم تسجيل طلب عرض السعر بنجاح!' : tx('Quote request submitted!')}
           </h1>
           <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
             {isAr
               ? `الرقم المرجعي: ${confirmed.ref} · التوصيل إلى ${confirmed.city}`
-              : `Reference: ${confirmed.ref} · Delivery to ${confirmed.city}`}
+              : tx`Reference: ${confirmed.ref} · Delivery to ${confirmed.city}`}
           </p>
           {!confirmed.persistedInDb && (
             <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
               {isAr
                 ? 'وضع العرض المحلي: لم يتم ربط قاعدة البيانات في هذه البيئة. يرجى إرسال الطلب عبر واتساب أو البريد الرسمي لإتمام التنسيق.'
-                : 'Local preview mode: no database connection is active in this environment. Please send the request via WhatsApp or official email.'}
+                : tx('Local preview mode: no database connection is active in this environment. Please send the request via WhatsApp or official email.')}
             </p>
           )}
 
@@ -295,14 +296,14 @@ export default function Checkout() {
             <ul className="space-y-1.5">
               {confirmed.items.map((it) => {
                 const lineTotal = bestPrice(it.slug, it.qty, it.unit) * it.qty;
-                const uLabel = isAr ? UNIT_LABELS[it.unit]?.ar : UNIT_LABELS[it.unit]?.en;
+                const uLabel = isAr ? UNIT_LABELS[it.unit]?.ar : tx(UNIT_LABELS[it.unit]?.en);
                 return (
                   <li key={`${it.slug}-${it.unit}`} className="flex justify-between gap-2">
                     <span>
-                      {isAr ? it.nameAr : it.nameEn} × {it.qty} {uLabel}
+                      {isAr ? it.nameAr : tx(it.nameEn)} × {it.qty} {uLabel}
                     </span>
                     <span className="font-semibold tabular-nums">
-                      {fmt(lineTotal)} {isAr ? 'ر.س' : 'SAR'}
+                      {fmt(lineTotal)} {isAr ? 'ر.س' : tx('SAR')}
                     </span>
                   </li>
                 );
@@ -313,36 +314,36 @@ export default function Checkout() {
               {confirmed.discount > 0 && (
                 <div className="flex justify-between text-emerald-500">
                   <span>
-                    {isAr ? 'خصم الكوبون' : 'Coupon Discount'}
+                    {isAr ? 'خصم الكوبون' : tx('Coupon Discount')}
                     {confirmed.couponCode ? ` (${confirmed.couponCode})` : ''}
                   </span>
                   <span className="font-semibold tabular-nums">
-                    -{fmt(confirmed.discount)} {isAr ? 'ر.س' : 'SAR'}
+                    -{fmt(confirmed.discount)} {isAr ? 'ر.س' : tx('SAR')}
                   </span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span>{isAr ? 'الشحن والتوصيل' : 'Shipping'}</span>
+                <span>{isAr ? 'الشحن والتوصيل' : tx('Shipping')}</span>
                 <span className="tabular-nums">
                   {confirmed.shippingFee === 0
                     ? isAr
                       ? 'مجاني'
-                      : 'Free'
-                    : `${fmt(confirmed.shippingFee)} ${isAr ? 'ر.س' : 'SAR'}`}
+                      : tx('Free')
+                    : `${fmt(confirmed.shippingFee)} ${isAr ? 'ر.س' : tx('SAR')}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : 'VAT (15%)'}</span>
+                <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : tx('VAT (15%)')}</span>
                 <span className="tabular-nums">
-                  {fmt(confirmed.vat)} {isAr ? 'ر.س' : 'SAR'}
+                  {fmt(confirmed.vat)} {isAr ? 'ر.س' : tx('SAR')}
                 </span>
               </div>
             </div>
 
             <div className="mt-3 flex justify-between border-t border-[hsl(var(--border))] pt-3 text-base font-bold">
-              <span>{isAr ? 'الإجمالي المستحق شامل الضريبة' : 'Grand Total (incl. 15% VAT)'}</span>
+              <span>{isAr ? 'الإجمالي المستحق شامل الضريبة' : tx('Grand Total (incl. 15% VAT)')}</span>
               <span className="tabular-nums text-[hsl(var(--gold-hi))]">
-                {fmt(confirmed.total)} {isAr ? 'ر.س' : 'SAR'}
+                {fmt(confirmed.total)} {isAr ? 'ر.س' : tx('SAR')}
               </span>
             </div>
           </div>
@@ -355,7 +356,7 @@ export default function Checkout() {
               className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp-solid px-5 py-3.5 text-sm font-bold text-ivory transition hover:bg-whatsapp-solid-hover"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
-              <span>{isAr ? 'إرسال الطلب عبر واتساب' : 'Send via WhatsApp'}</span>
+              <span>{isAr ? 'إرسال الطلب عبر واتساب' : tx('Send via WhatsApp')}</span>
             </a>
             <button
               type="button"
@@ -363,7 +364,7 @@ export default function Checkout() {
               className="flex items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] px-5 py-3.5 text-sm font-bold text-[hsl(var(--ink))] transition hover:opacity-90"
             >
               <Printer className="h-4 w-4" aria-hidden />
-              <span>{isAr ? 'عرض / حفظ عرض السعر (PDF)' : 'View / Save Quote (PDF)'}</span>
+              <span>{isAr ? 'عرض / حفظ عرض السعر (PDF)' : tx('View / Save Quote (PDF)')}</span>
             </button>
           </div>
           <div className="mt-3">
@@ -375,7 +376,7 @@ export default function Checkout() {
               <span>
                 {isAr
                   ? `إرسال عبر البريد الرسمي (${brand.footer.email})`
-                  : `Send via Official Email (${brand.footer.email})`}
+                  : tx`Send via Official Email (${brand.footer.email})`}
               </span>
             </a>
           </div>
@@ -387,23 +388,23 @@ export default function Checkout() {
                 try {
                   await navigator.clipboard.writeText(confirmed.whatsappText);
                   setCopied(true);
-                  toast.success(isAr ? 'تم نسخ ملخص الطلب' : 'Order summary copied');
+                  toast.success(isAr ? 'تم نسخ ملخص الطلب' : tx('Order summary copied'));
                   window.setTimeout(() => setCopied(false), 2500);
                 } catch {
-                  toast.error(isAr ? 'تعذر النسخ' : 'Could not copy');
+                  toast.error(isAr ? 'تعذر النسخ' : tx('Could not copy'));
                 }
               }}
               className="flex items-center justify-center gap-2 rounded-xl border border-[hsl(var(--gold-hi)/0.35)] px-4 py-2.5 text-xs font-semibold transition hover:bg-[hsl(var(--muted))]"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ ملخص الطلب' : 'Copy Order Summary')}</span>
+              <span>{copied ? (isAr ? 'تم النسخ' : tx('Copied')) : (isAr ? 'نسخ ملخص الطلب' : tx('Copy Order Summary'))}</span>
             </button>
             <Link
               to="/track"
               className="flex items-center justify-center gap-2 rounded-xl border border-[hsl(var(--border))] px-4 py-2.5 text-xs font-semibold transition hover:border-[hsl(var(--gold-hi)/0.45)]"
             >
               <PackageSearch className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
-              <span>{isAr ? 'تتبع حالة الطلب' : 'Track Your Order'}</span>
+              <span>{isAr ? 'تتبع حالة الطلب' : tx('Track Your Order')}</span>
             </Link>
           </div>
 
@@ -411,7 +412,7 @@ export default function Checkout() {
             to="/"
             className="mt-6 inline-block text-sm text-[hsl(var(--gold-hi))] underline underline-offset-4"
           >
-            {isAr ? 'العودة للصفحة الرئيسية' : 'Back to Home'}
+            {isAr ? 'العودة للصفحة الرئيسية' : tx('Back to Home')}
           </Link>
         </div>
 
@@ -429,25 +430,25 @@ export default function Checkout() {
     return (
       <div className="container max-w-2xl px-4 py-14" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
-          title={isAr ? 'إتمام الطلب' : 'Checkout'}
-          description={isAr ? 'أكمل شراء منتجات فحم النخلة بأمان وسرعة.' : 'Complete your Palm Charcoal order quickly and securely.'}
+          title={isAr ? 'إتمام الطلب' : tx('Checkout')}
+          description={isAr ? 'أكمل شراء منتجات فحم النخلة بأمان وسرعة.' : tx('Complete your Palm Charcoal order quickly and securely.')}
           noindex
         />
         <div className="text-center">
-          <h1 className="mb-2 font-display text-2xl">{isAr ? 'سلتك فارغة' : 'Your cart is empty'}</h1>
+          <h1 className="mb-2 font-display text-2xl">{isAr ? 'سلتك فارغة' : tx('Your cart is empty')}</h1>
           <button
             type="button"
             onClick={() => navigate('/products')}
             className="mt-4 rounded-xl bg-[hsl(var(--gold-hi))] px-6 py-3 font-bold text-[hsl(var(--ink))]"
           >
-            {isAr ? 'تصفح المنتجات' : 'Browse products'}
+            {isAr ? 'تصفح المنتجات' : tx('Browse products')}
           </button>
         </div>
 
         {recentOrders.length > 0 && (
           <div className="mt-10 rounded-2xl border border-[hsl(var(--gold-hi)/0.25)] bg-[hsl(var(--card))] p-5">
             <h2 className="font-display text-lg font-bold">
-              {isAr ? 'طلباتك الأخيرة (إعادة طلب سريعة)' : 'Your Recent Orders (One-Tap Reorder)'}
+              {isAr ? 'طلباتك الأخيرة (إعادة طلب سريعة)' : tx('Your Recent Orders (One-Tap Reorder)')}
             </h2>
             <div className="mt-4 space-y-3">
               {recentOrders.slice(0, 3).map((order) => (
@@ -460,12 +461,12 @@ export default function Checkout() {
                       {order.ref}
                     </p>
                     <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
-                      {order.items.map((it) => `${isAr ? it.nameAr : it.nameEn} × ${it.qty}`).join(' · ')}
+                      {order.items.map((it) => `${isAr ? it.nameAr : tx(it.nameEn)} × ${it.qty}`).join(' · ')}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold tabular-nums">
-                      {fmt(order.total)} {isAr ? 'ر.س' : 'SAR'}
+                      {fmt(order.total)} {isAr ? 'ر.س' : tx('SAR')}
                     </span>
                     <button
                       type="button"
@@ -480,12 +481,12 @@ export default function Checkout() {
                             qty: it.qty,
                           });
                         }
-                        toast.success(isAr ? 'تمت استعادة الطلب إلى السلة' : 'Order restored to cart');
+                        toast.success(isAr ? 'تمت استعادة الطلب إلى السلة' : tx('Order restored to cart'));
                       }}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[hsl(var(--gold-hi))] px-3 py-1.5 text-xs font-bold text-[hsl(var(--ink))]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                      <span>{isAr ? 'إعادة الطلب' : 'Reorder'}</span>
+                      <span>{isAr ? 'إعادة الطلب' : tx('Reorder')}</span>
                     </button>
                   </div>
                 </div>
@@ -504,13 +505,13 @@ export default function Checkout() {
       toast.error(
         isAr
           ? 'يرجى إدخال الاسم، رقم الجوال الصحيح، المدينة، والعنوان'
-          : 'Please enter your name, valid phone number, city, and address',
+          : tx('Please enter your name, valid phone number, city, and address'),
       );
       return;
     }
     if (!legalAccepted) {
       toast.error(
-        isAr ? 'يجب الموافقة على الشروط وسياسة الخصوصية' : 'Please accept the terms & privacy policy',
+        isAr ? 'يجب الموافقة على الشروط وسياسة الخصوصية' : tx('Please accept the terms & privacy policy'),
       );
       return;
     }
@@ -589,7 +590,7 @@ export default function Checkout() {
           toast.error(
             isAr
               ? 'تعذر حفظ طلب عرض السعر في قاعدة البيانات. لم يتم تأكيد الطلب — يرجى المحاولة مرة أخرى أو التواصل عبر واتساب أو البريد الرسمي.'
-              : 'Could not save your quote request to the database. Please retry or contact sales via WhatsApp or email.',
+              : tx('Could not save your quote request to the database. Please retry or contact sales via WhatsApp or email.'),
           );
           return;
         }
@@ -725,13 +726,13 @@ export default function Checkout() {
         persistedInDb
           ? isAr
             ? 'تم حفظ طلب عرض السعر بنجاح — عرض PDF وروابط المبيعات جاهزة'
-            : 'Quote request saved — PDF quote and sales links ready'
+            : tx('Quote request saved — PDF quote and sales links ready')
           : isAr
             ? 'تم تجهيز طلب عرض السعر محلياً — يرجى إرساله عبر واتساب أو البريد الرسمي'
-            : 'Quote draft prepared locally — send it via WhatsApp or official email',
+            : tx('Quote draft prepared locally — send it via WhatsApp or official email'),
       );
     } catch {
-      toast.error(isAr ? 'تعذر إتمام الطلب، يمكنك إرساله مباشرة عبر واتساب' : 'Could not submit online — use WhatsApp below');
+      toast.error(isAr ? 'تعذر إتمام الطلب، يمكنك إرساله مباشرة عبر واتساب' : tx('Could not submit online — use WhatsApp below'));
     } finally {
       setLoading(false);
     }
@@ -740,17 +741,17 @@ export default function Checkout() {
   return (
     <div className="container max-w-5xl px-4 py-10" dir={isAr ? 'rtl' : 'ltr'}>
       <SeoHead
-        title={isAr ? 'طلب عرض سعر وتنسيق الطلب | فحم النخلة' : 'Quote Request & Order Coordination | Palm Charcoal'}
-        description={isAr ? 'أرسل طلب عرض سعر رسمي واحفظه كملف PDF مع إمكانية التنسيق المباشر مع فريق المبيعات خارج الموقع.' : 'Submit a formal quote request with PDF export and offline payment coordination with our sales team.'}
+        title={isAr ? 'طلب عرض سعر وتنسيق الطلب | فحم النخلة' : tx('Quote Request & Order Coordination | Palm Charcoal')}
+        description={isAr ? 'أرسل طلب عرض سعر رسمي واحفظه كملف PDF مع إمكانية التنسيق المباشر مع فريق المبيعات خارج الموقع.' : tx('Submit a formal quote request with PDF export and offline payment coordination with our sales team.')}
         noindex
       />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--gold-hi))]">
-            {isAr ? 'نظام عروض الأسعار — بدون دفع إلكتروني' : 'Quote-Only — No Online Payment'}
+            {isAr ? 'نظام عروض الأسعار — بدون دفع إلكتروني' : tx('Quote-Only — No Online Payment')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold">
-            {isAr ? 'إرسال طلب عرض سعر' : 'Submit Quote Request'}
+            {isAr ? 'إرسال طلب عرض سعر' : tx('Submit Quote Request')}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -760,7 +761,7 @@ export default function Checkout() {
               onClick={handleClearSaved}
               className="text-xs text-[hsl(var(--muted-foreground))] underline underline-offset-4 hover:text-foreground"
             >
-              {isAr ? 'مسح البيانات المحفوظة' : 'Clear saved info'}
+              {isAr ? 'مسح البيانات المحفوظة' : tx('Clear saved info')}
             </button>
           )}
           <a
@@ -770,7 +771,7 @@ export default function Checkout() {
             className="inline-flex items-center gap-2 rounded-xl border border-whatsapp/50 bg-whatsapp-surface px-4 py-2.5 text-sm font-bold text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
           >
             <MessageCircle className="h-4 w-4" aria-hidden />
-            <span>{isAr ? 'اختصار: اطلب عبر واتساب مباشرة' : 'Shortcut: Order via WhatsApp'}</span>
+            <span>{isAr ? 'اختصار: اطلب عبر واتساب مباشرة' : tx('Shortcut: Order via WhatsApp')}</span>
           </a>
         </div>
       </div>
@@ -784,7 +785,7 @@ export default function Checkout() {
           {/* Individual vs Business toggle */}
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
-              {isAr ? 'نوع العميل' : 'Customer Type'}
+              {isAr ? 'نوع العميل' : tx('Customer Type')}
             </legend>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -798,7 +799,7 @@ export default function Checkout() {
                 }`}
               >
                 <User className="h-4 w-4" aria-hidden />
-                <span>{isAr ? 'طلب أفراد' : 'Individual'}</span>
+                <span>{isAr ? 'طلب أفراد' : tx('Individual')}</span>
               </button>
               <button
                 type="button"
@@ -811,7 +812,7 @@ export default function Checkout() {
                 }`}
               >
                 <Building2 className="h-4 w-4" aria-hidden />
-                <span>{isAr ? 'شركة / مطعم / مقهى' : 'Business / HoReCa'}</span>
+                <span>{isAr ? 'شركة / مطعم / مقهى' : tx('Business / HoReCa')}</span>
               </button>
             </div>
           </fieldset>
@@ -822,13 +823,13 @@ export default function Checkout() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <MapPin className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
-                  <span>{isAr ? 'اختر من عناوينك المحفوظة' : 'Choose from saved addresses'}</span>
+                  <span>{isAr ? 'اختر من عناوينك المحفوظة' : tx('Choose from saved addresses')}</span>
                 </div>
                 <Link
                   to="/portal/addresses"
                   className="text-[11px] text-[hsl(var(--gold-hi))] hover:underline underline-offset-4"
                 >
-                  {isAr ? 'إدارة العناوين' : 'Manage addresses'}
+                  {isAr ? 'إدارة العناوين' : tx('Manage addresses')}
                 </Link>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -850,7 +851,7 @@ export default function Checkout() {
                         <span className="text-xs font-bold text-foreground truncate">{addr.label}</span>
                         {addr.isDefault && (
                           <span className="rounded-full bg-[hsl(var(--gold-hi)/0.15)] px-2 py-0.5 text-[10px] font-semibold text-[hsl(var(--gold-hi))] shrink-0">
-                            {isAr ? 'افتراضي' : 'Default'}
+                            {isAr ? 'افتراضي' : tx('Default')}
                           </span>
                         )}
                       </div>
@@ -870,14 +871,14 @@ export default function Checkout() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label={isAr ? 'الاسم الكامل' : 'Full name'}
+              label={isAr ? 'الاسم الكامل' : tx('Full name')}
               value={form.contact_name}
               onChange={(v) => setForm((f) => ({ ...f, contact_name: v }))}
-              placeholder={isAr ? 'محمد العتيبي' : 'Full name'}
+              placeholder={isAr ? 'محمد العتيبي' : tx('Full name')}
               required
             />
             <Field
-              label={isAr ? 'رقم الجوال (واتساب)' : 'Mobile (WhatsApp)'}
+              label={isAr ? 'رقم الجوال (واتساب)' : tx('Mobile (WhatsApp)')}
               value={form.phone}
               onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
               type="tel"
@@ -889,20 +890,20 @@ export default function Checkout() {
 
           {form.buyer_type === 'business' && (
             <Field
-              label={isAr ? 'اسم المنشأة أو الشركة (اختياري)' : 'Company / Business name (optional)'}
+              label={isAr ? 'اسم المنشأة أو الشركة (اختياري)' : tx('Company / Business name (optional)')}
               value={form.company_name}
               onChange={(v) => setForm((f) => ({ ...f, company_name: v }))}
-              placeholder={isAr ? 'مطعم / مقهى / مؤسسة...' : 'Restaurant / Café / Co.'}
+              placeholder={isAr ? 'مطعم / مقهى / مؤسسة...' : tx('Restaurant / Café / Co.')}
             />
           )}
 
           {/* City + quick Saudi city selector */}
           <div>
             <Field
-              label={isAr ? 'المدينة' : 'City'}
+              label={isAr ? 'المدينة' : tx('City')}
               value={form.city}
               onChange={(v) => setForm((f) => ({ ...f, city: v }))}
-              placeholder={isAr ? 'جدة، الرياض، الدمام...' : 'Jeddah, Riyadh, Dammam...'}
+              placeholder={isAr ? 'جدة، الرياض، الدمام...' : tx('Jeddah, Riyadh, Dammam...')}
               required
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -924,18 +925,18 @@ export default function Checkout() {
             <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
               {isAr
                 ? `${shipping.zoneAr} · المدة المتوقعة: ${shipping.etaAr}`
-                : `${shipping.zoneEn} · Estimated: ${shipping.etaEn}`}
+                : tx`${shipping.zoneEn} · Estimated: ${shipping.etaEn}`}
             </p>
           </div>
 
           <Field
-            label={isAr ? 'الحي والعنوان التفصيلي' : 'District & delivery address'}
+            label={isAr ? 'الحي والعنوان التفصيلي' : tx('District & delivery address')}
             value={form.address}
             onChange={(v) => {
               setSelectedAddressId(null);
               setForm((f) => ({ ...f, address: v }));
             }}
-            placeholder={isAr ? 'الحي، الشارع، رقم المبنى أو المعلم القريب' : 'District, street, building or landmark'}
+            placeholder={isAr ? 'الحي، الشارع، رقم المبنى أو المعلم القريب' : tx('District, street, building or landmark')}
             required
           />
 
@@ -949,19 +950,19 @@ export default function Checkout() {
             <span>
               {isAr
                 ? 'حفظ هذا العنوان في دفتر العناوين لتسريع الطلبات القادمة'
-                : 'Save this address to my address book for faster future orders'}
+                : tx('Save this address to my address book for faster future orders')}
             </span>
           </label>
 
           {/* Offline payment coordination cards */}
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
-              {isAr ? 'آلية الدفع المفضلة (يُنسَّق خارج الموقع)' : 'Preferred payment option (coordinated offline)'}
+              {isAr ? 'آلية الدفع المفضلة (يُنسَّق خارج الموقع)' : tx('Preferred payment option (coordinated offline)')}
             </legend>
             <p className="mb-3 rounded-lg border border-[hsl(var(--gold-hi)/0.25)] bg-[hsl(var(--gold-hi)/0.08)] px-3 py-2 text-xs leading-relaxed text-foreground">
               {isAr
                 ? 'الدفع الإلكتروني عبر الموقع غير مفعل. يتم تسجيل طلب عرض سعر فقط، ثم يتواصل معك فريق المبيعات لتأكيد السعر النهائي وتنسيق الدفع خارج الموقع.'
-                : 'Online payment is disabled. Submitting this form creates a quote request only; our sales team will confirm final pricing and coordinate payment offline.'}
+                : tx('Online payment is disabled. Submitting this form creates a quote request only; our sales team will confirm final pricing and coordinate payment offline.')}
             </p>
             <div className="grid gap-2 sm:grid-cols-3">
               {[
@@ -989,7 +990,7 @@ export default function Checkout() {
                     }`}
                   >
                     <Icon className="h-4 w-4 text-[hsl(var(--gold-hi))]" aria-hidden />
-                    <span>{isAr ? m.ar : m.en}</span>
+                    <span>{isAr ? m.ar : tx(m.en)}</span>
                   </button>
                 );
               })}
@@ -997,10 +998,10 @@ export default function Checkout() {
           </fieldset>
 
           <Field
-            label={isAr ? 'ملاحظات إضافية (اختياري)' : 'Notes (optional)'}
+            label={isAr ? 'ملاحظات إضافية (اختياري)' : tx('Notes (optional)')}
             value={form.notes}
             onChange={(v) => setForm((f) => ({ ...f, notes: v }))}
-            placeholder={isAr ? 'وقت التوصيل المفضل أو أي تفاصيل إضافية' : 'Preferred delivery time or instructions'}
+            placeholder={isAr ? 'وقت التوصيل المفضل أو أي تفاصيل إضافية' : tx('Preferred delivery time or instructions')}
             textarea
           />
 
@@ -1025,15 +1026,9 @@ export default function Checkout() {
                   .
                 </>
               ) : (
-                <>
-                  I agree to the{' '}
-                  <Link to="/terms" target="_blank" className="text-[hsl(var(--gold-hi))] underline">
-                    Terms
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/shipping-policy" target="_blank" className="text-[hsl(var(--gold-hi))] underline">
-                    Shipping & Refund Policy
-                  </Link>
+                <>{' '}{tx("I agree to the")}{' '}
+                  <Link to="/terms" target="_blank" className="text-[hsl(var(--gold-hi))] underline">{' '}{tx("Terms")}{' '}</Link>{' '}{' '}{tx("and")}{' '}
+                  <Link to="/shipping-policy" target="_blank" className="text-[hsl(var(--gold-hi))] underline">{' '}{tx("Shipping & Refund Policy")}{' '}</Link>
                   .
                 </>
               )}
@@ -1046,13 +1041,13 @@ export default function Checkout() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] py-3.5 text-base font-bold text-[hsl(var(--ink))] transition hover:opacity-90 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{isAr ? 'إرسال طلب عرض السعر وإصدار PDF' : 'Submit Quote Request & Issue PDF'}</span>
+            <span>{isAr ? 'إرسال طلب عرض السعر وإصدار PDF' : tx('Submit Quote Request & Issue PDF')}</span>
           </button>
         </form>
 
         <aside className="h-fit space-y-4 rounded-2xl border border-[hsl(var(--gold-hi)/0.22)] bg-[hsl(var(--card))] p-6">
           <h2 className="font-display text-lg font-bold">
-            {isAr ? 'ملخص السلة' : 'Order Summary'}
+            {isAr ? 'ملخص السلة' : tx('Order Summary')}
           </h2>
 
           {/* Free-shipping meter */}
@@ -1067,13 +1062,13 @@ export default function Checkout() {
                 />
                 {shipping.isFreeShipping ? (
                   <span className="font-semibold text-emerald-500">
-                    {isAr ? 'شحن مجاني مفعّل لطلبك' : 'Free shipping unlocked'}
+                    {isAr ? 'شحن مجاني مفعّل لطلبك' : tx('Free shipping unlocked')}
                   </span>
                 ) : (
                   <span className="text-[hsl(var(--muted-foreground))]">
                     {isAr
                       ? `متبقي ${fmt(shipping.remainingForFree)} ر.س للشحن المجاني`
-                      : `${fmt(shipping.remainingForFree)} SAR away from free shipping`}
+                      : tx`${fmt(shipping.remainingForFree)} SAR away from free shipping`}
                   </span>
                 )}
               </span>
@@ -1094,17 +1089,17 @@ export default function Checkout() {
           <ul className="space-y-2.5 text-sm">
             {items.map((i) => {
               const lineTotal = bestPrice(i.slug, i.qty, i.unit) * i.qty;
-              const uLabel = isAr ? UNIT_LABELS[i.unit]?.ar ?? i.unit : UNIT_LABELS[i.unit]?.en ?? i.unit;
+              const uLabel = isAr ? UNIT_LABELS[i.unit]?.ar ?? i.unit : tx(UNIT_LABELS[i.unit]?.en) ?? tx(i.unit);
               return (
                 <li key={`${i.slug}-${i.unit}`} className="flex items-start justify-between gap-2">
                   <span>
-                    {isAr ? i.nameAr : i.nameEn}{' '}
+                    {isAr ? i.nameAr : tx(i.nameEn)}{' '}
                     <span className="text-xs text-[hsl(var(--muted-foreground))]">
                       × {i.qty} {uLabel}
                     </span>
                   </span>
                   <span className="shrink-0 font-semibold tabular-nums">
-                    {fmt(lineTotal)} {isAr ? 'ر.س' : 'SAR'}
+                    {fmt(lineTotal)} {isAr ? 'ر.س' : tx('SAR')}
                   </span>
                 </li>
               );
@@ -1118,42 +1113,42 @@ export default function Checkout() {
 
           <div className="space-y-1.5 border-t border-[hsl(var(--border))] pt-3 text-sm">
             <div className="flex justify-between">
-              <span>{isAr ? 'المجموع الفرعي' : 'Subtotal'}</span>
+              <span>{isAr ? 'المجموع الفرعي' : tx('Subtotal')}</span>
               <span className="tabular-nums">
-                {fmt(subtotal)} {isAr ? 'ر.س' : 'SAR'}
+                {fmt(subtotal)} {isAr ? 'ر.س' : tx('SAR')}
               </span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-emerald-500">
                 <span>
-                  {isAr ? 'خصم الكوبون' : 'Coupon Discount'}
+                  {isAr ? 'خصم الكوبون' : tx('Coupon Discount')}
                   {coupon?.code ? ` (${coupon.code})` : ''}
                 </span>
                 <span className="font-semibold tabular-nums">
-                  -{fmt(discount)} {isAr ? 'ر.س' : 'SAR'}
+                  -{fmt(discount)} {isAr ? 'ر.س' : tx('SAR')}
                 </span>
               </div>
             )}
             <div className="flex justify-between text-[hsl(var(--muted-foreground))]">
-              <span>{isAr ? 'الشحن والتوصيل' : 'Shipping'}</span>
+              <span>{isAr ? 'الشحن والتوصيل' : tx('Shipping')}</span>
               <span className={`tabular-nums ${shipping.isFreeShipping ? 'font-semibold text-emerald-500' : ''}`}>
                 {shipping.isFreeShipping
                   ? isAr
                     ? 'مجاني'
-                    : 'Free'
-                  : `${fmt(shipping.shippingFee)} ${isAr ? 'ر.س' : 'SAR'}`}
+                    : tx('Free')
+                  : `${fmt(shipping.shippingFee)} ${isAr ? 'ر.س' : tx('SAR')}`}
               </span>
             </div>
             <div className="flex justify-between text-[hsl(var(--muted-foreground))]">
-              <span>{isAr ? 'ضريبة القيمة المضافة 15%' : 'VAT 15%'}</span>
+              <span>{isAr ? 'ضريبة القيمة المضافة 15%' : tx('VAT 15%')}</span>
               <span className="tabular-nums">
-                {fmt(checkoutVat)} {isAr ? 'ر.س' : 'SAR'}
+                {fmt(checkoutVat)} {isAr ? 'ر.س' : tx('SAR')}
               </span>
             </div>
             <div className="flex justify-between border-t border-[hsl(var(--border))] pt-2 text-lg font-bold">
-              <span>{isAr ? 'الإجمالي' : 'Total'}</span>
+              <span>{isAr ? 'الإجمالي' : tx('Total')}</span>
               <span className="tabular-nums text-[hsl(var(--gold-hi))]">
-                {fmt(grandTotal)} {isAr ? 'ر.س' : 'SAR'}
+                {fmt(grandTotal)} {isAr ? 'ر.س' : tx('SAR')}
               </span>
             </div>
           </div>
@@ -1165,7 +1160,7 @@ export default function Checkout() {
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/50 bg-whatsapp-surface py-3 text-sm font-bold text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
           >
             <MessageCircle className="h-4 w-4" aria-hidden />
-            <span>{isAr ? 'إرسال الملخص عبر واتساب' : 'Send Summary via WhatsApp'}</span>
+            <span>{isAr ? 'إرسال الملخص عبر واتساب' : tx('Send Summary via WhatsApp')}</span>
           </a>
         </aside>
       </div>

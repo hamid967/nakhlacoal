@@ -5,6 +5,7 @@ import { ScrollReveal } from '@/components/ScrollReveal';
 import { PageIntro, LuxSection, SectionHeader, FeatureCard } from '@/components/ui-lux';
 import { Target, Eye, Gem, Award } from 'lucide-react';
 import { trademarks } from '@/data/trademarks';
+import { tx } from '@/i18n/tx';
 
 const ICONS = [Target, Eye, Gem] as const;
 
@@ -16,7 +17,7 @@ export default function About() {
   return (
     <>
       <SEO
-        title={isAr ? 'من نحن — فحم النخلة' : 'About — Palm Charcoal'}
+        title={isAr ? 'من نحن — فحم النخلة' : tx('About — Palm Charcoal')}
         description={t('about.story')}
         path="/about"
       />
@@ -90,14 +91,14 @@ export default function About() {
       {/* Founder story */}
       <LuxSection>
         <div className="max-w-4xl mx-auto text-center">
-          <span className="eyebrow mb-5">{isAr ? 'المؤسس' : 'The Founder'}</span>
+          <span className="eyebrow mb-5">{isAr ? 'المؤسس' : tx('The Founder')}</span>
           <h2 className={`mt-4 mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-            <span className="text-gold-metal">{isAr ? 'محمد عبدالله باعشن' : 'Mohammed A. Baashen'}</span>
+            <span className="text-gold-metal">{isAr ? 'محمد عبدالله باعشن' : tx('Mohammed A. Baashen')}</span>
           </h2>
           <p className="text-base md:text-lg text-foreground/75 leading-loose">
             {isAr
               ? 'من قلب سوق الفحم في جدة البلد، أسّس محمد عبدالله باعشن مؤسسته عام ١٤٣٤هـ متخصصاً في توريد أجود أنواع فحم المعسل وفحم البخور. على مدى أكثر من عشر سنوات، توسّعت المؤسسة لتمتلك خمس علامات تجارية مسجّلة رسمياً لدى الهيئة السعودية للملكية الفكرية، وتُورّد للمطاعم والكافيهات والموزعين داخل المملكة وخارجها.'
-              : 'From the historic Charcoal Souq in Jeddah Al-Balad, Mohammed A. Baashen founded the firm in 1434 AH, specializing in premium hookah and incense charcoal. Over a decade later, the company holds five officially registered trademarks with the Saudi Authority for Intellectual Property, supplying restaurants, lounges, and distributors inside the Kingdom and abroad.'}
+              : tx('From the historic Charcoal Souq in Jeddah Al-Balad, Mohammed A. Baashen founded the firm in 1434 AH, specializing in premium hookah and incense charcoal. Over a decade later, the company holds five officially registered trademarks with the Saudi Authority for Intellectual Property, supplying restaurants, lounges, and distributors inside the Kingdom and abroad.')}
           </p>
         </div>
       </LuxSection>
@@ -105,8 +106,8 @@ export default function About() {
       {/* Registered Trademarks */}
       <LuxSection tone="surface">
         <SectionHeader
-          eyebrow={isAr ? 'علاماتنا التجارية' : 'Our Trademarks'}
-          title={isAr ? 'خمس علامات مسجّلة رسمياً' : 'Five Officially Registered Brands'}
+          eyebrow={isAr ? 'علاماتنا التجارية' : tx('Our Trademarks')}
+          title={isAr ? 'خمس علامات مسجّلة رسمياً' : tx('Five Officially Registered Brands')}
         />
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 max-w-6xl mx-auto">
           {trademarks.map((tm, i) => (
@@ -122,7 +123,7 @@ export default function About() {
                 <p className="text-[10px] text-muted-foreground mb-2">{tm.nameEn}</p>
                 <div className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
                   <Award className="w-3 h-3 text-gold-ink" />
-                  {isAr ? `تسجيل ${tm.registrationNo}` : `Reg. ${tm.registrationNo}`}
+                  {isAr ? `تسجيل ${tm.registrationNo}` : tx`Reg. ${tm.registrationNo}`}
                 </div>
               </Link>
             </ScrollReveal>

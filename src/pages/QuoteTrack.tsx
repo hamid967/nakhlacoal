@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { waLink } from '@/lib/brand';
+import { useTranslation } from 'react-i18next';
+import { numberLocale, tx } from '@/i18n/tx';
 
 interface QuoteStatusRow {
   id: string;
@@ -30,6 +32,7 @@ const STATUS_LABELS: Record<string, { ar: string; tone: string }> = {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function QuoteTrack() {
+  useTranslation(); // re-render when the language changes
   const [params, setParams] = useSearchParams();
   const [id, setId] = useState(params.get('id') ?? '');
   const [phone, setPhone] = useState('');
@@ -49,11 +52,11 @@ export default function QuoteTrack() {
     const trimmedId = id.trim().toLowerCase();
     const trimmedPhone = phone.trim();
     if (!UUID_RE.test(trimmedId)) {
-      toast.error('رقم الطلب غير صالح');
+      toast.error(tx('رقم الطلب غير صالح'));
       return;
     }
     if (trimmedPhone.replace(/\D/g, '').length < 7) {
-      toast.error('رقم الجوال غير صالح');
+      toast.error(tx('رقم الجوال غير صالح'));
       return;
     }
     setLoading(true);
@@ -74,7 +77,7 @@ export default function QuoteTrack() {
         setParams({ id: row.id }, { replace: true });
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'حدث خطأ غير متوقع';
+      const msg = err instanceof Error ? err.message : tx('حدث خطأ غير متوقع');
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -84,10 +87,10 @@ export default function QuoteTrack() {
   return (
     <div className="min-h-screen bg-background pt-24 pb-16">
       <Helmet>
-        <title>تتبّع طلب عرض السعر · فحم النخلة</title>
+        <title>{tx("تتبّع طلب عرض السعر · فحم النخلة")}</title>
         <meta
           name="description"
-          content="تحقّق من حالة طلب عرض السعر باستخدام رقم الطلب ورقم الجوال المسجّل عند الإرسال."
+          content={tx("تحقّق من حالة طلب عرض السعر باستخدام رقم الطلب ورقم الجوال المسجّل عند الإرسال.")}
         />
         <meta name="robots" content="noindex, follow" />
       </Helmet>
@@ -97,8 +100,7 @@ export default function QuoteTrack() {
           to="/quote"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-gold mb-4"
         >
-          <ArrowLeft className="size-4" /> إرسال طلب جديد
-        </Link>
+          <ArrowLeft className="size-4" />{' '}{tx("إرسال طلب جديد")}</Link>
 
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
@@ -106,16 +108,14 @@ export default function QuoteTrack() {
               <PackageCheck className="size-5" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold">تتبّع طلب عرض السعر</h1>
-              <p className="text-xs text-muted-foreground">
-                أدخل رقم الطلب ورقم الجوال لمعرفة الحالة
-              </p>
+              <h1 className="text-xl sm:text-2xl font-bold">{tx("تتبّع طلب عرض السعر")}</h1>
+              <p className="text-xs text-muted-foreground">{tx("أدخل رقم الطلب ورقم الجوال لمعرفة الحالة")}</p>
             </div>
           </div>
 
           <form onSubmit={submit} noValidate className="space-y-4">
             <label className="block space-y-1">
-              <span className="text-xs font-semibold">رقم الطلب *</span>
+              <span className="text-xs font-semibold">{tx("رقم الطلب *")}</span>
               <input
                 dir="ltr"
                 value={id}
@@ -125,7 +125,7 @@ export default function QuoteTrack() {
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-semibold">رقم الجوال المسجّل *</span>
+              <span className="text-xs font-semibold">{tx("رقم الجوال المسجّل *")}</span>
               <input
                 dir="ltr"
                 value={phone}
@@ -145,21 +145,19 @@ export default function QuoteTrack() {
               ) : (
                 <Search className="size-4 ms-1" />
               )}
-              {loading ? 'جارٍ البحث…' : 'عرض الحالة'}
+              {loading ? tx('جارٍ البحث…') : tx('عرض الحالة')}
             </Button>
           </form>
 
           {notFound && (
-            <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-center">
-              لم نعثر على طلب مطابق. تأكّد من رقم الطلب ورقم الجوال المسجّل.
-            </div>
+            <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-center">{tx("لم نعثر على طلب مطابق. تأكّد من رقم الطلب ورقم الجوال المسجّل.")}</div>
           )}
 
           {result && (
             <div className="mt-6 rounded-2xl border border-gold/30 bg-gold/5 p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-[11px] text-muted-foreground mb-1">رقم الطلب</div>
+                  <div className="text-[11px] text-muted-foreground mb-1">{tx("رقم الطلب")}</div>
                   <div className="font-mono text-sm">{result.id.slice(0, 8)}</div>
                 </div>
                 <span
@@ -167,26 +165,26 @@ export default function QuoteTrack() {
                     STATUS_LABELS[result.status]?.tone ?? 'bg-muted text-muted-foreground'
                   }`}
                 >
-                  {STATUS_LABELS[result.status]?.ar ?? result.status}
+                  {tx(STATUS_LABELS[result.status]?.ar ?? result.status)}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <Field label="المنتج" value={result.product} />
+                <Field label={tx("المنتج")} value={result.product} />
                 <Field
-                  label="الكمية"
-                  value={`${Number(result.quantity).toLocaleString('ar-SA')} ${result.unit}`}
+                  label={tx("الكمية")}
+                  value={`${Number(result.quantity).toLocaleString(numberLocale())} ${tx(String(result.unit))}`}
                 />
                 <Field
-                  label="السعر المعروض"
+                  label={tx("السعر المعروض")}
                   value={
                     result.quoted_price_sar != null
-                      ? `${Number(result.quoted_price_sar).toLocaleString('ar-SA')} ر.س`
+                      ? `${Number(result.quoted_price_sar).toLocaleString(numberLocale())} ${tx('ر.س')}`
                       : '—'
                   }
                 />
                 <Field
-                  label="آخر تحديث"
-                  value={new Date(result.updated_at).toLocaleDateString('ar-SA')}
+                  label={tx("آخر تحديث")}
+                  value={new Date(result.updated_at).toLocaleDateString(numberLocale())}
                 />
               </div>
               <a
@@ -199,8 +197,7 @@ export default function QuoteTrack() {
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-2 w-full rounded-lg border border-jade/40 bg-jade/10 text-gold-ink hover:bg-jade/15 py-2 text-sm font-semibold"
               >
-                <MessageCircle className="size-4" /> متابعة عبر واتساب
-              </a>
+                <MessageCircle className="size-4" />{' '}{tx("متابعة عبر واتساب")}</a>
             </div>
           )}
         </div>
@@ -210,9 +207,10 @@ export default function QuoteTrack() {
 }
 
 function Field({ label, value }: { label: string; value: string }) {
+  useTranslation(); // re-render when the language changes
   return (
     <div>
-      <div className="text-[11px] text-muted-foreground mb-1">{label}</div>
+      <div className="text-[11px] text-muted-foreground mb-1">{tx(label)}</div>
       <div className="font-semibold">{value}</div>
     </div>
   );

@@ -31,6 +31,7 @@ import { useCart } from '@/contexts/CartContext';
 import { UNIT_LABELS } from '@/data/pricing';
 import { toast } from 'sonner';
 import { waLink } from '@/lib/brand';
+import { numberLocale, tx } from '@/i18n/tx';
 
 interface TrackedOrder {
   ref: string;
@@ -233,7 +234,7 @@ export default function OrderTracking() {
     [results, selectedRef],
   );
 
-  const stages = isAr ? STAGES_AR : STAGES_EN;
+  const stages = isAr ? STAGES_AR : tx(STAGES_EN);
   const isCancelled = activeOrder?.status?.toLowerCase() === 'cancelled';
   const stageIndex = activeOrder ? statusToStageIndex(activeOrder.status) : 0;
   const progressPct = (stageIndex / (stages.length - 1)) * 100;
@@ -269,7 +270,7 @@ export default function OrderTracking() {
       });
     }
     setOpen(true);
-    toast.success(isAr ? 'تمت إضافة أصناف الطلب إلى السلة' : 'Order items added to cart');
+    toast.success(isAr ? 'تمت إضافة أصناف الطلب إلى السلة' : tx('Order items added to cart'));
   };
 
   const buildWhatsAppHelpUrl = (order?: TrackedOrder | null) => {
@@ -283,11 +284,11 @@ export default function OrderTracking() {
   return (
     <>
       <SeoHead
-        title={isAr ? 'تتبع الطلب — فحم النخلة' : 'Track Order — Palm Charcoal'}
+        title={isAr ? 'تتبع الطلب — فحم النخلة' : tx('Track Order — Palm Charcoal')}
         description={
           isAr
             ? 'تتبّع حالة طلبك من فحم النخلة برقم الطلب أو رقم الجوال، أو استعرض طلباتك الأخيرة المحفوظة فوراً.'
-            : 'Track your Palm Charcoal order status by order number or phone, or view your recent saved orders.'
+            : tx('Track your Palm Charcoal order status by order number or phone, or view your recent saved orders.')
         }
         noindex
       />
@@ -297,15 +298,15 @@ export default function OrderTracking() {
           {/* Header */}
           <header className="space-y-2">
             <span className="text-xs uppercase tracking-[0.28em] text-gold-ink">
-              {isAr ? 'تتبع الطلبات والشحن' : 'ORDER TRACKING'}
+              {isAr ? 'تتبع الطلبات والشحن' : tx('ORDER TRACKING')}
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl text-foreground">
-              {isAr ? 'تتبع طلبك لحظة بلحظة' : 'Track Your Order'}
+              {isAr ? 'تتبع طلبك لحظة بلحظة' : tx('Track Your Order')}
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
               {isAr
                 ? 'أدخل رقم الطلب أو رقم الجوال للتحقق من حالة التجهيز والشحن، أو اختر مباشرة من طلباتك الأخيرة المحفوظة على هذا الجهاز.'
-                : 'Enter your order reference or phone number to check status, or select from your recent saved orders.'}
+                : tx('Enter your order reference or phone number to check status, or select from your recent saved orders.')}
             </p>
           </header>
 
@@ -323,7 +324,7 @@ export default function OrderTracking() {
                 placeholder={
                   isAr
                     ? 'رقم الطلب (مثال: NK-2026...) أو رقم الجوال (05xxxxxxxx)'
-                    : 'Order number (e.g. NK-...) or phone (05xxxxxxxx)'
+                    : tx('Order number (e.g. NK-...) or phone (05xxxxxxxx)')
                 }
                 className="w-full h-11 rounded-xl border border-border bg-background ps-10 pe-4 text-sm text-foreground focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
@@ -336,12 +337,12 @@ export default function OrderTracking() {
               {searching ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  {isAr ? 'جارٍ البحث...' : 'Searching...'}
+                  {isAr ? 'جارٍ البحث...' : tx('Searching...')}
                 </>
               ) : (
                 <>
                   <Search className="w-4 h-4" />
-                  {isAr ? 'تتبع الطلب' : 'Track'}
+                  {isAr ? 'تتبع الطلب' : tx('Track')}
                 </>
               )}
             </button>
@@ -353,10 +354,10 @@ export default function OrderTracking() {
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <Clock className="w-4 h-4 text-gold-ink" />
-                  {isAr ? 'طلباتك الأخيرة على هذا الجهاز' : 'Your Recent Orders on This Device'}
+                  {isAr ? 'طلباتك الأخيرة على هذا الجهاز' : tx('Your Recent Orders on This Device')}
                 </h2>
                 <span className="text-xs text-muted-foreground">
-                  {recentOrders.length} {isAr ? 'طلب' : 'orders'}
+                  {recentOrders.length} {isAr ? 'طلب' : tx('orders')}
                 </span>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -378,18 +379,18 @@ export default function OrderTracking() {
                           #{ro.ref}
                         </span>
                         <span className="text-[11px] text-muted-foreground">
-                          {new Date(ro.createdAt).toLocaleDateString(isAr ? 'ar-SA' : 'en-US', {
+                          {new Date(ro.createdAt).toLocaleDateString(numberLocale(), {
                             month: 'short',
                             day: 'numeric',
                           })}
                         </span>
                       </div>
                       <div className="text-xs text-muted-foreground mt-1.5 truncate">
-                        {ro.items.map((it) => `${isAr ? it.nameAr : it.nameEn} ×${it.qty}`).join('، ')}
+                        {ro.items.map((it) => `${isAr ? it.nameAr : tx(it.nameEn)} ×${it.qty}`).join('، ')}
                       </div>
                       <div className="flex items-center justify-between mt-2 text-xs font-semibold text-foreground">
-                        <span>{ro.city || (isAr ? 'توصيل سريع' : 'Delivery')}</span>
-                        <span className="text-gold-ink">{Math.round(ro.total)} {isAr ? 'ر.س' : 'SAR'}</span>
+                        <span>{ro.city || (isAr ? 'توصيل سريع' : tx('Delivery'))}</span>
+                        <span className="text-gold-ink">{Math.round(ro.total)} {isAr ? 'ر.س' : tx('SAR')}</span>
                       </div>
                     </button>
                   );
@@ -420,13 +421,13 @@ export default function OrderTracking() {
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       )}
                       {isCancelled
-                        ? isAr ? 'ملغي' : 'Cancelled'
+                        ? isAr ? 'ملغي' : tx('Cancelled')
                         : stages[stageIndex].label}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {isAr ? 'تاريخ الطلب:' : 'Ordered:'}{' '}
-                    {new Date(activeOrder.createdAt).toLocaleString(isAr ? 'ar-SA' : 'en-US')}
+                    {isAr ? 'تاريخ الطلب:' : tx('Ordered:')}{' '}
+                    {new Date(activeOrder.createdAt).toLocaleString(numberLocale())}
                   </p>
                 </div>
 
@@ -437,7 +438,7 @@ export default function OrderTracking() {
                     className="btn-ghost-gold text-xs py-2 px-3.5"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    {isAr ? 'طباعة بوليصة الشحن' : 'Print Waybill'}
+                    {isAr ? 'طباعة بوليصة الشحن' : tx('Print Waybill')}
                   </button>
                   <button
                     type="button"
@@ -446,16 +447,16 @@ export default function OrderTracking() {
                       try {
                         await navigator.clipboard.writeText(url);
                         setCopiedLink(true);
-                        toast.success(isAr ? 'تم نسخ رابط التتبع' : 'Tracking link copied');
+                        toast.success(isAr ? 'تم نسخ رابط التتبع' : tx('Tracking link copied'));
                         setTimeout(() => setCopiedLink(false), 1800);
                       } catch {
-                        toast.error(isAr ? 'تعذر نسخ الرابط' : 'Could not copy link');
+                        toast.error(isAr ? 'تعذر نسخ الرابط' : tx('Could not copy link'));
                       }
                     }}
                     className="btn-ghost-gold text-xs py-2 px-3.5"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {isAr ? 'نسخ الرابط' : 'Copy Link'}
+                    {isAr ? 'نسخ الرابط' : tx('Copy Link')}
                   </button>
                   {activeOrder.items && activeOrder.items.length > 0 && (
                     <button
@@ -464,7 +465,7 @@ export default function OrderTracking() {
                       className="btn-ghost-gold text-xs py-2 px-3.5"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      {isAr ? 'إعادة الطلب' : 'Reorder'}
+                      {isAr ? 'إعادة الطلب' : tx('Reorder')}
                     </button>
                   )}
                   <a
@@ -478,7 +479,7 @@ export default function OrderTracking() {
                     className="btn-gold text-xs py-2 px-3.5"
                   >
                     <Bell className="w-3.5 h-3.5" />
-                    {isAr ? 'إشعارات واتساب الفورية' : 'WhatsApp Alerts'}
+                    {isAr ? 'إشعارات واتساب الفورية' : tx('WhatsApp Alerts')}
                   </a>
                 </div>
               </div>
@@ -536,7 +537,7 @@ export default function OrderTracking() {
                 <div className="rounded-xl border border-border bg-background/60 p-5 space-y-3">
                   <h3 className="font-semibold text-sm flex items-center gap-2 text-foreground">
                     <Package className="w-4 h-4 text-gold-ink" />
-                    {isAr ? 'تفاصيل الأصناف' : 'Order Items'}
+                    {isAr ? 'تفاصيل الأصناف' : tx('Order Items')}
                   </h3>
 
                   {activeOrder.items && activeOrder.items.length > 0 ? (
@@ -547,7 +548,7 @@ export default function OrderTracking() {
                           className="py-2 flex items-center justify-between gap-2"
                         >
                           <span className="text-foreground">
-                            {isAr ? it.nameAr : it.nameEn}{' '}
+                            {isAr ? it.nameAr : tx(it.nameEn)}{' '}
                             <span className="text-xs text-muted-foreground">
                               ({UNIT_LABELS[it.unit]?.[isAr ? 'ar' : 'en'] ?? it.unit})
                             </span>
@@ -559,15 +560,15 @@ export default function OrderTracking() {
                   ) : (
                     <p className="text-sm text-muted-foreground">
                       {activeOrder.productSummary ||
-                        (isAr ? 'طلب فحم النخلة الطبيعي' : 'Palm Charcoal order')}
+                        (isAr ? 'طلب فحم النخلة الطبيعي' : tx('Palm Charcoal order'))}
                     </p>
                   )}
 
                   {typeof activeOrder.totalSar === 'number' && (
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between text-sm font-bold">
-                      <span>{isAr ? 'الإجمالي شامل الضريبة' : 'Total (VAT incl.)'}</span>
+                      <span>{isAr ? 'الإجمالي شامل الضريبة' : tx('Total (VAT incl.)')}</span>
                       <span className="text-gold-ink">
-                        {Math.round(activeOrder.totalSar)} {isAr ? 'ر.س' : 'SAR'}
+                        {Math.round(activeOrder.totalSar)} {isAr ? 'ر.س' : tx('SAR')}
                       </span>
                     </div>
                   )}
@@ -576,12 +577,12 @@ export default function OrderTracking() {
                 <div className="rounded-xl border border-border bg-background/60 p-5 space-y-3">
                   <h3 className="font-semibold text-sm flex items-center gap-2 text-foreground">
                     <Truck className="w-4 h-4 text-gold-ink" />
-                    {isAr ? 'بيانات التوصيل والتواصل' : 'Delivery & Contact'}
+                    {isAr ? 'بيانات التوصيل والتواصل' : tx('Delivery & Contact')}
                   </h3>
                   <dl className="space-y-2 text-sm">
                     {activeOrder.contactName && (
                       <div className="flex justify-between gap-2">
-                        <dt className="text-muted-foreground">{isAr ? 'المستلم' : 'Recipient'}</dt>
+                        <dt className="text-muted-foreground">{isAr ? 'المستلم' : tx('Recipient')}</dt>
                         <dd className="font-medium text-foreground">{activeOrder.contactName}</dd>
                       </div>
                     )}
@@ -589,7 +590,7 @@ export default function OrderTracking() {
                       <div className="flex justify-between gap-2">
                         <dt className="text-muted-foreground flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5" />
-                          {isAr ? 'المدينة' : 'City'}
+                          {isAr ? 'المدينة' : tx('City')}
                         </dt>
                         <dd className="font-medium text-foreground">{activeOrder.city}</dd>
                       </div>
@@ -598,7 +599,7 @@ export default function OrderTracking() {
                       <div className="flex justify-between gap-2">
                         <dt className="text-muted-foreground flex items-center gap-1">
                           <Phone className="w-3.5 h-3.5" />
-                          {isAr ? 'الجوال' : 'Phone'}
+                          {isAr ? 'الجوال' : tx('Phone')}
                         </dt>
                         <dd className="font-mono text-foreground" dir="ltr">
                           {activeOrder.phone}
@@ -609,7 +610,7 @@ export default function OrderTracking() {
                   <p className="text-xs text-muted-foreground pt-2 border-t border-border/60 leading-relaxed">
                     {isAr
                       ? 'لتحديث عنوان التوصيل أو طلب رقم بوليصة الشحن الفورية، اضغط زر الاستفسار عبر واتساب أعلاه.'
-                      : 'Need a carrier waybill update or address change? Tap WhatsApp Support above.'}
+                      : tx('Need a carrier waybill update or address change? Tap WhatsApp Support above.')}
                   </p>
                 </div>
               </div>
@@ -619,12 +620,12 @@ export default function OrderTracking() {
               <Package className="w-10 h-10 mx-auto text-gold-ink opacity-70" />
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold text-foreground">
-                  {isAr ? 'لم نجد طلباً مطابقاً بهذا الرقم' : 'No matching order found'}
+                  {isAr ? 'لم نجد طلباً مطابقاً بهذا الرقم' : tx('No matching order found')}
                 </h2>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
                   {isAr
                     ? 'تأكد من صحة رقم الطلب أو رقم الجوال، أو تواصل معنا مباشرة عبر واتساب وسنزودك بحالة شحنتك فوراً.'
-                    : 'Please double-check your order number or phone, or message us directly on WhatsApp for instant help.'}
+                    : tx('Please double-check your order number or phone, or message us directly on WhatsApp for instant help.')}
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-3">
@@ -635,11 +636,11 @@ export default function OrderTracking() {
                   className="btn-gold"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {isAr ? 'تحقق من طلبي عبر واتساب' : 'Check via WhatsApp'}
+                  {isAr ? 'تحقق من طلبي عبر واتساب' : tx('Check via WhatsApp')}
                 </a>
                 <Link to="/products" className="btn-ghost-gold">
                   <ShoppingBag className="w-4 h-4" />
-                  {isAr ? 'تصفح المنتجات' : 'Browse Products'}
+                  {isAr ? 'تصفح المنتجات' : tx('Browse Products')}
                 </Link>
               </div>
             </div>
@@ -647,12 +648,12 @@ export default function OrderTracking() {
             <div className="rounded-2xl border border-border bg-card/50 p-8 text-center space-y-3">
               <Truck className="w-10 h-10 mx-auto text-gold-ink opacity-60" />
               <h2 className="text-base font-semibold text-foreground">
-                {isAr ? 'أدخل رقم طلبك أو جوالك للبدء' : 'Enter your order number or phone to track'}
+                {isAr ? 'أدخل رقم طلبك أو جوالك للبدء' : tx('Enter your order number or phone to track')}
               </h2>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 {isAr
                   ? 'أي طلب تكمله من المتجر سيُحفظ تلقائياً هنا لتتمكن من متابعته أو إعادة طلبه بضغطة زر.'
-                  : 'Any order placed from this browser is automatically saved here for instant tracking and 1-tap reorder.'}
+                  : tx('Any order placed from this browser is automatically saved here for instant tracking and 1-tap reorder.')}
               </p>
             </div>
           )}
@@ -668,14 +669,14 @@ export default function OrderTracking() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={isAr ? 'بوليصة الشحن' : 'Shipping Waybill'}
+            aria-label={isAr ? 'بوليصة الشحن' : tx('Shipping Waybill')}
             className="w-full max-w-xl rounded-2xl border border-gold/40 bg-white text-neutral-900 shadow-2xl overflow-hidden print:border-0 print:shadow-none print:rounded-none"
           >
             <div className="flex items-center justify-between gap-3 bg-obsidian text-obsidian-foreground px-5 py-4 print:hidden">
               <div className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-gold" />
                 <span className="font-bold text-sm">
-                  {isAr ? 'معاينة وطباعة بوليصة الشحن' : 'Shipping Waybill Preview'}
+                  {isAr ? 'معاينة وطباعة بوليصة الشحن' : tx('Shipping Waybill Preview')}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -685,13 +686,13 @@ export default function OrderTracking() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-1.5 text-xs font-bold text-obsidian"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  {isAr ? 'طباعة الآن' : 'Print Now'}
+                  {isAr ? 'طباعة الآن' : tx('Print Now')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setWaybillOpen(false)}
                   className="p-1.5 rounded-lg hover:bg-ivory/10"
-                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                  aria-label={isAr ? 'إغلاق' : tx('Close')}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -703,10 +704,10 @@ export default function OrderTracking() {
               <div className="flex items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4">
                 <div>
                   <div className="text-xl font-extrabold tracking-tight">
-                    {isAr ? 'شركة فحم النخلة التجارية' : 'Palm Charcoal Trading Co.'}
+                    {isAr ? 'شركة فحم النخلة التجارية' : tx('Palm Charcoal Trading Co.')}
                   </div>
                   <div className="text-xs text-neutral-600 mt-0.5">
-                    {isAr ? 'جدة — المملكة العربية السعودية' : 'Jeddah, Saudi Arabia'}
+                    {isAr ? 'جدة — المملكة العربية السعودية' : tx('Jeddah, Saudi Arabia')}
                   </div>
                   <div className="text-[11px] font-mono text-neutral-600 mt-0.5" dir="ltr">
                     CR: 7011423162 · VAT: 314632743400003
@@ -714,13 +715,13 @@ export default function OrderTracking() {
                 </div>
                 <div className="text-end">
                   <div className="text-[10px] uppercase tracking-widest text-neutral-500">
-                    {isAr ? 'بوليصة شحن / AWB' : 'SHIPPING WAYBILL'}
+                    {isAr ? 'بوليصة شحن / AWB' : tx('SHIPPING WAYBILL')}
                   </div>
                   <div className="font-mono text-lg font-black mt-0.5" dir="ltr">
                     #{activeOrder.ref}
                   </div>
                   <div className="text-[11px] text-neutral-600">
-                    {new Date(activeOrder.createdAt).toLocaleDateString(isAr ? 'ar-SA' : 'en-US')}
+                    {new Date(activeOrder.createdAt).toLocaleDateString(numberLocale())}
                   </div>
                 </div>
               </div>
@@ -731,7 +732,7 @@ export default function OrderTracking() {
                   |||| || ||| |||| {activeOrder.ref} |||| ||| || ||||
                 </div>
                 <div className="text-[11px] text-neutral-600 mt-1">
-                  {isAr ? `المرحلة الحالية: ${stages[stageIndex].label}` : `Current Stage: ${stages[stageIndex].label}`}
+                  {isAr ? `المرحلة الحالية: ${stages[stageIndex].label}` : tx`Current Stage: ${stages[stageIndex].label}`}
                 </div>
               </div>
 
@@ -739,19 +740,19 @@ export default function OrderTracking() {
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="rounded-xl border border-neutral-200 p-3.5 space-y-1">
                   <div className="font-bold text-neutral-500 uppercase text-[10px]">
-                    {isAr ? 'المرسل (FROM)' : 'SHIPPER (FROM)'}
+                    {isAr ? 'المرسل (FROM)' : tx('SHIPPER (FROM)')}
                   </div>
-                  <div className="font-bold text-sm">{isAr ? 'مستودع فحم النخلة الرئيسي' : 'Palm Charcoal Hub'}</div>
-                  <div className="text-neutral-600">{isAr ? 'جدة — سوق الفحم، البلد' : 'Jeddah — Al Balad Hub'}</div>
+                  <div className="font-bold text-sm">{isAr ? 'مستودع فحم النخلة الرئيسي' : tx('Palm Charcoal Hub')}</div>
+                  <div className="text-neutral-600">{isAr ? 'جدة — سوق الفحم، البلد' : tx('Jeddah — Al Balad Hub')}</div>
                 </div>
                 <div className="rounded-xl border border-neutral-200 p-3.5 space-y-1">
                   <div className="font-bold text-neutral-500 uppercase text-[10px]">
-                    {isAr ? 'المستلم (TO)' : 'CONSIGNEE (TO)'}
+                    {isAr ? 'المستلم (TO)' : tx('CONSIGNEE (TO)')}
                   </div>
                   <div className="font-bold text-sm">
-                    {activeOrder.contactName || (isAr ? 'عميل فحم النخلة' : 'Palm Charcoal Customer')}
+                    {activeOrder.contactName || (isAr ? 'عميل فحم النخلة' : tx('Palm Charcoal Customer'))}
                   </div>
-                  <div className="text-neutral-600">{activeOrder.city || (isAr ? 'المملكة العربية السعودية' : 'Saudi Arabia')}</div>
+                  <div className="text-neutral-600">{activeOrder.city || (isAr ? 'المملكة العربية السعودية' : tx('Saudi Arabia'))}</div>
                   {activeOrder.phone && (
                     <div className="font-mono text-neutral-800" dir="ltr">
                       {activeOrder.phone}
@@ -763,36 +764,36 @@ export default function OrderTracking() {
               {/* Items Table */}
               <div className="rounded-xl border border-neutral-200 overflow-hidden text-xs">
                 <div className="bg-neutral-100 px-3.5 py-2 font-bold flex items-center justify-between">
-                  <span>{isAr ? 'محتويات الشحنة' : 'Shipment Contents'}</span>
-                  <span>{isAr ? 'الكمية' : 'Qty'}</span>
+                  <span>{isAr ? 'محتويات الشحنة' : tx('Shipment Contents')}</span>
+                  <span>{isAr ? 'الكمية' : tx('Qty')}</span>
                 </div>
                 <div className="divide-y divide-neutral-200 px-3.5">
                   {activeOrder.items && activeOrder.items.length > 0 ? (
                     activeOrder.items.map((it) => (
                       <div key={`wb-${it.slug}-${it.unit}`} className="py-2 flex items-center justify-between gap-2">
                         <span>
-                          {isAr ? it.nameAr : it.nameEn} ({UNIT_LABELS[it.unit]?.[isAr ? 'ar' : 'en'] ?? it.unit})
+                          {isAr ? it.nameAr : tx(it.nameEn)} ({UNIT_LABELS[it.unit]?.[isAr ? 'ar' : 'en'] ?? it.unit})
                         </span>
                         <span className="font-mono font-bold">×{it.qty}</span>
                       </div>
                     ))
                   ) : (
                     <div className="py-2 text-neutral-600">
-                      {activeOrder.productSummary || (isAr ? 'شحنة فحم النخلة الطبيعي' : 'Palm Charcoal Shipment')}
+                      {activeOrder.productSummary || (isAr ? 'شحنة فحم النخلة الطبيعي' : tx('Palm Charcoal Shipment'))}
                     </div>
                   )}
                 </div>
                 {typeof activeOrder.totalSar === 'number' && (
                   <div className="bg-neutral-50 px-3.5 py-2.5 border-t border-neutral-200 flex items-center justify-between font-bold text-sm">
-                    <span>{isAr ? 'الإجمالي (شامل الضريبة)' : 'Total Amount (VAT incl.)'}</span>
+                    <span>{isAr ? 'الإجمالي (شامل الضريبة)' : tx('Total Amount (VAT incl.)')}</span>
                     <span dir="ltr">{Math.round(activeOrder.totalSar)} SAR</span>
                   </div>
                 )}
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-2 border-t border-neutral-200">
-                <span>{isAr ? 'توقيع المستلم: ___________________' : 'Receiver Signature: ___________________'}</span>
-                <span>{isAr ? 'يحفظ بعيداً عن الرطوبة' : 'Keep Dry · Handle With Care'}</span>
+                <span>{isAr ? 'توقيع المستلم: ___________________' : tx('Receiver Signature: ___________________')}</span>
+                <span>{isAr ? 'يحفظ بعيداً عن الرطوبة' : tx('Keep Dry · Handle With Care')}</span>
               </div>
             </div>
           </div>

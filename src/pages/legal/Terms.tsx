@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LegalPage } from '@/components/legal/LegalPage';
+import { tx } from '@/i18n/tx';
 
 export default function Terms() {
   const { i18n } = useTranslation();
@@ -59,46 +60,46 @@ export default function Terms() {
         </>
       ) : (
         <>
-          <h2>1. Acceptance</h2>
-          <p>By using the <strong>Palm Charcoal</strong> website or placing an order, you agree to these Terms &amp; Conditions. If you do not agree, please do not use the site.</p>
+          <h2>{tx("1. Acceptance")}</h2>
+          <p>{tx("By using the")}{' '}<strong>{tx("Palm Charcoal")}</strong>{' '}{tx("website or placing an order, you agree to these Terms & Conditions. If you do not agree, please do not use the site.")}</p>
 
-          <h2>2. Products &amp; pricing</h2>
+          <h2>{tx("2. Products & pricing")}</h2>
           <ul>
-            <li>Prices are in Saudi Riyal (SAR) and include 15% VAT unless stated otherwise.</li>
-            <li>We reserve the right to change prices and specs at any time. The binding price is the one computed by our server at order confirmation.</li>
-            <li>Images are illustrative; the shipped product may differ slightly.</li>
+            <li>{tx("Prices are in Saudi Riyal (SAR) and include 15% VAT unless stated otherwise.")}</li>
+            <li>{tx("We reserve the right to change prices and specs at any time. The binding price is the one computed by our server at order confirmation.")}</li>
+            <li>{tx("Images are illustrative; the shipped product may differ slightly.")}</li>
           </ul>
 
-          <h2>3. Orders &amp; payment</h2>
+          <h2>{tx("3. Orders & payment")}</h2>
           <ul>
-            <li>An order is confirmed once the tax invoice is issued.</li>
-            <li>We accept bank transfer and cash on delivery (in selected cities).</li>
-            <li>We may refuse or cancel any order in case of suspected fraud or stock-out.</li>
+            <li>{tx("An order is confirmed once the tax invoice is issued.")}</li>
+            <li>{tx("We accept bank transfer and cash on delivery (in selected cities).")}</li>
+            <li>{tx("We may refuse or cancel any order in case of suspected fraud or stock-out.")}</li>
           </ul>
 
-          <h2>4. Shipping</h2>
-          <p>See our <a href="/shipping-policy">Shipping Policy</a> for lead times, fees, and served regions.</p>
+          <h2>{tx("4. Shipping")}</h2>
+          <p>{tx("See our")}{' '}<a href="/shipping-policy">{tx("Shipping Policy")}</a>{' '}{tx("for lead times, fees, and served regions.")}</p>
 
-          <h2>5. Refunds</h2>
-          <p>See our <a href="/refund-policy">Refund Policy</a>.</p>
+          <h2>{tx("5. Refunds")}</h2>
+          <p>{tx("See our")}{' '}<a href="/refund-policy">{tx("Refund Policy")}</a>.</p>
 
-          <h2>6. Fair use</h2>
+          <h2>{tx("6. Fair use")}</h2>
           <ul>
-            <li>Automated scraping is prohibited without prior written consent.</li>
-            <li>Attempts to breach security or tamper with prices or invoices are prohibited.</li>
+            <li>{tx("Automated scraping is prohibited without prior written consent.")}</li>
+            <li>{tx("Attempts to breach security or tamper with prices or invoices are prohibited.")}</li>
           </ul>
 
-          <h2>7. Intellectual property</h2>
-          <p>All trademarks, logos, and content are owned by Palm Charcoal. Commercial reuse requires written permission.</p>
+          <h2>{tx("7. Intellectual property")}</h2>
+          <p>{tx("All trademarks, logos, and content are owned by Palm Charcoal. Commercial reuse requires written permission.")}</p>
 
-          <h2>8. Liability</h2>
-          <p>We are not liable for indirect damages (lost profits, business interruption) resulting from misuse of the product or use contrary to instructions.</p>
+          <h2>{tx("8. Liability")}</h2>
+          <p>{tx("We are not liable for indirect damages (lost profits, business interruption) resulting from misuse of the product or use contrary to instructions.")}</p>
 
-          <h2>9. Governing law</h2>
-          <p>These terms are governed by the laws of Saudi Arabia. The competent courts of Jeddah shall resolve any dispute.</p>
+          <h2>{tx("9. Governing law")}</h2>
+          <p>{tx("These terms are governed by the laws of Saudi Arabia. The competent courts of Jeddah shall resolve any dispute.")}</p>
 
-          <h2>10. Changes</h2>
-          <p>We may update these terms. Continued use after an update constitutes acceptance.</p>
+          <h2>{tx("10. Changes")}</h2>
+          <p>{tx("We may update these terms. Continued use after an update constitutes acceptance.")}</p>
         </>
       )}
     </LegalPage>

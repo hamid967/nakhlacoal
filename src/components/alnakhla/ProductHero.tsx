@@ -4,6 +4,7 @@ import { imgSrcSet, imgUrl, product, orderUrl, productImages } from '@/data/alNa
 import { trackWhatsApp } from '@/lib/track';
 import { NkPicture } from './NkPicture';
 import { PalmOrnament } from './icons';
+import { tx } from '@/i18n/tx';
 
 /** تمرير ناعم لقسم التفاصيل مع احترام تقليل الحركة */
 export function scrollToProduct(e?: { preventDefault: () => void }) {
@@ -20,8 +21,8 @@ export function scrollToProduct(e?: { preventDefault: () => void }) {
  * سعف نخيل زخرفي، وحركة دخول متدرجة. Parallax خفيف للصورة (معطّل مع تقليل الحركة).
  */
 export function ProductHero({ isAr }: { isAr: boolean }) {
-  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : b.en);
-  const lines = isAr ? product.headline.ar : product.headline.en;
+  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : tx(b.en));
+  const lines = isAr ? product.headline.ar : tx(product.headline.en);
   const main = productImages[0];
   const figRef = useRef<HTMLDivElement>(null);
 
@@ -59,7 +60,7 @@ export function ProductHero({ isAr }: { isAr: boolean }) {
           <p className="nk-in text-lg text-dark-foreground/75 md:text-xl" style={{ ['--d' as string]: '260ms' }}>{L(product.subhead)}</p>
           <p className="nk-in max-w-xl text-base leading-8 text-dark-muted" style={{ ['--d' as string]: '340ms' }}>{L(product.heroText)}</p>
           <div className="nk-in flex flex-wrap gap-3 pt-2" style={{ ['--d' as string]: '440ms' }}>
-            <a href="#product" onClick={scrollToProduct} className="btn-ghost-gold">{isAr ? 'اكتشف المنتج' : 'Discover the product'}</a>
+            <a href="#product" onClick={scrollToProduct} className="btn-ghost-gold">{isAr ? 'اكتشف المنتج' : tx('Discover the product')}</a>
             <a
               href={orderUrl(1)}
               target="_blank"
@@ -67,7 +68,7 @@ export function ProductHero({ isAr }: { isAr: boolean }) {
               onClick={() => trackWhatsApp('alnakhla_hero_order')}
               className="btn-gold"
             >
-              {isAr ? 'اطلب الآن' : 'Order now'}
+              {isAr ? 'اطلب الآن' : tx('Order now')}
             </a>
           </div>
         </div>
@@ -86,8 +87,8 @@ export function ProductHero({ isAr }: { isAr: boolean }) {
         </div>
       </div>
 
-      <a href="#product" onClick={scrollToProduct} className="nk-scroll" aria-label={isAr ? 'مرّر إلى تفاصيل المنتج' : 'Scroll to product details'}>
-        <span className="hidden text-xs tracking-[0.2em] text-dark-muted sm:inline">{isAr ? 'مرّر للأسفل' : 'SCROLL'}</span>
+      <a href="#product" onClick={scrollToProduct} className="nk-scroll" aria-label={isAr ? 'مرّر إلى تفاصيل المنتج' : tx('Scroll to product details')}>
+        <span className="hidden text-xs tracking-[0.2em] text-dark-muted sm:inline">{isAr ? 'مرّر للأسفل' : tx('SCROLL')}</span>
         <span aria-hidden className="nk-scroll-line"><ArrowDown className="h-3.5 w-3.5" /></span>
       </a>
     </section>

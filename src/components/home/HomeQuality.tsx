@@ -4,6 +4,7 @@ import { ZoomableImage } from '@/components/ZoomableImage';
 import { HomeSection, HomeHeading } from './HomeSection';
 import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { QUALITY_STRIP_IMAGES } from './homeImages';
+import { tx } from '@/i18n/tx';
 
 /** 3 · Specs + process + authentic visual craft strip (duplicate CharcoalFinder removed). */
 export function HomeQuality() {
@@ -11,24 +12,24 @@ export function HomeQuality() {
   const ar = i18n.language?.startsWith('ar');
 
   const specs = [
-    { Icon: Droplets, value: BENCHMARK_SPECS.moisture.value, label: ar ? BENCHMARK_SPECS.moisture.labelAr : BENCHMARK_SPECS.moisture.labelEn, ltr: true },
-    { Icon: Gem, value: BENCHMARK_SPECS.carbon.value, label: ar ? BENCHMARK_SPECS.carbon.labelAr : BENCHMARK_SPECS.carbon.labelEn, ltr: true },
-    { Icon: Flame, value: BENCHMARK_SPECS.ash.value, label: ar ? BENCHMARK_SPECS.ash.labelAr : BENCHMARK_SPECS.ash.labelEn, ltr: true },
-    { Icon: Timer, value: ar ? BENCHMARK_SPECS.burn.valueAr : BENCHMARK_SPECS.burn.valueEn, label: ar ? BENCHMARK_SPECS.burn.labelAr : BENCHMARK_SPECS.burn.labelEn, ltr: !ar },
+    { Icon: Droplets, value: BENCHMARK_SPECS.moisture.value, label: ar ? BENCHMARK_SPECS.moisture.labelAr : tx(BENCHMARK_SPECS.moisture.labelEn), ltr: true },
+    { Icon: Gem, value: BENCHMARK_SPECS.carbon.value, label: ar ? BENCHMARK_SPECS.carbon.labelAr : tx(BENCHMARK_SPECS.carbon.labelEn), ltr: true },
+    { Icon: Flame, value: BENCHMARK_SPECS.ash.value, label: ar ? BENCHMARK_SPECS.ash.labelAr : tx(BENCHMARK_SPECS.ash.labelEn), ltr: true },
+    { Icon: Timer, value: ar ? BENCHMARK_SPECS.burn.valueAr : tx(BENCHMARK_SPECS.burn.valueEn), label: ar ? BENCHMARK_SPECS.burn.labelAr : tx(BENCHMARK_SPECS.burn.labelEn), ltr: !ar },
   ];
   const steps = [
-    { Icon: Sprout, title: ar ? 'الحصاد' : 'Harvest', text: ar ? 'خشب ومواد خام مختارة' : 'Selected raw material' },
-    { Icon: Microscope, title: ar ? 'الفحص' : 'Inspection', text: ar ? 'اختبار الرطوبة والرماد لكل دفعة' : 'Moisture & ash per batch' },
-    { Icon: Package, title: ar ? 'التعبئة' : 'Packing', text: ar ? 'كراتين محكمة بأوزان ثابتة' : 'Sealed cartons, fixed weights' },
-    { Icon: Ship, title: ar ? 'الشحن' : 'Shipping', text: ar ? 'داخل المملكة وللتصدير' : 'Domestic & export' },
+    { Icon: Sprout, title: ar ? 'الحصاد' : tx('Harvest'), text: ar ? 'خشب ومواد خام مختارة' : tx('Selected raw material') },
+    { Icon: Microscope, title: ar ? 'الفحص' : tx('Inspection'), text: ar ? 'اختبار الرطوبة والرماد لكل دفعة' : tx('Moisture & ash per batch') },
+    { Icon: Package, title: ar ? 'التعبئة' : tx('Packing'), text: ar ? 'كراتين محكمة بأوزان ثابتة' : tx('Sealed cartons, fixed weights') },
+    { Icon: Ship, title: ar ? 'الشحن' : tx('Shipping'), text: ar ? 'داخل المملكة وللتصدير' : tx('Domestic & export') },
   ];
 
   return (
     <HomeSection id="quality" labelledBy="quality-title" tone="muted">
       <HomeHeading
         id="quality-title"
-        eyebrow={ar ? 'الجودة والأصل' : 'Quality & Origin'}
-        title={ar ? 'مواصفات ثابتة في كل دفعة' : 'Consistent specs, every batch'}
+        eyebrow={ar ? 'الجودة والأصل' : tx('Quality & Origin')}
+        title={ar ? 'مواصفات ثابتة في كل دفعة' : tx('Consistent specs, every batch')}
       />
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -41,7 +42,7 @@ export function HomeQuality() {
         ))}
       </dl>
 
-      <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-label={ar ? 'مراحل الإنتاج' : 'Production steps'}>
+      <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-label={ar ? 'مراحل الإنتاج' : tx('Production steps')}>
         {steps.map(({ Icon, title, text }, i) => (
           <li key={title} className="relative flex items-start gap-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/50 bg-surface text-gold-ink">
@@ -56,10 +57,10 @@ export function HomeQuality() {
         ))}
       </ol>
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-3" aria-label={ar ? 'لمحات من مراحل الجودة' : 'Quality & origin gallery'}>
+      <ul className="mt-12 grid gap-5 md:grid-cols-3" aria-label={ar ? 'لمحات من مراحل الجودة' : tx('Quality & origin gallery')}>
         {QUALITY_STRIP_IMAGES.map((item) => {
-          const title = ar ? item.titleAr : item.titleEn;
-          const caption = ar ? item.captionAr : item.captionEn;
+          const title = ar ? item.titleAr : tx(item.titleEn);
+          const caption = ar ? item.captionAr : tx(item.captionEn);
           return (
             <li
               key={title}

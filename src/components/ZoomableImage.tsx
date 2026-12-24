@@ -15,6 +15,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 export type ZoomGalleryItem = {
   src: string;
@@ -142,7 +143,7 @@ export function ImageLightbox({
               })
             }
             className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15"
-            aria-label={isAr ? 'تصغير' : 'Zoom out'}
+            aria-label={isAr ? 'تصغير' : tx('Zoom out')}
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -153,7 +154,7 @@ export function ImageLightbox({
             type="button"
             onClick={() => setZoom((z) => Math.min(3.5, Math.round((z + 0.4) * 100) / 100))}
             className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15"
-            aria-label={isAr ? 'تكبير' : 'Zoom in'}
+            aria-label={isAr ? 'تكبير' : tx('Zoom in')}
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -162,7 +163,7 @@ export function ImageLightbox({
               type="button"
               onClick={resetZoom}
               className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15"
-              aria-label={isAr ? 'إعادة الحجم' : 'Reset zoom'}
+              aria-label={isAr ? 'إعادة الحجم' : tx('Reset zoom')}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -171,7 +172,7 @@ export function ImageLightbox({
             type="button"
             onClick={onClose}
             className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/10 hover:bg-gold hover:text-dark transition ms-1"
-            aria-label={isAr ? 'إغلاق' : 'Close'}
+            aria-label={isAr ? 'إغلاق' : tx('Close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -235,7 +236,7 @@ export function ImageLightbox({
               type="button"
               onClick={() => stepIndex(-1)}
               className="absolute start-3 sm:start-5 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/60 hover:bg-gold hover:text-dark transition"
-              aria-label={isAr ? 'الصورة السابقة' : 'Previous image'}
+              aria-label={isAr ? 'الصورة السابقة' : tx('Previous image')}
             >
               <PrevIcon className="w-5 h-5" />
             </button>
@@ -243,7 +244,7 @@ export function ImageLightbox({
               type="button"
               onClick={() => stepIndex(1)}
               className="absolute end-3 sm:end-5 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/60 hover:bg-gold hover:text-dark transition"
-              aria-label={isAr ? 'الصورة التالية' : 'Next image'}
+              aria-label={isAr ? 'الصورة التالية' : tx('Next image')}
             >
               <NextIcon className="w-5 h-5" />
             </button>
@@ -255,7 +256,7 @@ export function ImageLightbox({
       <footer className="px-4 py-2 text-center text-[11px] text-white/55 border-t border-white/10">
         {isAr
           ? 'حرّك عجلة الماوس أو انقر على الصورة للتكبير والتصغير · اسحب للتحريك'
-          : 'Use mouse wheel or click image to zoom · Drag to pan'}
+          : tx('Use mouse wheel or click image to zoom · Drag to pan')}
       </footer>
     </div>,
     document.body,
@@ -334,7 +335,7 @@ export function ZoomableImage({
           setOrigin({ x: 50, y: 50 });
         }}
         onMouseMove={handleMouseMove}
-        aria-label={isAr ? `تكبير الصورة: ${alt}` : `Zoom image: ${alt}`}
+        aria-label={isAr ? `تكبير الصورة: ${alt}` : tx`Zoom image: ${alt}`}
         className={`group relative block w-full overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${className}`}
       >
         <img
@@ -354,7 +355,7 @@ export function ZoomableImage({
             className="pointer-events-none absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full border border-gold/40 bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white opacity-80 backdrop-blur-sm transition-opacity group-hover:opacity-100"
           >
             <ZoomIn className="w-3.5 h-3.5 text-gold-hi" />
-            <span>{isAr ? 'تكبير' : 'Zoom'}</span>
+            <span>{isAr ? 'تكبير' : tx('Zoom')}</span>
           </span>
         )}
       </button>

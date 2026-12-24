@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LegalPage } from '@/components/legal/LegalPage';
+import { tx } from '@/i18n/tx';
 
 export default function RefundPolicy() {
   const { i18n } = useTranslation();
@@ -52,39 +53,39 @@ export default function RefundPolicy() {
         </>
       ) : (
         <>
-          <h2>Our promise</h2>
-          <p>We want every Palm Charcoal order to arrive in perfect condition. If it doesn't, you can request a return or exchange under the terms below.</p>
+          <h2>{tx("Our promise")}</h2>
+          <p>{tx("We want every Palm Charcoal order to arrive in perfect condition. If it doesn't, you can request a return or exchange under the terms below.")}</p>
 
-          <h2>Timeframe</h2>
+          <h2>{tx("Timeframe")}</h2>
           <ul>
-            <li><strong>14 days</strong> from delivery to open a return request.</li>
-            <li>Shipping damage must be reported within <strong>48 hours</strong> with photos.</li>
+            <li><strong>{tx("14 days")}</strong>{' '}{tx("from delivery to open a return request.")}</li>
+            <li>{tx("Shipping damage must be reported within")}{' '}<strong>{tx("48 hours")}</strong>{' '}{tx("with photos.")}</li>
           </ul>
 
-          <h2>Accepted cases</h2>
+          <h2>{tx("Accepted cases")}</h2>
           <ul>
-            <li>Product damaged or soaked during shipping.</li>
-            <li>Actual weight differs from stated weight by more than 3%.</li>
-            <li>Wrong product delivered.</li>
+            <li>{tx("Product damaged or soaked during shipping.")}</li>
+            <li>{tx("Actual weight differs from stated weight by more than 3%.")}</li>
+            <li>{tx("Wrong product delivered.")}</li>
           </ul>
 
-          <h2>Not accepted</h2>
+          <h2>{tx("Not accepted")}</h2>
           <ul>
-            <li>Package opened and partially used before dissatisfaction (charcoal burn characteristics vary by use).</li>
-            <li>Damage from post-delivery storage in a damp environment.</li>
-            <li>Custom wholesale orders after the tax invoice is issued.</li>
+            <li>{tx("Package opened and partially used before dissatisfaction (charcoal burn characteristics vary by use).")}</li>
+            <li>{tx("Damage from post-delivery storage in a damp environment.")}</li>
+            <li>{tx("Custom wholesale orders after the tax invoice is issued.")}</li>
           </ul>
 
-          <h2>How to return</h2>
+          <h2>{tx("How to return")}</h2>
           <ol>
-            <li>Reach out to us via our <a href="/contact">Contact page</a>.</li>
-            <li>Include your invoice number and product photos.</li>
-            <li>We arrange reverse pickup.</li>
-            <li>After inspection, refunds return to the original payment method within <strong>7 business days</strong>.</li>
+            <li>{tx("Reach out to us via our")}{' '}<a href="/contact">{tx("Contact page")}</a>.</li>
+            <li>{tx("Include your invoice number and product photos.")}</li>
+            <li>{tx("We arrange reverse pickup.")}</li>
+            <li>{tx("After inspection, refunds return to the original payment method within")}{' '}<strong>{tx("7 business days")}</strong>.</li>
           </ol>
 
-          <h2>Fees</h2>
-          <p>Return caused by our error: free. Return due to customer change of mind: return shipping is at customer expense.</p>
+          <h2>{tx("Fees")}</h2>
+          <p>{tx("Return caused by our error: free. Return due to customer change of mind: return shipping is at customer expense.")}</p>
         </>
       )}
     </LegalPage>

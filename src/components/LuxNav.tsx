@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { patchSiteTemplate, useSiteTemplate } from '@/lib/siteTemplate';
+import { tx } from '@/i18n/tx';
 
 // Modals (and their PDF/forms dependencies) load only when first opened.
 const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -114,11 +115,11 @@ export function LuxNav() {
               ? 'lux-nav-solid'
               : ''
         } ${scrolled ? 'shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)]' : ''}`}
-        aria-label={isAr ? 'القائمة الرئيسية' : 'Main navigation'}
+        aria-label={isAr ? 'القائمة الرئيسية' : tx('Main navigation')}
         onMouseLeave={scheduleClose}
       >
         <div className={`container flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 transition-[height] duration-500 ${scrolled ? 'h-[56px] md:h-[60px]' : 'h-[var(--nav-h)]'}`}>
-          <Link to="/" className="group flex items-center gap-2 sm:gap-3 shrink-0 min-w-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : 'Palm Charcoal — Home'} data-brand-anchor>
+          <Link to="/" className="group flex items-center gap-2 sm:gap-3 shrink-0 min-w-0" aria-label={isAr ? 'فحم النخلة — الرئيسية' : tx('Palm Charcoal — Home')} data-brand-anchor>
             <BrandLogo
               eager
               variant="badge"
@@ -129,7 +130,7 @@ export function LuxNav() {
             />
             <span className="flex flex-col leading-none min-w-0">
               <span className={`lux-emerald-wordmark whitespace-nowrap transition-all duration-500 ${scrolled ? 'text-lg sm:text-xl' : 'text-lg sm:text-[1.35rem] lg:text-[1.6rem]'}`}>
-                {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
+                {isAr ? 'فحم النخلة' : tx('Palm Charcoal')}
               </span>
               <span className="mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.32em] text-gold md:block" dir="ltr">
                 {isAr ? 'Palm Charcoal' : 'فحم النخلة'}
@@ -138,7 +139,7 @@ export function LuxNav() {
           </Link>
 
           {/* Desktop nav — gold underline links */}
-          <ul className="hidden lg:flex flex-nowrap items-center gap-7 xl:gap-10">
+          <ul className="hidden xl:flex flex-nowrap items-center gap-5 xl:gap-7 2xl:gap-10">
             {navItems.map((item) => {
               if (item.type === 'link') {
                 return (
@@ -186,9 +187,9 @@ export function LuxNav() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label={isAr ? 'بحث فوري في الموقع' : 'Search site'}
-              title={isAr ? 'بحث فوري (Ctrl+K)' : 'Quick Search (Ctrl+K)'}
-              className="lux-emerald-icon-btn w-11 h-11"
+              aria-label={isAr ? 'بحث فوري في الموقع' : tx('Search site')}
+              title={isAr ? 'بحث فوري (Ctrl+K)' : tx('Quick Search (Ctrl+K)')}
+              className="max-sm:hidden lux-emerald-icon-btn w-11 h-11"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -199,22 +200,22 @@ export function LuxNav() {
               }
               aria-label={
                 isDarkSkin
-                  ? isAr ? 'التبديل للوضع النهاري' : 'Switch to light theme'
-                  : isAr ? 'التبديل للوضع الليلي الفاخر' : 'Switch to luxury dark theme'
+                  ? isAr ? 'التبديل للوضع النهاري' : tx('Switch to light theme')
+                  : isAr ? 'التبديل للوضع الليلي الفاخر' : tx('Switch to luxury dark theme')
               }
-              title={isDarkSkin ? (isAr ? 'الوضع النهاري' : 'Light Mode') : (isAr ? 'الوضع الليلي الفاخر' : 'Dark Mode')}
-              className="lux-emerald-icon-btn w-10 h-10"
+              title={isDarkSkin ? (isAr ? 'الوضع النهاري' : tx('Light Mode')) : (isAr ? 'الوضع الليلي الفاخر' : tx('Dark Mode'))}
+              className="max-[379px]:hidden lux-emerald-icon-btn w-10 h-10"
             >
               {isDarkSkin ? <Sun className="w-4 h-4 text-gold-hi" /> : <Moon className="w-4 h-4" />}
             </button>
             <Link
               to="/track"
-              aria-label={isAr ? 'تتبع الطلب' : 'Track Order'}
-              title={isAr ? 'تتبع الطلب' : 'Track Order'}
+              aria-label={isAr ? 'تتبع الطلب' : tx('Track Order')}
+              title={isAr ? 'تتبع الطلب' : tx('Track Order')}
               className="hidden md:inline-flex items-center gap-1.5 h-10 px-2.5 rounded-full border border-gold/25 text-xs text-dark-foreground/90 hover:border-gold hover:text-gold-hi transition-colors whitespace-nowrap"
             >
               <Truck className="w-3.5 h-3.5 text-gold" />
-              <span className="hidden xl:inline font-arabic">{isAr ? 'تتبع الطلب' : 'Track'}</span>
+              <span className="hidden 2xl:inline font-arabic">{isAr ? 'تتبع الطلب' : tx('Track')}</span>
             </Link>
             <PWAInstallButton variant="header" />
             <AccountButton />
@@ -228,9 +229,9 @@ export function LuxNav() {
               {t('nav.order')}
             </button>
             <button
-              className="lg:hidden lux-emerald-icon-btn w-11 h-11"
+              className="xl:hidden lux-emerald-icon-btn w-11 h-11"
               onClick={() => setOpen(true)}
-              aria-label={isAr ? 'فتح القائمة' : 'Open menu'}
+              aria-label={isAr ? 'فتح القائمة' : tx('Open menu')}
               aria-expanded={open}
             >
               <Menu className="w-5 h-5" />
@@ -240,7 +241,7 @@ export function LuxNav() {
 
         {/* Megamenu panel */}
         <div
-          className={`hidden lg:block absolute inset-x-0 top-full transition-all duration-300 ${
+          className={`hidden xl:block absolute inset-x-0 top-full transition-all duration-300 ${
             activeMega ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'
           }`}
           onMouseEnter={() => activeMega && openMega(activeMega)}
@@ -256,7 +257,7 @@ export function LuxNav() {
                     <div className="hidden md:flex flex-col justify-between border-e border-gold/25 pe-6">
                       <div>
                         <div className="text-xs uppercase tracking-[0.28em] text-gold font-arabic mb-3">
-                          {isAr ? 'القائمة' : 'Menu'}
+                          {isAr ? 'القائمة' : tx('Menu')}
                         </div>
                         <div className="lux-emerald-wordmark text-3xl xl:text-4xl">
                           {t(item.key)}
@@ -264,7 +265,7 @@ export function LuxNav() {
                         <div className="mt-3 text-sm text-dark-muted font-arabic leading-relaxed max-w-[24ch]">
                           {isAr
                             ? 'استكشف تشكيلتنا الفاخرة وخدمات الجملة والتصدير من فحم النخلة.'
-                            : 'Explore our premium range, wholesale and export services from Palm Charcoal.'}
+                            : tx('Explore our premium range, wholesale and export services from Palm Charcoal.')}
                         </div>
                       </div>
                       <Link
@@ -272,7 +273,7 @@ export function LuxNav() {
                         onClick={() => setActiveMega(null)}
                         className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-gold-hi hover:text-gold transition-colors font-arabic"
                       >
-                        {isAr ? 'عرض الكل ←' : 'View all →'}
+                        {isAr ? 'عرض الكل ←' : tx('View all →')}
                       </Link>
                     </div>
 
@@ -291,10 +292,10 @@ export function LuxNav() {
                           {({ isActive }) => (
                             <>
                               <div className={`text-sm font-semibold font-arabic transition-colors ${isActive ? 'text-gold-hi' : 'text-dark-foreground group-hover:text-gold-hi'}`}>
-                                {isAr ? col.titleAr : col.titleEn}
+                                {isAr ? col.titleAr : tx(col.titleEn)}
                               </div>
                               <div className="text-[13px] text-dark-muted mt-1 font-arabic">
-                                {isAr ? col.descAr : col.descEn}
+                                {isAr ? col.descAr : tx(col.descEn)}
                               </div>
                             </>
                           )}
@@ -305,10 +306,10 @@ export function LuxNav() {
                         className="lux-emerald-mega-item lux-emerald-mega-cta group text-start"
                       >
                         <div className="text-sm font-semibold text-gold-hi font-arabic">
-                          {isAr ? 'طلب عرض سعر' : 'Request a quote'}
+                          {isAr ? 'طلب عرض سعر' : tx('Request a quote')}
                         </div>
                         <div className="text-[13px] text-dark-muted mt-1 font-arabic">
-                          {isAr ? 'مخصّص للجملة والتصدير' : 'Tailored for B2B & export'}
+                          {isAr ? 'مخصّص للجملة والتصدير' : tx('Tailored for B2B & export')}
                         </div>
                       </button>
                     </div>
@@ -322,13 +323,13 @@ export function LuxNav() {
 
       {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 z-[60] lg:hidden transition-opacity duration-500 ${
+        className={`fixed inset-0 z-[60] xl:hidden transition-opacity duration-500 ${
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
         <button
           type="button"
-          aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
+          aria-label={isAr ? 'إغلاق القائمة' : tx('Close menu')}
           tabIndex={-1}
           className="absolute inset-0 bg-foreground/45"
           onClick={() => setOpen(false)}
@@ -336,7 +337,7 @@ export function LuxNav() {
         <aside
           role="dialog"
           aria-modal="true"
-          aria-label={isAr ? 'القائمة' : 'Menu'}
+          aria-label={isAr ? 'القائمة' : tx('Menu')}
           className={`surface-dark absolute top-0 start-0 flex h-dvh w-[88vw] max-w-[360px] md:max-w-[420px] flex-col bg-dark text-dark-foreground border-e border-gold/20 ${
             open ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
           } transition-transform duration-500 ease-out p-5 sm:p-6 pb-safe overflow-y-auto shadow-2xl`}
@@ -344,12 +345,12 @@ export function LuxNav() {
           <div className="flex items-center justify-between mb-5">
             <span className="flex items-center gap-3">
               <BrandLogo variant="badge" width={40} height={40} alt="" className="h-10 w-10" />
-              <span className="lux-emerald-wordmark text-2xl">{isAr ? 'فحم النخلة' : 'Palm Charcoal'}</span>
+              <span className="lux-emerald-wordmark text-2xl">{isAr ? 'فحم النخلة' : tx('Palm Charcoal')}</span>
             </span>
             <button
               className="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold"
               onClick={() => setOpen(false)}
-              aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
+              aria-label={isAr ? 'إغلاق القائمة' : tx('Close menu')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -360,7 +361,7 @@ export function LuxNav() {
             className="mb-4 flex items-center gap-2.5 w-full min-h-11 rounded-xl border border-gold/25 bg-background/40 px-3.5 text-sm text-dark-muted hover:border-gold/50 transition"
           >
             <Search className="w-4 h-4 text-gold-ink shrink-0" />
-            <span>{isAr ? 'ابحث في المنتجات والمقالات...' : 'Search products & articles...'}</span>
+            <span>{isAr ? 'ابحث في المنتجات والمقالات...' : tx('Search products & articles...')}</span>
           </button>
           <ul className="space-y-1">
             {navItems.map((item) => (
@@ -387,7 +388,7 @@ export function LuxNav() {
                             `flex min-h-11 items-center text-[15px] font-arabic transition-colors ${isActive ? 'text-gold-ink font-semibold' : 'text-dark-muted hover:text-gold-ink'}`
                           }
                         >
-                          {isAr ? col.titleAr : col.titleEn}
+                          {isAr ? col.titleAr : tx(col.titleEn)}
                         </NavLink>
                       </li>
                     ))}
@@ -397,6 +398,14 @@ export function LuxNav() {
             ))}
           </ul>
           <div className="mt-auto space-y-2.5 pt-6 pb-4">
+            <button
+              type="button"
+              onClick={() => patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })}
+              className="mb-2 hidden max-[379px]:flex w-full items-center justify-center gap-1.5 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
+            >
+              {isDarkSkin ? <Sun className="w-3.5 h-3.5 text-gold" /> : <Moon className="w-3.5 h-3.5 text-gold" />}
+              {isDarkSkin ? (isAr ? 'الوضع النهاري' : tx('Light Mode')) : (isAr ? 'الوضع الليلي الفاخر' : tx('Dark Mode'))}
+            </button>
             <div className="grid grid-cols-2 gap-2">
               <Link
                 to="/track"
@@ -404,7 +413,7 @@ export function LuxNav() {
                 className="flex items-center justify-center gap-1.5 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
               >
                 <Truck className="w-4 h-4 text-gold-ink" />
-                {isAr ? 'تتبع الطلب' : 'Track Order'}
+                {isAr ? 'تتبع الطلب' : tx('Track Order')}
               </Link>
               <Link
                 to="/portal/login"
@@ -412,7 +421,7 @@ export function LuxNav() {
                 className="flex items-center justify-center gap-1.5 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
               >
                 <User className="w-4 h-4 text-gold-ink" />
-                {isAr ? 'بوابة العملاء' : 'Portal'}
+                {isAr ? 'بوابة العملاء' : tx('Portal')}
               </Link>
             </div>
             <PWAInstallButton variant="drawer" onActionDone={() => setOpen(false)} />
@@ -423,7 +432,7 @@ export function LuxNav() {
               onClick={() => { setOpen(false); setQuoteOpen(true); }}
               className="btn-ghost-gold w-full min-h-12"
             >
-              {isAr ? 'طلب عرض سعر' : 'Request a quote'}
+              {isAr ? 'طلب عرض سعر' : tx('Request a quote')}
             </button>
           </div>
         </aside>
@@ -445,7 +454,7 @@ function AccountButton() {
     return (
       <Link
         to="/portal/login"
-        aria-label={isAr ? 'دخول العملاء' : 'Customer login'}
+        aria-label={isAr ? 'دخول العملاء' : tx('Customer login')}
         className="hidden md:inline-flex lux-emerald-icon-btn w-11 h-11"
       >
         <User className="w-4 h-4" />
@@ -456,7 +465,7 @@ function AccountButton() {
     <div className="hidden md:inline-flex items-center gap-1">
       <Link
         to="/portal"
-        aria-label={isAr ? 'حسابي ولوحة الطلبات' : 'My account & orders'}
+        aria-label={isAr ? 'حسابي ولوحة الطلبات' : tx('My account & orders')}
         title={user.email ?? ''}
         className="lux-emerald-icon-btn w-11 h-11"
       >
@@ -464,7 +473,7 @@ function AccountButton() {
       </Link>
       <button
         onClick={signOut}
-        aria-label={isAr ? 'تسجيل الخروج' : 'Sign out'}
+        aria-label={isAr ? 'تسجيل الخروج' : tx('Sign out')}
         className="lux-emerald-icon-btn w-11 h-11"
       >
         <LogOut className="w-4 h-4" />
@@ -481,8 +490,8 @@ function CartButton() {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      aria-label={isAr ? 'السلة' : 'Cart'}
-      className="relative lux-emerald-icon-btn w-11 h-11"
+      aria-label={isAr ? 'السلة' : tx('Cart')}
+      className="relative max-[339px]:hidden lux-emerald-icon-btn w-11 h-11"
     >
       <ShoppingCart className="w-4 h-4" />
       {count > 0 && (

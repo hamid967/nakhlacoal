@@ -18,6 +18,7 @@ import { availableUnits, bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/p
 import { getProduct } from '@/data/products';
 import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { HERO_IMAGE } from './homeImages';
+import { numberLocale, tx } from '@/i18n/tx';
 
 const QUICK_CATEGORIES = [
   { to: '/products/al-nakhla-coal', ar: 'فحم البخور 80 قرصاً', en: 'Incense 80 Discs' },
@@ -53,12 +54,12 @@ export function HomeHero() {
         [BadgePercent, 'أسعار جملة وتصدير'],
         [Headset, 'دعم مبيعات سريع'],
       ] as const)
-    : ([
+    : (tx([
         [Truck, 'Delivery across KSA'],
         [ShieldCheck, 'Lab-tested batches'],
         [BadgePercent, 'Wholesale & export pricing'],
         [Headset, 'Fast sales support'],
-      ] as const);
+      ] as const));
 
   const isCinematic = tpl.heroLayout === 'cinematic-banner';
   const isCommerce = tpl.heroLayout === 'commerce-showcase';
@@ -95,14 +96,14 @@ export function HomeHero() {
                     : 'eyebrow'
                 }
               >
-                {ar ? 'من سوق الفحم في جدة · علامة مسجلة' : "From Jeddah's Charcoal Souq · Registered Mark"}
+                {ar ? 'من سوق الفحم في جدة · علامة مسجلة' : tx("From Jeddah's Charcoal Souq · Registered Mark")}
               </p>
 
               <h1
                 id="home-hero-title"
                 className={`mt-3 ${isCinematic ? 'text-obsidian-foreground' : 'text-foreground'}`}
               >
-                {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
+                {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : tx('Palm Charcoal — an ember worthy of your majlis')}
               </h1>
 
               <p
@@ -118,7 +119,7 @@ export function HomeHero() {
                     {BENCHMARK_SPECS.burn.valueAr}.
                   </>
                 ) : (
-                  `Hookah, incense, BBQ and coconut charcoal with consistent specs: ${BENCHMARK_SPECS.moisture.value} moisture, ${BENCHMARK_SPECS.ash.value} ash, and ${BENCHMARK_SPECS.burn.valueEn.toLowerCase()} burn.`
+                  tx`Hookah, incense, BBQ and coconut charcoal with consistent specs: ${BENCHMARK_SPECS.moisture.value} moisture, ${BENCHMARK_SPECS.ash.value} ash, and ${BENCHMARK_SPECS.burn.valueEn.toLowerCase()} burn.`
                 )}
               </p>
 
@@ -132,7 +133,7 @@ export function HomeHero() {
                   {ar ? (
                     <>كربون ثابت <bdi dir="ltr">{BENCHMARK_SPECS.carbon.value}</bdi></>
                   ) : (
-                    `${BENCHMARK_SPECS.carbon.value} Fixed Carbon`
+                    tx`${BENCHMARK_SPECS.carbon.value} Fixed Carbon`
                   )}
                 </span>
                 <span aria-hidden>·</span>
@@ -140,20 +141,20 @@ export function HomeHero() {
                   {ar ? (
                     <>رماد <bdi dir="ltr">{BENCHMARK_SPECS.ash.value}</bdi></>
                   ) : (
-                    `${BENCHMARK_SPECS.ash.value} Ash`
+                    tx`${BENCHMARK_SPECS.ash.value} Ash`
                   )}
                 </span>
                 <span aria-hidden>·</span>
-                <span className="tabular-nums">{ar ? `حرارة ${BENCHMARK_SPECS.heat.valueAr}` : `${BENCHMARK_SPECS.heat.valueEn} Peak Heat`}</span>
+                <span className="tabular-nums">{ar ? `حرارة ${BENCHMARK_SPECS.heat.valueAr}` : tx`${BENCHMARK_SPECS.heat.valueEn} Peak Heat`}</span>
                 <span aria-hidden>·</span>
-                <span>{ar ? 'فاتورة ZATCA ضريبية' : 'ZATCA VAT Invoice'}</span>
+                <span>{ar ? 'فاتورة ZATCA ضريبية' : tx('ZATCA VAT Invoice')}</span>
               </div>
 
               {/* Primary & Secondary CTAs */}
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/products/coconut" className="btn-gold">
                   <Flame className="h-4 w-4" aria-hidden />
-                  {ar ? 'تسوق فحم النخلة — جوز الهند' : 'Shop Al Nakhla Coconut'}
+                  {ar ? 'تسوق فحم النخلة — جوز الهند' : tx('Shop Al Nakhla Coconut')}
                 </Link>
                 <a
                   href="#shop"
@@ -163,7 +164,7 @@ export function HomeHero() {
                       : 'btn-ghost-gold'
                   }
                 >
-                  {ar ? 'تصفح كل الأصناف' : 'Browse All Lines'}
+                  {ar ? 'تصفح كل الأصناف' : tx('Browse All Lines')}
                   <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
                 </a>
               </div>
@@ -175,14 +176,14 @@ export function HomeHero() {
               >
                 {ar
                   ? 'للأفراد: اطلب مباشرة من المتجر. للمطاعم والموزعين والمستوردين: '
-                  : 'Retail buyers order from the shop. Restaurants, distributors and importers: '}
+                  : tx('Retail buyers order from the shop. Restaurants, distributors and importers: ')}
                 <Link
                   to="/quote"
                   className={`font-semibold underline underline-offset-4 ${
                     isCinematic ? 'text-gold-hi' : 'text-gold-ink'
                   }`}
                 >
-                  {ar ? 'اطلب عينة أو عرض سعر' : 'request a sample or quote'}
+                  {ar ? 'اطلب عينة أو عرض سعر' : tx('request a sample or quote')}
                 </Link>
               </p>
             </div>
@@ -194,7 +195,7 @@ export function HomeHero() {
                   <div className="flex items-center justify-between text-xs text-gold-ink font-semibold">
                     <span className="inline-flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                      {ar ? 'الأكثر طلباً — طلب فوري' : 'Bestseller · Quick Order'}
+                      {ar ? 'الأكثر طلباً — طلب فوري' : tx('Bestseller · Quick Order')}
                     </span>
                     <span className="font-mono tabular-nums text-muted-foreground">100% Natural</span>
                   </div>
@@ -203,9 +204,9 @@ export function HomeHero() {
                     alt={
                       ar
                         ? 'فحم النخلة الأصلي — فحم طبيعي 100% من قشر جوز الهند (1 كجم)'
-                        : 'Original Al Nakhla — 100% Natural Coconut Charcoal (1 kg)'
+                        : tx('Original Al Nakhla — 100% Natural Coconut Charcoal (1 kg)')
                     }
-                    caption={ar ? 'فحم النخلة الأصلي · جوز الهند 1 كجم' : 'Original Al Nakhla · 1 kg Coconut'}
+                    caption={ar ? 'فحم النخلة الأصلي · جوز الهند 1 كجم' : tx('Original Al Nakhla · 1 kg Coconut')}
                     isAr={ar}
                     priority
                     className="mx-auto aspect-[4/5] max-h-[270px] w-full rounded-brand-md border border-gold/30 bg-surface-2"
@@ -213,7 +214,7 @@ export function HomeHero() {
                   />
                   <div>
                     <h2 className="!font-body text-base font-bold text-foreground">
-                      {ar ? 'فحم النخلة الأصلي — جوز الهند الطبيعي' : 'Original Al Nakhla — Natural Coconut'}
+                      {ar ? 'فحم النخلة الأصلي — جوز الهند الطبيعي' : tx('Original Al Nakhla — Natural Coconut')}
                     </h2>
                     <div className="mt-2 grid grid-cols-3 gap-1.5">
                       {featuredUnits.map((u) => {
@@ -229,7 +230,7 @@ export function HomeHero() {
                                 : 'border-border bg-background text-muted-foreground hover:border-gold/50'
                             }`}
                           >
-                            {ar ? UNIT_LABELS[u].ar : UNIT_LABELS[u].en}
+                            {ar ? UNIT_LABELS[u].ar : tx(UNIT_LABELS[u].en)}
                           </button>
                         );
                       })}
@@ -238,9 +239,9 @@ export function HomeHero() {
                   <div className="flex items-center justify-between pt-2 border-t border-border">
                     <div>
                       <span className="text-xl font-bold font-mono tabular-nums text-gold-ink">
-                        {quickPrice.toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                        {quickPrice.toLocaleString(numberLocale())}
                       </span>{' '}
-                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : 'SAR'}</span>
+                      <span className="text-xs text-muted-foreground">{ar ? 'ر.س' : tx('SAR')}</span>
                     </div>
                     <button
                       type="button"
@@ -258,7 +259,7 @@ export function HomeHero() {
                       }}
                     >
                       <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
-                      {ar ? 'أضف للسلة' : 'Add to cart'}
+                      {ar ? 'أضف للسلة' : tx('Add to cart')}
                     </button>
                   </div>
                 </div>
@@ -268,9 +269,9 @@ export function HomeHero() {
                   alt={
                     ar
                       ? 'فحم النخلة الأصلي — فحم طبيعي 100% من قشر جوز الهند لجميع الأغراض (1 كجم)'
-                      : 'Original Al Nakhla 100% natural coconut-shell charcoal pack (1 kg)'
+                      : tx('Original Al Nakhla 100% natural coconut-shell charcoal pack (1 kg)')
                   }
-                  caption={ar ? 'فحم النخلة الأصلي · 100% جوز الهند' : 'Original Al Nakhla · 100% Coconut'}
+                  caption={ar ? 'فحم النخلة الأصلي · 100% جوز الهند' : tx('Original Al Nakhla · 100% Coconut')}
                   isAr={ar}
                   priority
                   className={`w-full max-w-[290px] sm:max-w-[330px] aspect-[4/5] rounded-brand-lg border ${
@@ -286,7 +287,7 @@ export function HomeHero() {
         {/* Modern Quick Category Jump Bar */}
         {tpl.showQuickCategoryBar && (
           <nav
-            aria-label={ar ? 'وصول سريع للتصنيفات' : 'Quick category shortcuts'}
+            aria-label={ar ? 'وصول سريع للتصنيفات' : tx('Quick category shortcuts')}
             className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
           >
             {QUICK_CATEGORIES.map((cat) => (
@@ -295,7 +296,7 @@ export function HomeHero() {
                 to={cat.to}
                 className="shrink-0 whitespace-nowrap rounded-brand-md border border-border bg-surface px-4 py-2 text-xs font-semibold text-foreground transition hover:border-gold hover:text-gold-ink"
               >
-                {ar ? cat.ar : cat.en}
+                {ar ? cat.ar : tx(cat.en)}
               </Link>
             ))}
           </nav>
@@ -305,7 +306,7 @@ export function HomeHero() {
         {tpl.showTrustStrip && (
           <ul
             className="mt-8 grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
-            aria-label={ar ? 'مزايا الشراء' : 'Why buy from us'}
+            aria-label={ar ? 'مزايا الشراء' : tx('Why buy from us')}
           >
             {trust.map(([Icon, text]) => (
               <li

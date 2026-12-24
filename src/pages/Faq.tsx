@@ -7,6 +7,7 @@ import { LuxSection, SectionHeader } from '@/components/ui-lux';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { PageHero } from '@/components/PageHero';
 import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
+import { tx } from '@/i18n/tx';
 
 type Item = { q: string; a: string; cat: string };
 
@@ -25,13 +26,13 @@ export default function Faq() {
         { id: 'wholesale', label: 'الجملة والتصدير', icon: Globe2 },
         { id: 'account', label: 'الحساب والفواتير', icon: ShieldCheck },
       ]
-    : [
+    : tx([
         { id: 'all', label: 'All questions', icon: FileText },
         { id: 'product', label: 'Product & quality', icon: Flame },
         { id: 'orders', label: 'Orders & shipping', icon: Truck },
         { id: 'wholesale', label: 'Wholesale & export', icon: Globe2 },
         { id: 'account', label: 'Account & billing', icon: ShieldCheck },
-      ];
+      ]);
 
   const items: Item[] = useMemo(() => (isAr
     ? [
@@ -52,7 +53,7 @@ export default function Faq() {
         { cat: 'account', q: 'هل الفواتير متوافقة مع ZATCA؟', a: 'نعم — كل الفواتير إلكترونية بصيغة PDF مع QR Code متوافق مع المرحلة الثانية من فوترة هيئة الزكاة والضريبة والجمارك.' },
         { cat: 'account', q: 'كيف أتتبّع شحنتي؟', a: 'من داخل بوابة العميل /portal، ستجد رقم البوليصة وحالة الشحنة محدثة لحظياً عبر شركائنا اللوجستيين.' },
       ]
-    : [
+    : tx([
         { cat: 'product', q: 'What makes Palm Charcoal different?', a: '100% natural Saudi date-palm charcoal aged and slow-carbonized. Stable heat up to 750°C, burn time up to 90 minutes, ash below 3%, and clean smoke with no chemical odor.' },
         { cat: 'product', q: 'Is it suitable for hookah and shisha?', a: 'Yes — we offer high-density 25 & 26 mm cubes. Ignition in 3-4 minutes, burn time 60-90 minutes, and neutral taste that preserves flavor.' },
         { cat: 'product', q: 'What is the calorific value and moisture content?', a: 'Calorific value between 7,200-7,800 kcal/kg, moisture below 6%, and volatiles under 15%. Each batch is stamped with a lab reference number.' },
@@ -69,8 +70,8 @@ export default function Faq() {
         { cat: 'account', q: 'How do I create a wholesale account?', a: 'Contact us via WhatsApp or the contact page; our team creates your account and sends your username and password. Then sign in at /portal/login to access invoices, orders and shipment tracking.' },
         { cat: 'account', q: 'Are invoices ZATCA-compliant?', a: 'Yes — every invoice is issued as a PDF with a QR code compliant with Phase 2 of Saudi e-invoicing (ZATCA Fatoora).' },
         { cat: 'account', q: 'How do I track my shipment?', a: 'Log in to /portal to view the waybill number and live shipment status pushed from our logistics partners.' },
-      ]
-  ), [isAr]);
+      ])
+  ), [isAr, i18n.language]);
 
   const filtered = items.filter((it) => {
     const inCat = activeCat === 'all' || it.cat === activeCat;
@@ -92,20 +93,20 @@ export default function Faq() {
   return (
     <>
       <SEO
-        title={isAr ? 'الأسئلة الشائعة | فحم النخلة' : 'Frequently Asked Questions | Palm Charcoal'}
+        title={isAr ? 'الأسئلة الشائعة | فحم النخلة' : tx('Frequently Asked Questions | Palm Charcoal')}
         description={isAr
           ? 'إجابات موثوقة حول فحم النخلة السعودي: الجودة، الشحن، أسعار الجملة، التصدير، عقود المطاعم والفنادق، الدفع، الفواتير الإلكترونية، والاعتمادات الدولية.'
-          : 'Trusted answers about Palm Charcoal: quality, shipping, wholesale pricing, export, restaurant and hotel contracts, payments, ZATCA e-invoicing, and international certifications.'}
+          : tx('Trusted answers about Palm Charcoal: quality, shipping, wholesale pricing, export, restaurant and hotel contracts, payments, ZATCA e-invoicing, and international certifications.')}
         path="/faq"
         jsonLd={faqJsonLd}
       />
 
       <PageHero
-        eyebrow={isAr ? 'مركز المساعدة' : 'Help Center'}
-        title={isAr ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'}
+        eyebrow={isAr ? 'مركز المساعدة' : tx('Help Center')}
+        title={isAr ? 'الأسئلة الشائعة' : tx('Frequently Asked Questions')}
         subtitle={isAr
           ? 'كل ما تحتاج معرفته عن فحم النخلة — من المواصفات الفنية حتى شروط التصدير والفوترة الإلكترونية.'
-          : 'Everything you need to know about Palm Charcoal — from technical specs to export terms and e-invoicing.'}
+          : tx('Everything you need to know about Palm Charcoal — from technical specs to export terms and e-invoicing.')}
       />
 
       <LuxSection className="section">
@@ -114,20 +115,20 @@ export default function Faq() {
           <div className="relative mb-6">
             <Search className="absolute top-1/2 -translate-y-1/2 start-4 w-5 h-5 text-muted-foreground" aria-hidden />
             <label htmlFor="faq-search" className="sr-only">
-              {isAr ? 'ابحث في الأسئلة' : 'Search questions'}
+              {isAr ? 'ابحث في الأسئلة' : tx('Search questions')}
             </label>
             <input
               id="faq-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isAr ? 'ابحث… (مثال: شحن، تصدير، فاتورة)' : 'Search… (e.g. shipping, export, invoice)'}
+              placeholder={isAr ? 'ابحث… (مثال: شحن، تصدير، فاتورة)' : tx('Search… (e.g. shipping, export, invoice)')}
               className="w-full ps-12 pe-4 py-4 rounded-2xl border border-foreground/15 bg-background/60 backdrop-blur focus:outline-none focus:ring-2 focus:ring-jade/50 text-base"
             />
           </div>
 
           {/* Categories */}
-          <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label={isAr ? 'تصنيفات الأسئلة' : 'FAQ categories'}>
+          <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label={isAr ? 'تصنيفات الأسئلة' : tx('FAQ categories')}>
             {categories.map((c) => {
               const Icon = c.icon;
               const active = activeCat === c.id;
@@ -152,14 +153,14 @@ export default function Faq() {
 
           {/* Q&A list */}
           <SectionHeader
-            eyebrow={isAr ? `${filtered.length} سؤال` : `${filtered.length} questions`}
-            title={isAr ? 'إجابات مباشرة من فريقنا' : 'Straight answers from our team'}
+            eyebrow={isAr ? `${filtered.length} سؤال` : tx`${filtered.length} questions`}
+            title={isAr ? 'إجابات مباشرة من فريقنا' : tx('Straight answers from our team')}
           />
 
           <div>
             {filtered.length === 0 && (
               <p className="text-center text-muted-foreground py-10">
-                {isAr ? 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.' : 'No matching questions. Try another keyword.'}
+                {isAr ? 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.' : tx('No matching questions. Try another keyword.')}
               </p>
             )}
             {filtered.map((it, i) => {
@@ -206,12 +207,12 @@ export default function Faq() {
           {/* Still-need-help CTA */}
           <div className="mt-14 rounded-3xl border border-jade/20 bg-gradient-to-br from-jade/[0.06] via-background to-background p-8 sm:p-10 text-center">
             <h2 className="font-serif text-2xl sm:text-3xl text-dark mb-3">
-              {isAr ? 'لم تجد إجابتك؟' : "Didn't find your answer?"}
+              {isAr ? 'لم تجد إجابتك؟' : tx("Didn't find your answer?")}
             </h2>
             <p className="text-foreground/70 max-w-xl mx-auto mb-6">
               {isAr
                 ? 'فريقنا جاهز للرد على استفساراتك خلال ساعات العمل عبر واتساب أو نموذج طلب عرض سعر.'
-                : 'Our team is ready to respond during business hours via WhatsApp or a quote request form.'}
+                : tx('Our team is ready to respond during business hours via WhatsApp or a quote request form.')}
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <a
@@ -220,21 +221,21 @@ export default function Faq() {
               >
                 <MessageCircle className="w-4 h-4" aria-hidden />
                 {WHATSAPP_NUMBER
-                  ? (isAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp')
-                  : (isAr ? 'تواصل معنا' : 'Contact us')}
+                  ? (isAr ? 'تواصل عبر واتساب' : tx('Chat on WhatsApp'))
+                  : (isAr ? 'تواصل معنا' : tx('Contact us'))}
               </a>
               <Link
                 to="/quote"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-foreground/20 text-dark font-semibold hover:border-jade/50 transition"
               >
                 <FileText className="w-4 h-4" aria-hidden />
-                {isAr ? 'اطلب عرض سعر' : 'Request a quote'}
+                {isAr ? 'اطلب عرض سعر' : tx('Request a quote')}
               </Link>
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-foreground/20 text-dark font-semibold hover:border-jade/50 transition"
               >
-                {isAr ? 'صفحة التواصل' : 'Contact page'}
+                {isAr ? 'صفحة التواصل' : tx('Contact page')}
               </Link>
             </div>
           </div>

@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/i18n/tx';
 
 const PRODUCT_LABELS: Record<string, string> = {
   bbq: 'فحم مشاوي BBQ',
@@ -40,6 +42,7 @@ export interface QuoteRequestFormProps {
 }
 
 export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFormProps = {}) {
+  useTranslation(); // re-render when the language changes
   const { user } = useAuth();
   const [values, setValues] = useState<FormState>(() => ({
     ...initial,
@@ -73,7 +76,7 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
         if (!errs[k]) errs[k] = issue.message;
       }
       setErrors(errs);
-      toast.error('يرجى مراجعة الحقول المطلوبة');
+      toast.error(tx('يرجى مراجعة الحقول المطلوبة'));
       return;
     }
     setSubmitting(true);
@@ -102,11 +105,11 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
       if (error) throw error;
       setDone(id);
       setValues(initial);
-      toast.success('تم إرسال طلب عرض السعر — سنعاود التواصل خلال 24 ساعة');
+      toast.success(tx('تم إرسال طلب عرض السعر — سنعاود التواصل خلال 24 ساعة'));
     } catch (err: unknown) {
       console.error('[QuoteRequestForm]', err);
       const msg = err instanceof Error ? err.message : undefined;
-      toast.error(msg || 'تعذّر إرسال الطلب، حاول مجدداً');
+      toast.error(msg || tx('تعذّر إرسال الطلب، حاول مجدداً'));
     } finally {
       setSubmitting(false);
     }
@@ -118,21 +121,16 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
     return (
       <div className="rounded-2xl border border-sand0/30 bg-sand0/5 p-6 text-center">
         <CheckCircle2 className="size-10 text-sand0 mx-auto mb-3" />
-        <h4 className="font-bold text-lg mb-1">تم استلام طلبك بنجاح</h4>
-        <p className="text-sm text-muted-foreground mb-2">
-          رقم الطلب: <span className="font-mono tabular-nums text-foreground">{shortId}</span>
+        <h4 className="font-bold text-lg mb-1">{tx("تم استلام طلبك بنجاح")}</h4>
+        <p className="text-sm text-muted-foreground mb-2">{tx("رقم الطلب:")}{' '}<span className="font-mono tabular-nums text-foreground">{shortId}</span>
         </p>
-        <p className="text-[11px] text-muted-foreground mb-4">
-          احتفظ برقم الطلب الكامل لمتابعة الحالة لاحقاً.
-        </p>
+        <p className="text-[11px] text-muted-foreground mb-4">{tx("احتفظ برقم الطلب الكامل لمتابعة الحالة لاحقاً.")}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <a
             href={`/quote/track?id=${encodeURIComponent(fullId)}`}
             className="inline-flex items-center rounded-md bg-gold px-3 py-1.5 text-xs font-semibold text-dark hover:bg-gold-hi"
-          >
-            تتبّع الطلب
-          </a>
-          <Button variant="outline" size="sm" onClick={() => setDone(null)}>إرسال طلب جديد</Button>
+          >{tx("تتبّع الطلب")}</a>
+          <Button variant="outline" size="sm" onClick={() => setDone(null)}>{tx("إرسال طلب جديد")}</Button>
         </div>
       </div>
     );
@@ -147,60 +145,58 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
     <form onSubmit={submit} noValidate className="space-y-4">
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="text-xs font-semibold">الاسم الكامل *</span>
+          <span className="text-xs font-semibold">{tx("الاسم الكامل *")}</span>
           <input className={cls('full_name')} value={values.full_name} onChange={(e) => set('full_name', e.target.value)} maxLength={120} />
           {errors.full_name && <span className="text-[11px] text-destructive">{errors.full_name}</span>}
         </label>
         <label className="space-y-1">
-          <span className="text-xs font-semibold">اسم الشركة *</span>
+          <span className="text-xs font-semibold">{tx("اسم الشركة *")}</span>
           <input className={cls('company_name')} value={values.company_name} onChange={(e) => set('company_name', e.target.value)} maxLength={200} />
           {errors.company_name && <span className="text-[11px] text-destructive">{errors.company_name}</span>}
         </label>
         <label className="space-y-1">
-          <span className="text-xs font-semibold">الجوال *</span>
+          <span className="text-xs font-semibold">{tx("الجوال *")}</span>
           <input dir="ltr" className={cls('phone')} value={values.phone} onChange={(e) => set('phone', e.target.value)} maxLength={25} placeholder="+9665..." />
           {errors.phone && <span className="text-[11px] text-destructive">{errors.phone}</span>}
         </label>
         <label className="space-y-1">
-          <span className="text-xs font-semibold">البريد الإلكتروني</span>
+          <span className="text-xs font-semibold">{tx("البريد الإلكتروني")}</span>
           <input dir="ltr" type="email" className={cls('email')} value={values.email} onChange={(e) => set('email', e.target.value)} maxLength={255} />
           {errors.email && <span className="text-[11px] text-destructive">{errors.email}</span>}
         </label>
         <label className="space-y-1 sm:col-span-2">
-          <span className="text-xs font-semibold">المنتج المطلوب *</span>
-          <input className={cls('product')} value={values.product} onChange={(e) => set('product', e.target.value)} maxLength={160} placeholder="مثال: فحم شيشة كيوبس فاخر" />
+          <span className="text-xs font-semibold">{tx("المنتج المطلوب *")}</span>
+          <input className={cls('product')} value={values.product} onChange={(e) => set('product', e.target.value)} maxLength={160} placeholder={tx("مثال: فحم شيشة كيوبس فاخر")} />
           {errors.product && <span className="text-[11px] text-destructive">{errors.product}</span>}
         </label>
         <label className="space-y-1">
-          <span className="text-xs font-semibold">الكمية *</span>
+          <span className="text-xs font-semibold">{tx("الكمية *")}</span>
           <input type="number" min={1} step="any" className={cls('quantity')} value={values.quantity} onChange={(e) => set('quantity', e.target.value)} />
           {errors.quantity && <span className="text-[11px] text-destructive">{errors.quantity}</span>}
         </label>
         <label className="space-y-1">
-          <span className="text-xs font-semibold">الوحدة</span>
+          <span className="text-xs font-semibold">{tx("الوحدة")}</span>
           <select className={cls('unit')} value={values.unit} onChange={(e) => set('unit', e.target.value)}>
-            <option value="كرتون">كرتون</option>
-            <option value="كجم">كجم</option>
-            <option value="طن">طن</option>
-            <option value="حاوية">حاوية</option>
+            <option value="كرتون">{tx("كرتون")}</option>
+            <option value="كجم">{tx("كجم")}</option>
+            <option value="طن">{tx("طن")}</option>
+            <option value="حاوية">{tx("حاوية")}</option>
           </select>
         </label>
         <label className="space-y-1 sm:col-span-2">
-          <span className="text-xs font-semibold">وجهة الشحن (اختياري)</span>
-          <input className={cls('destination')} value={values.destination} onChange={(e) => set('destination', e.target.value)} maxLength={160} placeholder="مثال: الرياض · جدة · دبي" />
+          <span className="text-xs font-semibold">{tx("وجهة الشحن (اختياري)")}</span>
+          <input className={cls('destination')} value={values.destination} onChange={(e) => set('destination', e.target.value)} maxLength={160} placeholder={tx("مثال: الرياض · جدة · دبي")} />
         </label>
         <label className="space-y-1 sm:col-span-2">
-          <span className="text-xs font-semibold">ملاحظات إضافية</span>
+          <span className="text-xs font-semibold">{tx("ملاحظات إضافية")}</span>
           <textarea rows={3} className={cls('notes')} value={values.notes} onChange={(e) => set('notes', e.target.value)} maxLength={1000} />
         </label>
       </div>
       <Button type="submit" disabled={submitting} className="w-full bg-gold text-dark hover:bg-gold-hi font-semibold">
         <Send className="size-4 ms-1" />
-        {submitting ? 'جارٍ الإرسال…' : 'إرسال طلب عرض السعر'}
+        {submitting ? tx('جارٍ الإرسال…') : tx('إرسال طلب عرض السعر')}
       </Button>
-      <p className="text-[11px] text-muted-foreground text-center">
-        بإرسال الطلب فأنت توافق على استلام التواصل من فريق مبيعات فحم النخلة.
-      </p>
+      <p className="text-[11px] text-muted-foreground text-center">{tx("بإرسال الطلب فأنت توافق على استلام التواصل من فريق مبيعات فحم النخلة.")}</p>
     </form>
   );
 }

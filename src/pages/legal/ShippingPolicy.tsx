@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LegalPage } from '@/components/legal/LegalPage';
+import { tx } from '@/i18n/tx';
 
 export default function ShippingPolicy() {
   const { i18n } = useTranslation();
@@ -45,32 +46,32 @@ export default function ShippingPolicy() {
         </>
       ) : (
         <>
-          <h2>Serviced regions</h2>
+          <h2>{tx("Serviced regions")}</h2>
           <ul>
-            <li><strong>Jeddah &amp; Mecca:</strong> daily delivery, within 24 business hours.</li>
-            <li><strong>Riyadh &amp; Eastern Province:</strong> 2–3 business days.</li>
-            <li><strong>Other Saudi cities:</strong> 3–5 business days.</li>
-            <li><strong>Export:</strong> depends on destination; INCOTERMS agreed in the quote.</li>
+            <li><strong>{tx("Jeddah & Mecca:")}</strong>{' '}{tx("daily delivery, within 24 business hours.")}</li>
+            <li><strong>{tx("Riyadh & Eastern Province:")}</strong>{' '}{tx("2–3 business days.")}</li>
+            <li><strong>{tx("Other Saudi cities:")}</strong>{' '}{tx("3–5 business days.")}</li>
+            <li><strong>{tx("Export:")}</strong>{' '}{tx("depends on destination; INCOTERMS agreed in the quote.")}</li>
           </ul>
 
-          <h2>Fees</h2>
+          <h2>{tx("Fees")}</h2>
           <ul>
-            <li>Orders under 20 kg: calculated by weight and region.</li>
-            <li>Orders above SAR 500 within Jeddah: <strong>free shipping</strong>.</li>
-            <li>Wholesale (per ton): freight method (trailer/container) agreed in the quote.</li>
+            <li>{tx("Orders under 20 kg: calculated by weight and region.")}</li>
+            <li>{tx("Orders above SAR 500 within Jeddah:")}{' '}<strong>{tx("free shipping")}</strong>.</li>
+            <li>{tx("Wholesale (per ton): freight method (trailer/container) agreed in the quote.")}</li>
           </ul>
 
-          <h2>Packaging</h2>
-          <p>Moisture-resistant bags with sturdy cartons for retail, and industrial PP bags for wholesale. Every package carries the batch mark.</p>
+          <h2>{tx("Packaging")}</h2>
+          <p>{tx("Moisture-resistant bags with sturdy cartons for retail, and industrial PP bags for wholesale. Every package carries the batch mark.")}</p>
 
-          <h2>Tracking</h2>
-          <p>A tracking number is sent by SMS and email as soon as your order ships. Status is also visible in <a href="/orders">My orders</a>.</p>
+          <h2>{tx("Tracking")}</h2>
+          <p>{tx("A tracking number is sent by SMS and email as soon as your order ships. Status is also visible in")}{' '}<a href="/orders">{tx("My orders")}</a>.</p>
 
-          <h2>Delivery attempts</h2>
-          <p>We attempt delivery up to three times. If we cannot reach the recipient, the parcel returns to our warehouse and the customer covers redelivery costs.</p>
+          <h2>{tx("Delivery attempts")}</h2>
+          <p>{tx("We attempt delivery up to three times. If we cannot reach the recipient, the parcel returns to our warehouse and the customer covers redelivery costs.")}</p>
 
-          <h2>Export</h2>
-          <p>Certificates of Origin and quality certificates (SASO/ISO where applicable) are provided. Destination-country duties are the importer's responsibility unless DDP is agreed.</p>
+          <h2>{tx("Export")}</h2>
+          <p>{tx("Certificates of Origin and quality certificates (SASO/ISO where applicable) are provided. Destination-country duties are the importer's responsibility unless DDP is agreed.")}</p>
         </>
       )}
     </LegalPage>

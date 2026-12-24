@@ -5,6 +5,7 @@ import { getProduct } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
 import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
 import { toast } from 'sonner';
+import { numberLocale, tx } from '@/i18n/tx';
 
 interface WholesaleProductOption {
   slug: string;
@@ -123,7 +124,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
   }, [slug, effectiveUnit, qty, isExport, selectedProduct.cartonsPerTon]);
 
   const fmt = (n: number) =>
-    new Intl.NumberFormat(ar ? 'ar-SA' : 'en-US', { maximumFractionDigits: 0 }).format(Math.round(n));
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 0 }).format(Math.round(n));
 
   const unitLabelAr = UNIT_LABELS[effectiveUnit].ar;
   const unitLabelEn = UNIT_LABELS[effectiveUnit].en;
@@ -161,7 +162,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
               <Calculator className="h-4 w-4" aria-hidden />
-              {ar ? 'حاسبة الجملة والتصدير الفورية' : 'Instant Wholesale & Export Calculator'}
+              {ar ? 'حاسبة الجملة والتصدير الفورية' : tx('Instant Wholesale & Export Calculator')}
             </span>
             <div className="inline-flex rounded-brand-sm border border-border bg-background p-0.5 text-xs font-semibold">
               <button
@@ -172,7 +173,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   !isExport ? 'bg-gold text-obsidian' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {ar ? 'داخل المملكة' : 'KSA (+15% VAT)'}
+                {ar ? 'داخل المملكة' : tx('KSA (+15% VAT)')}
               </button>
               <button
                 type="button"
@@ -182,7 +183,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   isExport ? 'bg-gold text-obsidian' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {ar ? 'تصدير (0% ضريبة)' : 'Export (0% VAT)'}
+                {ar ? 'تصدير (0% ضريبة)' : tx('Export (0% VAT)')}
               </button>
             </div>
           </div>
@@ -190,13 +191,13 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
           <h3 className="mt-2.5 text-xl font-bold text-foreground sm:text-2xl">
             {ar
               ? 'احسب سعر الكميات بالكرتون أو الطن مع خصم الشرائح'
-              : 'Estimate Bulk Carton & Tonnage Rates with Volume Tiers'}
+              : tx('Estimate Bulk Carton & Tonnage Rates with Volume Tiers')}
           </h3>
 
           {/* 1. Product Selector */}
           <div className="mt-5">
             <p className="mb-2 text-xs font-semibold text-muted-foreground">
-              {ar ? '1. اختر نوع الفحم' : '1. Select Charcoal Line'}
+              {ar ? '1. اختر نوع الفحم' : tx('1. Select Charcoal Line')}
             </p>
             <div className="flex flex-wrap gap-2">
               {WHOLESALE_PRODUCTS.map((p) => {
@@ -213,7 +214,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                         : 'border-border bg-background text-muted-foreground hover:border-gold/50 hover:text-foreground'
                     }`}
                   >
-                    {ar ? p.ar : p.en}
+                    {ar ? p.ar : tx(p.en)}
                   </button>
                 );
               })}
@@ -224,7 +225,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                {ar ? '2. وحدة التوريد' : '2. Supply Unit'}
+                {ar ? '2. وحدة التوريد' : tx('2. Supply Unit')}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -238,7 +239,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                       : 'border-border bg-background text-foreground hover:border-gold/50'
                   }`}
                 >
-                  {ar ? 'بالكرتون' : 'By Carton'}
+                  {ar ? 'بالكرتون' : tx('By Carton')}
                 </button>
                 <button
                   type="button"
@@ -250,14 +251,14 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                       : 'border-border bg-background text-foreground hover:border-gold/50'
                   }`}
                 >
-                  {ar ? 'بالطن / حاوية' : 'By Ton / Container'}
+                  {ar ? 'بالطن / حاوية' : tx('By Ton / Container')}
                 </button>
               </div>
             </div>
 
             <div>
               <label className="mb-2 block text-xs font-semibold text-muted-foreground">
-                {ar ? `3. الكمية (${unitLabelAr})` : `3. Volume (${unitLabelEn})`}
+                {ar ? `3. الكمية (${unitLabelAr})` : tx`3. Volume (${unitLabelEn})`}
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -277,7 +278,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   max={maxSlider}
                   value={Math.min(qty, maxSlider)}
                   onChange={(e) => setQty(Number(e.target.value))}
-                  aria-label={ar ? 'تحديد الكمية' : 'Adjust volume'}
+                  aria-label={ar ? 'تحديد الكمية' : tx('Adjust volume')}
                   className="h-2 flex-1 cursor-pointer accent-[hsl(var(--gold-hi))]"
                 />
               </div>
@@ -299,7 +300,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                       : 'border-border/80 bg-background text-muted-foreground hover:border-gold/50 hover:text-foreground'
                   }`}
                 >
-                  {ar ? preset.ar : preset.en}
+                  {ar ? preset.ar : tx(preset.en)}
                 </button>
               );
             })}
@@ -311,7 +312,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
               <Percent className="h-3.5 w-3.5" aria-hidden />
               {ar
                 ? `ارفع الكمية إلى ${calc.discount.nextThreshold} ${unitLabelAr} للحصول على خصم ${Math.round(calc.discount.nextRate * 100)}% تلقائياً.`
-                : `Increase to ${calc.discount.nextThreshold} ${unitLabelEn}s to unlock ${Math.round(calc.discount.nextRate * 100)}% bulk savings.`}
+                : tx`Increase to ${calc.discount.nextThreshold} ${unitLabelEn}s to unlock ${Math.round(calc.discount.nextRate * 100)}% bulk savings.`}
             </p>
           )}
         </div>
@@ -321,16 +322,16 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
           <div>
             <div className="flex items-center justify-between gap-2 border-b border-gold/25 pb-3">
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                {ar ? 'التسعيرة التقديرية' : 'Estimated Quotation'}
+                {ar ? 'التسعيرة التقديرية' : tx('Estimated Quotation')}
               </span>
               <span className="rounded-brand-sm border border-gold/40 bg-obsidian-3 px-2.5 py-0.5 text-[11px] font-semibold text-gold-hi">
-                {ar ? calc.tierBadgeAr : calc.tierBadgeEn}
+                {ar ? calc.tierBadgeAr : tx(calc.tierBadgeEn)}
               </span>
             </div>
 
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex items-baseline justify-between">
-                <span className="text-obsidian-muted">{ar ? 'سعر الوحدة بعد الخصم' : 'Net unit rate'}</span>
+                <span className="text-obsidian-muted">{ar ? 'سعر الوحدة بعد الخصم' : tx('Net unit rate')}</span>
                 <div className="text-end">
                   {calc.savings > 0 && (
                     <span className="me-2 text-xs text-obsidian-dim line-through tabular-nums">
@@ -338,45 +339,45 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                     </span>
                   )}
                   <span className="text-base font-bold tabular-nums text-gold-hi">
-                    {fmt(calc.discountedUnit)} {ar ? `ر.س / ${unitLabelAr}` : `SAR / ${unitLabelEn}`}
+                    {fmt(calc.discountedUnit)} {ar ? `ر.س / ${unitLabelAr}` : tx`SAR / ${unitLabelEn}`}
                   </span>
                 </div>
               </div>
 
               <div className="flex justify-between">
-                <span className="text-obsidian-muted">{ar ? 'المجموع الصافي' : 'Net subtotal'}</span>
+                <span className="text-obsidian-muted">{ar ? 'المجموع الصافي' : tx('Net subtotal')}</span>
                 <span className="font-semibold tabular-nums">
-                  {fmt(calc.netSubtotal)} {ar ? 'ر.س' : 'SAR'}
+                  {fmt(calc.netSubtotal)} {ar ? 'ر.س' : tx('SAR')}
                 </span>
               </div>
 
               {calc.savings > 0 && (
                 <div className="flex justify-between text-whatsapp-ink">
-                  <span>{ar ? 'إجمالي التوفير بالكمية' : 'Volume savings'}</span>
+                  <span>{ar ? 'إجمالي التوفير بالكمية' : tx('Volume savings')}</span>
                   <span className="font-bold tabular-nums">
-                    − {fmt(calc.savings)} {ar ? 'ر.س' : 'SAR'}
+                    − {fmt(calc.savings)} {ar ? 'ر.س' : tx('SAR')}
                   </span>
                 </div>
               )}
 
               <div className="flex justify-between text-obsidian-muted">
-                <span>{isExport ? (ar ? 'الضريبة (تصدير 0%)' : 'VAT (Export 0%)') : (ar ? 'ضريبة القيمة المضافة 15%' : 'VAT 15%')}</span>
+                <span>{isExport ? (ar ? 'الضريبة (تصدير 0%)' : tx('VAT (Export 0%)')) : (ar ? 'ضريبة القيمة المضافة 15%' : tx('VAT 15%'))}</span>
                 <span className="tabular-nums">
-                  {fmt(calc.vat)} {ar ? 'ر.س' : 'SAR'}
+                  {fmt(calc.vat)} {ar ? 'ر.س' : tx('SAR')}
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between border-t border-gold/25 pt-3">
-                <span className="text-sm font-semibold">{ar ? 'الإجمالي التقديري' : 'Estimated Total'}</span>
+                <span className="text-sm font-semibold">{ar ? 'الإجمالي التقديري' : tx('Estimated Total')}</span>
                 <span className="text-2xl font-bold tabular-nums text-gold-hi">
-                  {fmt(calc.grandTotal)} <span className="text-sm font-normal">{ar ? 'ر.س' : 'SAR'}</span>
+                  {fmt(calc.grandTotal)} <span className="text-sm font-normal">{ar ? 'ر.س' : tx('SAR')}</span>
                 </span>
               </div>
             </div>
 
             <div className="mt-4 flex items-start gap-2 rounded-brand-sm border border-gold/20 bg-obsidian-2 p-3 text-xs text-obsidian-muted">
               <Container className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
-              <span>{ar ? calc.containerNoteAr : calc.containerNoteEn}</span>
+              <span>{ar ? calc.containerNoteAr : tx(calc.containerNoteEn)}</span>
             </div>
           </div>
 
@@ -388,8 +389,8 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
               <MessageCircle className="h-4 w-4" aria-hidden />
               <span>
                 {WHATSAPP_NUMBER
-                  ? (ar ? 'إرسال التسعيرة عبر واتساب' : 'Send Estimate via WhatsApp')
-                  : (ar ? 'إرسال طلب التسعيرة' : 'Request This Estimate')}
+                  ? (ar ? 'إرسال التسعيرة عبر واتساب' : tx('Send Estimate via WhatsApp'))
+                  : (ar ? 'إرسال طلب التسعيرة' : tx('Request This Estimate'))}
               </span>
             </a>
 
@@ -405,13 +406,13 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                       isExport,
                     });
                     toast.success(
-                      ar ? 'تم تعبئة الكمية في نموذج عرض السعر أدناه' : 'Quote form pre-filled below',
+                      ar ? 'تم تعبئة الكمية في نموذج عرض السعر أدناه' : tx('Quote form pre-filled below'),
                     );
                   }}
                   className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-obsidian-2 px-3 py-2.5 text-xs font-semibold text-gold-hi transition hover:bg-obsidian-3"
                 >
                   <ArrowDownRight className="h-3.5 w-3.5" aria-hidden />
-                  <span>{ar ? 'تعبئة النموذج' : 'Fill Quote Form'}</span>
+                  <span>{ar ? 'تعبئة النموذج' : tx('Fill Quote Form')}</span>
                 </button>
               )}
 
@@ -432,7 +433,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                 className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-obsidian-2 px-3 py-2.5 text-xs font-semibold text-gold-hi transition hover:bg-obsidian-3"
               >
                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
-                <span>{ar ? 'أضف للسلة' : 'Add to Cart'}</span>
+                <span>{ar ? 'أضف للسلة' : tx('Add to Cart')}</span>
               </button>
             </div>
           </div>

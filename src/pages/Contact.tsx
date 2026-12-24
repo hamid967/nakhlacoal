@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import { tx } from '@/i18n/tx';
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -29,7 +30,7 @@ export default function Contact() {
     const result = schema.safeParse(form);
     if (!result.success) {
       toast({
-        title: isAr ? 'أكمل الحقول المطلوبة' : 'Please complete the required fields',
+        title: isAr ? 'أكمل الحقول المطلوبة' : tx('Please complete the required fields'),
         variant: 'destructive',
       });
       return;
@@ -52,14 +53,14 @@ export default function Contact() {
       if (win) win.opener = null;
       else window.location.href = href;
       toast({
-        title: isAr ? 'جاهزة للإرسال عبر واتساب' : 'Ready to send on WhatsApp',
-        description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : 'Tap Send in WhatsApp to deliver your message to our sales team.',
+        title: isAr ? 'جاهزة للإرسال عبر واتساب' : tx('Ready to send on WhatsApp'),
+        description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : tx('Tap Send in WhatsApp to deliver your message to our sales team.'),
       });
     } else {
       // Nothing receives this form without a WhatsApp number, so say so and keep the text.
       toast({
-        title: isAr ? 'لم تُرسل رسالتك' : 'Your message was not sent',
-        description: isAr ? 'التواصل المباشر غير متاح الآن. استخدم نموذج طلب عرض السعر.' : 'Direct contact is unavailable right now. Please use the quote form.',
+        title: isAr ? 'لم تُرسل رسالتك' : tx('Your message was not sent'),
+        description: isAr ? 'التواصل المباشر غير متاح الآن. استخدم نموذج طلب عرض السعر.' : tx('Direct contact is unavailable right now. Please use the quote form.'),
         variant: 'destructive',
       });
       setSubmitting(false);
@@ -72,8 +73,8 @@ export default function Contact() {
   return (
     <>
       <SEO
-        title={isAr ? 'تواصل معنا — فحم النخلة' : 'Contact — Palm Charcoal'}
-        description={isAr ? 'تواصل مع فريق مبيعات فحم النخلة في جدة — عروض للجملة والتصدير والفنادق والمطاعم خلال ساعات العمل.' : 'Contact Palm Charcoal sales in Jeddah — Wholesale, export, hotel, and restaurant enquiries answered daily.'}
+        title={isAr ? 'تواصل معنا — فحم النخلة' : tx('Contact — Palm Charcoal')}
+        description={isAr ? 'تواصل مع فريق مبيعات فحم النخلة في جدة — عروض للجملة والتصدير والفنادق والمطاعم خلال ساعات العمل.' : tx('Contact Palm Charcoal sales in Jeddah — Wholesale, export, hotel, and restaurant enquiries answered daily.')}
         path="/contact"
       />
       <PageHero number={15} eyebrow={t("contact.eyebrow")} title={t("contact.title")} subtitle={t("contact.subtitle")} />

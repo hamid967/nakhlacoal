@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import type { CartItem } from '@/contexts/CartContext';
+import { tx } from '@/i18n/tx';
 
 export const FREE_SHIPPING_THRESHOLD = 300;
 
@@ -124,7 +125,7 @@ export async function validateCouponCode(
   if (!code || code.length < 3 || !/^[A-Z0-9_-]{3,32}$/.test(code)) {
     return {
       ok: false,
-      error: isAr ? 'يرجى إدخال كود خصم صحيح (أحرف وأرقام فقط)' : 'Please enter a valid promo code',
+      error: isAr ? 'يرجى إدخال كود خصم صحيح (أحرف وأرقام فقط)' : tx('Please enter a valid promo code'),
     };
   }
 
@@ -152,16 +153,16 @@ export async function validateCouponCode(
 
         const now = Date.now();
         if (!row.is_active) {
-          return { ok: false, error: isAr ? 'هذا الكوبون غير مفعّل حالياً' : 'This coupon is currently inactive' };
+          return { ok: false, error: isAr ? 'هذا الكوبون غير مفعّل حالياً' : tx('This coupon is currently inactive') };
         }
         if (row.starts_at && new Date(row.starts_at).getTime() > now) {
-          return { ok: false, error: isAr ? 'هذا الكوبون لم يبدأ تفعيله بعد' : 'This coupon is not active yet' };
+          return { ok: false, error: isAr ? 'هذا الكوبون لم يبدأ تفعيله بعد' : tx('This coupon is not active yet') };
         }
         if (row.ends_at && new Date(row.ends_at).getTime() < now) {
-          return { ok: false, error: isAr ? 'انتهت صلاحية هذا الكوبون' : 'This coupon has expired' };
+          return { ok: false, error: isAr ? 'انتهت صلاحية هذا الكوبون' : tx('This coupon has expired') };
         }
         if (row.max_uses != null && (row.uses_count ?? 0) >= row.max_uses) {
-          return { ok: false, error: isAr ? 'تم استنفاد الحد الأقصى لاستخدام الكوبون' : 'Coupon usage limit reached' };
+          return { ok: false, error: isAr ? 'تم استنفاد الحد الأقصى لاستخدام الكوبون' : tx('Coupon usage limit reached') };
         }
         const minOrder = Number(row.min_order_sar) || 0;
         if (minOrder > 0 && subtotal < minOrder) {
@@ -169,7 +170,7 @@ export async function validateCouponCode(
             ok: false,
             error: isAr
               ? `الحد الأدنى لتفعيل هذا الكوبون هو ${minOrder} ر.س`
-              : `Minimum order for this coupon is ${minOrder} SAR`,
+              : tx`Minimum order for this coupon is ${minOrder} SAR`,
           };
         }
 
@@ -187,7 +188,7 @@ export async function validateCouponCode(
       }
 
       if (!error) {
-        return { ok: false, error: isAr ? 'كود الخصم غير موجود' : 'Promo code not found' };
+        return { ok: false, error: isAr ? 'كود الخصم غير موجود' : tx('Promo code not found') };
       }
     } catch {
       // fall through to the "could not verify" message
@@ -197,7 +198,7 @@ export async function validateCouponCode(
   // Coupons are only ever granted by the database, never by codes shipped in the bundle.
   return {
     ok: false,
-    error: isAr ? 'تعذّر التحقق من كود الخصم الآن، حاول لاحقاً' : 'Could not verify the promo code, try again later',
+    error: isAr ? 'تعذّر التحقق من كود الخصم الآن، حاول لاحقاً' : tx('Could not verify the promo code, try again later'),
   };
 }
 

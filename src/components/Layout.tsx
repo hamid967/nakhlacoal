@@ -8,6 +8,7 @@ import { OfflineIndicator } from './PWAInstallButton';
 import { StoreScrollProgress, TemplateCustomizerDrawer } from './TemplateCustomizerBar';
 import { useSiteTemplate } from '@/lib/siteTemplate';
 import { useTranslation } from 'react-i18next';
+import { tx } from '@/i18n/tx';
 
 // Developer image diagnostics: dev builds or ?debug only, never for visitors.
 const ImageDiagnostics = lazy(() =>
@@ -38,7 +39,7 @@ export function Layout() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[200] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg"
       >
-        {isAr ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
+        {isAr ? 'تخطَّ إلى المحتوى' : tx('Skip to content')}
       </a>
       <LuxNav />
       {/* Spacer for the fixed nav */}

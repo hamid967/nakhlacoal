@@ -10,6 +10,7 @@ import { HomeTrade } from '@/components/home/HomeTrade';
 import { HomeJournal } from '@/components/home/HomeJournal';
 import CharcoalFinderAndBundles from '@/components/commerce/CharcoalFinderAndBundles';
 import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
+import { tx } from '@/i18n/tx';
 
 /**
  * Home — seven sections, one 1280px content column (docs/HOME_LAYOUT.md):
@@ -39,11 +40,11 @@ function HomeInner() {
   return (
     <>
       <SEO
-        title={isAr ? 'فحم النخلة | فحم معسل وبخور وشواء فاخر من جدة' : 'Palm Charcoal | Premium Hookah, Incense & BBQ Charcoal'}
+        title={isAr ? 'فحم النخلة | فحم معسل وبخور وشواء فاخر من جدة' : tx('Palm Charcoal | Premium Hookah, Incense & BBQ Charcoal')}
         description={
           isAr
             ? 'فحم النخلة من سوق الفحم بجدة البلد: فحم معسل، فحم بخور سريع الاشتعال، وفحم شواء، للأفراد والمقاهي والجملة والتصدير.'
-            : "Palm Charcoal, from Jeddah's historic Charcoal Souq: hookah cubes, quick-light incense discs and BBQ charcoal, for retail, wholesale and export."
+            : tx("Palm Charcoal, from Jeddah's historic Charcoal Souq: hookah cubes, quick-light incense discs and BBQ charcoal, for retail, wholesale and export.")
         }
         path="/"
       />

@@ -88,9 +88,9 @@
     --radius: 0.125rem;                   /* 2px — crisp, architectural */
 
     /* Type families */
-    --font-display: "Cormorant Garamond", "Amiri", Georgia, serif;
-    --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
-    --font-body-ar: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Cormorant Garamond", "Amiri", "Nakhla Serif SC", "Songti SC", "Noto Serif SC", Georgia, serif;
+    --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-body-ar: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 
     /* Rhythm */
     --section-y: clamp(4rem, 8vw, 8rem);
@@ -268,6 +268,35 @@
     letter-spacing: 0.02em;
   }
   html[dir="rtl"] button, html[dir="rtl"] .btn { letter-spacing: 0; }
+
+  /* ── Per-language typography ─────────────────────────────
+     Latin-script languages: Cormorant Garamond + IBM Plex Sans.
+     Chinese: Nakhla Serif SC (subset, loaded with the language) + system sans. */
+  html[dir="ltr"] .font-arabic,
+  html[dir="ltr"] .font-amiri { font-family: var(--font-body); }
+  html[dir="ltr"] :is(h1, h2, h3).font-arabic { font-family: var(--font-display); }
+  html:lang(zh) h1,
+  html:lang(zh) h2,
+  html:lang(zh) h3,
+  html:lang(zh) .t-display,
+  html:lang(zh) .font-display { letter-spacing: 0.02em; line-height: 1.35; }
+  html:lang(zh) h1,
+  html:lang(zh) h2,
+  html:lang(zh) h3 { word-break: keep-all; overflow-wrap: anywhere; }
+  html:lang(zh) p,
+  html:lang(zh) li { line-height: 1.85; }
+  html:lang(zh) .italic,
+  html:lang(zh) em,
+  html:lang(zh) i { font-style: normal; }
+  html:lang(zh) [class*="tracking-"],
+  html:lang(zh) .eyebrow { letter-spacing: 0.04em !important; }
+
+  /* Language picker: every name in its own typeface. */
+  .pc-lang { font-family: "IBM Plex Sans", system-ui, sans-serif; font-weight: 600; font-size: 0.8125rem; line-height: 1.4; }
+  .pc-lang--name { font-size: 1.0625rem; font-family: "Cormorant Garamond", Georgia, serif; }
+  .pc-lang:lang(ar) { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
+  .pc-lang--name:lang(ar) { font-family: "Amiri", serif; font-weight: 700; }
+  .pc-lang:lang(zh) { font-family: "Nakhla Serif SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
 
 
   /* Olive metallic text */

@@ -1,10 +1,10 @@
 /**
  * Intro gate — decides, before anything heavy is imported, whether the home
- * intro plays and in which form. Kept tiny and dependency-free (no three.js).
+ * intro plays and in which form. Kept tiny and dependency-free.
  *
  *   'none' → render nothing (bots, automation, ?nointro, seen recently, hidden tab, not "/")
- *   'css'  → lightweight CSS/SVG version (reduced motion, data saver, slow net, low-end, no WebGL)
- *   '3d'   → cinematic WebGL scene (lazy chunk)
+ *   'css'  → still version with a CSS-drawn disc (reduced motion, data saver, slow net, low-end, no WebGL)
+ *   '3d'   → burning charcoal disc drawn by a small WebGL shader
  *
  * QA override: `/?intro=3d` or `/?intro=css` forces a mode (still home-only).
  * It bypasses the bot/automation and "seen" checks so headless screenshots work;
@@ -12,7 +12,7 @@
  */
 export type IntroMode = 'none' | 'css' | '3d';
 
-export const INTRO_STORAGE_KEY = 'pc-intro-v4';
+export const INTRO_STORAGE_KEY = 'pc-intro-v5';
 const SEEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const BOT_UA = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp|telegram|discord|embedly|pingdom|gtmetrix|pagespeed/i;
 

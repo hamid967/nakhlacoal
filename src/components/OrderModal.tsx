@@ -7,6 +7,7 @@ import { products } from '@/data/products';
 import { MessageCircle, ArrowRight, ArrowLeft, Check, User, Building2, Store, Globe2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { WHATSAPP_NUMBER, waLink } from '@/lib/brand';
+import { tx } from '@/i18n/tx';
 
 type CustomerType = 'individual' | 'restaurant' | 'distributor' | 'exporter';
 type LineItem = { slug: string; qty: number };
@@ -118,11 +119,11 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
       toast.error(
         isAr
           ? 'لم يُحفظ الطلب في النظام. أرسل رسالة واتساب ليصلنا طلبك.'
-          : 'The order was not saved. Send the WhatsApp message so it reaches us.',
+          : tx('The order was not saved. Send the WhatsApp message so it reaches us.'),
       );
       return;
     }
-    toast.success(isAr ? 'تم تسجيل طلبك' : 'Your order was saved');
+    toast.success(isAr ? 'تم تسجيل طلبك' : tx('Your order was saved'));
     handleOpenChange(false);
   };
 
@@ -133,7 +134,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-xl glass-card !border-gold/30">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl">{isAr ? 'اطلب الآن' : 'Place an Order'}</DialogTitle>
+          <DialogTitle className="font-serif text-2xl">{isAr ? 'اطلب الآن' : tx('Place an Order')}</DialogTitle>
         </DialogHeader>
 
         {/* Stepper */}
@@ -151,7 +152,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
         {/* Step 1 — customer type */}
         {step === 1 && (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">{isAr ? 'اختر نوع العميل لتخصيص العرض:' : 'Pick customer type so we tailor the offer:'}</p>
+            <p className="text-sm text-muted-foreground">{isAr ? 'اختر نوع العميل لتخصيص العرض:' : tx('Pick customer type so we tailor the offer:')}</p>
             <div className="grid grid-cols-2 gap-3">
               {customerTypes.map((c) => {
                 const Icon = c.icon;
@@ -166,7 +167,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
                     }`}
                   >
                     <Icon className="w-5 h-5 text-[hsl(var(--gold))] mb-2" />
-                    <div className="font-medium text-sm">{isAr ? c.ar : c.en}</div>
+                    <div className="font-medium text-sm">{isAr ? c.ar : tx(c.en)}</div>
                   </button>
                 );
               })}
@@ -177,17 +178,17 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
         {/* Step 2 — products & quantities */}
         {step === 2 && (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">{isAr ? 'أضف المنتجات والكميات (كجم):' : 'Add products and quantities (kg):'}</p>
+            <p className="text-sm text-muted-foreground">{isAr ? 'أضف المنتجات والكميات (كجم):' : tx('Add products and quantities (kg):')}</p>
             {items.map((it, idx) => (
               <div key={idx} className="flex gap-2 items-end">
                 <div className="flex-1">
-                  <label className="block text-xs text-muted-foreground mb-1">{isAr ? 'المنتج' : 'Product'}</label>
+                  <label className="block text-xs text-muted-foreground mb-1">{isAr ? 'المنتج' : tx('Product')}</label>
                   <select value={it.slug} onChange={(e) => updateItem(idx, { slug: e.target.value })} className={inputCls()}>
-                    {products.map((p) => <option key={p.slug} value={p.slug}>{isAr ? p.nameAr : p.nameEn}</option>)}
+                    {products.map((p) => <option key={p.slug} value={p.slug}>{isAr ? p.nameAr : tx(p.nameEn)}</option>)}
                   </select>
                 </div>
                 <div className="w-28">
-                  <label className="block text-xs text-muted-foreground mb-1">{isAr ? 'كجم' : 'kg'}</label>
+                  <label className="block text-xs text-muted-foreground mb-1">{isAr ? 'كجم' : tx('kg')}</label>
                   <input type="number" min={1} max={100000} value={it.qty} onChange={(e) => updateItem(idx, { qty: Number(e.target.value) })} className={inputCls()} />
                 </div>
                 {items.length > 1 && (
@@ -196,10 +197,10 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
               </div>
             ))}
             <button type="button" onClick={addItem} className="text-xs text-[hsl(var(--gold))] hover:underline">
-              + {isAr ? 'إضافة منتج آخر' : 'Add another product'}
+              + {isAr ? 'إضافة منتج آخر' : tx('Add another product')}
             </button>
             <div className="text-end text-sm font-medium text-emerald pt-2 border-t border-gold/10">
-              {isAr ? 'الإجمالي:' : 'Total:'} {totalKg} {isAr ? 'كجم' : 'kg'}
+              {isAr ? 'الإجمالي:' : tx('Total:')} {totalKg} {isAr ? 'كجم' : tx('kg')}
             </div>
           </div>
         )}
@@ -208,25 +209,25 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
         {step === 3 && (
           <div className="space-y-3 text-sm">
             <div>
-              <label className="block mb-1 text-muted-foreground">{isAr ? 'الاسم الكامل' : 'Full name'}</label>
+              <label className="block mb-1 text-muted-foreground">{isAr ? 'الاسم الكامل' : tx('Full name')}</label>
               <input value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={60} className={inputCls(errors.name)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block mb-1 text-muted-foreground">{isAr ? 'الجوال' : 'Phone'}</label>
+                <label className="block mb-1 text-muted-foreground">{isAr ? 'الجوال' : tx('Phone')}</label>
                 <input value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+9665XXXXXXXX" maxLength={16} className={inputCls(errors.phone)} />
               </div>
               <div>
-                <label className="block mb-1 text-muted-foreground">{isAr ? 'المدينة' : 'City'}</label>
+                <label className="block mb-1 text-muted-foreground">{isAr ? 'المدينة' : tx('City')}</label>
                 <input value={contact.city} onChange={(e) => setContact({ ...contact, city: e.target.value })} maxLength={60} className={inputCls(errors.city)} />
               </div>
             </div>
             <div>
-              <label className="block mb-1 text-muted-foreground">{isAr ? 'ملاحظات (اختياري)' : 'Notes (optional)'}</label>
+              <label className="block mb-1 text-muted-foreground">{isAr ? 'ملاحظات (اختياري)' : tx('Notes (optional)')}</label>
               <textarea value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} rows={3} maxLength={500} className={inputCls()} />
             </div>
             {Object.keys(errors).length > 0 && (
-              <p className="text-xs text-destructive">{isAr ? 'يرجى تعبئة الحقول المطلوبة بشكل صحيح.' : 'Please fill required fields correctly.'}</p>
+              <p className="text-xs text-destructive">{isAr ? 'يرجى تعبئة الحقول المطلوبة بشكل صحيح.' : tx('Please fill required fields correctly.')}</p>
             )}
           </div>
         )}
@@ -237,7 +238,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
             <div className="rounded-xl border border-gold/20 bg-[hsl(var(--gold))]/5 p-4 whitespace-pre-line text-[13px] leading-relaxed">
               {buildSummary()}
             </div>
-            <p className="text-xs text-muted-foreground">{isAr ? 'سيتم فتح واتساب لإرسال الطلب مباشرة لفريقنا.' : 'WhatsApp will open to send the order directly to our team.'}</p>
+            <p className="text-xs text-muted-foreground">{isAr ? 'سيتم فتح واتساب لإرسال الطلب مباشرة لفريقنا.' : tx('WhatsApp will open to send the order directly to our team.')}</p>
           </div>
         )}
 
@@ -249,7 +250,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
             onClick={() => setStep(step - 1)}
             className="text-sm text-muted-foreground disabled:opacity-30 hover:text-foreground inline-flex items-center gap-1"
           >
-            {isAr ? <>السابق <ArrowLeft className="w-3.5 h-3.5" /></> : <><ArrowLeft className="w-3.5 h-3.5" /> Back</>}
+            {isAr ? <>السابق <ArrowLeft className="w-3.5 h-3.5" /></> : <><ArrowLeft className="w-3.5 h-3.5" />{' '}{tx("Back")}</>}
           </button>
           {step < 4 ? (
             <button
@@ -261,7 +262,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
               }}
               className="btn-gold !px-5 !py-2 text-sm inline-flex items-center gap-2 disabled:opacity-40"
             >
-              {isAr ? <>التالي <ArrowRight className="w-4 h-4" /></> : <>Next <ArrowRight className="w-4 h-4" /></>}
+              {isAr ? <>التالي <ArrowRight className="w-4 h-4" /></> : <>{tx("Next")}{' '}<ArrowRight className="w-4 h-4" /></>}
             </button>
           ) : (
             <button
@@ -271,7 +272,7 @@ export function OrderModal({ open, onOpenChange }: { open: boolean; onOpenChange
               className="py-2.5 px-5 rounded-full bg-whatsapp text-white font-medium inline-flex items-center gap-2 hover:opacity-90 transition disabled:opacity-50"
             >
               <MessageCircle className="w-4 h-4" />
-              {submitting ? (isAr ? 'جارٍ الإرسال…' : 'Sending…') : (isAr ? 'إرسال عبر واتساب' : 'Send via WhatsApp')}
+              {submitting ? (isAr ? 'جارٍ الإرسال…' : tx('Sending…')) : (isAr ? 'إرسال عبر واتساب' : tx('Send via WhatsApp'))}
             </button>
           )}
         </div>

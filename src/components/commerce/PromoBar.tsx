@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Truck, ShieldCheck, Percent } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '@/lib/siteContent';
+import { tx } from '@/i18n/tx';
 
 const ICONS = [Truck, Percent, ShieldCheck];
 
@@ -19,13 +20,13 @@ export function PromoBar() {
           return (
             <span key={i} className="inline-flex items-center gap-2">
               <Icon className="h-4 w-4 text-gold-hi" aria-hidden />
-              {ar ? it.ar : it.en}
+              {ar ? it.ar : tx(it.en)}
             </span>
           );
         })}
         {promo.cta.href && (
           <Link to={promo.cta.href} className="font-semibold underline underline-offset-4 hover:text-gold-hi">
-            {ar ? promo.cta.ar : promo.cta.en}
+            {ar ? promo.cta.ar : tx(promo.cta.en)}
           </Link>
         )}
       </div>

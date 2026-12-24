@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { INVENTORY } from "@/data/inventory";
 import { useParallax } from "@/hooks/useParallax";
+import { tx } from '@/i18n/tx';
 
 const SHIPPING = [
   { id: "pickup", ar: "استلام من المستودع", en: "Warehouse pickup", days: 0 },
@@ -53,7 +54,7 @@ export default function PortalNewOrder() {
 
   const STEPS = isAr
     ? ["المنتج", "الكمية", "العنوان", "الشحن والدفع", "تأكيد"]
-    : ["Product", "Quantity", "Address", "Shipping & Payment", "Confirm"];
+    : tx(["Product", "Quantity", "Address", "Shipping & Payment", "Confirm"]);
 
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -67,7 +68,7 @@ export default function PortalNewOrder() {
     address: "",
     city: "",
     postal_code: "",
-    country: isAr ? "السعودية" : "Saudi Arabia",
+    country: isAr ? "السعودية" : tx("Saudi Arabia"),
     shipping_method: "",
     payment_method: "",
     notes: "",
@@ -102,7 +103,7 @@ export default function PortalNewOrder() {
   const submit = async () => {
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
-      toast.error(isAr ? "تحقق من الحقول" : "Please check the fields");
+      toast.error(isAr ? "تحقق من الحقول" : tx("Please check the fields"));
       return;
     }
     setSaving(true);
@@ -134,7 +135,7 @@ export default function PortalNewOrder() {
       toast.error(error.message);
       return;
     }
-    toast.success(isAr ? "تم إنشاء الطلب" : "Order created");
+    toast.success(isAr ? "تم إنشاء الطلب" : tx("Order created"));
     navigate(`/portal/orders/${data.id}`);
   };
 
@@ -142,7 +143,7 @@ export default function PortalNewOrder() {
 
   return (
     <>
-      <SeoHead title={isAr ? "طلب جديد" : "New Order"} noindex />
+      <SeoHead title={isAr ? "طلب جديد" : tx("New Order")} noindex />
       <div className="relative overflow-hidden">
         <div aria-hidden className="lux-parallax lux-parallax-slow pointer-events-none absolute -top-32 -start-24 w-[420px] h-[420px] rounded-full blur-3xl opacity-60"
           style={{ background: "radial-gradient(closest-side, hsl(var(--gold-hi) / 0.35), transparent)" }} />
@@ -152,7 +153,7 @@ export default function PortalNewOrder() {
         <div className="container max-w-3xl py-12 relative">
           <header className="mb-8 text-center">
             <span className="text-xs tracking-[0.3em] text-gold">PORTAL · ORDER WIZARD</span>
-            <h1 className="font-serif text-3xl mt-2">{isAr ? "إنشاء طلب جديد" : "Create a new order"}</h1>
+            <h1 className="font-serif text-3xl mt-2">{isAr ? "إنشاء طلب جديد" : tx("Create a new order")}</h1>
           </header>
 
           <div className="relative mb-10">
@@ -191,11 +192,11 @@ export default function PortalNewOrder() {
                     >
                       <div className="font-medium">{item.label}</div>
                       <div className="text-xs text-muted-foreground mt-1">
-                        {isAr ? "متوفر" : "In stock"}: {item.inStockKg.toLocaleString()} kg ·{" "}
-                        {isAr ? "أقل طلب" : "Min"} {item.minOrderKg} kg
+                        {isAr ? "متوفر" : tx("In stock")}: {item.inStockKg.toLocaleString()} kg ·{" "}
+                        {isAr ? "أقل طلب" : tx("Min")} {item.minOrderKg} kg
                       </div>
                       <div className="text-xs text-gold mt-1">
-                        {isAr ? "من" : "From"} {item.tiers[item.tiers.length - 1].pricePerKg} SAR/kg
+                        {isAr ? "من" : tx("From")} {item.tiers[item.tiers.length - 1].pricePerKg} SAR/kg
                       </div>
                     </button>
                   );
@@ -205,7 +206,7 @@ export default function PortalNewOrder() {
 
             {step === 1 && selectedItem && (
               <div className="space-y-4">
-                <Label>{isAr ? "الكمية (كجم)" : "Quantity (kg)"}</Label>
+                <Label>{isAr ? "الكمية (كجم)" : tx("Quantity (kg)")}</Label>
                 <Input
                   type="number"
                   min={selectedItem.minOrderKg}
@@ -230,7 +231,7 @@ export default function PortalNewOrder() {
                   ))}
                 </div>
                 <div className="p-4 rounded bg-muted/40 flex justify-between">
-                  <span>{isAr ? "الإجمالي التقديري" : "Estimated total"}</span>
+                  <span>{isAr ? "الإجمالي التقديري" : tx("Estimated total")}</span>
                   <strong className="text-gold">{total.toLocaleString()} SAR</strong>
                 </div>
               </div>
@@ -238,21 +239,21 @@ export default function PortalNewOrder() {
 
             {step === 2 && (
               <div className="grid sm:grid-cols-2 gap-4">
-                <div><Label>{isAr ? "اسم الشركة" : "Company"}</Label>
+                <div><Label>{isAr ? "اسم الشركة" : tx("Company")}</Label>
                   <Input value={form.company_name} onChange={(e) => update("company_name", e.target.value)} /></div>
-                <div><Label>{isAr ? "اسم المسؤول" : "Contact"}</Label>
+                <div><Label>{isAr ? "اسم المسؤول" : tx("Contact")}</Label>
                   <Input value={form.contact_name} onChange={(e) => update("contact_name", e.target.value)} /></div>
-                <div><Label>{isAr ? "الجوال" : "Phone"}</Label>
+                <div><Label>{isAr ? "الجوال" : tx("Phone")}</Label>
                   <Input value={form.phone} onChange={(e) => update("phone", e.target.value)} /></div>
-                <div><Label>{isAr ? "البريد" : "Email"}</Label>
+                <div><Label>{isAr ? "البريد" : tx("Email")}</Label>
                   <Input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} /></div>
-                <div className="sm:col-span-2"><Label>{isAr ? "العنوان" : "Address"}</Label>
+                <div className="sm:col-span-2"><Label>{isAr ? "العنوان" : tx("Address")}</Label>
                   <Input value={form.address} onChange={(e) => update("address", e.target.value)} /></div>
-                <div><Label>{isAr ? "المدينة" : "City"}</Label>
+                <div><Label>{isAr ? "المدينة" : tx("City")}</Label>
                   <Input value={form.city} onChange={(e) => update("city", e.target.value)} /></div>
-                <div><Label>{isAr ? "الرمز البريدي" : "Postal code"}</Label>
+                <div><Label>{isAr ? "الرمز البريدي" : tx("Postal code")}</Label>
                   <Input value={form.postal_code} onChange={(e) => update("postal_code", e.target.value)} /></div>
-                <div className="sm:col-span-2"><Label>{isAr ? "البلد" : "Country"}</Label>
+                <div className="sm:col-span-2"><Label>{isAr ? "البلد" : tx("Country")}</Label>
                   <Input value={form.country} onChange={(e) => update("country", e.target.value)} /></div>
               </div>
             )}
@@ -260,31 +261,31 @@ export default function PortalNewOrder() {
             {step === 3 && (
               <div className="space-y-6">
                 <div>
-                  <Label className="mb-3 block">{isAr ? "طريقة الشحن" : "Shipping method"}</Label>
+                  <Label className="mb-3 block">{isAr ? "طريقة الشحن" : tx("Shipping method")}</Label>
                   <div className="grid sm:grid-cols-2 gap-2">
                     {SHIPPING.map((s) => (
                       <button key={s.id} type="button" onClick={() => update("shipping_method", s.id)}
                         className={`text-start p-3 rounded border-2 ${
                           form.shipping_method === s.id ? "border-primary bg-primary/5" : "border-border"
                         }`}>
-                        <div className="font-medium text-sm">{isAr ? s.ar : s.en}</div>
+                        <div className="font-medium text-sm">{isAr ? s.ar : tx(s.en)}</div>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <Label className="mb-3 block">{isAr ? "طريقة الدفع" : "Payment method"}</Label>
+                  <Label className="mb-3 block">{isAr ? "طريقة الدفع" : tx("Payment method")}</Label>
                   <div className="grid sm:grid-cols-3 gap-2">
                     {PAYMENT.map((p) => (
                       <button key={p.id} type="button" onClick={() => update("payment_method", p.id)}
                         className={`p-3 rounded border-2 text-sm ${
                           form.payment_method === p.id ? "border-primary bg-primary/5" : "border-border"
-                        }`}>{isAr ? p.ar : p.en}</button>
+                        }`}>{isAr ? p.ar : tx(p.en)}</button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <Label>{isAr ? "ملاحظات" : "Notes"}</Label>
+                  <Label>{isAr ? "ملاحظات" : tx("Notes")}</Label>
                   <Textarea rows={3} value={form.notes} onChange={(e) => update("notes", e.target.value)} />
                 </div>
               </div>
@@ -292,30 +293,30 @@ export default function PortalNewOrder() {
 
             {step === 4 && (
               <div className="space-y-3 text-sm">
-                <h3 className="font-serif text-xl mb-2">{isAr ? "ملخص الطلب" : "Order summary"}</h3>
-                <Row k={isAr ? "المنتج" : "Product"} v={form.product_type} />
-                <Row k={isAr ? "الكمية" : "Quantity"} v={`${form.quantity} kg`} />
-                <Row k={isAr ? "السعر" : "Price"} v={`${pricePerKg} SAR/kg`} />
-                <Row k={isAr ? "الإجمالي" : "Total"} v={`${total.toLocaleString()} SAR`} highlight />
-                <Row k={isAr ? "الشركة" : "Company"} v={form.company_name} />
-                <Row k={isAr ? "العنوان" : "Address"} v={`${form.address}, ${form.city}, ${form.country}`} />
-                <Row k={isAr ? "الشحن" : "Shipping"} v={form.shipping_method} />
-                <Row k={isAr ? "الدفع" : "Payment"} v={form.payment_method} />
+                <h3 className="font-serif text-xl mb-2">{isAr ? "ملخص الطلب" : tx("Order summary")}</h3>
+                <Row k={isAr ? "المنتج" : tx("Product")} v={form.product_type} />
+                <Row k={isAr ? "الكمية" : tx("Quantity")} v={`${form.quantity} kg`} />
+                <Row k={isAr ? "السعر" : tx("Price")} v={`${pricePerKg} SAR/kg`} />
+                <Row k={isAr ? "الإجمالي" : tx("Total")} v={`${total.toLocaleString()} SAR`} highlight />
+                <Row k={isAr ? "الشركة" : tx("Company")} v={form.company_name} />
+                <Row k={isAr ? "العنوان" : tx("Address")} v={`${form.address}, ${form.city}, ${form.country}`} />
+                <Row k={isAr ? "الشحن" : tx("Shipping")} v={form.shipping_method} />
+                <Row k={isAr ? "الدفع" : tx("Payment")} v={form.payment_method} />
               </div>
             )}
           </div>
 
           <div className="flex justify-between mt-6">
             <Button variant="outline" disabled={step === 0 || saving} onClick={() => setStep((s) => s - 1)}>
-              {isAr ? "السابق" : "Back"}
+              {isAr ? "السابق" : tx("Back")}
             </Button>
             {step < STEPS.length - 1 ? (
               <Button disabled={!canNext()} onClick={() => setStep((s) => s + 1)}>
-                {isAr ? "التالي" : "Next"}
+                {isAr ? "التالي" : tx("Next")}
               </Button>
             ) : (
               <Button disabled={saving} onClick={submit}>
-                {saving ? (isAr ? "جارٍ الحفظ..." : "Saving...") : isAr ? "تأكيد وإرسال" : "Confirm & submit"}
+                {saving ? (isAr ? "جارٍ الحفظ..." : tx("Saving...")) : isAr ? "تأكيد وإرسال" : tx("Confirm & submit")}
               </Button>
             )}
           </div>

@@ -1,5 +1,5 @@
 {
-  "total": 332,
+  "total": 313,
   "baseline": 213,
   "groups": [
     {
@@ -65,15 +65,15 @@
       "count": 12,
       "samples": [
         {
-          "line": 119,
+          "line": 120,
           "snippet": "bg-black"
         },
         {
-          "line": 122,
+          "line": 123,
           "snippet": "border-white"
         },
         {
-          "line": 129,
+          "line": 130,
           "snippet": "text-white"
         }
       ]
@@ -155,6 +155,44 @@
       ]
     },
     {
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
+      "rule": "no-raw-hex",
+      "count": 6,
+      "samples": [
+        {
+          "line": 122,
+          "snippet": "#FCFBF7"
+        },
+        {
+          "line": 126,
+          "snippet": "#0E1A15"
+        },
+        {
+          "line": 128,
+          "snippet": "#DFC17B"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 6,
+      "samples": [
+        {
+          "line": 122,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 126,
+          "snippet": "bg-[#0E1A15]"
+        },
+        {
+          "line": 128,
+          "snippet": "text-[#DFC17B]"
+        }
+      ]
+    },
+    {
       "file": "src/pages/Pos.tsx",
       "rule": "no-arbitrary-hex-tw",
       "count": 6,
@@ -170,44 +208,6 @@
         {
           "line": 954,
           "snippet": "bg-[#C8A45D]"
-        }
-      ]
-    },
-    {
-      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
-      "rule": "no-raw-hex",
-      "count": 5,
-      "samples": [
-        {
-          "line": 102,
-          "snippet": "#FCFBF7"
-        },
-        {
-          "line": 106,
-          "snippet": "#0E1A15"
-        },
-        {
-          "line": 108,
-          "snippet": "#DFC17B"
-        }
-      ]
-    },
-    {
-      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
-      "rule": "no-arbitrary-hex-tw",
-      "count": 5,
-      "samples": [
-        {
-          "line": 102,
-          "snippet": "bg-[#FCFBF7]"
-        },
-        {
-          "line": 106,
-          "snippet": "bg-[#0E1A15]"
-        },
-        {
-          "line": 108,
-          "snippet": "text-[#DFC17B]"
         }
       ]
     },
@@ -269,63 +269,6 @@
       ]
     },
     {
-      "file": "src/admin/pages/Media.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 4,
-      "samples": [
-        {
-          "line": 187,
-          "snippet": "bg-black"
-        },
-        {
-          "line": 194,
-          "snippet": "bg-black"
-        },
-        {
-          "line": 235,
-          "snippet": "bg-black"
-        }
-      ]
-    },
-    {
-      "file": "src/admin/pages/Seo.tsx",
-      "rule": "no-raw-hex",
-      "count": 4,
-      "samples": [
-        {
-          "line": 159,
-          "snippet": "#202124"
-        },
-        {
-          "line": 160,
-          "snippet": "#4d5156"
-        },
-        {
-          "line": 164,
-          "snippet": "#1a0dab"
-        }
-      ]
-    },
-    {
-      "file": "src/admin/pages/Seo.tsx",
-      "rule": "no-arbitrary-hex-tw",
-      "count": 4,
-      "samples": [
-        {
-          "line": 159,
-          "snippet": "text-[#202124]"
-        },
-        {
-          "line": 160,
-          "snippet": "text-[#4d5156]"
-        },
-        {
-          "line": 164,
-          "snippet": "text-[#1a0dab]"
-        }
-      ]
-    },
-    {
       "file": "src/components/commerce/InvoiceBarcode.tsx",
       "rule": "no-raw-hex",
       "count": 4,
@@ -345,40 +288,40 @@
       ]
     },
     {
-      "file": "src/components/wholesale/PrintableQuoteModal.tsx",
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
       "rule": "no-forbidden-tw-colors",
       "count": 4,
       "samples": [
         {
-          "line": 58,
+          "line": 146,
           "snippet": "bg-white"
         },
         {
-          "line": 62,
-          "snippet": "text-white"
+          "line": 157,
+          "snippet": "bg-white"
         },
         {
-          "line": 81,
+          "line": 167,
           "snippet": "text-white"
         }
       ]
     },
     {
-      "file": "src/features/intro/intro.css",
-      "rule": "no-raw-hex",
+      "file": "src/components/wholesale/PrintableQuoteModal.tsx",
+      "rule": "no-forbidden-tw-colors",
       "count": 4,
       "samples": [
         {
-          "line": 177,
-          "snippet": "#FDF8EB"
+          "line": 55,
+          "snippet": "bg-white"
         },
         {
-          "line": 188,
-          "snippet": "#FDF8EB"
+          "line": 59,
+          "snippet": "text-white"
         },
         {
-          "line": 199,
-          "snippet": "#FDF8EB"
+          "line": 78,
+          "snippet": "text-white"
         }
       ]
     },
@@ -398,25 +341,6 @@
         {
           "line": 72,
           "snippet": "#FAF9F6"
-        }
-      ]
-    },
-    {
-      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 3,
-      "samples": [
-        {
-          "line": 126,
-          "snippet": "bg-white"
-        },
-        {
-          "line": 140,
-          "snippet": "text-white"
-        },
-        {
-          "line": 149,
-          "snippet": "bg-white"
         }
       ]
     },
@@ -445,15 +369,15 @@
       "count": 3,
       "samples": [
         {
-          "line": 87,
+          "line": 88,
           "snippet": "bg-black"
         },
         {
-          "line": 151,
+          "line": 152,
           "snippet": "border-black"
         },
         {
-          "line": 376,
+          "line": 377,
           "snippet": "bg-white"
         }
       ]
@@ -478,31 +402,16 @@
       ]
     },
     {
-      "file": "src/admin/pages/Seo.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 2,
-      "samples": [
-        {
-          "line": 159,
-          "snippet": "bg-white"
-        },
-        {
-          "line": 235,
-          "snippet": "bg-white"
-        }
-      ]
-    },
-    {
       "file": "src/admin/pages/WhatsApp.tsx",
       "rule": "no-forbidden-tw-colors",
       "count": 2,
       "samples": [
         {
-          "line": 546,
+          "line": 694,
           "snippet": "text-white"
         },
         {
-          "line": 671,
+          "line": 819,
           "snippet": "bg-white"
         }
       ]
@@ -553,16 +462,31 @@
       ]
     },
     {
+      "file": "src/features/intro/intro.css",
+      "rule": "no-raw-hex",
+      "count": 2,
+      "samples": [
+        {
+          "line": 28,
+          "snippet": "#000"
+        },
+        {
+          "line": 29,
+          "snippet": "#000"
+        }
+      ]
+    },
+    {
       "file": "src/pages/Compare.tsx",
       "rule": "no-forbidden-tw-colors",
       "count": 2,
       "samples": [
         {
-          "line": 334,
+          "line": 335,
           "snippet": "bg-white"
         },
         {
-          "line": 339,
+          "line": 340,
           "snippet": "bg-black"
         }
       ]
@@ -573,11 +497,11 @@
       "count": 2,
       "samples": [
         {
-          "line": 666,
+          "line": 667,
           "snippet": "bg-white"
         },
         {
-          "line": 672,
+          "line": 673,
           "snippet": "bg-white"
         }
       ]
@@ -598,38 +522,23 @@
       ]
     },
     {
-      "file": "src/portal/pages/Messages.tsx",
-      "rule": "no-raw-hex",
-      "count": 2,
-      "samples": [
-        {
-          "line": 221,
-          "snippet": "#fff"
-        },
-        {
-          "line": 278,
-          "snippet": "#fff"
-        }
-      ]
-    },
-    {
       "file": "src/admin/AdminSidebar.tsx",
       "rule": "no-forbidden-tw-colors",
       "count": 1,
       "samples": [
         {
-          "line": 175,
+          "line": 166,
           "snippet": "bg-black"
         }
       ]
     },
     {
-      "file": "src/admin/pages/Blog.tsx",
+      "file": "src/admin/components/WhatsAppTemplateManagerModal.tsx",
       "rule": "no-forbidden-tw-colors",
       "count": 1,
       "samples": [
         {
-          "line": 282,
+          "line": 259,
           "snippet": "bg-black"
         }
       ]
@@ -640,7 +549,7 @@
       "count": 1,
       "samples": [
         {
-          "line": 325,
+          "line": 271,
           "snippet": "bg-black"
         }
       ]
@@ -651,7 +560,7 @@
       "count": 1,
       "samples": [
         {
-          "line": 253,
+          "line": 208,
           "snippet": "bg-black"
         }
       ]
@@ -662,7 +571,7 @@
       "count": 1,
       "samples": [
         {
-          "line": 422,
+          "line": 375,
           "snippet": "bg-black"
         }
       ]
@@ -673,41 +582,8 @@
       "count": 1,
       "samples": [
         {
-          "line": 395,
+          "line": 341,
           "snippet": "bg-black"
-        }
-      ]
-    },
-    {
-      "file": "src/admin/pages/Roles.tsx",
-      "rule": "no-raw-hex",
-      "count": 1,
-      "samples": [
-        {
-          "line": 281,
-          "snippet": "#153B2B"
-        }
-      ]
-    },
-    {
-      "file": "src/admin/pages/Roles.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 1,
-      "samples": [
-        {
-          "line": 307,
-          "snippet": "bg-black"
-        }
-      ]
-    },
-    {
-      "file": "src/admin/pages/Security.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 1,
-      "samples": [
-        {
-          "line": 324,
-          "snippet": "bg-white"
         }
       ]
     },
@@ -717,7 +593,7 @@
       "count": 1,
       "samples": [
         {
-          "line": 312,
+          "line": 253,
           "snippet": "bg-black"
         }
       ]
@@ -751,17 +627,6 @@
       "samples": [
         {
           "line": 245,
-          "snippet": "bg-black"
-        }
-      ]
-    },
-    {
-      "file": "src/portal/pages/Certificates.tsx",
-      "rule": "no-forbidden-tw-colors",
-      "count": 1,
-      "samples": [
-        {
-          "line": 189,
           "snippet": "bg-black"
         }
       ]
