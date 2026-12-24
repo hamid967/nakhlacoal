@@ -38,7 +38,6 @@ export default function Faq() {
         { cat: 'product', q: 'ما الذي يميز فحم النخلة عن غيره؟', a: 'فحم طبيعي 100٪ من جذوع النخيل السعودي المُعتَّق، حرارة ثابتة تصل إلى 750°م، احتراق يدوم حتى 90 دقيقة، رماد أقل من 3٪، ودخان نقي دون رائحة كيميائية.' },
         { cat: 'product', q: 'هل الفحم مناسب للشيشة والمعسل؟', a: 'نعم — نوفّر مقاسات مكعبات (25 و26 مم) مضغوطة بضغط عالي، تشتعل خلال 3-4 دقائق وتدوم من 60 إلى 90 دقيقة دون طعم دخاني.' },
         { cat: 'product', q: 'ما القيمة الحرارية ونسبة الرطوبة؟', a: 'القيمة الحرارية بين 7,200 و7,800 كيلو كالوري/كجم، والرطوبة أقل من 6٪، والمواد المتطايرة أقل من 15٪. كل دفعة مختومة برقم مختبر داخلي.' },
-        { cat: 'product', q: 'هل المنتج معتمد لتلامس الطعام؟', a: 'نعم — مطابق لمواصفات SASO والمعايير الدولية EN 1860-2 لفحم الشواء، وخالٍ من المواد المُسرِّعة للاشتعال.' },
 
         { cat: 'orders', q: 'كيف يمكنني الطلب أو طلب عرض سعر؟', a: 'استخدم صفحة /quote للحصول على سعر فوري، أو تواصل معنا عبر صفحة /contact. عروض الجملة تُصدر خلال ساعة عمل واحدة.' },
         { cat: 'orders', q: 'ما مدة التوصيل داخل المملكة؟', a: 'داخل جدة ومكة: 24-48 ساعة. الرياض والدمام: 2-4 أيام عمل. باقي المدن: 3-5 أيام عمل عبر شركاء لوجستيين موثوقين.' },
@@ -57,7 +56,6 @@ export default function Faq() {
         { cat: 'product', q: 'What makes Palm Charcoal different?', a: '100% natural Saudi date-palm charcoal aged and slow-carbonized. Stable heat up to 750°C, burn time up to 90 minutes, ash below 3%, and clean smoke with no chemical odor.' },
         { cat: 'product', q: 'Is it suitable for hookah and shisha?', a: 'Yes — we offer high-density 25 & 26 mm cubes. Ignition in 3-4 minutes, burn time 60-90 minutes, and neutral taste that preserves flavor.' },
         { cat: 'product', q: 'What is the calorific value and moisture content?', a: 'Calorific value between 7,200-7,800 kcal/kg, moisture below 6%, and volatiles under 15%. Each batch is stamped with a lab reference number.' },
-        { cat: 'product', q: 'Is the product food-safe?', a: 'Yes — complies with SASO and international EN 1860-2 standards for BBQ charcoal, and free from accelerants or binders.' },
 
         { cat: 'orders', q: 'How can I place an order or request a quote?', a: 'Use /quote for an instant estimate, or reach out via /contact. Wholesale quotes are issued within one business hour.' },
         { cat: 'orders', q: 'What are delivery times inside Saudi Arabia?', a: 'Jeddah & Makkah: 24-48h. Riyadh & Dammam: 2-4 business days. Other cities: 3-5 days via trusted logistics partners.' },

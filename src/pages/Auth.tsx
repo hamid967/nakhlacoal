@@ -19,15 +19,11 @@ export default function Auth() {
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, roles, adminToken, loading, signOut } = useAuth();
+  const { user, roles, loading, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
   const [mfaPassed, setMfaPassed] = useState(false);
 
   const t = (ar: string, en: string) => (isAr ? ar : en);
-
-  useEffect(() => {
-    if (adminToken) setMfaPassed(true);
-  }, [adminToken]);
 
   const queryFrom = new URLSearchParams(location.search).get('from');
   const stateFrom = (location.state as { from?: string } | null)?.from;

@@ -4,6 +4,7 @@ import { buildCors } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendEmail, brandedShell, esc, type EmailAttachment } from '../_shared/email-sender.ts';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const TEMPLATE = 'invoice-receipt';
 
@@ -164,6 +165,7 @@ Deno.serve(async (req) => {
 
   try {
     const { invoiceId, force } = await req.json().catch(() => ({} as any));
+    if (force && !(await isStaffOrInternal(req))) return forbidden(corsHeaders);
     if (!invoiceId || typeof invoiceId !== 'string') {
       return new Response(JSON.stringify({ error: 'invoiceId required' }), { status: 400, headers: jhdr });
     }

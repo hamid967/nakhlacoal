@@ -68,7 +68,7 @@ export default function AdminTrademarks() {
   const save = async () => {
     if (!editing) return;
     const parsed = schema.safeParse(editing);
-    if (!parsed.success) return toast.error(parsed.error.errors[0].message);
+    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setSaving(true);
     const payload = { ...editing, colors: editing.colors ?? [] };
     const { error } = isNew

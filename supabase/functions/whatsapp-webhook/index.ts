@@ -1,6 +1,6 @@
 // WhatsApp Business Cloud API webhook receiver.
 // - Verifies Meta subscription challenge on GET.
-// - Optionally validates X-Hub-Signature-256 HMAC when META_APP_SECRET is set.
+// - Requires a valid X-Hub-Signature-256 HMAC (META_APP_SECRET must be set).
 // - Ingests inbound messages and outbound delivery/read statuses into
 //   whatsapp_conversations + whatsapp_messages.
 // Runs with verify_jwt=false (Meta cannot send Supabase JWT).
@@ -22,7 +22,8 @@ function timingSafeEqualHex(a: string, b: string): boolean {
 }
 
 async function verifyMetaSignature(rawBody: string, sigHeader: string | null): Promise<boolean> {
-  if (!APP_SECRET) return true;
+  // Fail closed: without the app secret nothing proves the request came from Meta.
+  if (!APP_SECRET) return false;
   if (!sigHeader || !sigHeader.startsWith('sha256=')) return false;
   const expectedHex = sigHeader.slice('sha256='.length).toLowerCase();
   const key = await crypto.subtle.importKey(

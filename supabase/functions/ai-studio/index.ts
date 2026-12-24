@@ -1,6 +1,7 @@
 // Lovable AI Studio: generates marketing intro copy and an image
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildCors } from "../_shared/cors.ts";
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   const corsHeaders = buildCors(req, "POST, OPTIONS");
@@ -24,6 +25,9 @@ Deno.serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Paid AI calls: staff only, not every signed-in customer.
+    if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {

@@ -10,16 +10,9 @@ const ALLOWED_ORIGINS = new Set<string>([
   "http://localhost:5173",
 ]);
 
-// Trust any Lovable-hosted preview/published subdomain (id-preview--*, preview--*, *.lovable.app, *.lovable.dev).
-const ALLOWED_ORIGIN_PATTERNS: RegExp[] = [
-  /^https:\/\/([a-z0-9-]+\.)*lovable\.(app|dev)$/i,
-  /^https:\/\/([a-z0-9-]+\.)*lovableproject\.com$/i,
-];
-
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
-  if (ALLOWED_ORIGINS.has(origin)) return true;
-  return ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin));
+  return ALLOWED_ORIGINS.has(origin);
 }
 
 export function buildCors(

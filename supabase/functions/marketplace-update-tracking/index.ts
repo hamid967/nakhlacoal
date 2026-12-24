@@ -1,6 +1,7 @@
 // Push tracking numbers back to Amazon/Noon when a shipment is created for
 // an order that originated from a marketplace. Invoke with { shipmentId }.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,6 +26,7 @@ async function getAmazonAccessToken(): Promise<string | null> {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,

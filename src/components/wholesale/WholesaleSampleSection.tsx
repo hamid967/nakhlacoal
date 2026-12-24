@@ -84,9 +84,10 @@ export default function WholesaleSampleSection({ isAr }: { isAr: boolean }) {
     setSubmitting(true);
     const localRef = `SMP-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
+    let saved = false;
     if (isSupabaseConfigured) {
       try {
-        await supabase.from('quote_requests').insert({
+        const { error } = await supabase.from('quote_requests').insert({
           full_name: contactName.trim(),
           company_name: facilityName.trim(),
           phone: phone.trim(),
@@ -97,6 +98,7 @@ export default function WholesaleSampleSection({ isAr }: { isAr: boolean }) {
           notes: `النشاط: ${selectedFacility.ar} | الاستهلاك الشهري: ${monthlyVolume}${notes.trim() ? ` | ${notes.trim()}` : ''}`,
           status: 'new',
         });
+        saved = !error;
       } catch {
         // Proceed smoothly with WhatsApp confirmation even if backend table has stricter schema
       }
@@ -104,11 +106,13 @@ export default function WholesaleSampleSection({ isAr }: { isAr: boolean }) {
 
     setSubmittedRef(localRef);
     setSubmitting(false);
-    toast.success(
-      isAr
-        ? 'تم تجهيز طلب العينة التجريبية بنجاح — يمكنك إرساله مباشرة عبر واتساب لتسريع الشحن'
-        : 'Sample request registered — tap WhatsApp to fast-track dispatch',
-    );
+    if (saved) {
+      toast.success(isAr ? 'تم تسجيل طلب العينة' : 'Sample request saved');
+    } else {
+      toast.warning(
+        isAr ? 'لم يُحفظ الطلب. أرسله عبر واتساب ليصلنا.' : 'The request was not saved. Send it on WhatsApp so it reaches us.',
+      );
+    }
   };
 
   return (

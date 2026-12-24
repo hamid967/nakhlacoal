@@ -1,5 +1,6 @@
 // Moyasar webhook handler — verifies signature and updates payment/order status.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { safeEqual } from '../_shared/auth.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -13,10 +14,26 @@ Deno.serve(async (req) => {
   try {
     const raw = await req.text();
     const secret = Deno.env.get('MOYASAR_WEBHOOK_SECRET');
-    const signature = req.headers.get('x-moyasar-signature') || req.headers.get('Moyasar-Signature');
+    if (!secret) {
+      console.error('[payments-webhook] MOYASAR_WEBHOOK_SECRET is not configured');
+      return new Response('webhook not configured', { status: 503, headers: CORS });
+    }
 
-    // Verify signature (HMAC-SHA256 of raw body with webhook secret) when provided
-    if (secret && signature) {
+    let event: any;
+    try {
+      event = JSON.parse(raw);
+    } catch {
+      return new Response('invalid json', { status: 400, headers: CORS });
+    }
+
+    // Every call must be authenticated: either Moyasar's `secret_token` in the
+    // payload, or an HMAC-SHA256 signature of the raw body. No proof, no update.
+    const signature = (req.headers.get('x-moyasar-signature') || req.headers.get('Moyasar-Signature') || '')
+      .toLowerCase()
+      .replace(/^sha256=/, '');
+    const bodyToken = typeof event?.secret_token === 'string' ? event.secret_token : '';
+    let authentic = bodyToken.length > 0 && safeEqual(bodyToken, secret);
+    if (!authentic && signature) {
       const key = await crypto.subtle.importKey(
         'raw',
         new TextEncoder().encode(secret),
@@ -28,13 +45,14 @@ Deno.serve(async (req) => {
       const expected = Array.from(new Uint8Array(sigBuf))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
-      if (expected !== signature.toLowerCase().replace(/^sha256=/, '')) {
-        console.warn('[payments-webhook] signature mismatch');
-        return new Response('invalid signature', { status: 401, headers: CORS });
-      }
+      authentic = safeEqual(expected, signature);
     }
+    if (!authentic) {
+      console.warn('[payments-webhook] rejected unauthenticated call');
+      return new Response('invalid signature', { status: 401, headers: CORS });
+    }
+    delete event.secret_token; // never persist the secret in payments.raw_response
 
-    const event = JSON.parse(raw);
     const data = event?.data || event;
     const providerRef: string | undefined = data?.id;
     const status: string = data?.status || event?.type || 'unknown';
@@ -93,6 +111,16 @@ Deno.serve(async (req) => {
     // Propagate to order if paid
     if (normalized === 'paid' && (existing?.order_id || orderId)) {
       const oid = existing?.order_id || orderId!;
+      const { data: due } = await admin.from('orders').select('grand_total_sar').eq('id', oid).maybeSingle();
+      const dueHalalas = Math.round(Number(due?.grand_total_sar ?? 0) * 100);
+      const paidHalalas = Number(data?.amount ?? 0);
+      if (dueHalalas <= 0 || paidHalalas < dueHalalas || (data?.currency ?? 'SAR') !== 'SAR') {
+        console.error('[payments-webhook] amount mismatch', { oid, dueHalalas, paidHalalas });
+        return new Response(JSON.stringify({ ok: true, order_updated: false, reason: 'amount_mismatch' }), {
+          status: 200,
+          headers: { ...CORS, 'Content-Type': 'application/json' },
+        });
+      }
       await admin
         .from('orders')
         .update({

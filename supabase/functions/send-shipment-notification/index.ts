@@ -3,6 +3,7 @@
 import { buildCors } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendEmail, brandedShell, esc } from '../_shared/email-sender.ts';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const TEMPLATE = 'shipment-notification';
 
@@ -21,7 +22,10 @@ Deno.serve(async (req) => {
   const jhdr = { ...corsHeaders, 'Content-Type': 'application/json' };
 
   try {
-    const { shipmentId, status: statusOverride, force } = await req.json().catch(() => ({}));
+    const { shipmentId, status: requestedStatus, force } = await req.json().catch(() => ({}));
+    // The DB trigger calls this with the public anon key, so overrides need a real staff session.
+    if (force && !(await isStaffOrInternal(req))) return forbidden(corsHeaders);
+    const statusOverride = force ? requestedStatus : undefined;
     if (!shipmentId || typeof shipmentId !== 'string') {
       return new Response(JSON.stringify({ error: 'shipmentId required' }), { status: 400, headers: jhdr });
     }

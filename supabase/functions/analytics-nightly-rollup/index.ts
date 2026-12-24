@@ -1,6 +1,7 @@
 // Nightly analytics rollup — invokable manually or via pg_cron.
 // Computes daily_kpi_snapshots + customer_segments + product_intelligence.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,6 +10,7 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

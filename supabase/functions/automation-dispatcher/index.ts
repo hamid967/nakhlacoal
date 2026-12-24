@@ -1,6 +1,7 @@
 // Phase 11 — Automation Dispatcher
 // Drains automation_events, evaluates matching automation_rules, executes actions.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -224,11 +225,13 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
 
+  const trusted = await isStaffOrInternal(req);
   let body: any = {};
   try { body = await req.json(); } catch { /* noop */ }
 
   // Dry-run mode: evaluate a single rule against last 24h synthetic events without executing.
   if (body?.mode === 'test' && body.rule_id) {
+    if (!trusted) return forbidden(corsHeaders);
     const { data: rule } = await supabase.from('automation_rules').select('*').eq('id', body.rule_id).maybeSingle();
     if (!rule) return new Response(JSON.stringify({ ok: false, error: 'rule_not_found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const trigger = (rule as Rule).trigger_event;
@@ -277,6 +280,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ ok: true, processed: summary.length, summary }),
+  return new Response(JSON.stringify({ ok: true, processed: summary.length, ...(trusted ? { summary } : {}) }),
     { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 });

@@ -2,9 +2,8 @@ import type { ComponentType } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ShoppingBag, PlusCircle, MapPin, Receipt, CreditCard,
-  FileText, Package, Award, BookOpen, BadgeCheck, Heart, Bell, Headphones,
-  MessageSquare, MapPinned, User, Settings as SettingsIcon, LogOut, ChevronLeft,
-  Gift, Share2, X,
+  FileText, Package, Award, BookOpen, Heart, Headphones, MapPinned, User,
+  Settings as SettingsIcon, LogOut, ChevronLeft, Gift, Share2, X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,7 +36,6 @@ const groups: Group[] = [
     { to: '/portal/catalog', label: 'الكتالوج', icon: BookOpen },
     { to: '/portal/products', label: 'المنتجات', icon: Package },
     { to: '/portal/trademarks', label: 'العلامات التجارية', icon: Award },
-    { to: '/portal/certificates', label: 'الشهادات المعتمدة', icon: BadgeCheck },
     { to: '/portal/favorites', label: 'المفضلة', icon: Heart },
   ]},
   { title: 'المكافآت', items: [
@@ -45,8 +43,6 @@ const groups: Group[] = [
     { to: '/portal/referrals', label: 'برنامج الإحالة', icon: Share2 },
   ]},
   { title: 'التواصل', items: [
-    { to: '/portal/notifications', label: 'الإشعارات', icon: Bell },
-    { to: '/portal/messages', label: 'الرسائل', icon: MessageSquare },
     { to: '/portal/support', label: 'الدعم الفني', icon: Headphones },
   ]},
   { title: 'الحساب', items: [

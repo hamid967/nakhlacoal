@@ -129,7 +129,7 @@ export default function PortalInvoices() {
           const { data } = await supabase
             .from('orders')
             .select('id, created_at, total_sar, grand_total_sar, status, contact_name, company_name, city, product_type, quantity, unit')
-            .or(`user_id.eq.${user.id}${user.email ? `,email.eq.${user.email}` : ''}`)
+            .eq('user_id', user.id)
             .order('created_at', { ascending: false })
             .limit(40);
 

@@ -6,7 +6,6 @@ import { AdminTopbar } from './AdminTopbar';
 import './admin.css';
 import { useVitalsAlerts } from './useVitalsAlerts';
 import { useRealtimeOrders } from './useRealtimeOrders';
-import { useRealtimeConversations } from './useRealtimeConversations';
 
 export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -31,7 +30,6 @@ export default function AdminLayout() {
 
   useVitalsAlerts();
   useRealtimeOrders();
-  useRealtimeConversations();
 
   return (
     <div className="admin-shell" data-theme={theme} dir="rtl">

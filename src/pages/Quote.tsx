@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { QuoteForm } from '@/components/QuoteBuilder';
 import { QuoteRequestForm } from '@/components/QuoteRequestForm';
-import { BrandLogo } from '@/components/BrandLogo';
 import { PRICING } from '@/data/pricing';
 import { toast } from 'sonner';
 import { brand, waLink, WHATSAPP_NUMBER } from '@/lib/brand';
@@ -32,13 +31,6 @@ const LiveQuoteSchema = z.object({
 });
 type LiveQuote = z.infer<typeof LiveQuoteSchema>;
 
-
-const PRESETS: { label: string; text: string }[] = [
-  { label: 'مطعم/مشواة', text: 'مرحباً، أحتاج عرض سعر لفحم مطاعم بكميات شهرية منتظمة. ما الأنسب لي؟' },
-  { label: 'مقهى شيشة', text: 'أبحث عن فحم شيشة فاخر (كيوبس) — أحتاج توصية وسعر جملة لكميات شهرية.' },
-  { label: 'تصدير/جملة', text: 'لدي طلب تصدير بكميات كبيرة (طن فأكثر). أرجو إرسال عرض سعر تنافسي وشروط الشحن.' },
-  { label: 'مناسبات', text: 'أحتاج فحم لمناسبة واحدة (~50–100 كجم). ما الخيار الأفضل سعراً وجودة؟' },
-];
 
 // LiveQuote type comes from LiveQuoteSchema above — kept as single source of truth.
 
@@ -95,10 +87,6 @@ export default function Quote() {
     return () => window.removeEventListener('palm:quote-update', onUpdate);
   }, []);
 
-  const openAssistant = (prefill?: string) => {
-    window.dispatchEvent(new CustomEvent('palm:open-assistant', { detail: { prefill } }));
-  };
-
   /** Build summary strictly from a re-validated LiveQuote. Returns null when invalid. */
   const buildValidatedSummary = (): string | null => {
     if (!live) return null;
@@ -147,7 +135,7 @@ export default function Quote() {
     <>
       <SEO
         title="عرض سعر فوري | فحم النخلة — Palm Charcoal"
-        description="احصل على عرض سعر فوري لأنواع الفحم الفاخر مع مساعد فحم النخلة الذكي. شامل الضريبة، التسعير الجملة، وإرسال مباشر عبر واتساب."
+        description="احصل على عرض سعر فوري لأنواع الفحم الفاخر شامل الضريبة وأسعار الجملة، وإرسال مباشر عبر واتساب."
         path="/quote"
       />
 
@@ -167,7 +155,7 @@ export default function Quote() {
           </div>
         </section>
 
-        {/* Grid: form + assistant */}
+        {/* Grid: form + summary */}
         <section className="container max-w-6xl px-4 grid lg:grid-cols-3 gap-6">
           {/* Form */}
           <div className="lg:col-span-2 glass-card rounded-2xl border border-gold/20 p-5 md:p-7">
@@ -197,47 +185,8 @@ export default function Quote() {
             </div>
           </div>
 
-          {/* Assistant side panel */}
+          {/* Side panel */}
           <aside className="space-y-4">
-            <div className="glass-card rounded-2xl border border-gold/30 p-5 bg-gradient-to-br from-gold/10 via-transparent to-transparent">
-              <div className="flex items-center gap-2.5 mb-3">
-                <BrandLogo variant="badge" alt="شعار فحم النخلة" className="w-9 h-9 shrink-0" />
-                <h3 className="font-bold flex items-center gap-1.5">
-                  مساعد فحم النخلة
-                  <Sparkles className="size-4 text-gold-ink" />
-                </h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                مستشار ذكي يرشّح لك المنتج المناسب، يحسب الكميات، ويجهّز الطلب نيابةً عنك بأسلوب احترافي.
-              </p>
-              <Button onClick={() => openAssistant()} className="w-full bg-gold text-dark hover:bg-gold-hi font-semibold">
-                <MessageCircle className="size-4 ms-1" /> ابدأ المحادثة الآن
-              </Button>
-
-              {/* Quick prompt suggestions */}
-              <div className="mt-4">
-                <div className="text-[11px] font-semibold text-muted-foreground mb-2">اقتراحات جاهزة</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRESETS.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => openAssistant(p.text)}
-                      className="text-[11px] px-2.5 py-1 rounded-full border border-gold/30 bg-background/50 hover:bg-gold/10 hover:border-gold/60 transition"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
-                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> توصية فورية حسب الاستخدام</li>
-                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> أسعار الجملة والتدرّج الكمّي</li>
-                <li className="flex items-start gap-2"><span className="text-gold-ink mt-0.5">●</span> تحويل المحادثة إلى طلب جاهز</li>
-              </ul>
-            </div>
-
             {/* Live price summary */}
             <div className="glass-card rounded-2xl border border-gold/20 p-5">
               <h3 className="font-bold flex items-center gap-2 mb-3">

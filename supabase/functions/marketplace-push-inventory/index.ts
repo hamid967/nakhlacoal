@@ -1,6 +1,7 @@
 // Push prices + stock to active marketplace channels (Amazon SP-API, Noon).
 // Runs every 15 minutes via pg_cron. Safe no-op when credentials are missing.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { forbidden, isStaffOrInternal } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -110,6 +111,7 @@ async function pushNoonListing(
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (!(await isStaffOrInternal(req))) return forbidden(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,

@@ -42,21 +42,6 @@ export interface SavedBuyerProfile {
 
 const BUYER_PROFILE_KEY = 'palmcharcoal_buyer_profile_v1';
 
-const FALLBACK_COUPONS: Record<string, Omit<AppliedCoupon, 'id' | 'source'>> = {
-  NAKHLA10: {
-    code: 'NAKHLA10',
-    discountType: 'percent',
-    discountValue: 10,
-    minOrderSar: 100,
-  },
-  PALM25: {
-    code: 'PALM25',
-    discountType: 'amount',
-    discountValue: 25,
-    minOrderSar: 200,
-  },
-};
-
 const FAST_HUB_RE = /(جدة|جده|مكة|مكه|jeddah|makkah|mecca)/i;
 const MAJOR_CITY_RE = /(الرياض|رياض|الدمام|دمام|الخبر|خبر|المدينة|مدينه|الطائف|طائف|riyadh|dammam|khobar|madinah|medina|taif)/i;
 
@@ -129,7 +114,7 @@ export function computeCouponDiscount(coupon: AppliedCoupon | null, subtotal: nu
   return Math.min(subtotal, Math.round(raw * 100) / 100);
 }
 
-/** Validates a promo code against live Admin coupons in Supabase with safe fallback. */
+/** Validates a promo code against live Admin coupons in Supabase — the only source of discounts. */
 export async function validateCouponCode(
   rawCode: string,
   subtotal: number,
@@ -201,35 +186,18 @@ export async function validateCouponCode(
         };
       }
 
-      // If Supabase succeeded with no matching row, still allow built-in welcome codes only if table didn't define them
-      if (!error && !data && !FALLBACK_COUPONS[code]) {
+      if (!error) {
         return { ok: false, error: isAr ? 'كود الخصم غير موجود' : 'Promo code not found' };
       }
     } catch {
-      // Fall through to local fallback coupons if network/RLS blocks read
+      // fall through to the "could not verify" message
     }
   }
 
-  const fb = FALLBACK_COUPONS[code];
-  if (!fb) {
-    return { ok: false, error: isAr ? 'كود الخصم غير صحيح أو منتهي الصلاحية' : 'Invalid or expired promo code' };
-  }
-  if (fb.minOrderSar > 0 && subtotal < fb.minOrderSar) {
-    return {
-      ok: false,
-      error: isAr
-        ? `الحد الأدنى لتفعيل ${fb.code} هو ${fb.minOrderSar} ر.س`
-        : `Minimum order for ${fb.code} is ${fb.minOrderSar} SAR`,
-    };
-  }
-
+  // Coupons are only ever granted by the database, never by codes shipped in the bundle.
   return {
-    ok: true,
-    coupon: {
-      id: null,
-      ...fb,
-      source: 'fallback',
-    },
+    ok: false,
+    error: isAr ? 'تعذّر التحقق من كود الخصم الآن، حاول لاحقاً' : 'Could not verify the promo code, try again later',
   };
 }
 

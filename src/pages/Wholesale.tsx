@@ -61,7 +61,7 @@ const TIERS: {
     pricePerKg: 6.25,
     perks: [
       { ar: 'شحن FOB / CIF', en: 'FOB / CIF shipping' },
-      { ar: 'شهادات ISO ومنشأ', en: 'ISO & origin certificates' },
+      { ar: 'شهادة منشأ', en: 'Certificate of origin' },
       { ar: 'جدولة إنتاج مسبقة', en: 'Pre-scheduled production' },
     ],
   },

@@ -9,7 +9,6 @@ import { StoreScrollProgress, TemplateCustomizerDrawer } from './TemplateCustomi
 import { useSiteTemplate } from '@/lib/siteTemplate';
 import { useTranslation } from 'react-i18next';
 
-// Lazy-load the floating AI/WhatsApp widget — heavy and not LCP-critical.
 // Developer image diagnostics: dev builds or ?debug only, never for visitors.
 const ImageDiagnostics = lazy(() =>
   import('./ImageDiagnostics').then((m) => ({ default: m.ImageDiagnostics })),
@@ -27,7 +26,6 @@ export function Layout() {
   const { i18n } = useTranslation();
   const tpl = useSiteTemplate();
   const isAr = i18n.language?.startsWith('ar');
-  const isAssistant = pathname.startsWith('/assistant');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -45,17 +43,15 @@ export function Layout() {
       <LuxNav />
       {/* Spacer for the fixed nav */}
       <div aria-hidden className={`${tpl.headerStyle === 'floating' ? 'h-[calc(var(--nav-h)+14px)]' : 'h-[var(--nav-h)]'} shrink-0`} />
-      {!isAssistant && <PromoBar />}
+      <PromoBar />
       <main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
         <Outlet />
       </main>
-      {!isAssistant && (
-        <div className="pb-[calc(58px+env(safe-area-inset-bottom,0px))] lg:pb-0">
-          <LuxFooter />
-        </div>
-      )}
+      <div className="pb-[calc(58px+env(safe-area-inset-bottom,0px))] lg:pb-0">
+        <LuxFooter />
+      </div>
       <MobileBottomNav />
-      {!isAssistant && <TemplateCustomizerDrawer />}
+      <TemplateCustomizerDrawer />
       <OfflineIndicator />
       <Suspense fallback={null}>
         <WhatsAppFab />

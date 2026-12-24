@@ -56,20 +56,14 @@ export default function Contact() {
         description: isAr ? 'اضغط «إرسال» في واتساب لتصل رسالتك لفريق المبيعات.' : 'Tap Send in WhatsApp to deliver your message to our sales team.',
       });
     } else {
-      try {
-        const key = 'palm_contact_enquiries';
-        const existing = JSON.parse(localStorage.getItem(key) || '[]');
-        existing.unshift({ ...form, createdAt: new Date().toISOString() });
-        localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
-      } catch {
-        // ignore storage quota errors
-      }
+      // Nothing receives this form without a WhatsApp number, so say so and keep the text.
       toast({
-        title: t('contact.sent'),
-        description: isAr
-          ? 'تم استلام رسالتك بنجاح وسيتواصل معك فريقنا في أقرب وقت.'
-          : t('contact.sentDesc'),
+        title: isAr ? 'لم تُرسل رسالتك' : 'Your message was not sent',
+        description: isAr ? 'التواصل المباشر غير متاح الآن. استخدم نموذج طلب عرض السعر.' : 'Direct contact is unavailable right now. Please use the quote form.',
+        variant: 'destructive',
       });
+      setSubmitting(false);
+      return;
     }
     setForm({ name: '', email: '', phone: '', company: '', country: '', message: '' });
     setSubmitting(false);

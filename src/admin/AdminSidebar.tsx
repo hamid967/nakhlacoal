@@ -1,12 +1,11 @@
 import type { ComponentType } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  LayoutDashboard, Package, Tag, Award, ShoppingBag, Building2, Globe2,
-  Users, Truck, Warehouse, Beaker, FileBadge, Receipt, CreditCard,
-  BarChart3, Megaphone, BookOpen, Image as ImageIcon, LayoutTemplate,
-  Search, ShieldCheck, KeyRound, Settings as SettingsIcon, ScrollText,
-  Sparkles, ChevronLeft, Gauge, MessageSquare, FileText, Mail, Link as LinkIcon,
-  Headphones, ScanBarcode, TrendingUp, Zap, Bell, X,
+  LayoutDashboard, Package, Tag, Award, ShoppingBag, Building2, Globe2, Users,
+  Warehouse, Receipt, CreditCard, BarChart3, Megaphone, LayoutTemplate,
+  ShieldCheck, Settings as SettingsIcon, ScrollText, ChevronLeft, Gauge,
+  MessageSquare, FileText, Mail, Link as LinkIcon, Headphones, ScanBarcode,
+  TrendingUp, Zap, Bell, X, Truck, Beaker, FileBadge,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -17,12 +16,10 @@ const groups: Group[] = [
   { title: 'نظرة عامة', items: [
     { to: '/admin', label: 'لوحة القيادة', icon: LayoutDashboard },
     { to: '/admin/growth', label: 'لوحة النمو', icon: TrendingUp },
-    { to: '/admin/copilot', label: 'المساعد الذكي', icon: Sparkles },
     { to: '/admin/automations', label: 'الأتمتة', icon: Zap },
     { to: '/admin/notifications', label: 'الإشعارات', icon: Bell },
     { to: '/admin/reports', label: 'التقارير', icon: BarChart3 },
     { to: '/admin/web-vitals', label: 'أداء الويب', icon: Gauge },
-    { to: '/admin/chats', label: 'محادثات المساعد', icon: MessageSquare },
   ]},
 
   { title: 'الكتالوج', items: [
@@ -62,20 +59,14 @@ const groups: Group[] = [
     { to: '/admin/marketing', label: 'التسويق', icon: Megaphone },
     { to: '/admin/reviews', label: 'مراجعات المنتجات', icon: MessageSquare },
     { to: '/admin/marketplace', label: 'قنوات البيع الخارجية', icon: Globe2 },
-    { to: '/admin/ai-center', label: 'مركز الذكاء', icon: Sparkles },
     { to: '/admin/website', label: 'محرر الموقع والأقسام', icon: LayoutTemplate },
-    { to: '/admin/seo', label: 'السيو', icon: Search },
     { to: '/admin/link-previews', label: 'معاينة الروابط', icon: LinkIcon },
-    { to: '/admin/blog', label: 'المعرفة والمدونة', icon: BookOpen },
-    { to: '/admin/media', label: 'مكتبة الوسائط', icon: ImageIcon },
   ]},
   { title: 'النظام', items: [
     { to: '/admin/users', label: 'حسابات العملاء والموظفين', icon: Users },
-    { to: '/admin/roles', label: 'الأدوار والصلاحيات', icon: KeyRound },
     { to: '/admin/logs', label: 'سجل النشاط', icon: ScrollText },
     { to: '/admin/emails', label: 'سجل البريد', icon: Mail },
 
-    { to: '/admin/security', label: 'الأمان', icon: ShieldCheck },
     { to: '/admin/tracking', label: 'التتبع والتحليلات', icon: BarChart3 },
     { to: '/admin/settings', label: 'الإعدادات', icon: SettingsIcon },
   ]},

@@ -1,4 +1,4 @@
-import { Bell, Search, Sun, Moon, Globe, Menu } from 'lucide-react';
+import { Search, Sun, Moon, Globe, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -36,9 +36,6 @@ export function PortalTopbar({ theme, onThemeToggle, onMobileMenuOpen }: PortalT
       <button type="button" onClick={onThemeToggle} className="a-btn a-btn-ghost shrink-0" title="تبديل الثيم" aria-label="تبديل الثيم">
         {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
-      <Link to="/portal/notifications" className="a-btn a-btn-ghost relative shrink-0" title="الإشعارات" aria-label="الإشعارات">
-        <Bell className="w-4 h-4" />
-      </Link>
       <Link to="/portal/profile" className="flex items-center gap-2 ps-2 sm:ps-3 border-s shrink-0" style={{ borderColor: 'var(--a-border)' }}>
         <div
           className="w-9 h-9 rounded-full grid place-items-center text-sm font-semibold"

@@ -1,8 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, Package, ShoppingCart, Truck } from 'lucide-react';
+import { Home, Package, Phone, ShoppingCart, Truck } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
-import { BrandLogo } from '@/components/BrandLogo';
 
 /**
  * Unified thumb-zone bottom navigation bar for Mobile and iPad Portrait (< 1024px).
@@ -14,15 +13,10 @@ export function MobileBottomNav() {
   const { count, setOpen } = useCart();
   const isAr = i18n.language?.startsWith('ar');
 
-  // Hide inside full-screen Assistant so the chat composer sits cleanly at the bottom
-  if (pathname.startsWith('/assistant')) {
-    return null;
-  }
-
   const isHome = pathname === '/';
   const isProducts = pathname.startsWith('/products') || pathname.startsWith('/catalog') || pathname.startsWith('/compare');
   const isTrack = pathname.startsWith('/track') || pathname.startsWith('/quote/track');
-  const isAssistant = pathname.startsWith('/assistant');
+  const isContact = pathname.startsWith('/contact');
 
   const tabClass = (active: boolean) =>
     `relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-1 transition-colors whitespace-nowrap ${
@@ -70,10 +64,10 @@ export function MobileBottomNav() {
           <span className="text-[11px] leading-none">{isAr ? 'تتبع' : 'Track'}</span>
         </Link>
 
-        <Link to="/assistant" className={tabClass(isAssistant)} aria-current={isAssistant ? 'page' : undefined}>
-          {isAssistant && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
-          <BrandLogo variant="badge" alt="" className="w-6 h-6" />
-          <span className="text-[11px] leading-none">{isAr ? 'المساعد' : 'Assistant'}</span>
+        <Link to="/contact" className={tabClass(isContact)} aria-current={isContact ? 'page' : undefined}>
+          {isContact && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
+          <Phone className="w-5 h-5" aria-hidden />
+          <span className="text-[11px] leading-none">{isAr ? 'تواصل' : 'Contact'}</span>
         </Link>
       </div>
     </nav>

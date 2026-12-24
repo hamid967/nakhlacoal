@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { ProductRecommender } from '@/components/ProductRecommender';
 
 const PALETTE = ['#1A4A00', '#C9A84C', '#2F6A12', '#B58E2E', '#3F6B2A', '#8B5A2B'];
 
@@ -161,11 +160,7 @@ export default function PortalDashboard() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-5">
-        <div className="a-card p-5 lg:col-span-2">
-          <ProductRecommender />
-        </div>
-
+      <div className="grid gap-5">
         <div className="a-card p-5">
           <h3 className="font-semibold mb-4 flex items-center gap-2"><Activity className="w-4 h-4" /> آخر الطلبات</h3>
           <ul className="space-y-3">
