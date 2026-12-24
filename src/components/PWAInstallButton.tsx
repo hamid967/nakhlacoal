@@ -60,7 +60,7 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
 
       {showIOSGuide && (
         <div
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-obsidian/60 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-label={isAr ? 'تثبيت التطبيق على iPhone و iPad' : 'Install on iPhone & iPad'}

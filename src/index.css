@@ -70,6 +70,17 @@
     --success: 150 45% 26%;
     --brand-whatsapp: 142 70% 39%;
     --brand-whatsapp-hover: 142 74% 32%;
+    --brand-whatsapp-solid: 144 66% 33%;
+    --brand-whatsapp-solid-hover: 143 68% 27%;
+    --brand-whatsapp-surface: 148 45% 13%;
+    --brand-whatsapp-surface-hover: 147 45% 17%;
+    --brand-whatsapp-ink: 142 84% 72%;
+    --obsidian: 155 24% 6%;
+    --obsidian-2: 154 25% 10%;
+    --obsidian-3: 152 24% 14%;
+    --obsidian-foreground: 41 44% 92%;
+    --obsidian-muted: 150 11% 74%;
+    --obsidian-dim: 150 8% 63%;
     --border: 88 16% 82%;
     --input: 90 22% 94%;
     --ring: 42 57% 46%;

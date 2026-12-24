@@ -110,6 +110,11 @@ const AdminWhatsApp = lazy(() => import('@/admin/pages/WhatsApp'));
 const AdminGrowth = lazy(() => import('@/admin/pages/Growth'));
 const AdminAutomations = lazy(() => import('@/admin/pages/Automations'));
 const AdminNotifications = lazy(() => import('@/admin/pages/Notifications'));
+const AdminExport = lazy(() => import('@/admin/pages/Export'));
+const AdminQuality = lazy(() => import('@/admin/pages/Quality'));
+const AdminCertificates = lazy(() => import('@/admin/pages/Certificates'));
+const AdminCategories = lazy(() => import('@/admin/pages/Categories'));
+const AdminSuppliers = lazy(() => import('@/admin/pages/Suppliers'));
 
 const Pos = lazy(() => import('@/pages/Pos'));
 
@@ -259,6 +264,11 @@ export default function App() {
                   <Route path="growth" element={<AdminGrowth />} />
                   <Route path="automations" element={<AdminAutomations />} />
                   <Route path="notifications" element={<AdminNotifications />} />
+                  <Route path="export" element={<AdminExport />} />
+                  <Route path="quality" element={<AdminQuality />} />
+                  <Route path="certificates" element={<AdminCertificates />} />
+                  <Route path="categories" element={<AdminCategories />} />
+                  <Route path="suppliers" element={<AdminSuppliers />} />
 
                   <Route path="*" element={<AdminPlaceholder />} />
                 </Route>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { SEO } from '@/components/SEO';
-import { Loader2, TrendingUp, Package, DollarSign, ShoppingCart } from 'lucide-react';
+import { Loader2, TrendingUp, Package, DollarSign, ShoppingCart, type LucideIcon } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, PieChart, Pie, Cell, Legend,
@@ -20,7 +20,7 @@ type InventoryItem = {
   slug: string;
   label: string;
   match_pattern: string | null;
-  tiers: { min_kg: number; price_sar: number }[] | any;
+  tiers: Array<{ min_kg?: number; price_sar?: number | string }> | null;
 };
 
 const PERIODS = [
@@ -59,7 +59,7 @@ const unitPrice = (item?: InventoryItem) => {
   if (!item) return 0;
   const tiers = Array.isArray(item.tiers) ? item.tiers : [];
   if (!tiers.length) return 0;
-  return Math.min(...tiers.map((t: any) => Number(t.price_sar) || 0).filter(Boolean)) || 0;
+  return Math.min(...tiers.map((t) => Number(t.price_sar) || 0).filter(Boolean)) || 0;
 };
 
 export default function AdminAnalytics() {
@@ -189,7 +189,7 @@ export default function AdminAnalytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
                   <XAxis type="number" tick={{ fontSize: 11 }} />
                   <YAxis type="category" dataKey="label" tick={{ fontSize: 11 }} width={140} />
-                  <Tooltip formatter={(v: any, n) => n === 'qty' ? `${v} كجم` : v} />
+                  <Tooltip formatter={(v: number | string, n) => n === 'qty' ? `${v} كجم` : v} />
                   <Bar dataKey="qty" name="الكمية (كجم)" fill="#1A4A00" radius={[0, 6, 6, 0]} />
                   <Bar dataKey="revenue" name="إيرادات (ر.س)" fill="#C9A227" radius={[0, 6, 6, 0]} />
                 </BarChart>
@@ -225,7 +225,7 @@ export default function AdminAnalytics() {
   );
 }
 
-function StatCard({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+function StatCard({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="glass-card p-5 rounded-2xl border border-coal/10 bg-white/80 backdrop-blur shadow-sm">
       <div className="flex items-center justify-between">

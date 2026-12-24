@@ -25,14 +25,25 @@ const TINT: Record<string, string> = {
   shipped: 'a-pill-violet', completed: 'a-pill-green', cancelled: 'a-pill-rose',
 };
 
+type OrderRow = AdminOrderRecord & {
+  email?: string | null;
+  city?: string | null;
+  address?: string | null;
+  business_type?: string | null;
+  delivery_date?: string | null;
+  notes?: string | null;
+  ai_summary?: string | null;
+  created_at: string;
+};
+
 export default function AdminOrders() {
   const [sp, setSp] = useSearchParams();
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState(() => sp.get('q') ?? '');
   const [qDebounced, setQDebounced] = useState(() => sp.get('q') ?? '');
   const [status, setStatus] = useState<string>(() => sp.get('status') ?? 'all');
-  const [active, setActive] = useState<any | null>(null);
+  const [active, setActive] = useState<OrderRow | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>(() => (sp.get('sk') as SortKey) || 'created_at');
   const [sortDir, setSortDir] = useState<SortDir>(() => (sp.get('sd') as SortDir) || 'desc');
   const [page, setPage] = useState(() => Math.max(1, parseInt(sp.get('p') || '1', 10) || 1));
@@ -68,7 +79,10 @@ export default function AdminOrders() {
   // Sync state -> URL (omit defaults to keep it clean)
   useEffect(() => {
     const next = new URLSearchParams(sp);
-    const set = (k: string, v: string, def = '') => { v && v !== def ? next.set(k, v) : next.delete(k); };
+    const set = (k: string, v: string, def = '') => {
+      if (v && v !== def) next.set(k, v);
+      else next.delete(k);
+    };
     set('q', qDebounced);
     set('status', status, 'all');
     set('sk', sortKey, 'created_at');
@@ -92,7 +106,8 @@ export default function AdminOrders() {
       if (status !== 'all' && o.status !== status) return false;
       if (!s) return true;
       return [o.company_name, o.contact_name, o.phone, o.email, o.product_type, o.city]
-        .filter(Boolean).some((v: string) => v.toLowerCase().includes(s));
+        .filter((v): v is string => typeof v === 'string' && v.length > 0)
+        .some((v) => v.toLowerCase().includes(s));
     });
     const dir = sortDir === 'asc' ? 1 : -1;
     return [...list].sort((a, b) => {
@@ -105,8 +120,9 @@ export default function AdminOrders() {
   // Counts per status respect the current search (but not status itself).
   const counts = useMemo(() => {
     const s = qDebounced.toLowerCase().trim();
-    const matchSearch = (o: any) => !s || [o.company_name, o.contact_name, o.phone, o.email, o.product_type, o.city]
-      .filter(Boolean).some((v: string) => v.toLowerCase().includes(s));
+    const matchSearch = (o: OrderRow) => !s || [o.company_name, o.contact_name, o.phone, o.email, o.product_type, o.city]
+      .filter((v): v is string => typeof v === 'string' && v.length > 0)
+      .some((v) => v.toLowerCase().includes(s));
     const base = orders.filter(matchSearch);
     const out: Record<string, number> = { all: base.length };
     STATUSES.forEach((k) => { out[k] = 0; });
@@ -150,8 +166,8 @@ export default function AdminOrders() {
   }
 
   function exportCsv() {
-    const headers = ['id','company_name','contact_name','phone','email','product_type','quantity','unit','status','city','created_at'];
-    const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers: Array<keyof OrderRow> = ['id','company_name','contact_name','phone','email','product_type','quantity','unit','status','city','created_at'];
+    const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const csv = [headers.join(','), ...filtered.map(r => headers.map(h => escape(r[h])).join(','))].join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -162,9 +178,11 @@ export default function AdminOrders() {
   }
 
 
-  async function update(id: string, patch: any) {
+  async function update(id: string, patch: Partial<OrderRow>) {
     const existing = orders.find((o) => o.id === id) as AdminOrderRecord | undefined;
-    const { error } = await supabase.from('orders').update(patch).eq('id', id);
+    const { tracking_number: _omitTracking, ...dbPatch } = patch;
+    void _omitTracking;
+    const { error } = await supabase.from('orders').update(dbPatch).eq('id', id);
     if (error) { toast.error(error.message); return; }
     setOrders((p) => p.map((o) => o.id === id ? { ...o, ...patch } : o));
     toast.success('تم الحفظ');

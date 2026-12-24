@@ -8,7 +8,7 @@ vi.mock('react-i18next', () => ({
     t: (k: string) => k,
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
-  Trans: ({ children }: any) => children,
+  Trans: ({ children }: { children?: React.ReactNode }) => children,
 }));
 
 // Mock auth — unauthenticated
@@ -37,7 +37,7 @@ function renderAt(path: string) {
 describe('LuxNav mega menu active states', () => {
   beforeEach(() => {
     // jsdom: stub scroll listener target
-    window.scrollTo = vi.fn() as any;
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
 
   it('marks the Products mega trigger active when on a child route', () => {

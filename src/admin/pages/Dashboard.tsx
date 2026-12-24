@@ -30,12 +30,55 @@ const toKg = (q: number, unit: string) => {
 
 type Period = 'day' | 'week' | 'month';
 
+type PriceTier = { pricePerKg?: number | string; price_sar?: number | string };
+
+type DashboardOrder = {
+  id?: string;
+  created_at?: string;
+  company_name?: string | null;
+  contact_name?: string | null;
+  product_type?: string | null;
+  quantity?: number | string | null;
+  unit?: string | null;
+  city?: string | null;
+  business_type?: string | null;
+  status?: string | null;
+};
+
+type InventoryRow = {
+  id?: string;
+  slug?: string;
+  name?: string | null;
+  name_ar?: string | null;
+  match_pattern?: string | null;
+  tiers?: unknown;
+  in_stock_kg?: number | string | null;
+  reorder_level_kg?: number | string | null;
+  min_stock_kg?: number | string | null;
+};
+
+type QuoteRow = {
+  id: string;
+  status?: string | null;
+  product?: string | null;
+  quoted_price_sar?: number | null;
+  created_at?: string | null;
+};
+
+type TrademarkRow = {
+  id: string;
+  name_ar?: string | null;
+  registration_no?: string | null;
+  expires_hijri?: string | null;
+  is_active?: boolean | null;
+};
+
 export default function AdminDashboard() {
-  const [orders, setOrders] = useState<any[]>([]);
-  const [inv, setInv] = useState<any[]>([]);
+  const [orders, setOrders] = useState<DashboardOrder[]>([]);
+  const [inv, setInv] = useState<InventoryRow[]>([]);
   const [customers, setCustomers] = useState(0);
-  const [quotes, setQuotes] = useState<any[]>([]);
-  const [trademarks, setTrademarks] = useState<any[]>([]);
+  const [quotes, setQuotes] = useState<QuoteRow[]>([]);
+  const [trademarks, setTrademarks] = useState<TrademarkRow[]>([]);
   const [period, setPeriod] = useState<Period>('day');
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -57,13 +100,13 @@ export default function AdminDashboard() {
   }, []);
 
   const priceOf = useMemo(() => {
-    return (o: any) => {
-      const kg = toKg(Number(o.quantity) || 0, o.unit);
+    return (o: DashboardOrder) => {
+      const kg = toKg(Number(o.quantity) || 0, o.unit || '');
       const item = inv.find((it) => {
-        try { return new RegExp(it.match_pattern || it.slug, 'i').test(o.product_type || ''); } catch { return false; }
+        try { return new RegExp(it.match_pattern || it.slug || '', 'i').test(o.product_type || ''); } catch { return false; }
       });
-      const tiers = Array.isArray(item?.tiers) ? item!.tiers : [];
-      const price = tiers.length ? Math.min(...tiers.map((t: any) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
+      const tiers = Array.isArray(item?.tiers) ? (item.tiers as PriceTier[]) : [];
+      const price = tiers.length ? Math.min(...tiers.map((t) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
       return kg * price;
     };
   }, [inv]);
@@ -73,11 +116,11 @@ export default function AdminDashboard() {
     const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     const todays = orders.filter((o) => o.created_at?.startsWith(today));
     const yesterdays = orders.filter((o) => o.created_at?.startsWith(yest));
-    const pending = orders.filter((o) => ['new', 'contacted'].includes(o.status));
+    const pending = orders.filter((o) => ['new', 'contacted'].includes(o.status || ''));
     const wholesale = orders.filter((o) => /جمل|whole/i.test(o.business_type || ''));
     const exportO = orders.filter((o) => /export|تصدير/i.test(o.business_type || ''));
 
-    const revenueOf = (list: any[]) => list.reduce((s, o) => s + priceOf(o), 0);
+    const revenueOf = (list: DashboardOrder[]) => list.reduce((s, o) => s + priceOf(o), 0);
     const revenue = revenueOf(orders);
     const revToday = revenueOf(todays);
     const revYest = revenueOf(yesterdays);
@@ -135,7 +178,10 @@ export default function AdminDashboard() {
     const timeline = Array.from(buckets.values());
 
     const byProd: Record<string, number> = {};
-    orders.forEach((o) => { byProd[o.product_type] = (byProd[o.product_type] || 0) + toKg(Number(o.quantity) || 0, o.unit); });
+    orders.forEach((o) => {
+      const key = o.product_type || 'غير محدد';
+      byProd[key] = (byProd[key] || 0) + toKg(Number(o.quantity) || 0, o.unit || '');
+    });
     const topProducts = Object.entries(byProd).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, v]) => ({ name: n, kg: v }));
 
     const STATUS_KEYS = ['new', 'contacted', 'confirmed', 'shipped', 'completed', 'cancelled'];
@@ -168,7 +214,7 @@ export default function AdminDashboard() {
   }, [inv]);
 
   const pendingQuotes = useMemo(
-    () => quotes.filter((q) => ['new', 'under_review'].includes(q.status)),
+    () => quotes.filter((q) => ['new', 'under_review'].includes(q.status || '')),
     [quotes],
   );
   const pendingSampleQuotes = useMemo(
@@ -536,13 +582,13 @@ export default function AdminDashboard() {
 
 function MonthBand({
   orders, quotes, trademarks, priceOf,
-}: { orders: any[]; quotes: any[]; trademarks: any[]; priceOf: (o: any) => number }) {
+}: { orders: DashboardOrder[]; quotes: QuoteRow[]; trademarks: TrademarkRow[]; priceOf: (o: DashboardOrder) => number }) {
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const monthOrders = orders.filter((o) => (o.created_at || '').startsWith(monthKey));
   const monthRevenue = monthOrders.reduce((s, o) => s + priceOf(o), 0);
   const monthQuotes = quotes.filter((q) => (q.created_at || '').startsWith(monthKey));
-  const pendingQuotes = quotes.filter((q) => ['new', 'under_review'].includes(q.status));
+  const pendingQuotes = quotes.filter((q) => ['new', 'under_review'].includes(q.status || ''));
   const pricedQuotes = quotes.filter((q) => q.status === 'priced');
   const convertedQuotes = quotes.filter((q) => q.status === 'converted_to_order').length;
   const acceptanceRate = quotes.length

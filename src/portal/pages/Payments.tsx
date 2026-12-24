@@ -20,7 +20,7 @@ type PaymentRow = {
   id: string;
   ref: string;
   createdAt: string;
-  method: 'cash_on_delivery' | 'bank_transfer' | 'moyasar';
+  method: 'sales_coordination' | 'cash_on_delivery' | 'bank_transfer' | 'moyasar';
   amount: number;
   status: 'paid' | 'pending' | 'cod';
   city: string;
@@ -30,9 +30,10 @@ type PaymentRow = {
 type FilterTab = 'all' | 'paid' | 'pending' | 'cod';
 
 const METHOD_LABEL: Record<PaymentRow['method'], string> = {
+  sales_coordination: 'التنسيق مع المبيعات خارج الموقع',
   cash_on_delivery: 'الدفع عند الاستلام',
-  bank_transfer: 'تحويل بنكي',
-  moyasar: 'مدى / بطاقة إلكترونية',
+  bank_transfer: 'تحويل بنكي رسمي (خارج الموقع)',
+  moyasar: 'مدى / بطاقة (سجل تاريخي)',
 };
 
 const STATUS_META: Record<PaymentRow['status'], { label: string; cls: string }> = {
@@ -53,9 +54,13 @@ const BANK_DETAILS = {
 const fmtSAR = new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 2 });
 
 function mapRecentOrderToPayment(o: RecentOrder): PaymentRow {
-  const method = o.paymentMethod ?? 'cash_on_delivery';
+  const method = o.paymentMethod ?? 'sales_coordination';
   const status: PaymentRow['status'] =
-    method === 'moyasar' ? 'paid' : method === 'bank_transfer' ? 'pending' : 'cod';
+    method === 'moyasar'
+      ? 'paid'
+      : method === 'bank_transfer' || method === 'sales_coordination'
+        ? 'pending'
+        : 'cod';
   return {
     id: `local-${o.ref}`,
     ref: o.ref,
@@ -92,19 +97,13 @@ export default function PortalPayments() {
       try {
         const { data } = await supabase
           .from('orders')
-          .select('id, created_at, grand_total_sar, status, payment_method, city')
+          .select('id, created_at, total_sar, grand_total_sar, status, payment_method, city')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(50);
 
-        const cloudRows: PaymentRow[] = ((data ?? []) as Array<{
-          id: string;
-          created_at: string;
-          grand_total_sar: number | null;
-          status: string | null;
-          payment_method?: string | null;
-          city?: string | null;
-        }>).map((o) => {
+        const cloudRows: PaymentRow[] = (data ?? []).map((o) => {
+          const amount = Number(o.grand_total_sar ?? o.total_sar ?? 0);
           const method =
             o.payment_method === 'bank_transfer' || o.payment_method === 'moyasar'
               ? o.payment_method
@@ -120,7 +119,7 @@ export default function PortalPayments() {
             ref: o.id.slice(0, 8).toUpperCase(),
             createdAt: o.created_at,
             method,
-            amount: Number(o.grand_total_sar ?? 0),
+            amount,
             status,
             city: o.city || 'جدة',
             source: 'cloud',

@@ -105,7 +105,7 @@ export function SEO({
           {...(p.type ? { type: p.type } : {})}
           {...(p.imageSrcSet ? { imagesrcset: p.imageSrcSet } : {})}
           {...(p.imageSizes ? { imagesizes: p.imageSizes } : {})}
-          {...(p.fetchPriority ? ({ fetchpriority: p.fetchPriority } as any) : {})}
+          {...(p.fetchPriority ? ({ fetchpriority: p.fetchPriority } as Record<string, string>) : {})}
         />
       ))}
     </Helmet>

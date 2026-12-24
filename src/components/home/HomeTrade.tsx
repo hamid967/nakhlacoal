@@ -206,7 +206,7 @@ export function HomeTrade() {
                     href={doneWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-brand-sm bg-[#1C8B48] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#16743B]"
+                    className="inline-flex items-center gap-2 rounded-brand-sm bg-whatsapp-solid px-5 py-2.5 text-sm font-bold text-ivory transition hover:bg-whatsapp-solid-hover"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden />
                     <span>{ar ? 'أرسله الآن عبر واتساب' : 'Send Now via WhatsApp'}</span>

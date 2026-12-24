@@ -208,8 +208,8 @@ export default function AdminQuotes() {
       toast.success('تم التحديث');
       await load();
       setActive((a) => (a && a.id === q.id ? { ...a, status: next, ...extra } as QR : a));
-    } catch (err: any) {
-      toast.error(err?.message || 'فشل التحديث');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'فشل التحديث');
     } finally {
       setBusy(false);
     }
@@ -253,8 +253,8 @@ export default function AdminQuotes() {
       toast.success('تم إنشاء الطلب بنجاح');
       await load();
       setActive(null);
-    } catch (err: any) {
-      toast.error(err?.message || 'فشل التحويل');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'فشل التحويل');
     } finally {
       setBusy(false);
     }

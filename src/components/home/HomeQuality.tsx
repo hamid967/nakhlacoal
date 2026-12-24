@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Droplets, Flame, Gem, Timer, Sprout, Microscope, Package, Ship } from 'lucide-react';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { HomeSection, HomeHeading } from './HomeSection';
+import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { QUALITY_STRIP_IMAGES } from './homeImages';
 
 /** 3 · Specs + process + authentic visual craft strip (duplicate CharcoalFinder removed). */
@@ -10,10 +11,10 @@ export function HomeQuality() {
   const ar = i18n.language?.startsWith('ar');
 
   const specs = [
-    { Icon: Droplets, value: '< 8%', label: ar ? 'الرطوبة' : 'Moisture' },
-    { Icon: Gem, value: '85%', label: ar ? 'الكربون الثابت' : 'Fixed carbon' },
-    { Icon: Flame, value: '< 3%', label: ar ? 'الرماد' : 'Ash' },
-    { Icon: Timer, value: ar ? '4–5 ساعات' : '4–5 h', label: ar ? 'مدة الاحتراق' : 'Burn time' },
+    { Icon: Droplets, value: BENCHMARK_SPECS.moisture.value, label: ar ? BENCHMARK_SPECS.moisture.labelAr : BENCHMARK_SPECS.moisture.labelEn, ltr: true },
+    { Icon: Gem, value: BENCHMARK_SPECS.carbon.value, label: ar ? BENCHMARK_SPECS.carbon.labelAr : BENCHMARK_SPECS.carbon.labelEn, ltr: true },
+    { Icon: Flame, value: BENCHMARK_SPECS.ash.value, label: ar ? BENCHMARK_SPECS.ash.labelAr : BENCHMARK_SPECS.ash.labelEn, ltr: true },
+    { Icon: Timer, value: ar ? BENCHMARK_SPECS.burn.valueAr : BENCHMARK_SPECS.burn.valueEn, label: ar ? BENCHMARK_SPECS.burn.labelAr : BENCHMARK_SPECS.burn.labelEn, ltr: !ar },
   ];
   const steps = [
     { Icon: Sprout, title: ar ? 'الحصاد' : 'Harvest', text: ar ? 'خشب ومواد خام مختارة' : 'Selected raw material' },
@@ -31,11 +32,11 @@ export function HomeQuality() {
       />
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {specs.map(({ Icon, value, label }) => (
+        {specs.map(({ Icon, value, label, ltr }) => (
           <div key={label} className="flex flex-col items-center rounded-brand-lg border border-border bg-surface p-5 text-center">
             <Icon className="h-6 w-6 text-gold-ink" aria-hidden />
             <dt className="order-last mt-1 text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-3 text-2xl font-bold tabular-nums lg:text-3xl" dir="ltr">{value}</dd>
+            <dd className="mt-3 text-2xl font-bold tabular-nums lg:text-3xl" dir={ltr ? 'ltr' : 'rtl'}>{value}</dd>
           </div>
         ))}
       </dl>

@@ -52,7 +52,7 @@ export function HomeTrademarks() {
                 galleryIndex={idx}
                 onGalleryIndexChange={setLbIdx}
                 isAr={ar}
-                className="h-28 sm:h-32 w-full bg-[#faf7f0] p-3"
+                className="h-28 sm:h-32 w-full bg-ivory p-3"
                 imgClassName="object-contain"
                 hoverScale={1.7}
                 showBadge={false}

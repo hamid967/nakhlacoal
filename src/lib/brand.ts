@@ -12,15 +12,15 @@ export const brand = {
     linkedin: 'https://linkedin.com/company/palmcharcoal',
   },
 
-  // Footer details (phone, whatsapp & email cleared — to be updated later)
+  // Footer details (official sales channels)
   footer: {
     description:
       'فحم النخلة — فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد، للبيوت والمقاهي والجملة والتصدير.',
-    copyrightYear: 2025,
+    copyrightYear: 2026,
     address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية / Charcoal Souq, Al-Balad, Jeddah, Kingdom of Saudi Arabia',
-    phone: '+966 54 006 0085',
-    whatsapp: 'https://wa.me/966540060085',
-    email: 'nakhlacoal@gmail.com',
+    phone: '+966540060085' as string,
+    whatsapp: 'https://wa.me/966540060085' as string,
+    email: 'sale@alnakhlacoal.com' as string,
   },
 
   // Small stamps / labels used across the site
@@ -35,8 +35,8 @@ export const brand = {
   },
 } as const
 
-/** Base WhatsApp number (E.164, no plus). Empty until updated later. */
-export const WHATSAPP_NUMBER: string = '966540060085'
+/** Base WhatsApp number (E.164, no plus). Official sales WhatsApp. */
+export const WHATSAPP_NUMBER = '966540060085'
 
 /** Default prefilled WhatsApp messages (Arabic-first, English fallback). */
 export const WHATSAPP_MESSAGES = {
@@ -60,6 +60,18 @@ export function waLink(message?: keyof typeof WHATSAPP_MESSAGES | string): strin
   const preset = (WHATSAPP_MESSAGES as Record<string, unknown>)[message as string]
   const raw = typeof preset === 'string' ? preset : (message as string)
   return `${base}?text=${encodeURIComponent(raw)}`
+}
+
+/**
+ * Attributes for anchor tags pointing to `waLink(...)`.
+ * Opens external `https://wa.me/...` links in a new tab, while keeping
+ * internal `/contact` fallbacks in the same tab.
+ */
+export function waLinkProps(message?: keyof typeof WHATSAPP_MESSAGES | string) {
+  const href = waLink(message)
+  return href.startsWith('http')
+    ? { href, target: '_blank' as const, rel: 'noopener noreferrer' }
+    : { href }
 }
 
 

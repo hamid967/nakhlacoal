@@ -4,14 +4,25 @@ import { Package, Plus, Sparkles, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
+type PriceTier = { pricePerKg?: number | string; price_sar?: number | string };
+type InventoryProduct = {
+  id: string;
+  slug: string;
+  label: string;
+  in_stock_kg: number;
+  min_order_kg: number;
+  active: boolean;
+  tiers: unknown;
+};
+
 export default function AdminProducts() {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<InventoryProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   async function load() {
     setLoading(true);
     const { data, error } = await supabase.from('inventory_items').select('*').order('sort_order');
-    if (error) toast.error(error.message); else setItems(data || []);
+    if (error) toast.error(error.message); else setItems((data as InventoryProduct[]) || []);
     setLoading(false);
   }
   useEffect(() => { load(); }, []);
@@ -35,8 +46,8 @@ export default function AdminProducts() {
           <div key={i} className="a-card p-5 h-44 animate-pulse" style={{ background: 'var(--a-surface-2)' }} />
         ))}
         {!loading && items.map((p) => {
-          const tiers = Array.isArray(p.tiers) ? p.tiers : [];
-          const minPrice = tiers.length ? Math.min(...tiers.map((t: any) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
+          const tiers = Array.isArray(p.tiers) ? (p.tiers as PriceTier[]) : [];
+          const minPrice = tiers.length ? Math.min(...tiers.map((t) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
           const stockLow = p.in_stock_kg < (p.min_order_kg || 0) * 5;
           return (
             <div key={p.id} className="a-card a-card-hover p-5">

@@ -336,7 +336,7 @@ export function faqJsonLd(lang: 'ar' | 'en') {
 export const contact = {
   phoneDisplay: '+966 54 006 0085',
   phoneHref: 'tel:+966540060085',
-  email: 'nakhlacoal@gmail.com',
+  email: 'sale@alnakhlacoal.com',
   address: 'سوق الفحم، البلد، جدة — المملكة العربية السعودية',
   legalName: 'شركة فحم النخلة',
   cr: '7011423162',

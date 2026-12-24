@@ -1,51 +1,51 @@
-// Lightweight conversion tracking. Sends to dataLayer (GA4/GTM) and Plausible if available.
-// Safe no-op when none are configured. Keeps signal in console during dev.
-
-type Props = Record<string, string | number | boolean | undefined>;
+import { waLink } from '@/lib/brand';
 
 declare global {
   interface Window {
-    dataLayer?: any[];
-    plausible?: (event: string, opts?: { props?: Props }) => void;
+    dataLayer?: unknown[];
+    plausible?: (event: string, opts?: { props?: Record<string, unknown> }) => void;
+    google_tag_manager?: unknown;
   }
 }
 
-// Debug mode: enable via ?debug=track in URL, localStorage.setItem('track:debug','1'),
-// window.__TRACK_DEBUG__ = true, or automatically in DEV.
-function isDebug(): boolean {
+export type TrackEvent =
+  | 'cta_click'
+  | 'quote_request'
+  | 'whatsapp_click'
+  | 'phone_click'
+  | 'product_view'
+  | 'pdf_download'
+  | 'assistant_open';
+
+type TrackProps = Record<string, string | number | boolean | undefined | null>;
+
+/** Returns true when URL has `?debug_analytics=1` OR localStorage flag is set. */
+export function isAnalyticsDebug(): boolean {
+  if (typeof window === 'undefined') return false;
   try {
-    if (typeof window === 'undefined') return false;
-    if ((window as any).__TRACK_DEBUG__) return true;
-    if (localStorage.getItem('track:debug') === '1') return true;
-    if (new URLSearchParams(window.location.search).get('debug') === 'track') {
-      localStorage.setItem('track:debug', '1');
-      return true;
-    }
-    return !!import.meta.env.DEV;
+    const qp = new URLSearchParams(window.location.search).get('debug_analytics');
+    if (qp === '1' || qp === 'true') return true;
+    return window.localStorage?.getItem('debug_analytics') === '1';
   } catch {
     return false;
   }
 }
 
-export function trackConversion(event: string, props: Props = {}): void {
-  const debugFlag = isDebug();
-  // GA4 DebugView: any event carrying debug_mode:true is routed to DebugView in real-time.
+export function track(event: TrackEvent, props: TrackProps = {}): void {
+  const debugFlag = isAnalyticsDebug();
   const payload = {
     event,
     ...props,
     ...(debugFlag ? { debug_mode: true } : {}),
     _ts: new Date().toISOString(),
   };
-  const debug = debugFlag;
 
-  if (debug) {
-     
+  if (debugFlag) {
     console.groupCollapsed(`%c[track] → ${event}`, 'color:#b8860b;font-weight:bold');
-    console.log('payload:', payload);
-    console.log('props:', props);
-    console.log('GTM available:', typeof (window as any).google_tag_manager !== 'undefined');
-    console.log('Plausible available:', typeof window.plausible === 'function');
-     
+    console.info('payload:', payload);
+    console.info('props:', props);
+    console.info('GTM available:', typeof window.google_tag_manager !== 'undefined');
+    console.info('Plausible available:', typeof window.plausible === 'function');
   }
 
   try {
@@ -64,37 +64,36 @@ export function trackConversion(event: string, props: Props = {}): void {
       plausibleOk = typeof window.plausible === 'function';
     } catch { /* noop */ }
 
-    if (debug) {
-       
-      console.log(
+    if (debugFlag) {
+      console.info(
         `%c✓ dataLayer push ${pushedOk ? 'OK' : 'FAILED'} (len ${beforeLen} → ${window.dataLayer.length})${plausibleOk ? ' | plausible OK' : ''}`,
         `color:${pushedOk ? '#0a7a3b' : '#b00020'};font-weight:bold`,
       );
-       
       console.groupEnd();
     }
+
+    // Dispatch DOM event for custom listeners
+    window.dispatchEvent(new CustomEvent('palm:track', { detail: payload }));
   } catch (err) {
-    if (debug) {
-       
-      console.error('[track] push failed', err);
-       
+    if (debugFlag) {
+      console.warn('[track] error:', err);
       console.groupEnd();
     }
-    /* swallow — tracking must never break UX */
   }
 }
 
-// Convenience helpers for the console
-if (typeof window !== 'undefined') {
-  (window as any).trackDebug = {
-    enable: () => { localStorage.setItem('track:debug', '1'); console.info('[track] debug ON'); },
-    disable: () => { localStorage.removeItem('track:debug'); console.info('[track] debug OFF'); },
-    dump: () => console.table((window.dataLayer || []).slice(-20)),
-  };
+export function trackConversion(event: TrackEvent | (string & {}), props: TrackProps = {}): void {
+  track(event as TrackEvent, props);
 }
 
-export const trackWhatsApp = (source: string) =>
-  trackConversion('whatsapp_click', { source });
+export function trackWhatsApp(location: string, message?: string): void {
+  track('whatsapp_click', { location, message: message?.slice(0, 120) });
+}
 
-export const trackQuote = (track: 'retail' | 'wholesale' | 'export') =>
-  trackConversion('quote_request', { track });
+export function trackQuote(source: string): void {
+  track('quote_request', { source });
+}
+
+export function buildWhatsAppLink(message?: string): string {
+  return waLink(message);
+}

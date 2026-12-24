@@ -184,10 +184,10 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
         type="button"
         aria-label={isAr ? 'إغلاق البحث' : 'Close search'}
         onClick={() => onOpenChange(false)}
-        className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+        className="fixed inset-0 bg-obsidian/65 backdrop-blur-sm"
       />
 
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-gold/35 bg-[#0D1612] text-[#FBF8F1] shadow-2xl">
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-gold/35 bg-obsidian text-obsidian-foreground shadow-2xl">
         {/* Search Input */}
         <div className="flex items-center gap-3 border-b border-gold/20 px-4 py-3.5">
           <Search className="w-5 h-5 text-gold shrink-0" />
@@ -201,12 +201,12 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                 ? 'ابحث عن فحم جوز الهند، فحم البخور، تتبع الطلب، الجملة، العلامات...'
                 : 'Search coconut charcoal, incense, track order, wholesale, trademarks...'
             }
-            className="flex-1 bg-transparent text-sm sm:text-base text-[#FBF8F1] placeholder:text-[#9AA8A1] focus:outline-none"
+            className="flex-1 bg-transparent text-sm sm:text-base text-obsidian-foreground placeholder:text-obsidian-dim focus:outline-none"
           />
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="grid w-8 h-8 place-items-center rounded-lg text-[#9AA8A1] hover:bg-white/10 hover:text-white"
+            className="grid w-8 h-8 place-items-center rounded-lg text-obsidian-dim hover:bg-ivory/10 hover:text-obsidian-foreground"
             aria-label={isAr ? 'إغلاق' : 'Close'}
           >
             <X className="w-4 h-4" />
@@ -216,7 +216,7 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
         {/* Results */}
         <div className="max-h-[65vh] overflow-y-auto p-4 space-y-5">
           {noResults ? (
-            <div className="py-10 text-center text-sm text-[#9AA8A1]">
+            <div className="py-10 text-center text-sm text-obsidian-dim">
               {isAr ? `لا توجد نتائج مطابقة لـ "${query}"` : `No results found for "${query}"`}
             </div>
           ) : (
@@ -233,7 +233,7 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                       return (
                         <li
                           key={p.slug}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-gold/15 bg-[#121F19] px-3 py-2.5 hover:border-gold/45 transition"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-gold/15 bg-obsidian-2 px-3 py-2.5 hover:border-gold/45 transition"
                         >
                           <button
                             type="button"
@@ -243,13 +243,13 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                             <img
                               src={p.image}
                               alt={isAr ? p.nameAr : p.nameEn}
-                              className="w-11 h-11 rounded-lg object-cover bg-black/30 shrink-0"
+                              className="w-11 h-11 rounded-lg object-cover bg-obsidian/30 shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-[#FBF8F1] truncate">
+                              <div className="text-sm font-semibold text-obsidian-foreground truncate">
                                 {isAr ? p.nameAr : p.nameEn}
                               </div>
-                              <div className="text-xs text-[#9AA8A1] truncate">
+                              <div className="text-xs text-obsidian-dim truncate">
                                 {isAr ? p.taglineAr : p.taglineEn}
                               </div>
                             </div>
@@ -264,7 +264,7 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                             <button
                               type="button"
                               onClick={() => quickAdd(p.slug, p.nameAr, p.nameEn, p.image)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-gold px-2.5 py-1.5 text-[11px] font-semibold text-[#0B120F] hover:bg-gold-hi transition"
+                              className="inline-flex items-center gap-1 rounded-lg bg-gold px-2.5 py-1.5 text-[11px] font-semibold text-obsidian hover:bg-gold-hi transition"
                             >
                               <ShoppingBag className="w-3 h-3" />
                               {isAr ? 'أضف' : 'Add'}
@@ -288,15 +288,15 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                         <button
                           type="button"
                           onClick={() => go('/trademarks')}
-                          className="w-full flex items-center justify-between gap-3 rounded-xl border border-gold/15 bg-[#121F19] px-3 py-2.5 text-start hover:border-gold/45 transition"
+                          className="w-full flex items-center justify-between gap-3 rounded-xl border border-gold/15 bg-obsidian-2 px-3 py-2.5 text-start hover:border-gold/45 transition"
                         >
                           <div className="flex items-center gap-3">
                             <Award className="w-4 h-4 text-gold shrink-0" />
                             <div>
-                              <div className="text-sm font-semibold text-[#FBF8F1]">
+                              <div className="text-sm font-semibold text-obsidian-foreground">
                                 {isAr ? tm.nameAr : tm.nameEn}
                               </div>
-                              <div className="text-[11px] font-mono text-[#9AA8A1]" dir="ltr">
+                              <div className="text-[11px] font-mono text-obsidian-dim" dir="ltr">
                                 SAIP #{tm.registrationNo}
                               </div>
                             </div>
@@ -322,14 +322,14 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
                           <button
                             type="button"
                             onClick={() => go(d.to)}
-                            className="w-full flex items-start gap-2.5 rounded-xl border border-gold/15 bg-[#121F19] p-3 text-start hover:border-gold/45 transition"
+                            className="w-full flex items-start gap-2.5 rounded-xl border border-gold/15 bg-obsidian-2 p-3 text-start hover:border-gold/45 transition"
                           >
                             <Icon className="w-4 h-4 text-gold shrink-0 mt-0.5" />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#FBF8F1]">
+                              <div className="text-xs font-semibold text-obsidian-foreground">
                                 {isAr ? d.ar : d.en}
                               </div>
-                              <div className="text-[11px] text-[#9AA8A1] line-clamp-1 mt-0.5">
+                              <div className="text-[11px] text-obsidian-dim line-clamp-1 mt-0.5">
                                 {isAr ? d.descAr : d.descEn}
                               </div>
                             </div>
@@ -345,7 +345,7 @@ export default function GlobalSearchModal({ open, onOpenChange }: GlobalSearchMo
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between border-t border-gold/15 bg-[#0A110E] px-4 py-2 text-[11px] text-[#9AA8A1]">
+        <div className="flex items-center justify-between border-t border-gold/15 bg-obsidian px-4 py-2 text-[11px] text-obsidian-dim">
           <span>{isAr ? 'اضغط ESC للإغلاق' : 'Press ESC to close'}</span>
           <span dir="ltr">Ctrl / ⌘ + K</span>
         </div>

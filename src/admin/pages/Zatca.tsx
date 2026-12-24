@@ -44,7 +44,7 @@ type ZatcaInvoice = {
   invoice_subtype: string | null;
   submission_type: string;
   status: string;
-  zatca_response: any;
+  zatca_response: Record<string, unknown> | null;
   attempts: number;
   last_error: string | null;
   submitted_at: string | null;
@@ -220,7 +220,7 @@ export default function ZatcaAdmin() {
     });
     setBusy(null);
     if (error) { toast.error(error.message); return; }
-    if ((data as any)?.error) { toast.error((data as any).error); return; }
+    if ((data as { error?: string } | null)?.error) { toast.error((data as { error?: string }).error); return; }
     toast.success('تم توليد CSR والمفتاح الخاص');
     load();
   }
@@ -236,7 +236,7 @@ export default function ZatcaAdmin() {
     });
     setBusy(null);
     if (error) { toast.error(error.message); return; }
-    const d = data as any;
+    const d = data as { error?: string; body?: unknown } | null;
     if (d?.error) { toast.error(`${d.error}: ${JSON.stringify(d.body ?? '')}`); return; }
     toast.success(step === 'compliance' ? 'تم استلام Compliance CSID' : 'تم تفعيل Production CSID');
     setOtp('');
@@ -250,7 +250,7 @@ export default function ZatcaAdmin() {
     });
     setBusy(null);
     if (error) { toast.error(error.message); return; }
-    const d = data as any;
+    const d = data as { error?: string; status?: string } | null;
     if (d?.error) { toast.error(d.error); return; }
     toast.success(`الحالة: ${d?.status ?? 'ok'}`);
     load();
@@ -586,20 +586,20 @@ function downloadBlob(name: string, data: string, mime: string) {
 }
 
 function exportInvoicesCsv(rows: ZatcaInvoice[], scope: EnvScope) {
-  const headers = [
+  const headers: Array<keyof ZatcaInvoice> = [
     'created_at','updated_at','submitted_at','cleared_at',
     'icv','uuid','invoice_id','credential_id',
     'invoice_type','submission_type','status','attempts',
     'hash','pih','last_error',
   ];
-  const esc = (v: any) => {
+  const esc = (v: unknown) => {
     if (v === null || v === undefined) return '';
     const s = String(v).replace(/"/g, '""');
     return /[",\n]/.test(s) ? `"${s}"` : s;
   };
   const lines = [headers.join(',')];
   for (const r of rows) {
-    lines.push(headers.map((h) => esc((r as any)[h])).join(','));
+    lines.push(headers.map((h) => esc(r[h])).join(','));
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   downloadBlob(`zatca-${scope}-${stamp}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');

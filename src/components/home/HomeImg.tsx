@@ -21,7 +21,7 @@ export function HomeImg({ image, alt, sizes, className = '', imgClassName = '', 
   const isContain = image.fit === 'contain';
   const isPoster = image.fit === 'poster';
   const fitClasses = isContain ? 'object-contain p-5' : isPoster ? 'object-contain' : 'object-cover';
-  const bgClass = isContain ? 'bg-[#faf7f0]' : isPoster ? 'bg-surface-2' : 'bg-surface-3';
+  const bgClass = isContain ? 'bg-ivory' : isPoster ? 'bg-surface-2' : 'bg-surface-3';
 
   return (
     <div className={`relative overflow-hidden ${bgClass} ${className}`}>

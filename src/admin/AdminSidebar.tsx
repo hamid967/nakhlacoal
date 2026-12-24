@@ -5,7 +5,7 @@ import {
   Warehouse, Receipt, CreditCard, BarChart3, Megaphone, LayoutTemplate,
   ShieldCheck, Settings as SettingsIcon, ScrollText, ChevronLeft, Gauge,
   MessageSquare, FileText, Mail, Link as LinkIcon, Headphones, ScanBarcode,
-  TrendingUp, Zap, Bell, X,
+  TrendingUp, Zap, Bell, X, Truck, Beaker, FileBadge,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 
@@ -25,6 +25,7 @@ const groups: Group[] = [
   { title: 'الكتالوج', items: [
     { to: '/admin/catalog', label: 'كتالوج المتجر', icon: ShoppingBag },
     { to: '/admin/products', label: 'المخزون والشرائح', icon: Package },
+    { to: '/admin/categories', label: 'التصنيفات', icon: Tag },
     { to: '/admin/trademarks', label: 'العلامات التجارية', icon: Award },
   ]},
   { title: 'العمليات', items: [
@@ -38,6 +39,12 @@ const groups: Group[] = [
     { to: '/admin/wholesale/price-tiers', label: 'تسعير الجملة', icon: Tag },
     { to: '/admin/warehouses', label: 'المستودعات', icon: Warehouse },
     { to: '/pos', label: 'نقطة البيع (POS)', icon: ScanBarcode },
+    { to: '/admin/export', label: 'التصدير', icon: Globe2 },
+    { to: '/admin/suppliers', label: 'الموردون', icon: Truck },
+  ]},
+  { title: 'الجودة', items: [
+    { to: '/admin/quality', label: 'مراقبة الجودة', icon: Beaker },
+    { to: '/admin/certificates', label: 'الشهادات', icon: FileBadge },
   ]},
   { title: 'العملاء', items: [
     { to: '/admin/customers', label: 'العملاء', icon: Users },

@@ -29,7 +29,7 @@ type Run = {
   rule_id: string;
   entity_type: string | null;
   status: string;
-  log: any;
+  log: unknown;
   created_at: string;
 };
 
@@ -82,15 +82,18 @@ export default function Automations() {
 
   const create = async () => {
     if (!form.name.trim()) return toast.error('الاسم مطلوب');
-    let actions: any; let conditions: any;
-    try { actions = JSON.parse(form.actions); } catch { return toast.error('صيغة الإجراءات JSON غير صحيحة'); }
-    try { conditions = JSON.parse(form.conditions); } catch { return toast.error('صيغة الشروط JSON غير صحيحة'); }
+    let actions: Rule['actions'];
+    let conditions: Rule['conditions'];
+    try { actions = JSON.parse(form.actions) as Rule['actions']; } catch { return toast.error('صيغة الإجراءات JSON غير صحيحة'); }
+    try { conditions = JSON.parse(form.conditions) as Rule['conditions']; } catch { return toast.error('صيغة الشروط JSON غير صحيحة'); }
     setCreating(true);
     const { error } = await supabase.from('automation_rules').insert({
       name: form.name.trim(),
       description: form.description.trim() || null,
       trigger_event: form.trigger_event,
-      actions, conditions, active: true,
+      actions: actions as never,
+      conditions: conditions as never,
+      active: true,
       throttle_seconds: form.throttle_seconds ? Number(form.throttle_seconds) : null,
     });
     setCreating(false);
@@ -119,7 +122,7 @@ export default function Automations() {
     const { data, error } = await supabase.functions.invoke('automation-dispatcher', { body: { trigger: 'manual' } });
     setDispatching(false);
     if (error) return toast.error(error.message);
-    toast.success(`تم تشغيل الأتمتة — عولج ${(data as any)?.processed ?? 0} حدث`);
+    toast.success(`تم تشغيل الأتمتة — عولج ${(data as { processed?: number } | null)?.processed ?? 0} حدث`);
     load();
   };
 
@@ -128,8 +131,7 @@ export default function Automations() {
     const { data, error } = await supabase.functions.invoke('automation-dispatcher', { body: { mode: 'test', rule_id: r.id } });
     setTestingId(null);
     if (error) return toast.error(error.message);
-    const d = data as any;
-    toast.success(`تجربة "${r.name}": ${d?.would_run ?? 0} من ${d?.sampled ?? 0} حدث سينفّذ`);
+    toast.success(`تجربة "${r.name}": ${(data as { would_run?: number; sampled?: number } | null)?.would_run ?? 0} من ${(data as { would_run?: number; sampled?: number } | null)?.sampled ?? 0} حدث سينفّذ`);
   };
 
   const ruleName = (id: string) => rules.find((r) => r.id === id)?.name ?? id.slice(0, 8);

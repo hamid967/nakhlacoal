@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Clock,
+  Mail,
   MessageCircle,
   Minus,
   Plus,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { bestPrice, UNIT_LABELS } from '@/data/pricing';
-import { buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
+import { buildOrderEmailUrl, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
 import { calculateShipping } from '@/lib/checkoutHelpers';
 import { CouponInputBox } from '@/components/commerce/CouponInputBox';
 import {
@@ -130,6 +131,11 @@ export function CartDrawer() {
     discount: discount > 0 ? discount : undefined,
     shippingFee: shipping.isFreeShipping ? 0 : undefined,
   });
+  const emailUrl = buildOrderEmailUrl(items, subtotal, vat, total, isAr, {
+    couponCode: discount > 0 ? coupon?.code : undefined,
+    discount: discount > 0 ? discount : undefined,
+    shippingFee: shipping.isFreeShipping ? 0 : undefined,
+  });
 
   return (
     <>
@@ -142,7 +148,7 @@ export function CartDrawer() {
         <button
           type="button"
           aria-label={isAr ? 'إغلاق' : 'Close'}
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-obsidian/60 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         />
         <aside
@@ -154,7 +160,7 @@ export function CartDrawer() {
               <div className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5 text-[hsl(var(--gold-hi))]" />
                 <h2 className="font-display text-lg">
-                  {isAr ? 'سلة الشراء' : 'Your Cart'} ({count})
+                  {isAr ? 'سلة طلب عرض السعر' : 'Quote Request Cart'} ({count})
                 </h2>
               </div>
               <button
@@ -355,7 +361,7 @@ export function CartDrawer() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={isAr ? 'إعادة الإرسال عبر واتساب' : 'Resend via WhatsApp'}
-                            className="inline-flex items-center justify-center rounded-lg border border-[#25D366]/50 bg-[#123020] p-1.5 text-[#7CF4A8] transition hover:bg-[#173D29]"
+                            className="inline-flex items-center justify-center rounded-lg border border-whatsapp/50 bg-whatsapp-surface p-1.5 text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
                           >
                             <MessageCircle className="h-3.5 w-3.5" aria-hidden />
                           </a>
@@ -508,17 +514,25 @@ export function CartDrawer() {
                       onClick={() => setOpen(false)}
                       className="block w-full rounded-xl bg-[hsl(var(--gold-hi))] py-3 text-center font-bold text-[hsl(var(--ink))] transition hover:opacity-90"
                     >
-                      {isAr ? 'إتمام الطلب السريع' : 'Quick Checkout'}
+                      {isAr ? 'إرسال طلب عرض سعر / تنسيق الطلب' : 'Submit Quote Request'}
                     </Link>
                     <a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setOpen(false)}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#123020] py-2.5 text-sm font-bold text-[#7CF4A8] transition hover:bg-[#173D29]"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/50 bg-whatsapp-surface py-2.5 text-sm font-bold text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden />
-                      <span>{isAr ? 'إرسال السلة مباشرة عبر واتساب' : 'Send Cart Directly via WhatsApp'}</span>
+                      <span>{isAr ? 'إرسال عبر واتساب المبيعات' : 'Send via Sales WhatsApp'}</span>
+                    </a>
+                    <a
+                      href={emailUrl}
+                      onClick={() => setOpen(false)}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[hsl(var(--gold-hi)/0.35)] bg-[hsl(var(--background))] py-2 text-xs font-semibold text-foreground transition hover:border-[hsl(var(--gold-hi)/0.7)]"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
+                      <span>{isAr ? 'إرسال عبر البريد الرسمي (sale@alnakhlacoal.com)' : 'Email Sales (sale@alnakhlacoal.com)'}</span>
                     </a>
                   </div>
                 </footer>

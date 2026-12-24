@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({
     t: (k: string) => k,
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
-  Trans: ({ children }: any) => children,
+  Trans: ({ children }: { children?: React.ReactNode }) => children,
 }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, signOut: vi.fn(), role: null, loading: false }),

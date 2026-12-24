@@ -663,7 +663,7 @@ function ProductCard({
 
   return (
     <article className="group relative flex flex-col h-full bg-background border border-border/60 hover:border-gold/60 transition-all duration-500 hover:shadow-luxe">
-      <div className={`relative aspect-square overflow-hidden ${isMark ? 'bg-[#faf7f0]' : 'bg-surface-2'}`}>
+      <div className={`relative aspect-square overflow-hidden ${isMark ? 'bg-ivory' : 'bg-surface-2'}`}>
         {product.hero_image ? (
           <ZoomableImage
             src={product.hero_image}

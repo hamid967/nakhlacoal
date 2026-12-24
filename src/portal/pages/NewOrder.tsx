@@ -157,7 +157,7 @@ export default function PortalNewOrder() {
 
           <div className="relative mb-10">
             <div className="lux-timeline-line absolute top-3 start-0 end-0 h-[2px] rounded-full"
-              style={{ ["--progress" as any]: `${progress}%` }} />
+              style={{ '--progress': `${progress}%` } as React.CSSProperties} />
             <ol className="relative flex justify-between">
               {STEPS.map((label, i) => (
                 <li key={label} className="flex flex-col items-center gap-2">

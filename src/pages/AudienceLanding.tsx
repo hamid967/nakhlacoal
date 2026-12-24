@@ -33,13 +33,6 @@ export default function AudienceLanding() {
     '';
   const waHref = waBase ? `${waBase}?text=${prefill}` : '';
 
-  if (import.meta.env.DEV && !waBase) {
-     
-    console.warn(
-      `[AudienceLanding] Missing WhatsApp link for "/for/${a.slug}". Set brand.footer.whatsapp or brand.contact.whatsapp in src/lib/brand.ts.`
-    );
-  }
-
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -67,14 +60,8 @@ export default function AudienceLanding() {
         <h1 className="font-bold mb-4">{title}</h1>
         <p className="text-lg text-muted-foreground max-w-3xl">{sub}</p>
 
-        {import.meta.env.DEV && !waBase && (
-          <div className="mt-4 inline-block rounded border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive font-mono">
-            DEV: WhatsApp link missing — set brand.footer.whatsapp
-          </div>
-        )}
-
         <div className="mt-8 flex flex-wrap gap-3">
-          {waHref && (
+          {waHref ? (
             <a
               href={waHref}
               target="_blank"
@@ -84,6 +71,14 @@ export default function AudienceLanding() {
             >
               <MessageCircle className="w-4 h-4" /> {cta}
             </a>
+          ) : (
+            <Link
+              to="/contact"
+              onClick={() => trackConversion('cta_click', { source: `audience_${a.slug}` })}
+              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold hover:opacity-90 transition"
+            >
+              <MessageCircle className="w-4 h-4" /> {isAr ? 'تواصل معنا عبر النموذج' : 'Contact us'}
+            </Link>
           )}
           <Link
             to="/catalog"

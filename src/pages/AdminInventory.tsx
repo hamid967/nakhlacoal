@@ -35,7 +35,7 @@ export default function AdminInventory() {
     const { data, error } = await supabase
       .from('inventory_items').select('*').order('sort_order', { ascending: true });
     if (error) toast.error(error.message);
-    else setRows((data as any) ?? []);
+    else setRows((data as unknown as Row[]) ?? []);
     setLoading(false);
   }
   useEffect(() => { load(); }, []);
@@ -49,7 +49,7 @@ export default function AdminInventory() {
     const { error } = await supabase.from('inventory_items').update({
       slug: r.slug, label: r.label, match_pattern: r.match_pattern,
       in_stock_kg: r.in_stock_kg, min_order_kg: r.min_order_kg,
-      lead_days: r.lead_days, tiers: r.tiers as any, sort_order: r.sort_order, active: r.active,
+      lead_days: r.lead_days, tiers: r.tiers as unknown as never, sort_order: r.sort_order, active: r.active,
     }).eq('id', r.id);
     setSaving(null);
     if (error) toast.error(error.message); else toast.success('تم الحفظ');
@@ -66,7 +66,7 @@ export default function AdminInventory() {
       toast.error('املأ المعرّف والاسم ونمط المطابقة'); return;
     }
     const { error } = await supabase.from('inventory_items').insert({
-      ...draft, tiers: draft.tiers as any,
+      ...draft, tiers: draft.tiers as unknown as never,
     });
     if (error) toast.error(error.message);
     else { toast.success('تمت الإضافة'); setAdding(false); setDraft(blank()); load(); }

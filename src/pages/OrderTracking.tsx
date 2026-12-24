@@ -663,17 +663,17 @@ export default function OrderTracking() {
       {waybillOpen && activeOrder && (
         <div
           dir={isAr ? 'rtl' : 'ltr'}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 overflow-y-auto print:static print:bg-white print:p-0"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/65 p-4 overflow-y-auto print:static print:bg-white print:p-0"
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={isAr ? 'بوليصة الشحن' : 'Shipping Waybill'}
-            className="w-full max-w-xl rounded-2xl border border-gold/40 bg-white text-[#111] shadow-2xl overflow-hidden print:border-0 print:shadow-none print:rounded-none"
+            className="w-full max-w-xl rounded-2xl border border-gold/40 bg-white text-neutral-900 shadow-2xl overflow-hidden print:border-0 print:shadow-none print:rounded-none"
           >
-            <div className="flex items-center justify-between gap-3 bg-[#14110f] text-white px-5 py-4 print:hidden">
+            <div className="flex items-center justify-between gap-3 bg-obsidian text-obsidian-foreground px-5 py-4 print:hidden">
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#d4a853]" />
+                <Truck className="w-4 h-4 text-gold" />
                 <span className="font-bold text-sm">
                   {isAr ? 'معاينة وطباعة بوليصة الشحن' : 'Shipping Waybill Preview'}
                 </span>
@@ -682,7 +682,7 @@ export default function OrderTracking() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4a853] px-3.5 py-1.5 text-xs font-bold text-[#111]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-1.5 text-xs font-bold text-obsidian"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   {isAr ? 'طباعة الآن' : 'Print Now'}
@@ -690,7 +690,7 @@ export default function OrderTracking() {
                 <button
                   type="button"
                   onClick={() => setWaybillOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-white/10"
+                  className="p-1.5 rounded-lg hover:bg-ivory/10"
                   aria-label={isAr ? 'إغلاق' : 'Close'}
                 >
                   <X className="w-4 h-4" />
@@ -700,7 +700,7 @@ export default function OrderTracking() {
 
             <div className="p-6 space-y-5">
               {/* Waybill Header */}
-              <div className="flex items-start justify-between gap-4 border-b-2 border-[#111] pb-4">
+              <div className="flex items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4">
                 <div>
                   <div className="text-xl font-extrabold tracking-tight">
                     {isAr ? 'شركة فحم النخلة التجارية' : 'Palm Charcoal Trading Co.'}

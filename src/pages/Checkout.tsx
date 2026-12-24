@@ -9,6 +9,7 @@ import {
   Copy,
   Landmark,
   Loader2,
+  Mail,
   MapPin,
   MessageCircle,
   PackageSearch,
@@ -22,7 +23,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { SavedAddress } from '@/portal/pages/Addresses';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { bestPrice, UNIT_LABELS, VAT_RATE } from '@/data/pricing';
-import { buildOrderWhatsAppText, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
+import {
+  buildOrderEmailUrl,
+  buildOrderWhatsAppText,
+  buildOrderWhatsAppUrl,
+} from '@/lib/whatsappOrder';
+import { brand } from '@/lib/brand';
 import { loadRecentOrders, saveRecentOrder } from '@/lib/recentOrders';
 import {
   calculateShipping,
@@ -48,12 +54,15 @@ const Schema = z.object({
   city: z.string().trim().min(2).max(80),
   address: z.string().trim().min(4).max(300),
   notes: z.string().trim().max(500).optional(),
-  payment_method: z.enum(['cash_on_delivery', 'bank_transfer']),
+  payment_method: z.enum(['sales_coordination', 'bank_transfer', 'cash_on_delivery']),
 });
+
+type CheckoutPaymentMethod = 'sales_coordination' | 'bank_transfer' | 'cash_on_delivery';
 
 type ConfirmedOrder = {
   ref: string;
   createdAt: string;
+  persistedInDb: boolean;
   items: CartItem[];
   subtotal: number;
   discount: number;
@@ -63,12 +72,13 @@ type ConfirmedOrder = {
   total: number;
   whatsappUrl: string;
   whatsappText: string;
+  emailUrl: string;
   contactName: string;
   companyName?: string;
   phone: string;
   city: string;
   address: string;
-  paymentMethod: 'cash_on_delivery' | 'bank_transfer';
+  paymentMethod: CheckoutPaymentMethod;
 };
 
 const QUICK_CITIES_AR = ['جدة', 'الرياض', 'الدمام', 'مكة المكرمة', 'المدينة المنورة', 'الخبر'];
@@ -160,7 +170,6 @@ export default function Checkout() {
     Boolean(initialSaved?.contact_name || initialSaved?.phone || initialSaved?.city),
   );
   const [loading, setLoading] = useState(false);
-  const [submitFailed, setSubmitFailed] = useState(false);
   const [legalAccepted, setLegalAccepted] = useState(true);
   const [saveToAddressBook, setSaveToAddressBook] = useState(true);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -177,7 +186,7 @@ export default function Checkout() {
     city: initialSaved?.city ?? '',
     address: initialSaved?.address ?? '',
     notes: '',
-    payment_method: 'cash_on_delivery' as 'cash_on_delivery' | 'bank_transfer',
+    payment_method: 'sales_coordination' as CheckoutPaymentMethod,
   });
 
   useEffect(() => {
@@ -260,20 +269,27 @@ export default function Checkout() {
     return (
       <div className="container max-w-2xl px-4 py-12" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
-          title={isAr ? 'تم تسجيل طلبك | فحم النخلة' : 'Order Confirmed | Palm Charcoal'}
-          description={isAr ? 'تم استلام طلبك بنجاح ويمكنك طباعة الفاتورة أو إرسال تفاصيله عبر واتساب.' : 'Your Palm Charcoal order has been recorded with printable VAT invoice and WhatsApp confirmation.'}
+          title={isAr ? 'تم تسجيل طلب عرض السعر | فحم النخلة' : 'Quote Request Recorded | Palm Charcoal'}
+          description={isAr ? 'تم استلام طلب عرض السعر بنجاح ويمكنك حفظه كملف PDF أو إرساله عبر واتساب أو البريد الإلكتروني.' : 'Your Palm Charcoal quote request has been recorded with PDF export, WhatsApp, and email handoff.'}
           noindex
         />
         <div className="rounded-2xl border border-[hsl(var(--gold-hi)/0.35)] bg-[hsl(var(--card))] p-6 text-center shadow-soft sm:p-10">
           <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-[hsl(var(--gold-hi))]" />
           <h1 className="font-display text-2xl font-bold sm:text-3xl">
-            {isAr ? 'تم تسجيل طلبك بنجاح!' : 'Your order is confirmed!'}
+            {isAr ? 'تم تسجيل طلب عرض السعر بنجاح!' : 'Quote request submitted!'}
           </h1>
           <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
             {isAr
-              ? `رقم الطلب المرجعي: ${confirmed.ref} · التوصيل إلى ${confirmed.city}`
+              ? `الرقم المرجعي: ${confirmed.ref} · التوصيل إلى ${confirmed.city}`
               : `Reference: ${confirmed.ref} · Delivery to ${confirmed.city}`}
           </p>
+          {!confirmed.persistedInDb && (
+            <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              {isAr
+                ? 'وضع العرض المحلي: لم يتم ربط قاعدة البيانات في هذه البيئة. يرجى إرسال الطلب عبر واتساب أو البريد الرسمي لإتمام التنسيق.'
+                : 'Local preview mode: no database connection is active in this environment. Please send the request via WhatsApp or official email.'}
+            </p>
+          )}
 
           <div className="mt-6 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4 text-start text-sm">
             <ul className="space-y-1.5">
@@ -336,10 +352,10 @@ export default function Checkout() {
               href={confirmed.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#1C8B48] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#17743C]"
+              className="flex items-center justify-center gap-2 rounded-xl bg-whatsapp-solid px-5 py-3.5 text-sm font-bold text-ivory transition hover:bg-whatsapp-solid-hover"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
-              <span>{isAr ? 'إرسال الطلب عبر واتساب الآن' : 'Send Order via WhatsApp Now'}</span>
+              <span>{isAr ? 'إرسال الطلب عبر واتساب' : 'Send via WhatsApp'}</span>
             </a>
             <button
               type="button"
@@ -347,8 +363,21 @@ export default function Checkout() {
               className="flex items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] px-5 py-3.5 text-sm font-bold text-[hsl(var(--ink))] transition hover:opacity-90"
             >
               <Printer className="h-4 w-4" aria-hidden />
-              <span>{isAr ? 'طباعة / حفظ الفاتورة (PDF)' : 'Print / Save Invoice (PDF)'}</span>
+              <span>{isAr ? 'عرض / حفظ عرض السعر (PDF)' : 'View / Save Quote (PDF)'}</span>
             </button>
+          </div>
+          <div className="mt-3">
+            <a
+              href={confirmed.emailUrl}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[hsl(var(--gold-hi)/0.4)] bg-[hsl(var(--background))] px-4 py-2.5 text-xs font-semibold text-foreground transition hover:border-[hsl(var(--gold-hi))]"
+            >
+              <Mail className="h-3.5 w-3.5 text-[hsl(var(--gold-hi))]" aria-hidden />
+              <span>
+                {isAr
+                  ? `إرسال عبر البريد الرسمي (${brand.footer.email})`
+                  : `Send via Official Email (${brand.footer.email})`}
+              </span>
+            </a>
           </div>
 
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -487,7 +516,6 @@ export default function Checkout() {
     }
 
     setLoading(true);
-    setSubmitFailed(false);
     const snapshotItems = [...items];
     const snapshotSubtotal = subtotal;
     const snapshotCoupon = discount > 0 ? coupon : null;
@@ -506,6 +534,7 @@ export default function Checkout() {
 
     try {
       let persistedRef = ref;
+      let persistedInDb = false;
 
       if (isSupabaseConfigured) {
         const first = snapshotItems[0];
@@ -523,12 +552,14 @@ export default function Checkout() {
           total: Math.round(snapshotTotal * 100) / 100,
           items: snapshotItems.map((i) => ({ slug: i.slug, qty: i.qty, unit: i.unit })),
           computed_at: createdAt,
-          source: 'client_cart_v3',
+          source: 'quote_only_checkout_v1',
+          workflow: 'quote_only',
         };
 
         const insertRes = await supabase.from('orders').insert({
           user_id: user?.id ?? null,
           status: 'new',
+          payment_status: 'unpaid',
           product_type: snapshotItems.length === 1 ? first.slug : 'mixed',
           quantity: totalQty,
           unit: first.unit,
@@ -553,9 +584,21 @@ export default function Checkout() {
           legal_accepted_at: createdAt,
         } as never);
 
-        if (insertRes.error) throw insertRes.error;
+        if (insertRes.error) {
+          console.error('[checkout] order insert failed', insertRes.error);
+          toast.error(
+            isAr
+              ? 'تعذر حفظ طلب عرض السعر في قاعدة البيانات. لم يتم تأكيد الطلب — يرجى المحاولة مرة أخرى أو التواصل عبر واتساب أو البريد الرسمي.'
+              : 'Could not save your quote request to the database. Please retry or contact sales via WhatsApp or email.',
+          );
+          return;
+        }
 
-        if (snapshotCoupon) void recordCouponUsage(snapshotCoupon);
+        persistedInDb = true;
+
+        if (snapshotCoupon) {
+          void recordCouponUsage(snapshotCoupon);
+        }
 
         if (user?.id) {
           const { data: latest } = await supabase
@@ -566,10 +609,10 @@ export default function Checkout() {
             .limit(1)
             .maybeSingle();
           const dbId = (latest as { id: string } | null)?.id;
-          if (dbId) persistedRef = dbId.slice(0, 8).toUpperCase();
+          if (dbId) {
+            persistedRef = dbId.slice(0, 8).toUpperCase();
+          }
         }
-      } else {
-        throw new Error('orders backend not configured');
       }
 
       // Auto-save buyer delivery profile for faster future checkouts
@@ -647,11 +690,20 @@ export default function Checkout() {
         isAr,
         meta,
       );
+      const emailUrl = buildOrderEmailUrl(
+        snapshotItems,
+        snapshotSubtotal,
+        snapshotVat,
+        snapshotTotal,
+        isAr,
+        meta,
+      );
 
       clear();
       setConfirmed({
         ref: persistedRef,
         createdAt,
+        persistedInDb,
         items: snapshotItems,
         subtotal: snapshotSubtotal,
         discount: snapshotDiscount,
@@ -661,6 +713,7 @@ export default function Checkout() {
         total: snapshotTotal,
         whatsappUrl,
         whatsappText,
+        emailUrl,
         contactName: form.contact_name.trim(),
         companyName: form.buyer_type === 'business' ? form.company_name.trim() || undefined : undefined,
         phone: form.phone.trim(),
@@ -669,16 +722,16 @@ export default function Checkout() {
         paymentMethod: form.payment_method,
       });
       toast.success(
-        isAr
-          ? 'تم تسجيل الطلب — الفاتورة الضريبية ورسالة واتساب جاهزتان'
-          : 'Order recorded — invoice and WhatsApp confirmation ready',
+        persistedInDb
+          ? isAr
+            ? 'تم حفظ طلب عرض السعر بنجاح — عرض PDF وروابط المبيعات جاهزة'
+            : 'Quote request saved — PDF quote and sales links ready'
+          : isAr
+            ? 'تم تجهيز طلب عرض السعر محلياً — يرجى إرساله عبر واتساب أو البريد الرسمي'
+            : 'Quote draft prepared locally — send it via WhatsApp or official email',
       );
     } catch {
-      // The cart is kept so the customer can retry or send the same order on WhatsApp.
-      setSubmitFailed(true);
-      toast.error(
-        isAr ? 'لم يُحفظ طلبك. أعد المحاولة أو أرسله عبر واتساب.' : 'Your order was not saved. Retry or send it on WhatsApp.',
-      );
+      toast.error(isAr ? 'تعذر إتمام الطلب، يمكنك إرساله مباشرة عبر واتساب' : 'Could not submit online — use WhatsApp below');
     } finally {
       setLoading(false);
     }
@@ -687,17 +740,17 @@ export default function Checkout() {
   return (
     <div className="container max-w-5xl px-4 py-10" dir={isAr ? 'rtl' : 'ltr'}>
       <SeoHead
-        title={isAr ? 'إتمام الطلب السريع | فحم النخلة' : 'Quick Checkout | Palm Charcoal'}
-        description={isAr ? 'أكمل طلبك بخطوة واحدة مع خيار كود الخصم وحاسبة الشحن والفاتورة الفورية.' : 'Complete your Palm Charcoal order with promo codes, KSA shipping calculation, and instant VAT invoice.'}
+        title={isAr ? 'طلب عرض سعر وتنسيق الطلب | فحم النخلة' : 'Quote Request & Order Coordination | Palm Charcoal'}
+        description={isAr ? 'أرسل طلب عرض سعر رسمي واحفظه كملف PDF مع إمكانية التنسيق المباشر مع فريق المبيعات خارج الموقع.' : 'Submit a formal quote request with PDF export and offline payment coordination with our sales team.'}
         noindex
       />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--gold-hi))]">
-            {isAr ? 'طلب سريع ومباشر' : 'Fast Direct Checkout'}
+            {isAr ? 'نظام عروض الأسعار — بدون دفع إلكتروني' : 'Quote-Only — No Online Payment'}
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold">
-            {isAr ? 'إتمام الطلب' : 'Checkout'}
+            {isAr ? 'إرسال طلب عرض سعر' : 'Submit Quote Request'}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -714,7 +767,7 @@ export default function Checkout() {
             href={liveWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#123020] px-4 py-2.5 text-sm font-bold text-[#7CF4A8] transition hover:bg-[#173D29]"
+            className="inline-flex items-center gap-2 rounded-xl border border-whatsapp/50 bg-whatsapp-surface px-4 py-2.5 text-sm font-bold text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
           >
             <MessageCircle className="h-4 w-4" aria-hidden />
             <span>{isAr ? 'اختصار: اطلب عبر واتساب مباشرة' : 'Shortcut: Order via WhatsApp'}</span>
@@ -900,15 +953,21 @@ export default function Checkout() {
             </span>
           </label>
 
-          {/* Payment method cards */}
+          {/* Offline payment coordination cards */}
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">
-              {isAr ? 'طريقة الدفع المفضلة' : 'Preferred payment method'}
+              {isAr ? 'آلية الدفع المفضلة (يُنسَّق خارج الموقع)' : 'Preferred payment option (coordinated offline)'}
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <p className="mb-3 rounded-lg border border-[hsl(var(--gold-hi)/0.25)] bg-[hsl(var(--gold-hi)/0.08)] px-3 py-2 text-xs leading-relaxed text-foreground">
+              {isAr
+                ? 'الدفع الإلكتروني عبر الموقع غير مفعل. يتم تسجيل طلب عرض سعر فقط، ثم يتواصل معك فريق المبيعات لتأكيد السعر النهائي وتنسيق الدفع خارج الموقع.'
+                : 'Online payment is disabled. Submitting this form creates a quote request only; our sales team will confirm final pricing and coordinate payment offline.'}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-3">
               {[
+                { id: 'sales_coordination', icon: MessageCircle, ar: 'التنسيق مع المبيعات', en: 'Sales coordination' },
+                { id: 'bank_transfer', icon: Landmark, ar: 'تحويل بنكي رسمي', en: 'Bank transfer' },
                 { id: 'cash_on_delivery', icon: Truck, ar: 'عند الاستلام', en: 'Cash on delivery' },
-                { id: 'bank_transfer', icon: Landmark, ar: 'تحويل بنكي', en: 'Bank transfer' },
               ].map((m) => {
                 const Icon = m.icon;
                 const active = form.payment_method === m.id;
@@ -919,7 +978,7 @@ export default function Checkout() {
                     onClick={() =>
                       setForm((f) => ({
                         ...f,
-                        payment_method: m.id as 'cash_on_delivery' | 'bank_transfer',
+                        payment_method: m.id as CheckoutPaymentMethod,
                       }))
                     }
                     aria-pressed={active}
@@ -981,30 +1040,13 @@ export default function Checkout() {
             </span>
           </label>
 
-          {submitFailed && (
-            <div role="alert" className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              <p className="font-semibold text-destructive">
-                {isAr ? 'لم يُحفظ طلبك ولم يصلنا بعد.' : 'Your order was not saved and has not reached us.'}
-              </p>
-              <a
-                href={liveWhatsAppUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-whatsapp px-4 font-bold text-primary-foreground hover:bg-whatsapp-hover"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden />
-                {isAr ? 'أرسل الطلب نفسه عبر واتساب' : 'Send this order on WhatsApp'}
-              </a>
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={loading || !legalAccepted}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] py-3.5 text-base font-bold text-[hsl(var(--ink))] transition hover:opacity-90 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{isAr ? 'تأكيد الطلب وإصدار الفاتورة' : 'Confirm Order & Issue Invoice'}</span>
+            <span>{isAr ? 'إرسال طلب عرض السعر وإصدار PDF' : 'Submit Quote Request & Issue PDF'}</span>
           </button>
         </form>
 
@@ -1120,7 +1162,7 @@ export default function Checkout() {
             href={liveWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#123020] py-3 text-sm font-bold text-[#7CF4A8] transition hover:bg-[#173D29]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-whatsapp/50 bg-whatsapp-surface py-3 text-sm font-bold text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
           >
             <MessageCircle className="h-4 w-4" aria-hidden />
             <span>{isAr ? 'إرسال الملخص عبر واتساب' : 'Send Summary via WhatsApp'}</span>

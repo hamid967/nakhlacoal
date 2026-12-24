@@ -14,7 +14,7 @@ type Intel = { variant_id: string; velocity_30d: number; days_of_cover: number |
 
 const SAR = (n: number) => new Intl.NumberFormat('ar-SA', { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }).format(n || 0);
 
-type RunState = { status: 'idle' | 'running' | 'success' | 'error'; message?: string; at?: string; results?: any };
+type RunState = { status: 'idle' | 'running' | 'success' | 'error'; message?: string; at?: string; results?: unknown };
 
 export default function Growth() {
   const [kpis, setKpis] = useState<Kpi[]>([]);
@@ -54,7 +54,7 @@ export default function Growth() {
       setRunAll({ status: 'error', message: error.message, at: new Date().toISOString() });
       return toast.error(error.message);
     }
-    setRunAll({ status: 'success', at: new Date().toISOString(), results: (data as any)?.results });
+    setRunAll({ status: 'success', at: new Date().toISOString(), results: (data as { results?: unknown } | null)?.results });
     toast.success('تم إعادة حساب جميع المؤشرات');
     load();
   };
@@ -65,7 +65,7 @@ export default function Growth() {
     label: string,
   ) => {
     setState({ status: 'running' });
-    const { data, error } = await supabase.rpc(fn as any);
+    const { data, error } = await supabase.rpc(fn as never);
     if (error) {
       setState({ status: 'error', message: error.message, at: new Date().toISOString() });
       return toast.error(`${label}: ${error.message}`);

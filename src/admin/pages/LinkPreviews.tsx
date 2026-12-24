@@ -3,7 +3,7 @@ import {
   Link as LinkIcon, RefreshCw, ExternalLink, CheckCircle2, AlertTriangle,
   XCircle, Trash2, Loader2, Facebook, Linkedin, Twitter, MessageCircle,
   Send as TelegramIcon, Search as GoogleIcon, CalendarClock, PlayCircle,
-  FileDown, FileJson,
+  FileDown, FileJson, type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,6 +37,23 @@ type BatchSummary = {
   error: number;
 };
 
+type LinkPreviewMeta = {
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
+  ogUrl?: string | null;
+  ogType?: string | null;
+  twitterCard?: string | null;
+  twitterImage?: string | null;
+  canonical?: string | null;
+  title?: string | null;
+};
+
+type ScheduledAuditResponse = {
+  totalUrls?: number;
+  summary?: { ok?: number; warn?: number; error?: number };
+};
+
 type CheckResult = {
   ok: boolean;
   url: string;
@@ -44,7 +61,7 @@ type CheckResult = {
   httpStatus: number;
   status: 'ok' | 'warn' | 'error';
   warnings: string[];
-  meta: any;
+  meta: LinkPreviewMeta | null;
   debuggerUrls: Record<string, string>;
   fetchError: string | null;
 };
@@ -52,7 +69,7 @@ type CheckResult = {
 const SITE_ORIGIN = 'https://alnakhlacoal.com';
 const QUICK_ROUTES = ['/', '/products', '/about', '/quality', '/faq', '/location', '/contact', '/trademarks'];
 
-const TOOLS: { key: string; label: string; icon: any; hint: string }[] = [
+const TOOLS: { key: string; label: string; icon: LucideIcon; hint: string }[] = [
   { key: 'facebook', label: 'Facebook', icon: Facebook, hint: 'facebookexternalhit' },
   { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, hint: 'LinkedInBot' },
   { key: 'twitter',  label: 'X / Twitter', icon: Twitter, hint: 'Twitterbot' },
@@ -61,7 +78,7 @@ const TOOLS: { key: string; label: string; icon: any; hint: string }[] = [
   { key: 'google',   label: 'Google', icon: GoogleIcon, hint: 'Googlebot' },
 ];
 
-const STATUS_META: Record<string, { label: string; cls: string; icon: any }> = {
+const STATUS_META: Record<string, { label: string; cls: string; icon: LucideIcon }> = {
   ok:    { label: 'سليم',   cls: 'a-pill-emerald', icon: CheckCircle2 },
   warn:  { label: 'تحذير',  cls: 'a-pill-amber',   icon: AlertTriangle },
   error: { label: 'خطأ',    cls: 'a-pill-rose',    icon: XCircle },
@@ -118,11 +135,12 @@ export default function AdminLinkPreviews() {
         body: { source: 'scheduled' },
       });
       if (error) throw error;
-      const s = (data as any)?.summary ?? {};
-      toast.success(`تم الفحص الدوري — ${(data as any)?.totalUrls ?? 0} صفحة (سليم ${s.ok ?? 0} / تحذير ${s.warn ?? 0} / خطأ ${s.error ?? 0})`);
+      const payload = data as ScheduledAuditResponse | null;
+      const s = payload?.summary ?? {};
+      toast.success(`تم الفحص الدوري — ${payload?.totalUrls ?? 0} صفحة (سليم ${s.ok ?? 0} / تحذير ${s.warn ?? 0} / خطأ ${s.error ?? 0})`);
       loadLog();
-    } catch (err: any) {
-      toast.error(err?.message ?? 'تعذّر تشغيل الفحص الدوري');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'تعذّر تشغيل الفحص الدوري');
     } finally {
       setRunningBatch(false);
     }
@@ -145,8 +163,8 @@ export default function AdminLinkPreviews() {
       const label = STATUS_META[res.status]?.label ?? res.status;
       toast.success(`اكتمل الفحص — ${label}`);
       loadLog();
-    } catch (err: any) {
-      toast.error(err?.message ?? 'فشل تشغيل الفحص');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'فشل تشغيل الفحص');
     } finally {
       setRunning(false);
     }
@@ -191,19 +209,19 @@ export default function AdminLinkPreviews() {
     if (format === 'json') {
       blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
     } else {
-      const headers = [
+      const headers: Array<keyof CheckRow> = [
         'id','created_at','url','tool','status','http_status','source','batch_id',
         'og_title','og_description','og_image','twitter_card','twitter_image',
         'canonical','warnings','note',
       ];
-      const esc = (v: any) => {
+      const esc = (v: unknown) => {
         if (v === null || v === undefined) return '';
         const s = Array.isArray(v) ? v.join(' | ') : String(v);
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
       const lines = [
         headers.join(','),
-        ...list.map((r) => headers.map((h) => esc((r as any)[h])).join(',')),
+        ...list.map((r) => headers.map((h) => esc(r[h])).join(',')),
       ];
       // BOM for Excel-friendly UTF-8.
       blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -478,9 +496,9 @@ export default function AdminLinkPreviews() {
   );
 }
 
-function MetaPanel({ meta }: { meta: any }) {
+function MetaPanel({ meta }: { meta: LinkPreviewMeta | null }) {
   if (!meta) return null;
-  const rows: Array<[string, string | null]> = [
+  const rows: Array<[string, string | null | undefined]> = [
     ['og:title', meta.ogTitle],
     ['og:description', meta.ogDescription],
     ['og:image', meta.ogImage],
@@ -506,7 +524,7 @@ function MetaPanel({ meta }: { meta: any }) {
   );
 }
 
-function PreviewMock({ meta, url }: { meta: any; url: string }) {
+function PreviewMock({ meta, url }: { meta: LinkPreviewMeta | null; url: string }) {
   const title = meta?.ogTitle ?? meta?.title ?? 'بدون عنوان';
   const desc  = meta?.ogDescription ?? '';
   const img   = meta?.ogImage;
@@ -517,7 +535,6 @@ function PreviewMock({ meta, url }: { meta: any; url: string }) {
       <div className="text-xs opacity-70 mb-2">معاينة تقريبية</div>
       <div className="border rounded-lg overflow-hidden bg-background">
         {img ? (
-          // eslint-disable-next-line jsx-a11y/img-redundant-alt
           <img src={img} alt="معاينة" className="w-full aspect-[1.91/1] object-cover bg-muted" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
         ) : (
           <div className="w-full aspect-[1.91/1] bg-muted flex items-center justify-center text-xs opacity-60">لا توجد صورة og:image</div>

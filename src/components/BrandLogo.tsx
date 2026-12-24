@@ -45,7 +45,7 @@ export function BrandLogo({
     return (
       <span
         className={cn(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FDF8EB] p-[2px] ring-1 ring-[#CFA94F]/75 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.45)]',
+          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ivory p-[2px] ring-1 ring-gold/75 shadow-soft',
           className,
         )}
       >

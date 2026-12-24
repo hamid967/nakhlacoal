@@ -249,7 +249,7 @@ export function ProductCard({
             </h3>
             {tag && <p className="text-xs text-muted-foreground font-arabic">{tag}</p>}
           </div>
-          <span className="w-9 h-9 rounded-full bg-dark text-background flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
+          <span className="w-9 h-9 rounded-full bg-obsidian text-obsidian-foreground flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
             <Arrow className="w-3.5 h-3.5" />
           </span>
         </div>
@@ -291,7 +291,7 @@ export function TestimonialCard({
           “{body}”
         </blockquote>
         <figcaption className="flex items-center gap-3 pt-5 border-t border-foreground/10">
-          <span className="w-10 h-10 rounded-full bg-dark text-background flex items-center justify-center font-bold font-display">
+          <span className="w-10 h-10 rounded-full bg-obsidian text-obsidian-foreground flex items-center justify-center font-bold font-display">
             {name.charAt(0)}
           </span>
           <div>

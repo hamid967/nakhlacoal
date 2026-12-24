@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Truck, Search, ExternalLink, Package, CheckCircle2, Clock, XCircle, RotateCcw, Loader2 } from 'lucide-react';
+import { Truck, Search, ExternalLink, Package, CheckCircle2, Clock, XCircle, RotateCcw, Loader2, type LucideIcon } from 'lucide-react';
 
 type Shipment = {
   id: string;
@@ -38,7 +38,7 @@ const statusColor: Record<string, string> = {
   returned: '#dc2626',
   cancelled: '#6b7280',
 };
-const statusIcon: Record<string, any> = {
+const statusIcon: Record<string, LucideIcon> = {
   preparing: Package,
   shipped: Truck,
   out_for_delivery: Truck,
@@ -212,7 +212,7 @@ export default function PortalShipments() {
         <div className="grid gap-4">
           {filtered.map((s) => {
             const Icon = statusIcon[s.status] || Package;
-            const stepIndex = STEPS.indexOf(s.status as any);
+            const stepIndex = STEPS.indexOf(s.status);
             const isTerminalBad = s.status === 'returned' || s.status === 'cancelled';
             return (
               <article

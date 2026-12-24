@@ -1,5 +1,770 @@
 {
-  "total": 0,
+  "total": 332,
   "baseline": 213,
-  "groups": []
+  "groups": [
+    {
+      "file": "src/components/commerce/LuxuryInvoiceTemplate.tsx",
+      "rule": "no-raw-hex",
+      "count": 86,
+      "samples": [
+        {
+          "line": 76,
+          "snippet": "#14532D"
+        },
+        {
+          "line": 77,
+          "snippet": "#1E3A5F"
+        },
+        {
+          "line": 78,
+          "snippet": "#854D0E"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/LuxuryInvoiceTemplate.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 79,
+      "samples": [
+        {
+          "line": 208,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 219,
+          "snippet": "border-[#E6D7B6]"
+        },
+        {
+          "line": 222,
+          "snippet": "text-[#FBF8F0]"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/invoiceSettings.ts",
+      "rule": "no-raw-hex",
+      "count": 18,
+      "samples": [
+        {
+          "line": 80,
+          "snippet": "#0B1611"
+        },
+        {
+          "line": 81,
+          "snippet": "#11221B"
+        },
+        {
+          "line": 82,
+          "snippet": "#0E1A15"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ZoomableImage.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 12,
+      "samples": [
+        {
+          "line": 119,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 122,
+          "snippet": "border-white"
+        },
+        {
+          "line": 129,
+          "snippet": "text-white"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Invoices.tsx",
+      "rule": "no-raw-hex",
+      "count": 10,
+      "samples": [
+        {
+          "line": 399,
+          "snippet": "#FCFBF7"
+        },
+        {
+          "line": 401,
+          "snippet": "#0E1A15"
+        },
+        {
+          "line": 403,
+          "snippet": "#F3D78A"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Invoices.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 10,
+      "samples": [
+        {
+          "line": 399,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 401,
+          "snippet": "bg-[#0E1A15]"
+        },
+        {
+          "line": 403,
+          "snippet": "text-[#F3D78A]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/LuxuryInvoiceTemplate.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 8,
+      "samples": [
+        {
+          "line": 208,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 216,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 219,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/Pos.tsx",
+      "rule": "no-raw-hex",
+      "count": 7,
+      "samples": [
+        {
+          "line": 826,
+          "snippet": "#fff"
+        },
+        {
+          "line": 933,
+          "snippet": "#FCFBF7"
+        },
+        {
+          "line": 944,
+          "snippet": "#0E1A15"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/Pos.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 6,
+      "samples": [
+        {
+          "line": 933,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 944,
+          "snippet": "bg-[#0E1A15]"
+        },
+        {
+          "line": 954,
+          "snippet": "bg-[#C8A45D]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
+      "rule": "no-raw-hex",
+      "count": 5,
+      "samples": [
+        {
+          "line": 102,
+          "snippet": "#FCFBF7"
+        },
+        {
+          "line": 106,
+          "snippet": "#0E1A15"
+        },
+        {
+          "line": 108,
+          "snippet": "#DFC17B"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 5,
+      "samples": [
+        {
+          "line": 102,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 106,
+          "snippet": "bg-[#0E1A15]"
+        },
+        {
+          "line": 108,
+          "snippet": "text-[#DFC17B]"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Invoices.tsx",
+      "rule": "no-raw-hex",
+      "count": 5,
+      "samples": [
+        {
+          "line": 347,
+          "snippet": "#FCFBF7"
+        },
+        {
+          "line": 352,
+          "snippet": "#0E1A15"
+        },
+        {
+          "line": 354,
+          "snippet": "#F3D78A"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Invoices.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 5,
+      "samples": [
+        {
+          "line": 347,
+          "snippet": "bg-[#FCFBF7]"
+        },
+        {
+          "line": 352,
+          "snippet": "bg-[#0E1A15]"
+        },
+        {
+          "line": 354,
+          "snippet": "text-[#F3D78A]"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/components/AdminReportModal.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 4,
+      "samples": [
+        {
+          "line": 124,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 128,
+          "snippet": "text-white"
+        },
+        {
+          "line": 137,
+          "snippet": "text-white"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Media.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 4,
+      "samples": [
+        {
+          "line": 187,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 194,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 235,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Seo.tsx",
+      "rule": "no-raw-hex",
+      "count": 4,
+      "samples": [
+        {
+          "line": 159,
+          "snippet": "#202124"
+        },
+        {
+          "line": 160,
+          "snippet": "#4d5156"
+        },
+        {
+          "line": 164,
+          "snippet": "#1a0dab"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Seo.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 4,
+      "samples": [
+        {
+          "line": 159,
+          "snippet": "text-[#202124]"
+        },
+        {
+          "line": 160,
+          "snippet": "text-[#4d5156]"
+        },
+        {
+          "line": 164,
+          "snippet": "text-[#1a0dab]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/InvoiceBarcode.tsx",
+      "rule": "no-raw-hex",
+      "count": 4,
+      "samples": [
+        {
+          "line": 97,
+          "snippet": "#0E1A15"
+        },
+        {
+          "line": 104,
+          "snippet": "#5C5446"
+        },
+        {
+          "line": 116,
+          "snippet": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "file": "src/components/wholesale/PrintableQuoteModal.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 4,
+      "samples": [
+        {
+          "line": 58,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 62,
+          "snippet": "text-white"
+        },
+        {
+          "line": 81,
+          "snippet": "text-white"
+        }
+      ]
+    },
+    {
+      "file": "src/features/intro/intro.css",
+      "rule": "no-raw-hex",
+      "count": 4,
+      "samples": [
+        {
+          "line": 177,
+          "snippet": "#FDF8EB"
+        },
+        {
+          "line": 188,
+          "snippet": "#FDF8EB"
+        },
+        {
+          "line": 199,
+          "snippet": "#FDF8EB"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/siteTemplate.ts",
+      "rule": "no-raw-hex",
+      "count": 4,
+      "samples": [
+        {
+          "line": 57,
+          "snippet": "#FBF8F1"
+        },
+        {
+          "line": 64,
+          "snippet": "#0B120F"
+        },
+        {
+          "line": 72,
+          "snippet": "#FAF9F6"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/PrintableInvoiceModal.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 3,
+      "samples": [
+        {
+          "line": 126,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 140,
+          "snippet": "text-white"
+        },
+        {
+          "line": 149,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/components/pos/PosBarcodeScannerModal.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 3,
+      "samples": [
+        {
+          "line": 125,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 147,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 164,
+          "snippet": "text-white"
+        }
+      ]
+    },
+    {
+      "file": "src/components/TemplateCustomizerBar.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 3,
+      "samples": [
+        {
+          "line": 87,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 151,
+          "snippet": "border-black"
+        },
+        {
+          "line": 376,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Invoices.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 3,
+      "samples": [
+        {
+          "line": 345,
+          "snippet": "bg-black"
+        },
+        {
+          "line": 376,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 384,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Seo.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 2,
+      "samples": [
+        {
+          "line": 159,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 235,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/WhatsApp.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 2,
+      "samples": [
+        {
+          "line": 546,
+          "snippet": "text-white"
+        },
+        {
+          "line": 671,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/components/commerce/InvoiceBarcode.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 2,
+      "samples": [
+        {
+          "line": 104,
+          "snippet": "text-[#5C5446]"
+        },
+        {
+          "line": 122,
+          "snippet": "text-[#17241E]"
+        }
+      ]
+    },
+    {
+      "file": "src/components/pos/PosBarcodeScannerModal.tsx",
+      "rule": "no-raw-hex",
+      "count": 2,
+      "samples": [
+        {
+          "line": 157,
+          "snippet": "#E5C170"
+        },
+        {
+          "line": 158,
+          "snippet": "#E5C170"
+        }
+      ]
+    },
+    {
+      "file": "src/components/pos/PosBarcodeScannerModal.tsx",
+      "rule": "no-arbitrary-hex-tw",
+      "count": 2,
+      "samples": [
+        {
+          "line": 157,
+          "snippet": "border-[#E5C170]"
+        },
+        {
+          "line": 158,
+          "snippet": "bg-[#E5C170]"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/Compare.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 2,
+      "samples": [
+        {
+          "line": 334,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 339,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/OrderTracking.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 2,
+      "samples": [
+        {
+          "line": 666,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 672,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/Pos.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 2,
+      "samples": [
+        {
+          "line": 995,
+          "snippet": "bg-white"
+        },
+        {
+          "line": 1005,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Messages.tsx",
+      "rule": "no-raw-hex",
+      "count": 2,
+      "samples": [
+        {
+          "line": 221,
+          "snippet": "#fff"
+        },
+        {
+          "line": 278,
+          "snippet": "#fff"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/AdminSidebar.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 175,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Blog.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 282,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Categories.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 325,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Certificates.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 253,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Export.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 422,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Quality.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 395,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Roles.tsx",
+      "rule": "no-raw-hex",
+      "count": 1,
+      "samples": [
+        {
+          "line": 281,
+          "snippet": "#153B2B"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Roles.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 307,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Security.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 324,
+          "snippet": "bg-white"
+        }
+      ]
+    },
+    {
+      "file": "src/admin/pages/Suppliers.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 312,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/components/pos/PosShiftZReportModal.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 177,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/exportInvoicePdf.ts",
+      "rule": "no-raw-hex",
+      "count": 1,
+      "samples": [
+        {
+          "line": 20,
+          "snippet": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Addresses.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 245,
+          "snippet": "bg-black"
+        }
+      ]
+    },
+    {
+      "file": "src/portal/pages/Certificates.tsx",
+      "rule": "no-forbidden-tw-colors",
+      "count": 1,
+      "samples": [
+        {
+          "line": 189,
+          "snippet": "bg-black"
+        }
+      ]
+    }
+  ]
 }

@@ -1,11 +1,11 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home, MessageCircle, Bug } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, MessageCircle, Bug, type LucideIcon } from 'lucide-react';
 import { waLink } from '@/lib/brand';
 
 interface Props { children: ReactNode }
 interface State { error: Error | null; info: ErrorInfo | null; showDetails: boolean }
 
-function classify(err: Error): { title: string; hint: string; links: { label: string; href: string; icon?: any }[] } {
+function classify(err: Error): { title: string; hint: string; links: { label: string; href: string; icon?: LucideIcon }[] } {
   const msg = `${err?.name ?? ''} ${err?.message ?? ''}`.toLowerCase();
 
   if (/chunkloaderror|dynamically imported module|importing a module script failed|preload/.test(msg)) {

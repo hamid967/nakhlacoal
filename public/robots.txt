@@ -9,6 +9,10 @@ Disallow: /auth
 Disallow: /profile
 Disallow: /login
 Disallow: /signup
+Disallow: /checkout
+Disallow: /portal
+Disallow: /portal/
+Disallow: /order-tracking
 Disallow: /api/
 Disallow: /functions/
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Mail, RefreshCw, Send, Filter, CheckCircle2, XCircle, Clock, Loader2, BellRing, Eye, X } from 'lucide-react';
+import { Mail, RefreshCw, Send, Filter, CheckCircle2, XCircle, Clock, Loader2, BellRing, Eye, X, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { SEO } from '@/components/SEO';
@@ -14,8 +14,29 @@ type LogRow = {
   error_message: string | null;
   entity_type: string | null;
   entity_id: string | null;
-  metadata: any;
+  metadata: Record<string, unknown> | null;
   created_at: string;
+};
+
+type EmailPreviewResponse = {
+  ok?: boolean;
+  subject?: string;
+  html?: string;
+  recipient?: string | null;
+  usedSample?: boolean;
+  note?: string | null;
+  error?: string;
+};
+
+type EmailSettingsRow = {
+  auto_order_confirmation?: boolean | null;
+  auto_shipment_notification?: boolean | null;
+  auto_invoice_receipt?: boolean | null;
+};
+
+type EmailActionResponse = {
+  ok?: boolean;
+  processed?: number;
 };
 
 const RANGES = [
@@ -24,7 +45,7 @@ const RANGES = [
   { key: '30d', label: 'آخر 30 يوم', ms: 30 * 24 * 3600 * 1000 },
 ] as const;
 
-const STATUS_META: Record<string, { label: string; cls: string; icon: any }> = {
+const STATUS_META: Record<string, { label: string; cls: string; icon: LucideIcon }> = {
   sent: { label: 'مُرسل', cls: 'a-pill-emerald', icon: CheckCircle2 },
   failed: { label: 'فشل', cls: 'a-pill-rose', icon: XCircle },
   bounced: { label: 'مرتد', cls: 'a-pill-amber', icon: XCircle },
@@ -77,19 +98,20 @@ export default function AdminEmails() {
         body: { template, entityId: entityId?.trim() || undefined },
       });
       if (error) throw error;
-      if ((data as any)?.ok) {
+      const res = data as EmailPreviewResponse | null;
+      if (res?.ok && res.subject && res.html) {
         setPreviewResult({
-          subject: (data as any).subject,
-          html: (data as any).html,
-          recipient: (data as any).recipient ?? null,
-          usedSample: !!(data as any).usedSample,
-          note: (data as any).note ?? null,
+          subject: res.subject,
+          html: res.html,
+          recipient: res.recipient ?? null,
+          usedSample: !!res.usedSample,
+          note: res.note ?? null,
         });
       } else {
-        toast.error((data as any)?.error || 'تعذّر توليد المعاينة');
+        toast.error(res?.error || 'تعذّر توليد المعاينة');
       }
-    } catch (e: any) {
-      toast.error(e?.message ?? 'خطأ في المعاينة');
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'خطأ في المعاينة');
     } finally {
       setPreviewLoading(false);
     }
@@ -99,9 +121,10 @@ export default function AdminEmails() {
     const { data } = await supabase.from('email_settings')
       .select('auto_order_confirmation, auto_shipment_notification, auto_invoice_receipt').eq('id', true).maybeSingle();
     if (data) {
-      setAutoConfirm(!!data.auto_order_confirmation);
-      setAutoShip((data as any).auto_shipment_notification !== false);
-      setAutoInvoice((data as any).auto_invoice_receipt !== false);
+      const row = data as unknown as EmailSettingsRow;
+      setAutoConfirm(!!row.auto_order_confirmation);
+      setAutoShip(row.auto_shipment_notification !== false);
+      setAutoInvoice(row.auto_invoice_receipt !== false);
     }
   };
   useEffect(() => { loadSettings(); }, []);
@@ -119,7 +142,7 @@ export default function AdminEmails() {
   const toggleAutoShip = async (next: boolean) => {
     setSavingToggle(true);
     const { error } = await supabase.from('email_settings')
-      .upsert({ id: true, auto_shipment_notification: next, updated_at: new Date().toISOString() } as any);
+      .upsert({ id: true, auto_shipment_notification: next, updated_at: new Date().toISOString() } as never);
     setSavingToggle(false);
     if (error) { toast.error('تعذّر حفظ الإعداد'); return; }
     setAutoShip(next);
@@ -129,7 +152,7 @@ export default function AdminEmails() {
   const toggleAutoInvoice = async (next: boolean) => {
     setSavingToggle(true);
     const { error } = await supabase.from('email_settings')
-      .upsert({ id: true, auto_invoice_receipt: next, updated_at: new Date().toISOString() } as any);
+      .upsert({ id: true, auto_invoice_receipt: next, updated_at: new Date().toISOString() } as never);
     setSavingToggle(false);
     if (error) { toast.error('تعذّر حفظ الإعداد'); return; }
     setAutoInvoice(next);
@@ -166,7 +189,7 @@ export default function AdminEmails() {
     setResendingId(row.id);
     try {
       let fn = '';
-      let body: any = null;
+      let body: Record<string, unknown> | null = null;
       if (row.template.startsWith('order-') && row.entity_id) {
         fn = 'send-order-status-email';
         body = { orderId: row.entity_id, status: row.template.replace('order-', '') };
@@ -195,14 +218,14 @@ export default function AdminEmails() {
 
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
-      if ((data as any)?.ok) {
+      if ((data as EmailActionResponse | null)?.ok) {
         toast.success(`أُعيد الإرسال إلى ${row.recipient}`);
         load();
       } else {
         toast.error('فشل الإرسال');
       }
-    } catch (e: any) {
-      toast.error(e?.message ?? 'خطأ');
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'خطأ');
     } finally {
       setResendingId(null);
     }
@@ -213,11 +236,11 @@ export default function AdminEmails() {
     try {
       const { data, error } = await supabase.functions.invoke('send-quote-expiry-reminder', { body: {} });
       if (error) throw error;
-      const processed = (data as any)?.processed ?? 0;
+      const processed = (data as EmailActionResponse | null)?.processed ?? 0;
       toast.success(`تمت المعالجة: ${processed} عرض سعر`);
       load();
-    } catch (e: any) {
-      toast.error(e?.message ?? 'فشل التشغيل');
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'فشل التشغيل');
     } finally {
       setRunningCron(false);
     }
@@ -281,7 +304,7 @@ export default function AdminEmails() {
           >
             <span
               className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
-              style={{ [autoConfirm ? 'right' : 'left']: '2px' } as any}
+              style={autoConfirm ? { right: '2px' } : { left: '2px' }}
             />
           </span>
         </label>
@@ -314,7 +337,7 @@ export default function AdminEmails() {
           >
             <span
               className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
-              style={{ [autoShip ? 'right' : 'left']: '2px' } as any}
+              style={autoShip ? { right: '2px' } : { left: '2px' }}
             />
           </span>
         </label>
@@ -347,7 +370,7 @@ export default function AdminEmails() {
           >
             <span
               className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
-              style={{ [autoInvoice ? 'right' : 'left']: '2px' } as any}
+              style={autoInvoice ? { right: '2px' } : { left: '2px' }}
             />
           </span>
         </label>
@@ -572,7 +595,7 @@ export default function AdminEmails() {
   );
 }
 
-function Stat({ label, value, icon: Icon, tint }: { label: string; value: number; icon: any; tint: string }) {
+function Stat({ label, value, icon: Icon, tint }: { label: string; value: number; icon: LucideIcon; tint: string }) {
   return (
     <div className="a-card p-4">
       <div className="flex items-center justify-between">

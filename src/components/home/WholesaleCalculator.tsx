@@ -3,7 +3,7 @@ import { Calculator, Container, MessageCircle, Percent, ShoppingBag, ArrowDownRi
 import { availableUnits, bestPrice, getVolumeDiscount, UNIT_LABELS, VAT_RATE } from '@/data/pricing';
 import { getProduct } from '@/data/products';
 import { useCart } from '@/contexts/CartContext';
-import { waLink } from '@/lib/brand';
+import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
 import { toast } from 'sonner';
 
 interface WholesaleProductOption {
@@ -95,10 +95,24 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
           ? `Approx. 1 × 20ft container (${estPallets} pallets)`
           : `Est. logistics: ${estPallets} pallet(s) (~${estTons} metric tons)`;
 
+    const effectiveRate = baseUnitPrice > 0 ? Math.max(0, (baseUnitPrice - discountedUnit) / baseUnitPrice) : 0;
+    const effectiveRatePct = Math.round(effectiveRate * 100);
+    const tierBadgeAr =
+      effectiveRatePct > 0
+        ? `خصم جملة (${effectiveRatePct}%)`
+        : discount.labelAr;
+    const tierBadgeEn =
+      effectiveRatePct > 0
+        ? `Bulk Discount (-${effectiveRatePct}%)`
+        : discount.labelEn;
+
     return {
       baseUnitPrice,
       discountedUnit,
       discount,
+      effectiveRatePct,
+      tierBadgeAr,
+      tierBadgeEn,
       netSubtotal,
       savings,
       vat,
@@ -119,7 +133,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
         'السلام عليكم، أرغب بطلب عرض سعر جملة / تصدير من *فحم النخلة*:',
         `• المنتج: ${selectedProduct.ar}`,
         `• الكمية: ${qty} ${unitLabelAr}`,
-        `• الشريحة: ${calc.discount.labelAr}`,
+        `• الشريحة: ${calc.tierBadgeAr}`,
         `• سعر الوحدة التقديري: ${fmt(calc.discountedUnit)} ر.س / ${unitLabelAr}`,
         `• نوع التوريد: ${isExport ? 'تصدير خارجي (0% ضريبة)' : 'توريد داخل المملكة (شامل 15% ضريبة)'}`,
         `• *الإجمالي التقديري: ${fmt(calc.grandTotal)} ر.س*`,
@@ -129,7 +143,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
         'Hello Palm Charcoal, I would like a wholesale / export quotation:',
         `• Product: ${selectedProduct.en}`,
         `• Volume: ${qty} ${unitLabelEn}`,
-        `• Discount Tier: ${calc.discount.labelEn}`,
+        `• Discount Tier: ${calc.tierBadgeEn}`,
         `• Est. Unit Rate: ${fmt(calc.discountedUnit)} SAR / ${unitLabelEn}`,
         `• Delivery Type: ${isExport ? 'International Export (0% VAT)' : 'KSA Domestic (incl. 15% VAT)'}`,
         `• *Estimated Total: ${fmt(calc.grandTotal)} SAR*`,
@@ -155,7 +169,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                 onClick={() => setIsExport(false)}
                 aria-pressed={!isExport}
                 className={`rounded px-2.5 py-1 transition ${
-                  !isExport ? 'bg-gold text-[#0B120F]' : 'text-muted-foreground hover:text-foreground'
+                  !isExport ? 'bg-gold text-obsidian' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {ar ? 'داخل المملكة' : 'KSA (+15% VAT)'}
@@ -165,7 +179,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                 onClick={() => setIsExport(true)}
                 aria-pressed={isExport}
                 className={`rounded px-2.5 py-1 transition ${
-                  isExport ? 'bg-gold text-[#0B120F]' : 'text-muted-foreground hover:text-foreground'
+                  isExport ? 'bg-gold text-obsidian' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {ar ? 'تصدير (0% ضريبة)' : 'Export (0% VAT)'}
@@ -220,7 +234,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   aria-pressed={effectiveUnit === 'carton'}
                   className={`rounded-brand-sm border py-2.5 text-sm font-semibold transition disabled:opacity-40 ${
                     effectiveUnit === 'carton'
-                      ? 'border-gold bg-gold text-[#0B120F]'
+                      ? 'border-gold bg-gold text-obsidian'
                       : 'border-border bg-background text-foreground hover:border-gold/50'
                   }`}
                 >
@@ -232,7 +246,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   aria-pressed={effectiveUnit === 'ton'}
                   className={`rounded-brand-sm border py-2.5 text-sm font-semibold transition ${
                     effectiveUnit === 'ton'
-                      ? 'border-gold bg-gold text-[#0B120F]'
+                      ? 'border-gold bg-gold text-obsidian'
                       : 'border-border bg-background text-foreground hover:border-gold/50'
                   }`}
                 >
@@ -303,41 +317,41 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
         </div>
 
         {/* Right: Luxury Dark Quote Summary Panel */}
-        <div className="flex flex-col justify-between bg-[#0B120F] p-5 text-[#F4EFE4] sm:p-7 lg:col-span-5">
+        <div className="flex flex-col justify-between bg-obsidian p-5 text-obsidian-foreground sm:p-7 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between gap-2 border-b border-gold/25 pb-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF5A]">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
                 {ar ? 'التسعيرة التقديرية' : 'Estimated Quotation'}
               </span>
-              <span className="rounded-brand-sm border border-gold/40 bg-[#182820] px-2.5 py-0.5 text-[11px] font-semibold text-[#F1D894]">
-                {ar ? calc.discount.labelAr : calc.discount.labelEn}
+              <span className="rounded-brand-sm border border-gold/40 bg-obsidian-3 px-2.5 py-0.5 text-[11px] font-semibold text-gold-hi">
+                {ar ? calc.tierBadgeAr : calc.tierBadgeEn}
               </span>
             </div>
 
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex items-baseline justify-between">
-                <span className="text-[#B6C2BC]">{ar ? 'سعر الوحدة بعد الخصم' : 'Net unit rate'}</span>
+                <span className="text-obsidian-muted">{ar ? 'سعر الوحدة بعد الخصم' : 'Net unit rate'}</span>
                 <div className="text-end">
                   {calc.savings > 0 && (
-                    <span className="me-2 text-xs text-[#8D9D95] line-through tabular-nums">
+                    <span className="me-2 text-xs text-obsidian-dim line-through tabular-nums">
                       {fmt(calc.baseUnitPrice)}
                     </span>
                   )}
-                  <span className="text-base font-bold tabular-nums text-[#F4DE9D]">
+                  <span className="text-base font-bold tabular-nums text-gold-hi">
                     {fmt(calc.discountedUnit)} {ar ? `ر.س / ${unitLabelAr}` : `SAR / ${unitLabelEn}`}
                   </span>
                 </div>
               </div>
 
               <div className="flex justify-between">
-                <span className="text-[#B6C2BC]">{ar ? 'المجموع الصافي' : 'Net subtotal'}</span>
+                <span className="text-obsidian-muted">{ar ? 'المجموع الصافي' : 'Net subtotal'}</span>
                 <span className="font-semibold tabular-nums">
                   {fmt(calc.netSubtotal)} {ar ? 'ر.س' : 'SAR'}
                 </span>
               </div>
 
               {calc.savings > 0 && (
-                <div className="flex justify-between text-[#7CF4A8]">
+                <div className="flex justify-between text-whatsapp-ink">
                   <span>{ar ? 'إجمالي التوفير بالكمية' : 'Volume savings'}</span>
                   <span className="font-bold tabular-nums">
                     − {fmt(calc.savings)} {ar ? 'ر.س' : 'SAR'}
@@ -345,7 +359,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                 </div>
               )}
 
-              <div className="flex justify-between text-[#B6C2BC]">
+              <div className="flex justify-between text-obsidian-muted">
                 <span>{isExport ? (ar ? 'الضريبة (تصدير 0%)' : 'VAT (Export 0%)') : (ar ? 'ضريبة القيمة المضافة 15%' : 'VAT 15%')}</span>
                 <span className="tabular-nums">
                   {fmt(calc.vat)} {ar ? 'ر.س' : 'SAR'}
@@ -354,27 +368,29 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
 
               <div className="flex items-baseline justify-between border-t border-gold/25 pt-3">
                 <span className="text-sm font-semibold">{ar ? 'الإجمالي التقديري' : 'Estimated Total'}</span>
-                <span className="text-2xl font-bold tabular-nums text-[#EBD293]">
+                <span className="text-2xl font-bold tabular-nums text-gold-hi">
                   {fmt(calc.grandTotal)} <span className="text-sm font-normal">{ar ? 'ر.س' : 'SAR'}</span>
                 </span>
               </div>
             </div>
 
-            <div className="mt-4 flex items-start gap-2 rounded-brand-sm border border-gold/20 bg-[#121D18] p-3 text-xs text-[#C7D3CD]">
-              <Container className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF5A]" aria-hidden />
+            <div className="mt-4 flex items-start gap-2 rounded-brand-sm border border-gold/20 bg-obsidian-2 p-3 text-xs text-obsidian-muted">
+              <Container className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
               <span>{ar ? calc.containerNoteAr : calc.containerNoteEn}</span>
             </div>
           </div>
 
           <div className="mt-5 grid gap-2">
             <a
-              href={waLink(whatsappQuoteMsg)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-brand-sm bg-[#1C8B48] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#16743B]"
+              {...waLinkProps(whatsappQuoteMsg)}
+              className="flex w-full items-center justify-center gap-2 rounded-brand-sm bg-whatsapp-solid px-4 py-3 text-sm font-bold text-ivory transition hover:bg-whatsapp-solid-hover"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
-              <span>{ar ? 'إرسال التسعيرة عبر واتساب' : 'Send Estimate via WhatsApp'}</span>
+              <span>
+                {WHATSAPP_NUMBER
+                  ? (ar ? 'إرسال التسعيرة عبر واتساب' : 'Send Estimate via WhatsApp')
+                  : (ar ? 'إرسال طلب التسعيرة' : 'Request This Estimate')}
+              </span>
             </a>
 
             <div className="grid grid-cols-2 gap-2">
@@ -392,7 +408,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                       ar ? 'تم تعبئة الكمية في نموذج عرض السعر أدناه' : 'Quote form pre-filled below',
                     );
                   }}
-                  className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-[#16231D] px-3 py-2.5 text-xs font-semibold text-[#F1D894] transition hover:bg-[#1E3128]"
+                  className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-obsidian-2 px-3 py-2.5 text-xs font-semibold text-gold-hi transition hover:bg-obsidian-3"
                 >
                   <ArrowDownRight className="h-3.5 w-3.5" aria-hidden />
                   <span>{ar ? 'تعبئة النموذج' : 'Fill Quote Form'}</span>
@@ -413,7 +429,7 @@ export function WholesaleCalculator({ ar, onApplyToForm }: WholesaleCalculatorPr
                   });
                   setOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-[#16231D] px-3 py-2.5 text-xs font-semibold text-[#F1D894] transition hover:bg-[#1E3128]"
+                className="flex items-center justify-center gap-1.5 rounded-brand-sm border border-gold/40 bg-obsidian-2 px-3 py-2.5 text-xs font-semibold text-gold-hi transition hover:bg-obsidian-3"
               >
                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden />
                 <span>{ar ? 'أضف للسلة' : 'Add to Cart'}</span>

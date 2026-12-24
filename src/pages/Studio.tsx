@@ -66,7 +66,7 @@ export default function Studio() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setHistory(JSON.parse(raw));
-    } catch {}
+    } catch { /* ignore storage parse errors */ }
   }, []);
 
   const sections = useMemo(() => parseSections(text), [text]);
@@ -75,7 +75,7 @@ export default function Studio() {
     setHistory(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, 20)));
-    } catch {}
+    } catch { /* ignore storage quota errors */ }
   };
 
   const callAi = async (mode: "intro" | "image") => {
@@ -83,8 +83,9 @@ export default function Studio() {
       body: { mode, prompt },
     });
     if (error) throw error;
-    if ((data as any)?.error) throw new Error((data as any).error);
-    return data as { text?: string; image?: string };
+    const payload = data as { error?: string; text?: string; image?: string } | null;
+    if (payload?.error) throw new Error(payload.error);
+    return payload ?? {};
   };
 
   const run = async (mode: "intro" | "image" | "both") => {
@@ -119,8 +120,8 @@ export default function Studio() {
       };
       persist([entry, ...history]);
       toast.success(isAr ? "تم حفظ المفهوم" : "Concept saved");
-    } catch (e: any) {
-      const msg = e?.message ?? "Generation failed";
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Generation failed";
       if (/429/.test(msg)) toast.error(isAr ? "تجاوزت الحد. حاول لاحقاً" : "Rate limited — try again shortly");
       else if (/402/.test(msg)) toast.error(isAr ? "نفدت الأرصدة" : "AI credits exhausted");
       else toast.error(msg);
@@ -329,16 +330,19 @@ export default function Studio() {
             alt="Generated marketing visual"
             isAr={isAr}
           />
-          <button
-            type="button"
-            onClick={() => downloadImage(image)}
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-gold/40 px-4 text-sm hover:bg-gold/10"
-          >
-            {isAr ? "تنزيل الصورة" : "Download image"}
-          </button>
-          <p className="mt-2 text-[11px] text-muted-foreground text-center">
-            {isAr ? "اسحب للتحريك • عجلة/قرص للتكبير • نقر مزدوج لإعادة الضبط" : "Drag to pan • wheel / pinch to zoom • double-click to reset"}
-          </p>
+          <div className="mt-3 flex flex-col items-center gap-2">
+            <p className="text-[11px] text-muted-foreground text-center">
+              {isAr ? "اسحب للتحريك • عجلة/قرص للتكبير • نقر مزدوج لإعادة الضبط" : "Drag to pan • wheel / pinch to zoom • double-click to reset"}
+            </p>
+            <button
+              type="button"
+              onClick={() => downloadImage(image)}
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition hover:border-gold hover:text-gold-ink"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden />
+              {isAr ? "تحميل الصورة" : "Download image"}
+            </button>
+          </div>
         </div>
       )}
 

@@ -140,7 +140,7 @@ export default function Contact() {
   );
 }
 
-function InfoBlock({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+function InfoBlock({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {
   return (
     <div className="p-6 rounded-sm bg-surface border border-border">
       <div className="flex items-center gap-4">
