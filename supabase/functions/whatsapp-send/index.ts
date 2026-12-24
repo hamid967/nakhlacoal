@@ -139,60 +139,116 @@ async function authorizeRequest(
 }
 
 interface SyncedMetaTemplate {
+  id?: string;
   name: string;
   language: string;
   category: string;
   status: string;
   body: string;
+  header_text?: string;
+  footer_text?: string;
+  example_params?: string[];
+  header_example_params?: string[];
 }
 
 async function fetchApprovedMetaTemplates(): Promise<{
   templates: SyncedMetaTemplate[];
   error?: string;
+  syncedAt: string;
+  pagesFetched: number;
 }> {
+  const syncedAt = new Date().toISOString();
   if (!WABA_TOKEN || !WABA_BUSINESS_ID) {
-    return { templates: [] };
+    return { templates: [], syncedAt, pagesFetched: 0 };
   }
+
+  const collected: SyncedMetaTemplate[] = [];
+  let pagesFetched = 0;
+  const maxPages = 4;
+
   try {
-    const url = new URL(
-      `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(WABA_BUSINESS_ID)}/message_templates`,
-    );
-    url.searchParams.set('status', 'APPROVED');
-    url.searchParams.set('fields', 'name,language,category,status,components');
-    url.searchParams.set('limit', '50');
+    let nextUrl: string | null = (() => {
+      const url = new URL(
+        `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(WABA_BUSINESS_ID)}/message_templates`,
+      );
+      url.searchParams.set('status', 'APPROVED');
+      url.searchParams.set('fields', 'id,name,language,category,status,components');
+      url.searchParams.set('limit', '50');
+      return url.toString();
+    })();
 
-    const res = await fetch(url.toString(), {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${WABA_TOKEN}` },
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      return {
-        templates: [],
-        error: json?.error?.message ?? 'meta_templates_fetch_failed',
-      };
-    }
+    while (nextUrl && pagesFetched < maxPages) {
+      pagesFetched += 1;
+      const res = await fetch(nextUrl, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${WABA_TOKEN}` },
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          templates: collected,
+          error: json?.error?.message ?? 'meta_templates_fetch_failed',
+          syncedAt,
+          pagesFetched,
+        };
+      }
 
-    const rows = Array.isArray(json?.data) ? json.data : [];
-    const templates: SyncedMetaTemplate[] = rows
-      .filter((row: Record<string, unknown>) => typeof row?.name === 'string')
-      .map((row: Record<string, unknown>) => {
+      const rows = Array.isArray(json?.data) ? json.data : [];
+      for (const row of rows as Array<Record<string, unknown>>) {
+        if (typeof row?.name !== 'string') continue;
         const components = Array.isArray(row.components)
           ? (row.components as Array<Record<string, unknown>>)
           : [];
         const bodyComp = components.find((c) => c.type === 'BODY');
-        return {
+        const headerComp = components.find((c) => c.type === 'HEADER' && c.format === 'TEXT');
+        const footerComp = components.find((c) => c.type === 'FOOTER');
+
+        const bodyExample = bodyComp?.example as { body_text?: unknown } | undefined;
+        const rawExampleRow =
+          Array.isArray(bodyExample?.body_text) && Array.isArray(bodyExample.body_text[0])
+            ? bodyExample.body_text[0]
+            : [];
+        const exampleParams = rawExampleRow
+          .filter((v): v is string | number => typeof v === 'string' || typeof v === 'number')
+          .map((v) => String(v));
+
+        const headerExample = headerComp?.example as { header_text?: unknown } | undefined;
+        const rawHeaderExample = Array.isArray(headerExample?.header_text)
+          ? headerExample.header_text
+          : [];
+        const headerExampleParams = rawHeaderExample
+          .filter((v): v is string | number => typeof v === 'string' || typeof v === 'number')
+          .map((v) => String(v));
+
+        collected.push({
+          id: typeof row.id === 'string' ? row.id : undefined,
           name: String(row.name),
           language: String(row.language ?? 'ar'),
           category: String(row.category ?? 'UTILITY'),
           status: String(row.status ?? 'APPROVED'),
           body: typeof bodyComp?.text === 'string' ? bodyComp.text : '',
-        };
-      });
+          header_text: typeof headerComp?.text === 'string' ? headerComp.text : undefined,
+          footer_text: typeof footerComp?.text === 'string' ? footerComp.text : undefined,
+          example_params: exampleParams.length > 0 ? exampleParams : undefined,
+          header_example_params: headerExampleParams.length > 0 ? headerExampleParams : undefined,
+        });
+      }
 
-    return { templates };
+      const pagingNext = (json?.paging as { next?: unknown } | undefined)?.next;
+      nextUrl =
+        typeof pagingNext === 'string' && pagingNext.startsWith('https://graph.facebook.com/')
+          ? pagingNext
+          : null;
+    }
+
+    return { templates: collected, syncedAt, pagesFetched };
   } catch {
-    return { templates: [], error: 'meta_templates_network_error' };
+    return {
+      templates: collected,
+      error: 'meta_templates_network_error',
+      syncedAt,
+      pagesFetched,
+    };
   }
 }
 
@@ -215,11 +271,15 @@ Deno.serve(async (req) => {
     const templatesSyncAvailable = Boolean(WABA_TOKEN && WABA_BUSINESS_ID);
     let templates: SyncedMetaTemplate[] = [];
     let templatesError: string | undefined;
+    let syncedAt: string | null = null;
+    let pagesFetched = 0;
 
     if (statusParsed.data.include_templates && templatesSyncAvailable) {
       const synced = await fetchApprovedMetaTemplates();
       templates = synced.templates;
       templatesError = synced.error;
+      syncedAt = synced.syncedAt;
+      pagesFetched = synced.pagesFetched;
     }
 
     return jsonResponse({
@@ -227,6 +287,9 @@ Deno.serve(async (req) => {
       configured,
       templates_sync_available: templatesSyncAvailable,
       templates,
+      templates_count: templates.length,
+      pages_fetched: pagesFetched,
+      synced_at: syncedAt,
       templates_error: templatesError ?? null,
     });
   }

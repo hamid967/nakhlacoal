@@ -15,6 +15,12 @@ export default defineConfig(({ mode }) => ({
   },
   optimizeDeps: {
     include: [
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "react-router-dom",
       "@radix-ui/react-dialog",
       "@radix-ui/react-tabs",
       "@radix-ui/react-select",
@@ -96,8 +102,9 @@ export default defineConfig(({ mode }) => ({
       },
       manifest: false, // project ships its own public/manifest.webmanifest
       devOptions: {
-        enabled: true,
-        type: 'module',
+        // Keep SW disabled in dev so it never serves stale Vite ?v=... dep chunks
+        // across restarts (which caused mismatched React instances / invalid hook calls).
+        enabled: false,
       },
     }),
     // Bundle analyzer — writes dist/stats.html on `ANALYZE=1 npm run build`.
@@ -110,6 +117,7 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   resolve: {
+    dedupe: ["react", "react-dom", "react-router-dom"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },

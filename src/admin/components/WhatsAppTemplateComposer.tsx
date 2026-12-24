@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Plus,
   Send,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -17,10 +18,12 @@ import {
   type MetaLanguageCode,
   type SessionWindowInfo,
   type WhatsAppTemplateDef,
+  getTemplateKey,
   isValidMetaTemplateName,
   isValidPhoneDigits,
   normalizePhoneDigits,
   renderTemplatePreview,
+  resolveTemplateVariablesForContext,
 } from '@/admin/data/whatsappTemplates';
 
 export interface SendWhatsAppPayload {
@@ -28,6 +31,7 @@ export interface SendWhatsAppPayload {
   template?: string;
   language?: MetaLanguageCode;
   parameters?: string[];
+  header_parameters?: string[];
   body?: string;
   rendered_body?: string;
 }
@@ -53,6 +57,8 @@ interface WhatsAppTemplateComposerProps {
   feedback: SendFeedback | null;
   onClearFeedback: () => void;
   onSend: (payload: SendWhatsAppPayload) => Promise<boolean>;
+  /** Optional callback to open the variable customizer modal focused on a template key (`name::language`). */
+  onCustomizeTemplate?: (templateKey: string) => void;
 }
 
 const CUSTOM_TEMPLATE_ID = '__custom_meta_template__';
@@ -67,6 +73,7 @@ export default function WhatsAppTemplateComposer({
   feedback,
   onClearFeedback,
   onSend,
+  onCustomizeTemplate,
 }: WhatsAppTemplateComposerProps) {
   const [mode, setMode] = useState<'template' | 'text'>('template');
   const [phoneInput, setPhoneInput] = useState(recipientPhone);
@@ -75,6 +82,7 @@ export default function WhatsAppTemplateComposer({
   const [selectedId, setSelectedId] = useState<string>(templates[0]?.id ?? CUSTOM_TEMPLATE_ID);
   const [language, setLanguage] = useState<MetaLanguageCode>(templates[0]?.language ?? 'ar');
   const [params, setParams] = useState<string[]>([]);
+  const [headerParams, setHeaderParams] = useState<string[]>([]);
   const [customName, setCustomName] = useState('');
   const [customParamCount, setCustomParamCount] = useState(1);
 
@@ -101,15 +109,21 @@ export default function WhatsAppTemplateComposer({
     [isCustom, selectedId, templates],
   );
 
-  // Reset variable fields & language when switching selected template
+  // Reset variable fields & language when switching selected template (applying saved defaults/bindings)
   useEffect(() => {
     if (isCustom) {
       setParams((prev) => Array.from({ length: customParamCount }, (_, i) => prev[i] ?? ''));
+      setHeaderParams([]);
       return;
     }
     if (activeTemplate) {
       setLanguage(activeTemplate.language);
-      setParams(Array.from({ length: activeTemplate.variables.length }, () => ''));
+      setParams(resolveTemplateVariablesForContext(activeTemplate.variables));
+      setHeaderParams(
+        activeTemplate.headerVariables
+          ? resolveTemplateVariablesForContext(activeTemplate.headerVariables)
+          : [],
+      );
     }
   }, [activeTemplate, isCustom, customParamCount]);
 
@@ -132,9 +146,16 @@ export default function WhatsAppTemplateComposer({
     ? customParamCount
     : activeTemplate?.variables.length ?? 0;
 
+  const expectedHeaderParamCount = isCustom ? 0 : activeTemplate?.headerVariables?.length ?? 0;
+
   const trimmedParams = useMemo(
     () => params.slice(0, expectedParamCount).map((p) => p.trim()),
     [params, expectedParamCount],
+  );
+
+  const trimmedHeaderParams = useMemo(
+    () => headerParams.slice(0, expectedHeaderParamCount).map((p) => p.trim()),
+    [headerParams, expectedHeaderParamCount],
   );
 
   const missingParamIndices = useMemo(() => {
@@ -144,6 +165,19 @@ export default function WhatsAppTemplateComposer({
     }
     return missing;
   }, [expectedParamCount, trimmedParams]);
+
+  const missingHeaderIndices = useMemo(() => {
+    const missing: number[] = [];
+    for (let i = 0; i < expectedHeaderParamCount; i++) {
+      if (!trimmedHeaderParams[i]) missing.push(i + 1);
+    }
+    return missing;
+  }, [expectedHeaderParamCount, trimmedHeaderParams]);
+
+  const previewHeaderText = useMemo(() => {
+    if (mode !== 'template' || isCustom || !activeTemplate?.headerText) return '';
+    return renderTemplatePreview(activeTemplate.headerText, trimmedHeaderParams);
+  }, [mode, isCustom, activeTemplate, trimmedHeaderParams]);
 
   const previewText = useMemo(() => {
     if (mode === 'text') return freeText.trim();
@@ -157,17 +191,33 @@ export default function WhatsAppTemplateComposer({
     return renderTemplatePreview(activeTemplate?.body ?? '', trimmedParams);
   }, [mode, freeText, isCustom, trimmedParams, effectiveTemplateName, activeTemplate]);
 
+  const hasDefaultsConfigured = useMemo(() => {
+    if (isCustom || !activeTemplate) return false;
+    return [...activeTemplate.variables, ...(activeTemplate.headerVariables ?? [])].some(
+      (v) => Boolean(v.defaultValue?.trim()) || v.binding === 'sales_phone' || v.binding === 'sales_email',
+    );
+  }, [isCustom, activeTemplate]);
+
   const canSubmit = useMemo(() => {
     if (sending || !phoneValid) return false;
     if (mode === 'text') {
       return sessionWindow.open && freeText.trim().length > 0;
     }
-    return templateNameValid && missingParamIndices.length === 0;
-  }, [sending, phoneValid, mode, sessionWindow.open, freeText, templateNameValid, missingParamIndices]);
+    return templateNameValid && missingParamIndices.length === 0 && missingHeaderIndices.length === 0;
+  }, [sending, phoneValid, mode, sessionWindow.open, freeText, templateNameValid, missingParamIndices, missingHeaderIndices]);
 
   const handleParamChange = (idx: number, val: string) => {
     onClearFeedback();
     setParams((prev) => {
+      const next = [...prev];
+      next[idx] = val;
+      return next;
+    });
+  };
+
+  const handleHeaderParamChange = (idx: number, val: string) => {
+    onClearFeedback();
+    setHeaderParams((prev) => {
       const next = [...prev];
       next[idx] = val;
       return next;
@@ -185,7 +235,12 @@ export default function WhatsAppTemplateComposer({
             template: effectiveTemplateName,
             language,
             parameters: trimmedParams.filter(Boolean),
-            rendered_body: previewText,
+            ...(trimmedHeaderParams.length > 0
+              ? { header_parameters: trimmedHeaderParams.filter(Boolean) }
+              : {}),
+            rendered_body: previewHeaderText
+              ? `${previewHeaderText}\n${previewText}`
+              : previewText,
           })
         : await onSend({
             to: normalizedPhone,
@@ -196,7 +251,16 @@ export default function WhatsAppTemplateComposer({
       if (mode === 'text') {
         setFreeText('');
       } else {
-        setParams(Array.from({ length: expectedParamCount }, () => ''));
+        setParams(
+          !isCustom && activeTemplate
+            ? resolveTemplateVariablesForContext(activeTemplate.variables)
+            : Array.from({ length: expectedParamCount }, () => ''),
+        );
+        setHeaderParams(
+          !isCustom && activeTemplate?.headerVariables
+            ? resolveTemplateVariablesForContext(activeTemplate.headerVariables)
+            : [],
+        );
         if (allowPhoneInput) setPhoneInput('');
       }
     }
@@ -398,6 +462,74 @@ export default function WhatsAppTemplateComposer({
             </div>
           )}
 
+          {/* Variable Actions Header + Header/Body variable inputs */}
+          {!isCustom && activeTemplate && (onCustomizeTemplate || hasDefaultsConfigured) && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-[var(--a-text-muted)]">
+                <span>متغيرات القالب ({expectedHeaderParamCount + expectedParamCount})</span>
+                {activeTemplate.customized && (
+                  <span className="a-pill a-pill-gold text-[10px]">مخصّص</span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5">
+                {hasDefaultsConfigured && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setParams(resolveTemplateVariablesForContext(activeTemplate.variables));
+                      setHeaderParams(
+                        activeTemplate.headerVariables
+                          ? resolveTemplateVariablesForContext(activeTemplate.headerVariables)
+                          : [],
+                      );
+                    }}
+                    className="a-btn a-btn-ghost a-btn-sm border border-[var(--a-border)] text-[11px]"
+                  >
+                    تعبئة الافتراضي
+                  </button>
+                )}
+                {onCustomizeTemplate && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onCustomizeTemplate(
+                        getTemplateKey(activeTemplate.name, activeTemplate.language),
+                      )
+                    }
+                    className="a-btn a-btn-ghost a-btn-sm border border-[var(--a-border)] text-[11px]"
+                  >
+                    <SlidersHorizontal className="w-3 h-3" style={{ color: 'var(--a-palm)' }} />
+                    تخصيص المتغيرات
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {expectedHeaderParamCount > 0 && (
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {Array.from({ length: expectedHeaderParamCount }, (_, idx) => {
+                const metaField = activeTemplate?.headerVariables?.[idx];
+                return (
+                  <div key={`h-${idx}`} className="space-y-1">
+                    <label className="flex items-center justify-between text-xs font-medium text-[var(--a-text-muted)]">
+                      <span>{metaField?.label ?? `متغير العنوان {{${idx + 1}}}`}</span>
+                      <span className="font-mono text-[10px] opacity-75">{`Header {{${idx + 1}}}`}</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={headerParams[idx] ?? ''}
+                      onChange={(e) => handleHeaderParamChange(idx, e.target.value)}
+                      placeholder={metaField?.placeholder ?? `أدخل قيمة عنوان {{${idx + 1}}}`}
+                      maxLength={120}
+                      className="a-input text-sm"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {/* Dynamic {{1}}, {{2}}, ... template variable inputs */}
           {expectedParamCount > 0 && (
             <div className="grid sm:grid-cols-3 gap-2.5">
@@ -443,9 +575,17 @@ export default function WhatsAppTemplateComposer({
                 )}
               </div>
             </div>
+            {previewHeaderText && (
+              <p className="text-sm font-bold text-[var(--a-text)]">{previewHeaderText}</p>
+            )}
             <p className="text-sm leading-relaxed whitespace-pre-wrap text-[var(--a-text)]">
               {previewText}
             </p>
+            {!isCustom && activeTemplate?.footerText && (
+              <p className="text-[11px] text-[var(--a-text-muted)] pt-1 border-t border-[var(--a-border)]">
+                {activeTemplate.footerText}
+              </p>
+            )}
           </div>
         </div>
       ) : (

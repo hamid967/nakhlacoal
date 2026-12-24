@@ -30,6 +30,18 @@ const DevErrorPanel = import.meta.env.DEV ? lazy(() => import("./components/DevE
 
 initWebVitals();
 
+// Clean up any stale VitePWA dev service worker registered in earlier sessions
+// so it cannot serve mismatched ?v=... pre-bundled React chunks in development.
+if (import.meta.env.DEV && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    for (const registration of registrations) {
+      if (registration.active?.scriptURL.includes("dev-sw") || registration.installing?.scriptURL.includes("dev-sw")) {
+        void registration.unregister();
+      }
+    }
+  }).catch(() => undefined);
+}
+
 // Auto-recover from stale chunk references after a new deploy.
 // When index.html points to a chunk hash that no longer exists on the CDN,
 // dynamic import() rejects with "Failed to fetch dynamically imported module".

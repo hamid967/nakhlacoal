@@ -11,6 +11,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -19,12 +20,19 @@ import WhatsAppTemplateComposer, {
   type SendFeedback,
   type SendWhatsAppPayload,
 } from '@/admin/components/WhatsAppTemplateComposer';
+import WhatsAppTemplateManagerModal from '@/admin/components/WhatsAppTemplateManagerModal';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
 import {
   PRESET_WHATSAPP_TEMPLATES,
+  type TemplateSyncSummary,
+  type TemplateVariableCustomization,
   type WhatsAppTemplateDef,
   buildTemplateDefFromMeta,
   compute24HourWindow,
+  computeTemplateSyncSummary,
   formatPhoneDisplay,
+  getTemplateKey,
+  mergeSyncedAndPresetTemplates,
 } from '@/admin/data/whatsappTemplates';
 
 type ConvStatus = 'open' | 'pending' | 'resolved' | 'archived';
@@ -121,11 +129,19 @@ export default function AdminWhatsApp() {
   const [newDispatchOpen, setNewDispatchOpen] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
 
-  // Meta API status & synced approved templates
+  // Meta API status & synced approved templates (persisted in Supabase admin_module_state)
   const [metaConfigured, setMetaConfigured] = useState<boolean | null>(null);
   const [syncAvailable, setSyncAvailable] = useState(false);
   const [syncingTemplates, setSyncingTemplates] = useState(false);
-  const [syncedTemplates, setSyncedTemplates] = useState<WhatsAppTemplateDef[]>([]);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncSummary, setSyncSummary] = useState<TemplateSyncSummary | null>(null);
+  const [managerOpen, setManagerOpen] = useState(false);
+  const [managerFocusKey, setManagerFocusKey] = useState<string | null>(null);
+
+  const syncedState = useAdminModuleState<WhatsAppTemplateDef>('whatsapp_synced_templates');
+  const overridesState = useAdminModuleState<TemplateVariableCustomization>('whatsapp_template_overrides');
+  const syncedRowsRef = useRef<WhatsAppTemplateDef[]>([]);
+  syncedRowsRef.current = syncedState.rows;
 
   // Send state
   const [sending, setSending] = useState(false);
@@ -134,9 +150,24 @@ export default function AdminWhatsApp() {
   const threadEndRef = useRef<HTMLDivElement | null>(null);
 
   const allTemplates = useMemo(
-    () => [...syncedTemplates, ...PRESET_WHATSAPP_TEMPLATES],
-    [syncedTemplates],
+    () =>
+      mergeSyncedAndPresetTemplates(
+        syncedState.rows,
+        PRESET_WHATSAPP_TEMPLATES,
+        overridesState.rows,
+      ),
+    [syncedState.rows, overridesState.rows],
   );
+
+  const effectiveLastSyncedAt = useMemo(() => {
+    if (lastSyncedAt) return lastSyncedAt;
+    const latestFromRows = syncedState.rows.reduce<string | null>((latest, t) => {
+      if (!t.lastSyncedAt) return latest;
+      if (!latest || t.lastSyncedAt > latest) return t.lastSyncedAt;
+      return latest;
+    }, null);
+    return latestFromRows ?? syncedState.updatedAt;
+  }, [lastSyncedAt, syncedState.rows, syncedState.updatedAt]);
 
   const activeConv = useMemo(
     () => convs.find((c) => c.id === activeId) ?? null,
@@ -167,48 +198,111 @@ export default function AdminWhatsApp() {
     setLoadingMsgs(false);
   }, []);
 
-  const checkMetaStatus = useCallback(async (includeTemplates = false) => {
-    if (includeTemplates) setSyncingTemplates(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('whatsapp-send', {
-        body: { action: 'status', include_templates: includeTemplates },
-      });
-      if (error || !data) {
+  const checkMetaStatus = useCallback(
+    async (includeTemplates = false, isManual = false) => {
+      if (includeTemplates) setSyncingTemplates(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('whatsapp-send', {
+          body: { action: 'status', include_templates: includeTemplates },
+        });
+        if (error || !data) {
+          setMetaConfigured(false);
+          setSyncAvailable(false);
+          if (isManual) {
+            setFeedback({
+              kind: 'config',
+              message:
+                'تعذر الاتصال بوظيفة whatsapp-send لمزامنة قوالب Meta. تأكد من نشر الوظيفة وضبط META_WABA_TOKEN و META_WABA_ID.',
+            });
+          }
+          return;
+        }
+        const configured = Boolean(data.configured);
+        const canSync = Boolean(data.templates_sync_available);
+        setMetaConfigured(configured);
+        setSyncAvailable(canSync);
+
+        if (isManual && !canSync) {
+          setFeedback({
+            kind: 'config',
+            message: configured
+              ? 'مزامنة القوالب غير مفعلة بعد: أضف متغير META_WABA_ID على الخادم لجلب القوالب المعتمدة تلقائياً.'
+              : 'مفاتيح Meta Cloud API غير مضبوطة على الخادم (META_WABA_TOKEN و META_WABA_ID و META_PHONE_NUMBER_ID).',
+          });
+          return;
+        }
+
+        if (data.templates_error) {
+          if (isManual) {
+            setFeedback({
+              kind: 'config',
+              message: `تعذر جلب القوالب من Meta: ${data.templates_error}`,
+            });
+          }
+          return;
+        }
+
+        if (includeTemplates && Array.isArray(data.templates)) {
+          const syncedAt =
+            typeof data.synced_at === 'string' && data.synced_at
+              ? data.synced_at
+              : new Date().toISOString();
+          const mapped = data.templates.map((raw: Parameters<typeof buildTemplateDefFromMeta>[0]) =>
+            buildTemplateDefFromMeta(raw, syncedAt),
+          );
+          const summary = computeTemplateSyncSummary(syncedRowsRef.current, mapped);
+          setSyncSummary(summary);
+          setLastSyncedAt(syncedAt);
+
+          const hasChanges =
+            summary.added > 0 || summary.updated > 0 || summary.removed > 0;
+          if (mapped.length > 0 || syncedRowsRef.current.length > 0) {
+            if (isManual || (syncedState.isConfigured && hasChanges)) {
+              await syncedState.persist(
+                mapped,
+                isManual
+                  ? `تمت مزامنة ${mapped.length} قالب معتمد وحفظها في قاعدة البيانات.`
+                  : undefined,
+              );
+            }
+          }
+
+          if (isManual) {
+            if (mapped.length === 0) {
+              setFeedback({
+                kind: 'config',
+                message:
+                  'لا توجد قوالب معتمدة في حساب Meta المربوط حالياً. يمكنك الاستمرار باستخدام القوالب الجاهزة وتخصيص متغيراتها.',
+              });
+            } else {
+              const removedText = summary.removed > 0 ? `، ${summary.removed} مُزال` : '';
+              setFeedback({
+                kind: 'success',
+                message: `تمت مزامنة ${mapped.length} قالب معتمد (+${summary.added} جديد، ${summary.updated} محدّث، ${summary.unchanged} بدون تغيير${removedText}).`,
+              });
+            }
+          }
+        }
+      } catch {
         setMetaConfigured(false);
         setSyncAvailable(false);
-        return;
-      }
-      setMetaConfigured(Boolean(data.configured));
-      setSyncAvailable(Boolean(data.templates_sync_available));
-      if (Array.isArray(data.templates) && data.templates.length > 0) {
-        const mapped = data.templates.map(buildTemplateDefFromMeta);
-        setSyncedTemplates(mapped);
-        if (includeTemplates) {
+        if (isManual) {
           setFeedback({
-            kind: 'success',
-            message: `تمت مزامنة ${mapped.length} قالب معتمد من Meta Business Manager.`,
+            kind: 'error',
+            message: 'حدث خطأ غير متوقع أثناء مزامنة قوالب Meta.',
           });
         }
-      } else if (includeTemplates) {
-        setFeedback({
-          kind: 'config',
-          message: data.templates_error
-            ? `تعذر جلب القوالب من Meta: ${data.templates_error}`
-            : 'لا توجد قوالب معتمدة إضافية في حساب Meta المربوط، تم الإبقاء على القوالب الجاهزة.',
-        });
+      } finally {
+        if (includeTemplates) setSyncingTemplates(false);
       }
-    } catch {
-      setMetaConfigured(false);
-      setSyncAvailable(false);
-    } finally {
-      if (includeTemplates) setSyncingTemplates(false);
-    }
-  }, []);
+    },
+    [syncedState],
+  );
 
   useEffect(() => {
     loadConversations();
-    checkMetaStatus(true);
-  }, [loadConversations, checkMetaStatus]);
+    checkMetaStatus(true, false);
+  }, [loadConversations]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!activeId) {
@@ -387,21 +481,36 @@ export default function AdminWhatsApp() {
             <span className="a-pill a-pill-amber">بانتظار مفاتيح Meta على الخادم</span>
           )}
 
-          {syncAvailable && (
-            <button
-              type="button"
-              onClick={() => checkMetaStatus(true)}
-              disabled={syncingTemplates}
-              className="a-btn a-btn-ghost a-btn-sm border border-[var(--a-border)]"
-            >
-              {syncingTemplates ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5 text-[var(--a-palm)]" />
-              )}
-              مزامنة قوالب Meta
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setManagerFocusKey(allTemplates[0] ? getTemplateKey(allTemplates[0].name, allTemplates[0].language) : null);
+              setManagerOpen(true);
+            }}
+            className="a-btn a-btn-ghost a-btn-sm border border-[var(--a-border)]"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--a-palm)]" />
+            تخصيص القوالب والمتغيرات
+          </button>
+
+          <button
+            type="button"
+            onClick={() => checkMetaStatus(true, true)}
+            disabled={syncingTemplates}
+            className="a-btn a-btn-ghost a-btn-sm border border-[var(--a-border)]"
+            title={
+              syncAvailable
+                ? 'جلب أحدث القوالب المعتمدة من Meta Business Manager'
+                : 'مزامنة قوالب Meta (تتطلب META_WABA_ID على الخادم)'
+            }
+          >
+            {syncingTemplates ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-[var(--a-palm)]" />
+            )}
+            مزامنة قوالب Meta
+          </button>
 
           <button
             type="button"
@@ -430,6 +539,41 @@ export default function AdminWhatsApp() {
         </div>
       </div>
 
+      {/* Sync Summary Strip (shown after manual sync or when last sync timestamp exists) */}
+      {(effectiveLastSyncedAt || syncSummary) && (
+        <div className="a-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--a-text-muted)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              القوالب الجاهزة للاستخدام:{' '}
+              <strong className="text-[var(--a-text)]">{allTemplates.length}</strong>
+            </span>
+            {overridesState.rows.length > 0 && (
+              <span className="a-pill a-pill-palm">{overridesState.rows.length} مخصّص</span>
+            )}
+            {syncSummary && (
+              <>
+                <span className="a-pill a-pill-green">+{syncSummary.added} جديد</span>
+                <span className="a-pill a-pill-amber">{syncSummary.updated} محدّث</span>
+                {syncSummary.removed > 0 && (
+                  <span className="a-pill">{syncSummary.removed} مُزال</span>
+                )}
+              </>
+            )}
+          </div>
+          {effectiveLastSyncedAt && (
+            <span>
+              آخر مزامنة:{' '}
+              {new Date(effectiveLastSyncedAt).toLocaleString('ar-SA', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* New Outbound Template Dispatch Panel */}
       {newDispatchOpen && (
         <div className="a-card overflow-hidden a-fade-up">
@@ -457,6 +601,10 @@ export default function AdminWhatsApp() {
             sending={sending}
             feedback={feedback}
             onClearFeedback={() => setFeedback(null)}
+            onCustomizeTemplate={(key) => {
+              setManagerFocusKey(key);
+              setManagerOpen(true);
+            }}
             onSend={handleSend}
           />
         </div>
@@ -721,12 +869,41 @@ export default function AdminWhatsApp() {
                 sending={sending}
                 feedback={feedback}
                 onClearFeedback={() => setFeedback(null)}
+                onCustomizeTemplate={(key) => {
+                  setManagerFocusKey(key);
+                  setManagerOpen(true);
+                }}
                 onSend={handleSend}
               />
             </>
           )}
         </div>
       </div>
+
+      {/* Admin Template Sync & Variable Customization Modal */}
+      <WhatsAppTemplateManagerModal
+        open={managerOpen}
+        onClose={() => setManagerOpen(false)}
+        templates={allTemplates}
+        customizations={overridesState.rows}
+        initialTemplateKey={managerFocusKey}
+        syncingTemplates={syncingTemplates}
+        syncAvailable={syncAvailable}
+        lastSyncedAt={effectiveLastSyncedAt}
+        syncSummary={syncSummary}
+        onSyncNow={() => checkMetaStatus(true, true)}
+        overridesConfigured={overridesState.isConfigured}
+        overridesLoading={overridesState.loading}
+        overridesSaving={overridesState.saving}
+        overridesError={overridesState.error}
+        overridesConflict={overridesState.conflict}
+        overridesVersion={overridesState.version}
+        overridesUpdatedAt={overridesState.updatedAt}
+        onReloadOverrides={() => {
+          void overridesState.reload();
+        }}
+        onSaveCustomizations={overridesState.persist}
+      />
     </div>
   );
 }

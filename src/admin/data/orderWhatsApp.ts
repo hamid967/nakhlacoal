@@ -2,10 +2,13 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   PRESET_WHATSAPP_TEMPLATES,
   type MetaLanguageCode,
+  type TemplateVariableContext,
+  type WhatsAppTemplateDef,
   formatPhoneDisplay,
   isValidPhoneDigits,
   normalizePhoneDigits,
   renderTemplatePreview,
+  resolveTemplateVariablesForContext,
 } from '@/admin/data/whatsappTemplates';
 
 export interface AdminOrderRecord {
@@ -48,32 +51,53 @@ export function mapOrderStatusToTemplate(status: string): OrderTemplateKey | nul
   return null;
 }
 
-export function buildDefaultParamsForOrder(
-  order: AdminOrderRecord,
-  templateName: OrderTemplateKey,
-): string[] {
-  const customer =
-    (order.contact_name || order.company_name || 'عميلنا العزيز').trim();
+export function buildOrderTemplateContext(order: AdminOrderRecord): TemplateVariableContext {
+  const customer = (order.contact_name || order.company_name || 'عميلنا العزيز').trim();
   const orderRef = `NK-${order.id.slice(0, 8).toUpperCase()}`;
   const productSummary =
     order.total_sar && Number(order.total_sar) > 0
       ? String(Math.round(Number(order.total_sar)))
       : `${order.quantity ?? 1} ${order.unit ?? 'وحدة'}`;
 
-  switch (templateName) {
-    case 'order_confirmed':
-      return [customer, orderRef, productSummary];
-    case 'order_shipped':
-      return [
-        customer,
-        orderRef,
-        order.tracking_number?.trim() || (order.city ? `شحن إلى ${order.city}` : 'الشحن السريع'),
-      ];
-    case 'payment_reminder':
-      return [customer, orderRef, productSummary];
-    case 'customer_followup':
-      return [customer, order.product_type?.trim() || 'فحم النخلة الطبيعي'];
+  return {
+    customer_name: customer,
+    company_name: order.company_name?.trim() || customer,
+    order_ref: orderRef,
+    total_sar: productSummary,
+    city: order.city?.trim() || undefined,
+    tracking_number:
+      order.tracking_number?.trim() ||
+      (order.city ? `شحن إلى ${order.city}` : 'الشحن السريع'),
+    product_name: order.product_type?.trim() || 'فحم النخلة الطبيعي',
+  };
+}
+
+export function buildDefaultParamsForOrder(
+  order: AdminOrderRecord,
+  templateName: OrderTemplateKey,
+  customTemplate?: WhatsAppTemplateDef | null,
+): string[] {
+  const ctx = buildOrderTemplateContext(order);
+
+  // Fallback mapping when a variable has no custom binding configured
+  const fallbackByTemplate: Record<OrderTemplateKey, string[]> = {
+    order_confirmed: [ctx.customer_name ?? '', ctx.order_ref ?? '', ctx.total_sar ?? ''],
+    order_shipped: [ctx.customer_name ?? '', ctx.order_ref ?? '', ctx.tracking_number ?? ''],
+    payment_reminder: [ctx.customer_name ?? '', ctx.order_ref ?? '', ctx.total_sar ?? ''],
+    customer_followup: [ctx.customer_name ?? '', ctx.product_name ?? ''],
+  };
+
+  if (customTemplate && customTemplate.variables.length > 0) {
+    const resolved = resolveTemplateVariablesForContext(customTemplate.variables, ctx);
+    const defaults = fallbackByTemplate[templateName] ?? [];
+    return customTemplate.variables.map((field, idx) => {
+      if (field.binding && field.binding !== 'manual') return resolved[idx];
+      if (field.defaultValue?.trim()) return resolved[idx];
+      return defaults[idx] ?? '';
+    });
   }
+
+  return fallbackByTemplate[templateName];
 }
 
 export async function dispatchOrderWhatsAppTemplate(

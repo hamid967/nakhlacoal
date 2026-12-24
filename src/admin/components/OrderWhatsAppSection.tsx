@@ -12,8 +12,11 @@ import {
 import {
   PRESET_WHATSAPP_TEMPLATES,
   type MetaLanguageCode,
+  type TemplateVariableCustomization,
+  type WhatsAppTemplateDef,
   formatPhoneDisplay,
   isValidPhoneDigits,
+  mergeSyncedAndPresetTemplates,
   normalizePhoneDigits,
   renderTemplatePreview,
 } from '@/admin/data/whatsappTemplates';
@@ -25,6 +28,7 @@ import {
   dispatchOrderWhatsAppTemplate,
   mapOrderStatusToTemplate,
 } from '@/admin/data/orderWhatsApp';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
 
 interface OrderWhatsAppSectionProps {
   order: AdminOrderRecord;
@@ -34,37 +38,46 @@ export default function OrderWhatsAppSection({ order }: OrderWhatsAppSectionProp
   const defaultTemplate: OrderTemplateKey =
     mapOrderStatusToTemplate(order.status) ?? 'order_confirmed';
 
+  const { rows: overrides } =
+    useAdminModuleState<TemplateVariableCustomization>('whatsapp_template_overrides');
+  const { rows: syncedTemplates } =
+    useAdminModuleState<WhatsAppTemplateDef>('whatsapp_synced_templates');
+
+  const templates = useMemo(() => {
+    const merged = mergeSyncedAndPresetTemplates(
+      syncedTemplates,
+      PRESET_WHATSAPP_TEMPLATES,
+      overrides,
+    );
+    return merged.filter((t) =>
+      (ORDER_TEMPLATE_KEYS as readonly string[]).includes(t.name),
+    );
+  }, [syncedTemplates, overrides]);
+
   const [selectedName, setSelectedName] = useState<OrderTemplateKey>(defaultTemplate);
   const [language, setLanguage] = useState<MetaLanguageCode>('ar');
-  const [params, setParams] = useState<string[]>(() =>
-    buildDefaultParamsForOrder(order, defaultTemplate),
-  );
-  const [sending, setSending] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-
-  const templates = useMemo(
-    () =>
-      PRESET_WHATSAPP_TEMPLATES.filter((t) =>
-        (ORDER_TEMPLATE_KEYS as readonly string[]).includes(t.name),
-      ),
-    [],
-  );
-
   const activeTemplate = useMemo(
     () => templates.find((t) => t.name === selectedName) ?? templates[0],
     [templates, selectedName],
   );
+  const [params, setParams] = useState<string[]>(() =>
+    buildDefaultParamsForOrder(order, defaultTemplate, activeTemplate),
+  );
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     const mapped = mapOrderStatusToTemplate(order.status) ?? 'order_confirmed';
+    const match = templates.find((t) => t.name === mapped) ?? templates[0];
     setSelectedName(mapped);
-    setParams(buildDefaultParamsForOrder(order, mapped));
+    setParams(buildDefaultParamsForOrder(order, mapped, match));
     setFeedback(null);
-  }, [order.id, order.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [order.id, order.status, templates]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSelectTemplate = (name: OrderTemplateKey) => {
+    const match = templates.find((t) => t.name === name);
     setSelectedName(name);
-    setParams(buildDefaultParamsForOrder(order, name));
+    setParams(buildDefaultParamsForOrder(order, name, match));
     setFeedback(null);
   };
 

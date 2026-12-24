@@ -5,21 +5,100 @@ export type MetaLanguageCode = 'ar' | 'ar_SA' | 'ar_AE' | 'ar_EG' | 'en' | 'en_U
 
 export type TemplateCategory = 'UTILITY' | 'MARKETING' | 'AUTHENTICATION';
 
+export type VariableBindingKey =
+  | 'manual'
+  | 'customer_name'
+  | 'company_name'
+  | 'order_ref'
+  | 'total_sar'
+  | 'city'
+  | 'tracking_number'
+  | 'product_name'
+  | 'sales_phone'
+  | 'sales_email'
+  | 'static_default';
+
 export interface TemplateVariableField {
   index: number; // 1-based Meta {{1}}, {{2}}, ...
   label: string;
   placeholder: string;
+  defaultValue?: string;
+  binding?: VariableBindingKey;
 }
 
 export interface WhatsAppTemplateDef {
   id: string;
+  metaId?: string;
   name: string;
   titleAr: string;
   category: TemplateCategory;
   language: MetaLanguageCode;
+  status?: string;
+  headerText?: string;
+  headerVariables?: TemplateVariableField[];
   body: string;
+  footerText?: string;
   variables: TemplateVariableField[];
   source: 'preset' | 'meta_synced';
+  customized?: boolean;
+  lastSyncedAt?: string;
+}
+
+export interface TemplateVariableCustomization {
+  templateKey: string; // `${name}::${language}`
+  name: string;
+  language: MetaLanguageCode;
+  titleAr?: string;
+  variables: TemplateVariableField[];
+  headerVariables?: TemplateVariableField[];
+  updatedAt: string;
+}
+
+export interface TemplateVariableContext {
+  customer_name?: string;
+  company_name?: string;
+  order_ref?: string;
+  total_sar?: string;
+  city?: string;
+  tracking_number?: string;
+  product_name?: string;
+  sales_phone?: string;
+  sales_email?: string;
+}
+
+export interface TemplateSyncSummary {
+  added: number;
+  updated: number;
+  unchanged: number;
+  removed: number;
+  total: number;
+}
+
+export const VARIABLE_BINDING_OPTIONS: Array<{
+  key: VariableBindingKey;
+  label: string;
+  sample: string;
+}> = [
+  { key: 'manual', label: 'إدخال يدوي عند الإرسال', sample: '' },
+  { key: 'customer_name', label: 'اسم العميل', sample: 'أ. خالد العتيبي' },
+  { key: 'company_name', label: 'اسم المنشأة / الشركة', sample: 'مطاعم النخلة' },
+  { key: 'order_ref', label: 'رقم الطلب / عرض السعر', sample: 'NK-2026-1042' },
+  { key: 'total_sar', label: 'الإجمالي (ر.س)', sample: '1,450' },
+  { key: 'city', label: 'المدينة', sample: 'جدة' },
+  { key: 'tracking_number', label: 'شركة الشحن / التتبع', sample: 'سمسا - 29048112' },
+  { key: 'product_name', label: 'اسم المنتج', sample: 'فحم جوز الهند الطبيعي' },
+  { key: 'sales_phone', label: 'واتساب المبيعات الرسمي', sample: '+966540060085' },
+  { key: 'sales_email', label: 'بريد المبيعات الرسمي', sample: 'sale@alnakhlacoal.com' },
+  { key: 'static_default', label: 'قيمة افتراضية ثابتة', sample: 'فريق فحم النخلة' },
+];
+
+export const OFFICIAL_SALES_DEFAULTS = {
+  sales_phone: '+966540060085',
+  sales_email: 'sale@alnakhlacoal.com',
+} as const;
+
+export function getTemplateKey(name: string, language: string): string {
+  return `${name.trim().toLowerCase()}::${language.trim()}`;
 }
 
 export const META_LANGUAGE_OPTIONS: Array<{ code: MetaLanguageCode; label: string }> = [
@@ -180,13 +259,25 @@ export function renderTemplatePreview(body: string, params: string[]): string {
   });
 }
 
-export function buildTemplateDefFromMeta(raw: {
+export interface RawMetaTemplatePayload {
+  id?: string;
   name: string;
   language: string;
   category: string;
+  status?: string;
   body: string;
-}): WhatsAppTemplateDef {
+  header_text?: string;
+  footer_text?: string;
+  example_params?: string[];
+  header_example_params?: string[];
+}
+
+export function buildTemplateDefFromMeta(
+  raw: RawMetaTemplatePayload,
+  syncedAt?: string,
+): WhatsAppTemplateDef {
   const indices = extractTemplateVariableIndices(raw.body);
+  const headerIndices = raw.header_text ? extractTemplateVariableIndices(raw.header_text) : [];
   const validLangs = new Set<MetaLanguageCode>(['ar', 'ar_SA', 'ar_AE', 'ar_EG', 'en', 'en_US', 'en_GB']);
   const language: MetaLanguageCode = validLangs.has(raw.language as MetaLanguageCode)
     ? (raw.language as MetaLanguageCode)
@@ -201,18 +292,248 @@ export function buildTemplateDefFromMeta(raw: {
 
   return {
     id: `meta_${raw.name}_${raw.language}`,
+    metaId: raw.id,
     name: raw.name,
     titleAr: raw.name.replace(/_/g, ' '),
     category,
     language,
+    status: raw.status ?? 'APPROVED',
+    headerText: raw.header_text || undefined,
+    headerVariables: headerIndices.map((index) => ({
+      index,
+      label: `متغير العنوان {{${index}}}`,
+      placeholder: raw.header_example_params?.[index - 1]
+        ? `مثال: ${raw.header_example_params[index - 1]}`
+        : `أدخل قيمة عنوان {{${index}}}`,
+      binding: 'manual',
+    })),
     body: raw.body || `قالب Meta معتمد: ${raw.name}`,
+    footerText: raw.footer_text || undefined,
     variables: indices.map((index) => ({
       index,
       label: `المتغير {{${index}}}`,
-      placeholder: `أدخل قيمة {{${index}}}`,
+      placeholder: raw.example_params?.[index - 1]
+        ? `مثال: ${raw.example_params[index - 1]}`
+        : `أدخل قيمة {{${index}}}`,
+      binding: 'manual',
     })),
     source: 'meta_synced',
+    lastSyncedAt: syncedAt,
   };
+}
+
+function mergeVariableFieldList(
+  baseFields: TemplateVariableField[],
+  inheritedFields: TemplateVariableField[] | undefined,
+  customFields: TemplateVariableField[] | undefined,
+): TemplateVariableField[] {
+  return baseFields.map((base) => {
+    const inherited = inheritedFields?.find((f) => f.index === base.index);
+    const custom = customFields?.find((f) => f.index === base.index);
+    const label = custom?.label?.trim() || inherited?.label || base.label;
+    const placeholder = custom?.placeholder?.trim() || inherited?.placeholder || base.placeholder;
+    const defaultValue =
+      custom?.defaultValue !== undefined
+        ? custom.defaultValue
+        : inherited?.defaultValue ?? base.defaultValue;
+    const binding = custom?.binding ?? inherited?.binding ?? base.binding ?? 'manual';
+
+    return {
+      index: base.index,
+      label,
+      placeholder,
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
+      binding,
+    };
+  });
+}
+
+/**
+ * Merges live Meta-synced templates, curated presets, and admin variable customizations.
+ * - Deduplicates by (name, language), preferring Meta-synced body/status while inheriting
+ *   preset Arabic titles & friendly variable hints when no override is configured.
+ * - Applies admin customizations (titleAr, labels, placeholders, defaultValue, bindings)
+ *   to both synced and preset templates without mutating source arrays.
+ */
+export function mergeSyncedAndPresetTemplates(
+  synced: WhatsAppTemplateDef[],
+  presets: WhatsAppTemplateDef[],
+  customizations: TemplateVariableCustomization[],
+): WhatsAppTemplateDef[] {
+  const presetByKey = new Map<string, WhatsAppTemplateDef>();
+  const presetByName = new Map<string, WhatsAppTemplateDef>();
+  for (const p of presets) {
+    presetByKey.set(getTemplateKey(p.name, p.language), p);
+    if (!presetByName.has(p.name)) presetByName.set(p.name, p);
+  }
+
+  const customByKey = new Map<string, TemplateVariableCustomization>();
+  for (const c of customizations) {
+    if (c?.name && c?.language) {
+      customByKey.set(getTemplateKey(c.name, c.language), c);
+    }
+  }
+
+  const seenKeys = new Set<string>();
+  const merged: WhatsAppTemplateDef[] = [];
+
+  for (const s of synced) {
+    const key = getTemplateKey(s.name, s.language);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+
+    const presetMatch = presetByKey.get(key) ?? presetByName.get(s.name);
+    const custom = customByKey.get(key);
+
+    merged.push({
+      ...s,
+      titleAr: custom?.titleAr?.trim() || presetMatch?.titleAr || s.titleAr,
+      variables: mergeVariableFieldList(
+        s.variables,
+        presetMatch?.variables,
+        custom?.variables,
+      ),
+      headerVariables: s.headerVariables
+        ? mergeVariableFieldList(
+            s.headerVariables,
+            presetMatch?.headerVariables,
+            custom?.headerVariables,
+          )
+        : undefined,
+      customized: Boolean(custom),
+    });
+  }
+
+  for (const p of presets) {
+    const key = getTemplateKey(p.name, p.language);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+
+    const custom = customByKey.get(key);
+    merged.push({
+      ...p,
+      titleAr: custom?.titleAr?.trim() || p.titleAr,
+      variables: mergeVariableFieldList(p.variables, undefined, custom?.variables),
+      headerVariables: p.headerVariables
+        ? mergeVariableFieldList(p.headerVariables, undefined, custom?.headerVariables)
+        : undefined,
+      customized: Boolean(custom),
+    });
+  }
+
+  return merged;
+}
+
+function templateSignature(t: WhatsAppTemplateDef): string {
+  return JSON.stringify({
+    name: t.name,
+    language: t.language,
+    category: t.category,
+    status: t.status ?? 'APPROVED',
+    headerText: t.headerText ?? '',
+    body: t.body,
+    footerText: t.footerText ?? '',
+    vars: t.variables.map((v) => v.index),
+    headerVars: (t.headerVariables ?? []).map((v) => v.index),
+  });
+}
+
+export function computeTemplateSyncSummary(
+  prevSynced: WhatsAppTemplateDef[],
+  nextSynced: WhatsAppTemplateDef[],
+): TemplateSyncSummary {
+  const prevMap = new Map<string, string>();
+  for (const t of prevSynced) {
+    prevMap.set(getTemplateKey(t.name, t.language), templateSignature(t));
+  }
+
+  const nextKeys = new Set<string>();
+  let added = 0;
+  let updated = 0;
+  let unchanged = 0;
+
+  for (const t of nextSynced) {
+    const key = getTemplateKey(t.name, t.language);
+    if (nextKeys.has(key)) continue;
+    nextKeys.add(key);
+
+    const prevSig = prevMap.get(key);
+    if (!prevSig) {
+      added += 1;
+    } else if (prevSig !== templateSignature(t)) {
+      updated += 1;
+    } else {
+      unchanged += 1;
+    }
+  }
+
+  let removed = 0;
+  for (const key of prevMap.keys()) {
+    if (!nextKeys.has(key)) removed += 1;
+  }
+
+  return {
+    added,
+    updated,
+    unchanged,
+    removed,
+    total: nextKeys.size,
+  };
+}
+
+/**
+ * Resolves initial parameter values for a template given a runtime context
+ * (order, quote, or composer) and any customized variable bindings/defaults.
+ */
+export function resolveTemplateVariablesForContext(
+  fields: TemplateVariableField[],
+  context: TemplateVariableContext = {},
+): string[] {
+  const lookup: Record<VariableBindingKey, string | undefined> = {
+    manual: undefined,
+    customer_name: context.customer_name,
+    company_name: context.company_name,
+    order_ref: context.order_ref,
+    total_sar: context.total_sar,
+    city: context.city,
+    tracking_number: context.tracking_number,
+    product_name: context.product_name,
+    sales_phone: context.sales_phone ?? OFFICIAL_SALES_DEFAULTS.sales_phone,
+    sales_email: context.sales_email ?? OFFICIAL_SALES_DEFAULTS.sales_email,
+    static_default: undefined,
+  };
+
+  return fields.map((field) => {
+    const binding = field.binding ?? 'manual';
+    if (binding === 'static_default') {
+      return (field.defaultValue ?? '').trim();
+    }
+    if (binding !== 'manual') {
+      const boundVal = lookup[binding]?.trim();
+      if (boundVal) return boundVal;
+    }
+    return (field.defaultValue ?? '').trim();
+  });
+}
+
+export function validateTemplateCustomization(
+  input: TemplateVariableCustomization,
+): { ok: true } | { ok: false; error: string } {
+  if (!isValidMetaTemplateName(input.name)) {
+    return { ok: false, error: 'اسم القالب غير صالح.' };
+  }
+  for (const field of [...input.variables, ...(input.headerVariables ?? [])]) {
+    if (!field.label.trim()) {
+      return { ok: false, error: `يرجى إدخال عنوان وصفي للمتغير {{${field.index}}}.` };
+    }
+    if (field.label.trim().length > 80) {
+      return { ok: false, error: `عنوان المتغير {{${field.index}}} طويل جداً (الحد 80 حرفاً).` };
+    }
+    if (field.defaultValue && field.defaultValue.length > 240) {
+      return { ok: false, error: `القيمة الافتراضية للمتغير {{${field.index}}} تتجاوز 240 حرفاً.` };
+    }
+  }
+  return { ok: true };
 }
 
 export interface SessionWindowInfo {

@@ -22,7 +22,14 @@ function push(entry: Omit<LogEntry, "id" | "time">) {
   };
   buffer.push(full);
   if (buffer.length > MAX) buffer.shift();
-  listeners.forEach((l) => l(full));
+  const notify = () => {
+    listeners.forEach((l) => l(full));
+  };
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(notify);
+  } else {
+    setTimeout(notify, 0);
+  }
 }
 
 let installed = false;

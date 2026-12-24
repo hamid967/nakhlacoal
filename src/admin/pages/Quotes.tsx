@@ -4,12 +4,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { CheckCircle2, XCircle, Send, Loader2, ExternalLink, RefreshCw, Search, X, MessageCircle, Sparkles } from 'lucide-react';
 import { logActivity } from '@/admin/lib/activity';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
 import {
   PRESET_WHATSAPP_TEMPLATES,
+  type TemplateVariableContext,
+  type TemplateVariableCustomization,
+  type WhatsAppTemplateDef,
   formatPhoneDisplay,
   isValidPhoneDigits,
+  mergeSyncedAndPresetTemplates,
   normalizePhoneDigits,
   renderTemplatePreview,
+  resolveTemplateVariablesForContext,
 } from '@/admin/data/whatsappTemplates';
 
 type QR = {
@@ -74,20 +80,70 @@ export default function AdminQuotes() {
     });
   };
 
+  const syncedTemplatesState = useAdminModuleState<WhatsAppTemplateDef>('whatsapp_synced_templates');
+  const overridesState = useAdminModuleState<TemplateVariableCustomization>('whatsapp_template_overrides');
+
+  const mergedTemplates = useMemo(
+    () =>
+      mergeSyncedAndPresetTemplates(
+        syncedTemplatesState.rows,
+        PRESET_WHATSAPP_TEMPLATES,
+        overridesState.rows,
+      ),
+    [syncedTemplatesState.rows, overridesState.rows],
+  );
+
   const buildQuoteTemplate = (q: QR) => {
     const isSample = q.unit === 'sample_kit';
     const templateName = isSample ? 'sample_dispatched' : 'wholesale_quote_ready';
-    const preset = PRESET_WHATSAPP_TEMPLATES.find((t) => t.name === templateName);
+    const matched = mergedTemplates.find((t) => t.name === templateName);
     const companyOrName = (q.company_name || q.full_name || 'عميلنا العزيز').trim();
     const quoteRef = `QT-${q.id.slice(0, 8).toUpperCase()}`;
     const totalStr = q.quoted_price_sar
       ? String(Math.round(Number(q.quoted_price_sar)))
       : `${q.quantity} ${q.unit}`;
-    const params = isSample
-      ? [companyOrName, q.destination?.trim() || 'المملكة العربية السعودية']
+    const destination = q.destination?.trim() || 'المملكة العربية السعودية';
+    const context: TemplateVariableContext = {
+      customer_name: (q.full_name || companyOrName).trim(),
+      company_name: companyOrName,
+      order_ref: quoteRef,
+      total_sar: totalStr,
+      city: destination,
+      product_name: q.product?.trim() || 'فحم النخلة الطبيعي',
+    };
+    const fallbackParams = isSample
+      ? [companyOrName, destination]
       : [companyOrName, quoteRef, totalStr];
-    const rendered = preset ? renderTemplatePreview(preset.body, params) : `[${templateName}]`;
-    return { templateName, titleAr: preset?.titleAr ?? templateName, params, rendered };
+
+    const params = matched && matched.variables.length > 0
+      ? (() => {
+          const resolved = resolveTemplateVariablesForContext(matched.variables, context);
+          return matched.variables.map((field, idx) => {
+            if (field.binding && field.binding !== 'manual') return resolved[idx];
+            if (field.defaultValue?.trim()) return resolved[idx];
+            return fallbackParams[idx] ?? '';
+          });
+        })()
+      : fallbackParams;
+
+    const headerParams = matched?.headerVariables?.length
+      ? resolveTemplateVariablesForContext(matched.headerVariables, context)
+      : [];
+    const headerRendered = matched?.headerText
+      ? renderTemplatePreview(matched.headerText, headerParams)
+      : '';
+    const bodyRendered = matched ? renderTemplatePreview(matched.body, params) : `[${templateName}]`;
+    const rendered = headerRendered ? `${headerRendered}\n\n${bodyRendered}` : bodyRendered;
+
+    return {
+      templateName,
+      language: matched?.language ?? 'ar',
+      titleAr: matched?.titleAr ?? templateName,
+      params,
+      headerParams,
+      rendered,
+      customized: Boolean(matched?.customized),
+    };
   };
 
   const sendQuoteWhatsApp = async (q: QR) => {
@@ -104,8 +160,9 @@ export default function AdminQuotes() {
           action: 'send',
           to: digits,
           template: tpl.templateName,
-          language: 'ar',
+          language: tpl.language,
           parameters: tpl.params,
+          ...(tpl.headerParams.length > 0 ? { header_parameters: tpl.headerParams } : {}),
           rendered_body: tpl.rendered,
         },
       });
