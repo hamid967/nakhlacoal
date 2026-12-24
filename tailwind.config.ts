@@ -21,15 +21,15 @@ export default {
     extend: {
       fontFamily: {
         // "Majlis Noir" typography — display serif + Plex body (self-hosted)
-        display:          ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
-        body:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        sans:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        arabic:           ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        display:          ['"Cormorant Garamond"', '"Amiri"', '"Nakhla Serif SC"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
+        body:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+        sans:             ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+        arabic:           ['"IBM Plex Sans Arabic"', 'system-ui', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
         // Legacy aliases kept so existing components compile; mapped onto the new system.
-        editorial:        ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
-        'editorial-bold': ['"Cormorant Garamond"', '"Amiri"', 'Georgia', 'serif'],
-        'editorial-sans': ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-        amiri:            ['"Amiri"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        editorial:        ['"Cormorant Garamond"', '"Amiri"', '"Nakhla Serif SC"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
+        'editorial-bold': ['"Cormorant Garamond"', '"Amiri"', '"Nakhla Serif SC"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
+        'editorial-sans': ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+        amiri:            ['"Amiri"', '"Cormorant Garamond"', '"Nakhla Serif SC"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",

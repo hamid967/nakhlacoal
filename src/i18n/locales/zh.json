@@ -1,0 +1,288 @@
+{
+  "brand": {
+    "name": "Palm Charcoal",
+    "nameAr": "فحم النخلة",
+    "tagline": "优质沙特木炭"
+  },
+  "nav": {
+    "home": "首页",
+    "products": "产品",
+    "about": "关于我们",
+    "quality": "质量",
+    "wholesale": "批发",
+    "export": "出口",
+    "knowledge": "知识",
+    "track": "订单查询",
+    "portal": "客户平台",
+    "contact": "联系我们",
+    "order": "立即订购",
+    "trademarks": "商标",
+    "uses": "用途",
+    "articles": "文章"
+  },
+  "hero": {
+    "eyebrow": "沙特王国匠心制造",
+    "title": "沙漠之炭火",
+    "subtitle": "天然沙特枣椰木炭，燃烧更久、热度更高、灰分更低，纯净不妥协。专为世界一流的烤架、会所与餐桌打造。",
+    "ctaOrder": "立即订购",
+    "ctaWholesale": "批发",
+    "ctaDistributor": "成为经销商",
+    "stat1": "+7,500",
+    "stat1Label": "kcal / kg",
+    "stat2": "3+ 小时",
+    "stat2Label": "燃烧时间",
+    "stat3": "<3%",
+    "stat3Label": "灰分含量",
+    "stat4": "85%+",
+    "stat4Label": "固定碳"
+  },
+  "features": {
+    "title": "每公斤的六项承诺",
+    "subtitle": "为餐饮酒店业打造，深受出口商信赖。",
+    "longBurn": {
+      "title": "燃烧持久",
+      "desc": "一次点燃，三小时餐厅级稳定火力。"
+    },
+    "highHeat": {
+      "title": "高热量",
+      "desc": "超过 7,500 kcal/kg — 真正枣椰木的热值特征。"
+    },
+    "lowAsh": {
+      "title": "低灰分",
+      "desc": "残留低于 3%。烤架更洁净，周转更快，投诉更少。"
+    },
+    "eco": {
+      "title": "环保",
+      "desc": "完全取自修剪下的棕榈木，不砍伐森林，不添加化学物质。"
+    },
+    "odor": {
+      "title": "无异味",
+      "desc": "天然气息，无化学余味，无烟雾污染。"
+    },
+    "certified": {
+      "title": "认证品质",
+      "desc": "ISO 9001、沙特标准（SASO）及完整出口文件。"
+    }
+  },
+  "products": {
+    "title": "产品系列",
+    "subtitle": "七大产品系列，同一卓越标准。",
+    "viewAll": "查看全部产品",
+    "spec": "规格",
+    "burn": "燃烧时间",
+    "ash": "灰分",
+    "carbon": "固定碳",
+    "moisture": "水分",
+    "packaging": "包装",
+    "addCart": "加入购物车",
+    "requestQuote": "获取报价",
+    "datasheet": "下载数据表",
+    "items": {
+      "bbq": {
+        "name": "烧烤炭",
+        "desc": "适合牛排馆与曼迪饭店的餐厅级炭砖。"
+      },
+      "coconut": {
+        "name": "椰壳炭",
+        "desc": "优质椰壳炭块，带来最洁净持久的水烟体验。"
+      },
+      "hookah": {
+        "name": "水烟炭",
+        "desc": "压制棕榈炭块，速燃且无化学味。"
+      },
+      "compressed": {
+        "name": "压制炭",
+        "desc": "高密度六角炭棒，专为工业热能设计。"
+      },
+      "restaurant": {
+        "name": "餐厅用炭",
+        "desc": "适合大用量厨房与烧烤店的整托盘供应。"
+      },
+      "hotel": {
+        "name": "酒店用炭",
+        "desc": "为度假村与五星级酒店提供贴牌高档纸箱。"
+      },
+      "wholesale": {
+        "name": "批发包装",
+        "desc": "整柜与整托供应，附完整出口文件。"
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "关于 Palm Charcoal",
+    "title": "沙特炭火世家",
+    "story": "专注于优质天然木炭生产、进口与供应的沙特品牌 — 从吉达 Al-Balad 木炭市场走向世界。",
+    "mission": {
+      "title": "使命",
+      "body": "为天然、可溯源的优质木炭树立全球标杆。"
+    },
+    "vision": {
+      "title": "愿景",
+      "body": "成为中东及全球市场领先的木炭品牌之一。"
+    },
+    "values": {
+      "title": "价值观",
+      "body": "纯净、可溯源、可持续与精益求精。"
+    },
+    "timelineTitle": "我们的历程",
+    "timeline": [
+      {
+        "year": "2014",
+        "label": "在哈萨点燃第一座窑炉"
+      },
+      {
+        "year": "2017",
+        "label": "获得 ISO 9001 认证"
+      },
+      {
+        "year": "2020",
+        "label": "首个集装箱出口至欧洲"
+      },
+      {
+        "year": "2023",
+        "label": "与 200 多家沙特棕榈农场合作"
+      },
+      {
+        "year": "2026",
+        "label": "发货至全球 32 个国家"
+      }
+    ],
+    "paragraphs": [
+      "Palm Charcoal 是专注于优质天然木炭生产、进口与供应的沙特品牌，为沙特、海湾及全球客户提供稳定品质与出色性能。我们服务个人、咖啡馆、餐厅、酒店、经销商与出口公司。",
+      "我们的总部位于吉达历史悠久的 Al-Balad 老城木炭市场 — 沙特最古老、最知名的木炭市场之一。在这里，我们积累了深厚的实践经验，并准确了解各市场客户的需求。",
+      "我们精选优质天然木炭与原料，在生产、包装与存储全程执行严格质控，实现燃烧持久、热度稳定、灰分低、洁净无味 — 适合水烟、熏香、烧烤与工业用途。",
+      "除产品外，我们通过批发、项目供货以及区域和国际出口建立长期战略合作，坚持准时交付、品质稳定与专业服务。",
+      "我们自豪地代表木炭行业的沙特品质，并不断改进产品与运营，以达到最高标准。",
+      "我们的愿景：以创新、品质、可持续与信任，成为中东及全球市场领先的木炭品牌之一。"
+    ],
+    "tagline": "Palm Charcoal — 天然品质，持久性能，从吉达到世界的信赖。"
+  },
+  "quality": {
+    "eyebrow": "经实验室验证的纯度",
+    "title": "每一批次，均经测量。",
+    "subtitle": "独立第三方实验室验证每批货物。以下为最新等级的实时数据。",
+    "carbon": "固定碳",
+    "ash": "灰分含量",
+    "moisture": "水分",
+    "burn": "燃烧时间",
+    "heat": "发热量",
+    "volatile": "挥发分",
+    "certs": "认证",
+    "iso": "ISO 9001:2015",
+    "saso": "沙特标准（SASO）",
+    "export": "海合会与欧盟出口"
+  },
+  "wholesale": {
+    "eyebrow": "批发与分销",
+    "title": "为大批量而备，为经销商定价",
+    "subtitle": "无论您经营连锁餐厅、水烟馆网络还是全国分销渠道 — 我们都有适合您的方案。",
+    "tierRestaurant": {
+      "name": "餐厅",
+      "qty": "500 公斤起",
+      "desc": "为厨房与烧烤店定期配送。"
+    },
+    "tierLounge": {
+      "name": "水烟馆",
+      "qty": "250 公斤起",
+      "desc": "优质水烟炭块，可贴牌包装。"
+    },
+    "tierDistributor": {
+      "name": "经销商",
+      "qty": "5 吨起",
+      "desc": "涵盖全部产品系列的混装托盘。"
+    },
+    "tierContainer": {
+      "name": "集装箱",
+      "qty": "20 / 40 英尺",
+      "desc": "整柜装运，FOB 吉达价格。"
+    },
+    "register": "注册成为经销商",
+    "uploadDocs": "上传公司文件"
+  },
+  "exportPage": {
+    "eyebrow": "全球出口",
+    "title": "从吉达发往世界",
+    "subtitle": "每周发运、全程报关、认证包装。我们发货至海合会、欧洲、亚洲等 32 个国家。",
+    "countries": "服务国家",
+    "ports": "装运港",
+    "containers": "集装箱尺寸",
+    "packaging": "包装选项",
+    "requestQuote": "获取出口报价"
+  },
+  "knowledge": {
+    "eyebrow": "知识中心",
+    "title": "了解木炭的学问",
+    "subtitle": "为厨师、水烟馆业主与进口商提供指南、对比与专家建议。",
+    "articles": [
+      {
+        "title": "如何辨别优质木炭",
+        "tag": "选购指南",
+        "read": "阅读约 8 分钟"
+      },
+      {
+        "title": "棕榈炭、椰壳炭与硬木炭 — 全面对比",
+        "tag": "对比",
+        "read": "阅读约 12 分钟"
+      },
+      {
+        "title": "厨师的炭烤温度指南",
+        "tag": "烹饪技巧",
+        "read": "阅读约 6 分钟"
+      },
+      {
+        "title": "水烟炭：方块、平片还是速燃？",
+        "tag": "水烟技巧",
+        "read": "阅读约 9 分钟"
+      },
+      {
+        "title": "读懂木炭化验报告（碳、灰分、水分）",
+        "tag": "质量",
+        "read": "阅读约 10 分钟"
+      },
+      {
+        "title": "进口沙特木炭：海关与文件",
+        "tag": "出口",
+        "read": "阅读约 14 分钟"
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "联系我们",
+    "title": "聊聊木炭",
+    "subtitle": "出口部将在一个工作日内回复。",
+    "name": "姓名",
+    "email": "邮箱",
+    "phone": "电话（含国家代码）",
+    "company": "公司（选填）",
+    "country": "国家",
+    "message": "留言",
+    "messagePlaceholder": "数量、目的地与用途（烧烤、水烟、餐饮酒店）…",
+    "send": "发送咨询",
+    "sent": "咨询已发送",
+    "sentDesc": "出口部将在 24 小时内回复。",
+    "addressLabel": "总部",
+    "address": "沙特阿拉伯王国吉达 Al-Balad 老城木炭市场",
+    "phoneLabel": "电话",
+    "phoneValue": "即将更新",
+    "emailLabel": "邮箱",
+    "emailValue": "即将更新"
+  },
+  "footer": {
+    "tagline": "优质沙特枣椰木炭 — 王国制造，发往世界。",
+    "company": "公司",
+    "products": "产品",
+    "support": "支持",
+    "legal": "法律",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "shipping": "配送与退货",
+    "newsletter": "已有 8,000 多位厨师、经销商与进口商加入。",
+    "newsletterPlaceholder": "your@email.com",
+    "subscribe": "订阅",
+    "rights": "版权所有。"
+  },
+  "common": {
+    "soon": "即将推出",
+    "comingPhase": "该页面将在下一阶段上线。"
+  }
+}

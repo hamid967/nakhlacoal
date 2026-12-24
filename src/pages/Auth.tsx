@@ -12,6 +12,7 @@ import { BrandCanvas } from '@/features/auth/BrandCanvas';
 import { WebGLBoundary } from '@/components/WebGLBoundary';
 import { TwoFactorChallenge } from '@/features/auth/TwoFactorChallenge';
 import { resolveRoleRoute, sanitizeFrom } from '@/features/auth/useRoleRedirect';
+import { tx } from '@/i18n/tx';
 
 export default function Auth() {
   const { i18n } = useTranslation();
@@ -23,7 +24,7 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
   const [mfaPassed, setMfaPassed] = useState(false);
 
-  const t = (ar: string, en: string) => (isAr ? ar : en);
+  const t = (ar: string, en: string) => (isAr ? ar : tx(en));
 
   const queryFrom = new URLSearchParams(location.search).get('from');
   const stateFrom = (location.state as { from?: string } | null)?.from;

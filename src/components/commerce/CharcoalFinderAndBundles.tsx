@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { getProduct } from '@/data/products';
 import { bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/pricing';
 import { useCart } from '@/contexts/CartContext';
+import { numberLocale, tx } from '@/i18n/tx';
 
 type BundleItem = {
   slug: string;
@@ -156,7 +157,7 @@ export default function CharcoalFinderAndBundles() {
   const [priority, setPriority] = useState<HeatPriority>('long_burn');
 
   const fmt = (n: number) =>
-    new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 0 }).format(n);
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 0 }).format(n);
 
   const recommendation = useMemo(
     () => resolveQuizRecommendation(goal, volume, priority),
@@ -182,7 +183,7 @@ export default function CharcoalFinderAndBundles() {
     toast.success(
       isAr
         ? `تمت إضافة «${bundle.titleAr}» بالكامل إلى السلة`
-        : `Added "${bundle.titleEn}" to your cart`,
+        : tx`Added "${bundle.titleEn}" to your cart`,
     );
   };
 
@@ -199,7 +200,7 @@ export default function CharcoalFinderAndBundles() {
     toast.success(
       isAr
         ? `تمت إضافة اختيارك المناسب إلى السلة`
-        : `Added your recommended charcoal to cart`,
+        : tx(`Added your recommended charcoal to cart`),
     );
   };
 
@@ -207,7 +208,7 @@ export default function CharcoalFinderAndBundles() {
     <section
       dir={isAr ? 'rtl' : 'ltr'}
       className="py-14 lg:py-20 border-t border-border/60 bg-background"
-      aria-label={isAr ? 'باقات التوفير ومستشار اختيار الفحم' : 'Savings Bundles & Charcoal Finder'}
+      aria-label={isAr ? 'باقات التوفير ومستشار اختيار الفحم' : tx('Savings Bundles & Charcoal Finder')}
     >
       <div className="container space-y-14">
         {/* Part 1: Ready-Made Savings Bundles */}
@@ -216,22 +217,22 @@ export default function CharcoalFinderAndBundles() {
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink mb-2">
                 <Tag className="w-4 h-4" aria-hidden />
-                <span>{isAr ? 'باقات التوفير الجاهزة' : 'Ready-Made Savings Bundles'}</span>
+                <span>{isAr ? 'باقات التوفير الجاهزة' : tx('Ready-Made Savings Bundles')}</span>
               </div>
               <h2 className="font-editorial-bold text-3xl sm:text-4xl text-foreground">
-                {isAr ? 'باقات مختارة جاهزة بضغطة واحدة' : 'Curated Packs — 1-Tap Add to Cart'}
+                {isAr ? 'باقات مختارة جاهزة بضغطة واحدة' : tx('Curated Packs — 1-Tap Add to Cart')}
               </h2>
               <p className="mt-2 text-sm sm:text-base text-muted-foreground">
                 {isAr
                   ? 'وفّر وقت الاختيار واحصل على أفضل توليفة من فحم النخلة الأصلي لمجلسك أو كشتتك أو مطعمك.'
-                  : 'Skip the guesswork with curated Palm Charcoal packs built for hospitality, outdoor BBQ, and HoReCa trials.'}
+                  : tx('Skip the guesswork with curated Palm Charcoal packs built for hospitality, outdoor BBQ, and HoReCa trials.')}
               </p>
             </div>
             <Link
               to="/compare"
               className="text-xs font-semibold text-gold-hi hover:underline underline-offset-4 inline-flex items-center gap-1"
             >
-              <span>{isAr ? 'أو قارن بين جميع المنتجات' : 'Or compare all grades'}</span>
+              <span>{isAr ? 'أو قارن بين جميع المنتجات' : tx('Or compare all grades')}</span>
               <Arrow className="w-3.5 h-3.5" aria-hidden />
             </Link>
           </div>
@@ -255,19 +256,19 @@ export default function CharcoalFinderAndBundles() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[11px] font-semibold text-gold-hi">
-                        {isAr ? bundle.badgeAr : bundle.badgeEn}
+                        {isAr ? bundle.badgeAr : tx(bundle.badgeEn)}
                       </span>
                       <span className="text-xs font-bold text-emerald-400">
-                        {isAr ? `قيمة مضافة ${bundle.savingsPct}%` : `Save ~${bundle.savingsPct}%`}
+                        {isAr ? `قيمة مضافة ${bundle.savingsPct}%` : tx`Save ~${bundle.savingsPct}%`}
                       </span>
                     </div>
 
                     <div>
                       <h3 className="font-editorial-bold text-xl text-foreground">
-                        {isAr ? bundle.titleAr : bundle.titleEn}
+                        {isAr ? bundle.titleAr : tx(bundle.titleEn)}
                       </h3>
                       <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {isAr ? bundle.descAr : bundle.descEn}
+                        {isAr ? bundle.descAr : tx(bundle.descEn)}
                       </p>
                     </div>
 
@@ -278,10 +279,10 @@ export default function CharcoalFinderAndBundles() {
                           <li key={`${bundle.id}-${it.slug}`} className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5 text-foreground/90 min-w-0">
                               <Check className="w-3.5 h-3.5 text-gold-hi shrink-0" aria-hidden />
-                              <span className="truncate">{isAr ? prod?.nameAr : prod?.nameEn}</span>
+                              <span className="truncate">{isAr ? prod?.nameAr : tx(prod?.nameEn)}</span>
                             </span>
                             <span className="font-semibold text-muted-foreground shrink-0">
-                              {it.qty} {UNIT_LABELS[it.unit][isAr ? 'ar' : 'en']}
+                              {it.qty} {tx(UNIT_LABELS[it.unit][isAr ? 'ar' : 'en'])}
                             </span>
                           </li>
                         );
@@ -292,7 +293,7 @@ export default function CharcoalFinderAndBundles() {
                   <div className="space-y-3 pt-3 border-t border-border/60">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-xs text-muted-foreground">
-                        {isAr ? 'سعر الباقة' : 'Bundle price'}
+                        {isAr ? 'سعر الباقة' : tx('Bundle price')}
                       </span>
                       <div className="flex items-baseline gap-2" dir="ltr">
                         <span className="font-editorial-bold text-2xl text-gold-hi tabular-nums">
@@ -310,7 +311,7 @@ export default function CharcoalFinderAndBundles() {
                       className="inline-flex items-center justify-center gap-2 h-11 w-full rounded-xl bg-gradient-to-br from-gold-hi to-gold-lo text-dark font-bold text-xs sm:text-sm hover:-translate-y-0.5 transition-all"
                     >
                       <ShoppingBag className="w-4 h-4" aria-hidden />
-                      <span>{isAr ? 'أضف الباقة للسلة' : 'Add Bundle to Cart'}</span>
+                      <span>{isAr ? 'أضف الباقة للسلة' : tx('Add Bundle to Cart')}</span>
                     </button>
                   </div>
                 </article>
@@ -325,15 +326,15 @@ export default function CharcoalFinderAndBundles() {
             <div className="lg:col-span-5 space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-gold-hi">
                 <Compass className="w-4 h-4" aria-hidden />
-                <span>{isAr ? 'مستشار اختيار الفحم السريع' : 'Quick Charcoal Finder'}</span>
+                <span>{isAr ? 'مستشار اختيار الفحم السريع' : tx('Quick Charcoal Finder')}</span>
               </div>
               <h2 className="font-editorial-bold text-2xl sm:text-3xl text-foreground">
-                {isAr ? 'غير متأكد أي نوع فحم يناسبك؟' : 'Not sure which charcoal fits best?'}
+                {isAr ? 'غير متأكد أي نوع فحم يناسبك؟' : tx('Not sure which charcoal fits best?')}
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {isAr
                   ? 'أجب على 3 أسئلة سريعة لنرشح لك الدرجة المثالية والعبوة الأنسب من فحم النخلة خلال 15 ثانية.'
-                  : 'Answer 3 quick questions and get an instant grade and pack recommendation tailored to your exact use.'}
+                  : tx('Answer 3 quick questions and get an instant grade and pack recommendation tailored to your exact use.')}
               </p>
 
               {/* Step indicator */}
@@ -346,15 +347,15 @@ export default function CharcoalFinderAndBundles() {
                     className={`h-2 flex-1 rounded-full transition-all ${
                       step >= s ? 'bg-gold' : 'bg-border'
                     }`}
-                    aria-label={isAr ? `الخطوة ${s}` : `Step ${s}`}
+                    aria-label={isAr ? `الخطوة ${s}` : tx`Step ${s}`}
                   />
                 ))}
               </div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
                   {step === 4
-                    ? isAr ? 'التوصية جاهزة' : 'Recommendation Ready'
-                    : isAr ? `الخطوة ${step} من 3` : `Step ${step} of 3`}
+                    ? isAr ? 'التوصية جاهزة' : tx('Recommendation Ready')
+                    : isAr ? `الخطوة ${step} من 3` : tx`Step ${step} of 3`}
                 </span>
                 {step > 1 && (
                   <button
@@ -363,7 +364,7 @@ export default function CharcoalFinderAndBundles() {
                     className="inline-flex items-center gap-1 text-gold-hi hover:underline"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden />
-                    <span>{isAr ? 'إعادة الاختيار' : 'Start over'}</span>
+                    <span>{isAr ? 'إعادة الاختيار' : tx('Start over')}</span>
                   </button>
                 )}
               </div>
@@ -373,7 +374,7 @@ export default function CharcoalFinderAndBundles() {
               {step === 1 && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-foreground">
-                    {isAr ? '1. ما هو استخدامك الأساسي للفحم؟' : '1. What is your primary use?'}
+                    {isAr ? '1. ما هو استخدامك الأساسي للفحم؟' : tx('1. What is your primary use?')}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {(
@@ -397,8 +398,8 @@ export default function CharcoalFinderAndBundles() {
                             : 'border-border bg-background/60 hover:border-gold/50'
                         }`}
                       >
-                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : opt.en}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">{isAr ? opt.subAr : opt.subEn}</div>
+                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : tx(opt.en)}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{isAr ? opt.subAr : tx(opt.subEn)}</div>
                       </button>
                     ))}
                   </div>
@@ -408,7 +409,7 @@ export default function CharcoalFinderAndBundles() {
               {step === 2 && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-foreground">
-                    {isAr ? '2. ما حجم استهلاكك المتوقع؟' : '2. How often do you use charcoal?'}
+                    {isAr ? '2. ما حجم استهلاكك المتوقع؟' : tx('2. How often do you use charcoal?')}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {(
@@ -431,8 +432,8 @@ export default function CharcoalFinderAndBundles() {
                             : 'border-border bg-background/60 hover:border-gold/50'
                         }`}
                       >
-                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : opt.en}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">{isAr ? opt.subAr : opt.subEn}</div>
+                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : tx(opt.en)}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{isAr ? opt.subAr : tx(opt.subEn)}</div>
                       </button>
                     ))}
                   </div>
@@ -442,7 +443,7 @@ export default function CharcoalFinderAndBundles() {
               {step === 3 && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-foreground">
-                    {isAr ? '3. ما الميزة الأهم بالنسبة لك؟' : '3. What matters most to you?'}
+                    {isAr ? '3. ما الميزة الأهم بالنسبة لك؟' : tx('3. What matters most to you?')}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {(
@@ -466,7 +467,7 @@ export default function CharcoalFinderAndBundles() {
                             : 'border-border bg-background/60 hover:border-gold/50'
                         }`}
                       >
-                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : opt.en}</div>
+                        <div className="text-sm font-bold text-foreground">{isAr ? opt.ar : tx(opt.en)}</div>
                       </button>
                     ))}
                   </div>
@@ -480,17 +481,17 @@ export default function CharcoalFinderAndBundles() {
                       <div className="w-14 h-14 rounded-xl overflow-hidden border border-border bg-dark shrink-0">
                         <img
                           src={recProduct.image}
-                          alt={isAr ? recProduct.nameAr : recProduct.nameEn}
+                          alt={isAr ? recProduct.nameAr : tx(recProduct.nameEn)}
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div>
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gold-hi">
                           <Sparkles className="w-3.5 h-3.5" aria-hidden />
-                          {isAr ? 'الاختيار الأنسب لك' : 'Your Best Match'}
+                          {isAr ? 'الاختيار الأنسب لك' : tx('Your Best Match')}
                         </span>
                         <h3 className="font-editorial-bold text-lg sm:text-xl text-foreground">
-                          {isAr ? recProduct.nameAr : recProduct.nameEn}
+                          {isAr ? recProduct.nameAr : tx(recProduct.nameEn)}
                         </h3>
                       </div>
                     </div>
@@ -499,13 +500,13 @@ export default function CharcoalFinderAndBundles() {
                         {fmt(recTotal)} SAR
                       </div>
                       <div className="text-[11px] text-muted-foreground">
-                        {recommendation.qty} {UNIT_LABELS[recommendation.unit][isAr ? 'ar' : 'en']}
+                        {recommendation.qty} {tx(UNIT_LABELS[recommendation.unit][isAr ? 'ar' : 'en'])}
                       </div>
                     </div>
                   </div>
 
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    {isAr ? recommendation.reasonAr : recommendation.reasonEn}
+                    {isAr ? recommendation.reasonAr : tx(recommendation.reasonEn)}
                   </p>
 
                   <div className="flex flex-wrap gap-3 text-xs font-semibold text-foreground/85" dir="ltr">
@@ -513,10 +514,10 @@ export default function CharcoalFinderAndBundles() {
                       <Flame className="w-3.5 h-3.5 text-gold-hi" /> {recProduct.specs.heat}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1">
-                      <Package className="w-3.5 h-3.5 text-gold-hi" /> Burn {recProduct.specs.burn}
+                      <Package className="w-3.5 h-3.5 text-gold-hi" /> {isAr ? 'الاحتراق' : tx('Burn')} {tx(recProduct.specs.burn)}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1">
-                      Ash {recProduct.specs.ash}
+                      {isAr ? 'الرماد' : tx('Ash')} {recProduct.specs.ash}
                     </span>
                   </div>
 
@@ -530,14 +531,14 @@ export default function CharcoalFinderAndBundles() {
                       <span>
                         {isAr
                           ? `أضف ${recommendation.qty} ${UNIT_LABELS[recommendation.unit].ar} للسلة`
-                          : `Add ${recommendation.qty} ${UNIT_LABELS[recommendation.unit].en} to Cart`}
+                          : tx`Add ${recommendation.qty} ${UNIT_LABELS[recommendation.unit].en} to Cart`}
                       </span>
                     </button>
                     <Link
                       to={`/products/${recProduct.slug}`}
                       className="inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl border border-gold/40 text-gold-hi hover:bg-gold/10 text-xs sm:text-sm font-semibold"
                     >
-                      <span>{isAr ? 'عرض التفاصيل والمواصفات' : 'View Details'}</span>
+                      <span>{isAr ? 'عرض التفاصيل والمواصفات' : tx('View Details')}</span>
                       <Arrow className="w-3.5 h-3.5" aria-hidden />
                     </Link>
                   </div>

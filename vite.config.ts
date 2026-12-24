@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => ({
         // Precache only the app shell. Images and fonts are cached at runtime
         // (CacheFirst below); heavy on-demand chunks are never precached.
         globPatterns: ['**/*.{js,css,html}', 'icon-*.png', 'favicon*', 'apple-touch-icon.png'],
-        globIgnores: ['**/IntroScene3D-*.js', '**/generateCategoricalChart-*.js', '**/Invoices-*.js', '**/*jspdf*', '**/*html2canvas*', '**/stats.html'],
+        globIgnores: ['**/content.*.js', '**/{tr,zh,fr}-*.js', '**/fonts-zh-*', '**/generateCategoricalChart-*.js', '**/Invoices-*.js', '**/*jspdf*', '**/*html2canvas*', '**/stats.html'],
         navigateFallbackDenylist: [/^\/api/, /^\/admin/, /^\/portal/, /supabase/],
         runtimeCaching: [
           {

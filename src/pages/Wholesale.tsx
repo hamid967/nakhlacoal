@@ -9,6 +9,7 @@ import WholesaleSampleSection from '@/components/wholesale/WholesaleSampleSectio
 import RestaurantConsumptionCalculator from '@/components/wholesale/RestaurantConsumptionCalculator';
 import PrintableQuoteModal from '@/components/wholesale/PrintableQuoteModal';
 import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
+import { numberLocale, tx } from '@/i18n/tx';
 
 type TierKey = 'restaurant' | 'lounge' | 'distributor' | 'container';
 
@@ -80,7 +81,7 @@ export default function Wholesale() {
   const effectiveQty = Math.max(qty, tier.minKg);
   const total = useMemo(() => effectiveQty * tier.pricePerKg, [effectiveQty, tier]);
   const fmt = (n: number) =>
-    new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 0 }).format(n);
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 0 }).format(n);
 
   const waMsg = encodeURIComponent(
     isAr
@@ -91,11 +92,11 @@ export default function Wholesale() {
   return (
     <>
       <SEO
-        title={isAr ? 'الجملة والتسعير — فحم النخلة' : 'Wholesale & Pricing — Palm Charcoal'}
+        title={isAr ? 'الجملة والتسعير — فحم النخلة' : tx('Wholesale & Pricing — Palm Charcoal')}
         description={
           isAr
             ? 'باقات جملة ديناميكية للمطاعم والمقاهي والموزّعين والتصدير مع تسعير فوري وطلب عرض سعر.'
-            : 'Dynamic wholesale packages for restaurants, lounges, distributors and export — instant pricing and quote request.'
+            : tx('Dynamic wholesale packages for restaurants, lounges, distributors and export — instant pricing and quote request.')
         }
         path="/wholesale"
       />
@@ -130,26 +131,26 @@ export default function Wholesale() {
                   >
                     {tr.featured && (
                       <span className={`absolute top-4 ${isAr ? 'start-4' : 'end-4'} text-[10px] uppercase tracking-[0.2em] px-2 py-1 rounded-full bg-gold/15 text-gold-hi border border-gold/30`}>
-                        {isAr ? 'الأكثر طلبًا' : 'Most popular'}
+                        {isAr ? 'الأكثر طلبًا' : tx('Most popular')}
                       </span>
                     )}
                     <div className="text-xs uppercase tracking-[0.3em] text-gold-ink mb-4">
                       0{i + 1}
                     </div>
                     <h3 className={`text-xl md:text-2xl mb-1 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                      {isAr ? tr.name.ar : tr.name.en}
+                      {isAr ? tr.name.ar : tx(tr.name.en)}
                     </h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      {isAr ? `من ${fmt(tr.minKg)} كجم` : `From ${fmt(tr.minKg)} kg`}
+                      {isAr ? `من ${fmt(tr.minKg)} كجم` : tx`From ${fmt(tr.minKg)} kg`}
                     </p>
                     <p className={`text-2xl text-gold-hi mb-4 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                      {fmt(tr.pricePerKg)} <span className="text-sm text-muted-foreground">{isAr ? 'ر.س / كجم' : 'SAR / kg'}</span>
+                      {fmt(tr.pricePerKg)} <span className="text-sm text-muted-foreground">{isAr ? 'ر.س / كجم' : tx('SAR / kg')}</span>
                     </p>
                     <ul className="space-y-2">
                       {tr.perks.map((p, j) => (
                         <li key={j} className="flex items-start gap-2 text-sm text-foreground/75">
                           <Check className="w-4 h-4 text-gold-ink shrink-0 mt-0.5" />
-                          <span className={isAr ? 'font-arabic' : ''}>{isAr ? p.ar : p.en}</span>
+                          <span className={isAr ? 'font-arabic' : ''}>{isAr ? p.ar : tx(p.en)}</span>
                         </li>
                       ))}
                     </ul>
@@ -163,14 +164,14 @@ export default function Wholesale() {
           <ScrollReveal delay={120} className="lg:col-span-5">
             <div className="sticky top-28 p-8 rounded-3xl border-luxe-strong bg-surface">
               <div className="text-xs uppercase tracking-[0.3em] text-gold-ink mb-2">
-                {isAr ? 'التسعير الفوري' : 'Live pricing'}
+                {isAr ? 'التسعير الفوري' : tx('Live pricing')}
               </div>
               <h3 className={`text-2xl mb-6 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                {isAr ? tier.name.ar : tier.name.en}
+                {isAr ? tier.name.ar : tx(tier.name.en)}
               </h3>
 
               <label htmlFor="qty" className="block text-sm text-foreground/70 mb-2">
-                {isAr ? `الكمية (كجم) — الحد الأدنى ${fmt(tier.minKg)}` : `Quantity (kg) — min ${fmt(tier.minKg)}`}
+                {isAr ? `الكمية (كجم) — الحد الأدنى ${fmt(tier.minKg)}` : tx`Quantity (kg) — min ${fmt(tier.minKg)}`}
               </label>
               <input
                 id="qty"
@@ -180,26 +181,26 @@ export default function Wholesale() {
                 step={Math.max(50, Math.round(tier.minKg / 10))}
                 value={effectiveQty}
                 onChange={(e) => setQty(Number(e.target.value))}
-                aria-label={isAr ? 'اختر الكمية بالكيلوجرام' : 'Choose quantity in kilograms'}
+                aria-label={isAr ? 'اختر الكمية بالكيلوجرام' : tx('Choose quantity in kilograms')}
                 className="w-full accent-[hsl(46_90%_55%)]"
                 dir="ltr"
               />
               <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
                 <span>{fmt(tier.minKg)}</span>
-                <span className="text-gold-hi font-bold">{fmt(effectiveQty)} {isAr ? 'كجم' : 'kg'}</span>
+                <span className="text-gold-hi font-bold">{fmt(effectiveQty)} {isAr ? 'كجم' : tx('kg')}</span>
                 <span>{fmt(Math.max(tier.minKg * 10, 25000))}</span>
               </div>
 
               <div className="my-6 h-px bg-gold/15" />
 
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-foreground/70">{isAr ? 'السعر التقديري' : 'Estimated total'}</span>
+                <span className="text-sm text-foreground/70">{isAr ? 'السعر التقديري' : tx('Estimated total')}</span>
                 <span className={`text-4xl text-gold-hi ${isAr ? 'font-arabic font-bold' : 'font-display font-bold'}`}>
-                  {fmt(total)} <span className="text-base text-muted-foreground">{isAr ? 'ر.س' : 'SAR'}</span>
+                  {fmt(total)} <span className="text-base text-muted-foreground">{isAr ? 'ر.س' : tx('SAR')}</span>
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                {isAr ? '* الأسعار استرشادية وتشمل الفوترة الضريبية. تُحسم الأسعار النهائية في عرض السعر.' : '* Indicative prices, VAT included. Final pricing confirmed in the quote.'}
+                {isAr ? '* الأسعار استرشادية وتشمل الفوترة الضريبية. تُحسم الأسعار النهائية في عرض السعر.' : tx('* Indicative prices, VAT included. Final pricing confirmed in the quote.')}
               </p>
 
               <div className="mt-6 flex flex-col gap-3">
@@ -208,14 +209,14 @@ export default function Wholesale() {
                   className="btn-gold w-full justify-center"
                   aria-label={
                     WHATSAPP_NUMBER
-                      ? (isAr ? 'تواصل عبر واتساب لعرض السعر' : 'Contact on WhatsApp for a quote')
-                      : (isAr ? 'تواصل لطلب عرض السعر' : 'Contact us for a quote')
+                      ? (isAr ? 'تواصل عبر واتساب لعرض السعر' : tx('Contact on WhatsApp for a quote'))
+                      : (isAr ? 'تواصل لطلب عرض السعر' : tx('Contact us for a quote'))
                   }
                 >
                   <MessageCircle className="w-4 h-4" />
                   {WHATSAPP_NUMBER
-                    ? (isAr ? 'تواصل واتساب' : 'WhatsApp us')
-                    : (isAr ? 'تواصل لطلب التسعيرة' : 'Request quote')}
+                    ? (isAr ? 'تواصل واتساب' : tx('WhatsApp us'))
+                    : (isAr ? 'تواصل لطلب التسعيرة' : tx('Request quote'))}
                 </a>
                 <button
                   type="button"
@@ -223,20 +224,20 @@ export default function Wholesale() {
                   className="btn-ghost-gold w-full justify-center"
                 >
                   <Printer className="w-4 h-4" />
-                  {isAr ? 'معاينة وطباعة عرض السعر (PDF)' : 'Print / Save Quote (PDF)'}
+                  {isAr ? 'معاينة وطباعة عرض السعر (PDF)' : tx('Print / Save Quote (PDF)')}
                 </button>
                 <a
                   href="#sample-request"
                   className="btn-ghost-gold w-full justify-center"
                 >
                   <Flame className="w-4 h-4" />
-                  {isAr ? 'اطلب عينة تجريبية مجانية' : 'Request Trial Sample Kit'}
+                  {isAr ? 'اطلب عينة تجريبية مجانية' : tx('Request Trial Sample Kit')}
                 </a>
                 <Link
                   to={`/quote?tier=${tier.key}&qty=${effectiveQty}`}
                   className="text-sm text-muted-foreground hover:text-gold-hi text-center underline-offset-4 hover:underline inline-flex items-center justify-center gap-1 pt-1"
                 >
-                  {isAr ? 'أو أرسل طلب عرض سعر مخصص' : 'Or submit a custom quote request'}
+                  {isAr ? 'أو أرسل طلب عرض سعر مخصص' : tx('Or submit a custom quote request')}
                   <Arrow className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -253,10 +254,10 @@ export default function Wholesale() {
         open={printOpen}
         onOpenChange={setPrintOpen}
         isAr={isAr}
-        tierName={isAr ? tier.name.ar : tier.name.en}
+        tierName={isAr ? tier.name.ar : tx(tier.name.en)}
         quantityKg={effectiveQty}
         pricePerKg={tier.pricePerKg}
-        perks={tier.perks.map((p) => (isAr ? p.ar : p.en))}
+        perks={tier.perks.map((p) => (isAr ? p.ar : tx(p.en)))}
       />
     </>
   );

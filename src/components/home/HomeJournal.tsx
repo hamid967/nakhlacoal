@@ -4,6 +4,7 @@ import { articles } from '@/data/articles';
 import { HomeSection, HomeHeading } from './HomeSection';
 import { HomeImg } from './HomeImg';
 import { ARTICLE_IMAGES } from './homeImages';
+import { tx } from '@/i18n/tx';
 
 /** 5 · Three latest guides, 16:9 thumbnails, title + 2-line excerpt. */
 export function HomeJournal() {
@@ -15,9 +16,9 @@ export function HomeJournal() {
     <HomeSection id="journal" labelledBy="journal-title" tone="muted">
       <HomeHeading
         id="journal-title"
-        eyebrow={ar ? 'المعرفة' : 'Guides'}
-        title={ar ? 'أدلة الشراء والاستخدام' : 'Buying & usage guides'}
-        action={<Link to="/articles" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المقالات' : 'All articles'}</Link>}
+        eyebrow={ar ? 'المعرفة' : tx('Guides')}
+        title={ar ? 'أدلة الشراء والاستخدام' : tx('Buying & usage guides')}
+        action={<Link to="/articles" className="btn-ghost-gold self-start lg:self-auto">{ar ? 'كل المقالات' : tx('All articles')}</Link>}
       />
       <ul className="grid gap-6 md:grid-cols-3">
         {latest.map((a, i) => (
@@ -32,12 +33,12 @@ export function HomeJournal() {
               />
               <div className="flex flex-1 flex-col p-5">
                 <p className="text-xs text-muted-foreground">
-                  {ar ? `${a.readMin} دقائق قراءة` : `${a.readMin} min read`}
+                  {ar ? `${a.readMin} دقائق قراءة` : tx`${a.readMin} min read`}
                 </p>
                 <h3 className="mt-2 line-clamp-2 !font-body text-lg font-bold !leading-snug group-hover:text-gold-ink">
-                  {ar ? a.titleAr : a.titleEn}
+                  {ar ? a.titleAr : tx(a.titleEn)}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{ar ? a.excerptAr : a.excerptEn}</p>
+                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{ar ? a.excerptAr : tx(a.excerptEn)}</p>
               </div>
             </Link>
           </li>

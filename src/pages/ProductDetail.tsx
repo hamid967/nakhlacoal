@@ -39,6 +39,7 @@ import { toast } from 'sonner';
 import ProductReviews from '@/components/ProductReviews';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { track } from '@/hooks/useTrack';
+import { tx } from '@/i18n/tx';
 
 type Variant = {
   id: string;
@@ -242,18 +243,18 @@ export default function ProductDetail() {
   if (notFound || !product) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <h1 className="font-editorial-bold text-3xl">{isAr ? 'المنتج غير متاح' : 'Product not found'}</h1>
+        <h1 className="font-editorial-bold text-3xl">{isAr ? 'المنتج غير متاح' : tx('Product not found')}</h1>
         <Link to="/products" className="text-gold-hi hover:text-gold underline underline-offset-4 text-sm">
-          {isAr ? 'العودة إلى الكتالوج' : 'Back to catalogue'}
+          {isAr ? 'العودة إلى الكتالوج' : tx('Back to catalogue')}
         </Link>
       </div>
     );
   }
 
-  const name = isAr ? product.name_ar : product.name_en;
-  const tagline = isAr ? product.tagline_ar : product.tagline_en;
-  const story = isAr ? product.story_ar : product.story_en;
-  const catName = product.categories ? (isAr ? product.categories.name_ar : product.categories.name_en) : null;
+  const name = isAr ? product.name_ar : tx(product.name_en);
+  const tagline = isAr ? product.tagline_ar : tx(product.tagline_en);
+  const story = isAr ? product.story_ar : tx(product.story_en);
+  const catName = product.categories ? (isAr ? product.categories.name_ar : tx(product.categories.name_en)) : null;
   const price = variant?.price ?? product.base_price ?? null;
   const staticProduct = getStaticProduct(product.slug);
   const calcUnits = availableUnits(product.slug);
@@ -297,7 +298,7 @@ export default function ProductDetail() {
     toast.success(
       isAr
         ? `تمت إضافة ${product.name_ar} إلى السلة (${qty})`
-        : `Added ${product.name_en} to cart (${qty})`,
+        : tx`Added ${product.name_en} to cart (${qty})`,
     );
     setTimeout(() => setAdded(false), 1600);
   };
@@ -315,7 +316,7 @@ export default function ProductDetail() {
     toast.success(
       isAr
         ? `تمت إضافة ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].ar} إلى السلة`
-        : `Added ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].en} to cart`,
+        : tx`Added ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].en} to cart`,
     );
   };
 
@@ -326,7 +327,7 @@ export default function ProductDetail() {
   return (
     <>
       <SEO
-        title={`${name} — ${isAr ? 'فحم النخلة' : 'Palm Charcoal'}`}
+        title={`${name} — ${isAr ? 'فحم النخلة' : tx('Palm Charcoal')}`}
         description={tagline ?? undefined}
         path={`/products/${product.slug}`}
       />
@@ -337,11 +338,11 @@ export default function ProductDetail() {
           <nav aria-label="Breadcrumb" className="mb-8 text-xs uppercase tracking-[0.24em] text-muted-foreground">
             <ol className="flex items-center gap-2 flex-wrap">
               <li>
-                <Link to="/" className="hover:text-gold-hi">{isAr ? 'الرئيسية' : 'Home'}</Link>
+                <Link to="/" className="hover:text-gold-hi">{isAr ? 'الرئيسية' : tx('Home')}</Link>
               </li>
               <li aria-hidden>/</li>
               <li>
-                <Link to="/products" className="hover:text-gold-hi">{isAr ? 'المنتجات' : 'Products'}</Link>
+                <Link to="/products" className="hover:text-gold-hi">{isAr ? 'المنتجات' : tx('Products')}</Link>
               </li>
               {catName ? (
                 <>
@@ -369,8 +370,8 @@ export default function ProductDetail() {
                     caption={name}
                     gallery={product.product_images.map((img) => ({
                       src: img.url,
-                      alt: (isAr ? img.alt_ar : img.alt_en) ?? name,
-                      caption: (isAr ? img.alt_ar : img.alt_en) ?? name,
+                      alt: (isAr ? img.alt_ar : tx(img.alt_en)) ?? name,
+                      caption: (isAr ? img.alt_ar : tx(img.alt_en)) ?? name,
                     }))}
                     galleryIndex={Math.max(
                       0,
@@ -415,7 +416,7 @@ export default function ProductDetail() {
                           <button
                             type="button"
                             onClick={() => setActiveImage(img.url)}
-                            aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
+                            aria-label={(isAr ? img.alt_ar : tx(img.alt_en)) ?? name}
                             className={`aspect-square w-full overflow-hidden rounded-lg border transition-all ${
                               thumbIsMark ? 'bg-ivory p-1' : 'bg-surface-2'
                             } ${
@@ -451,10 +452,10 @@ export default function ProductDetail() {
               {staticProduct?.specs ? (
                 <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { icon: Timer, label: isAr ? 'الاحتراق' : 'Burn', value: staticProduct.specs.burn },
-                    { icon: Flame, label: isAr ? 'الحرارة' : 'Heat', value: staticProduct.specs.heat },
-                    { icon: Sparkles, label: isAr ? 'الرماد' : 'Ash', value: staticProduct.specs.ash },
-                    { icon: ShieldCheck, label: isAr ? 'الكربون' : 'Carbon', value: staticProduct.specs.carbon },
+                    { icon: Timer, label: isAr ? 'الاحتراق' : tx('Burn'), value: tx(staticProduct.specs.burn) },
+                    { icon: Flame, label: isAr ? 'الحرارة' : tx('Heat'), value: tx(staticProduct.specs.heat) },
+                    { icon: Sparkles, label: isAr ? 'الرماد' : tx('Ash'), value: tx(staticProduct.specs.ash) },
+                    { icon: ShieldCheck, label: isAr ? 'الكربون' : tx('Carbon'), value: tx(staticProduct.specs.carbon) },
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
@@ -482,7 +483,7 @@ export default function ProductDetail() {
                     {fmtSAR.format(Number(price))}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground italic">{isAr ? 'السعر عند الطلب' : 'Price on request'}</span>
+                  <span className="text-muted-foreground italic">{isAr ? 'السعر عند الطلب' : tx('Price on request')}</span>
                 )}
                 {variant?.compare_at_price ? (
                   <span className="text-sm text-muted-foreground line-through">
@@ -495,7 +496,7 @@ export default function ProductDetail() {
               {product.product_variants.length > 0 ? (
                 <div className="mt-8">
                   <label className="block text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-3">
-                    {isAr ? 'الحجم / التعبئة' : 'Size / Pack'}
+                    {isAr ? 'الحجم / التعبئة' : tx('Size / Pack')}
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {product.product_variants.map((v) => {
@@ -514,7 +515,7 @@ export default function ProductDetail() {
                               : 'border-border text-foreground hover:border-foreground/40'
                           } ${disabled ? 'opacity-40 line-through cursor-not-allowed' : ''}`}
                         >
-                          {isAr ? v.label_ar : v.label_en}
+                          {isAr ? v.label_ar : tx(v.label_en)}
                         </button>
                       );
                     })}
@@ -527,10 +528,10 @@ export default function ProductDetail() {
                         {variant.stock > 0
                           ? isAr
                             ? `متوفر · ${variant.stock} وحدة`
-                            : `In stock · ${variant.stock} units`
+                            : tx`In stock · ${variant.stock} units`
                           : isAr
                             ? 'غير متوفر حالياً'
-                            : 'Out of stock'}
+                            : tx('Out of stock')}
                       </span>
                       <span className="font-mono text-[10px] uppercase tracking-wider">SKU: {variant.sku}</span>
                     </div>
@@ -541,13 +542,13 @@ export default function ProductDetail() {
               {/* Quantity Stepper */}
               <div className="mt-6 flex items-center gap-4">
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  {isAr ? 'الكمية' : 'Quantity'}
+                  {isAr ? 'الكمية' : tx('Quantity')}
                 </span>
                 <div className="inline-flex items-center rounded-brand-sm border border-border bg-card">
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    aria-label={isAr ? 'إنقاص الكمية' : 'Decrease quantity'}
+                    aria-label={isAr ? 'إنقاص الكمية' : tx('Decrease quantity')}
                     className="grid h-10 w-10 place-items-center text-foreground hover:bg-muted"
                   >
                     <Minus className="h-4 w-4" aria-hidden />
@@ -556,7 +557,7 @@ export default function ProductDetail() {
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.min(500, q + 1))}
-                    aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}
+                    aria-label={isAr ? 'زيادة الكمية' : tx('Increase quantity')}
                     className="grid h-10 w-10 place-items-center text-foreground hover:bg-muted"
                   >
                     <Plus className="h-4 w-4" aria-hidden />
@@ -584,36 +585,36 @@ export default function ProductDetail() {
                     <ShoppingBag className="w-4 h-4" aria-hidden />
                   )}
                   {added
-                    ? isAr ? 'تمت الإضافة' : 'Added'
+                    ? isAr ? 'تمت الإضافة' : tx('Added')
                     : variant && variant.stock <= 0
-                      ? isAr ? 'غير متوفر' : 'Out of stock'
-                      : isAr ? 'أضف إلى السلة' : 'Add to cart'}
+                      ? isAr ? 'غير متوفر' : tx('Out of stock')
+                      : isAr ? 'أضف إلى السلة' : tx('Add to cart')}
                 </button>
                 <a
                   {...waLinkProps(
                     isAr
                       ? `${waMsg} — الكمية: ${qty}`
-                      : `${waMsg} — Qty: ${qty}`,
+                      : tx`${waMsg} — Qty: ${qty}`,
                   )}
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 border border-gold/60 text-gold-hi hover:bg-gold/10 text-sm uppercase tracking-[0.18em] transition-all"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden />
                   {WHATSAPP_NUMBER
-                    ? (isAr ? 'واتساب' : 'WhatsApp')
-                    : (isAr ? 'استفسار' : 'Inquire')}
+                    ? (isAr ? 'واتساب' : tx('WhatsApp'))
+                    : (isAr ? 'استفسار' : tx('Inquire'))}
                 </a>
                 <Link
                   to={`/quote?product=${product.slug}${variant ? `&variant=${variant.sku}` : ''}`}
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 border border-border text-foreground hover:border-gold hover:text-gold-hi text-sm uppercase tracking-[0.18em] transition-all"
                 >
-                  {isAr ? 'عرض سعر' : 'Quote'}
+                  {isAr ? 'عرض سعر' : tx('Quote')}
                   <Arrow className="w-4 h-4" aria-hidden />
                 </Link>
               </div>
 
               {brand.footer.phone ? (
                 <p className="mt-4 text-[11px] text-muted-foreground">
-                  {isAr ? 'أو تواصل هاتفياً:' : 'Or call directly:'}{' '}
+                  {isAr ? 'أو تواصل هاتفياً:' : tx('Or call directly:')}{' '}
                   <a href={`tel:${brand.footer.phone.replace(/\s/g, '')}`} className="text-foreground hover:text-gold-hi" dir="ltr">
                     {brand.footer.phone}
                   </a>
@@ -624,7 +625,7 @@ export default function ProductDetail() {
               {story ? (
                 <div className="mt-10 pt-8 border-t border-border/60">
                   <h2 className="text-[10px] uppercase tracking-[0.32em] text-gold-ink mb-4">
-                    {isAr ? 'قصة المنتج' : 'The Story'}
+                    {isAr ? 'قصة المنتج' : tx('The Story')}
                   </h2>
                   <p className="text-base leading-[1.75] text-foreground/80 whitespace-pre-line">{story}</p>
                 </div>
@@ -637,34 +638,34 @@ export default function ProductDetail() {
             {/* Tiered Savings Calculator */}
             {calcUnits.length > 0 && calcBaseUnitPrice > 0 ? (
               <section
-                aria-label={isAr ? 'حاسبة التوفير والكميات' : 'Volume & Savings Calculator'}
+                aria-label={isAr ? 'حاسبة التوفير والكميات' : tx('Volume & Savings Calculator')}
                 className="lg:col-span-5 rounded-2xl border border-gold/30 bg-card p-6 sm:p-7 flex flex-col justify-between gap-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold-hi">
                       <Calculator className="w-4 h-4" aria-hidden />
-                      <span>{isAr ? 'حاسبة التوفير الفوري' : 'Instant Savings Calculator'}</span>
+                      <span>{isAr ? 'حاسبة التوفير الفوري' : tx('Instant Savings Calculator')}</span>
                     </div>
                     {calcSavingsPct > 0 ? (
                       <span className="rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 text-xs font-bold text-gold-hi">
-                        {isAr ? `وفّر ${calcSavingsPct}%` : `Save ${calcSavingsPct}%`}
+                        {isAr ? `وفّر ${calcSavingsPct}%` : tx`Save ${calcSavingsPct}%`}
                       </span>
                     ) : null}
                   </div>
                   <h2 className="mt-2 font-editorial-bold text-2xl text-foreground">
-                    {isAr ? 'احسب سعر الكمية والتوفير' : 'Calculate Bulk Price & Savings'}
+                    {isAr ? 'احسب سعر الكمية والتوفير' : tx('Calculate Bulk Price & Savings')}
                   </h2>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {isAr
                       ? 'كلما زادت الكمية انخفض سعر الوحدة تلقائياً حسب شرائح فحم النخلة.'
-                      : 'Unit price drops automatically across Palm Charcoal wholesale tiers.'}
+                      : tx('Unit price drops automatically across Palm Charcoal wholesale tiers.')}
                   </p>
 
                   {/* Unit tabs */}
                   <div className="mt-5">
                     <span className="block text-[11px] font-semibold text-muted-foreground mb-2">
-                      {isAr ? 'وحدة القياس' : 'Pricing Unit'}
+                      {isAr ? 'وحدة القياس' : tx('Pricing Unit')}
                     </span>
                     <div className="grid grid-cols-3 gap-2">
                       {calcUnits.map((u) => {
@@ -684,7 +685,7 @@ export default function ProductDetail() {
                                 : 'border-border bg-background text-muted-foreground hover:text-foreground'
                             }`}
                           >
-                            {isAr ? PRICING_UNIT_LABELS[u].ar : PRICING_UNIT_LABELS[u].en}
+                            {isAr ? PRICING_UNIT_LABELS[u].ar : tx(PRICING_UNIT_LABELS[u].en)}
                           </button>
                         );
                       })}
@@ -695,10 +696,10 @@ export default function ProductDetail() {
                   <div className="mt-5">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="text-[11px] font-semibold text-muted-foreground">
-                        {isAr ? 'الكمية المطلوبة' : 'Quantity'}
+                        {isAr ? 'الكمية المطلوبة' : tx('Quantity')}
                       </span>
                       <span className="text-xs font-semibold text-gold-hi">
-                        {isAr ? calcVolumeInfo.labelAr : calcVolumeInfo.labelEn}
+                        {isAr ? calcVolumeInfo.labelAr : tx(calcVolumeInfo.labelEn)}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-3">
@@ -713,7 +714,7 @@ export default function ProductDetail() {
                               : 'border-border bg-background text-muted-foreground hover:text-foreground'
                           }`}
                         >
-                          {preset} {isAr ? PRICING_UNIT_LABELS[activeCalcUnit].ar : PRICING_UNIT_LABELS[activeCalcUnit].en}
+                          {preset} {isAr ? PRICING_UNIT_LABELS[activeCalcUnit].ar : tx(PRICING_UNIT_LABELS[activeCalcUnit].en)}
                         </button>
                       ))}
                     </div>
@@ -721,7 +722,7 @@ export default function ProductDetail() {
                       <button
                         type="button"
                         onClick={() => setCalcQty((q) => Math.max(1, q - (activeCalcUnit === 'ton' ? 1 : 5)))}
-                        aria-label={isAr ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        aria-label={isAr ? 'إنقاص الكمية' : tx('Decrease quantity')}
                         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-background hover:border-gold"
                       >
                         <Minus className="w-4 h-4" />
@@ -735,14 +736,14 @@ export default function ProductDetail() {
                           const v = Math.max(1, Math.min(500, Number(e.target.value) || 1));
                           setCalcQty(v);
                         }}
-                        aria-label={isAr ? 'الكمية' : 'Quantity'}
+                        aria-label={isAr ? 'الكمية' : tx('Quantity')}
                         className="h-11 w-full rounded-xl border border-border bg-background px-3 text-center text-sm font-bold tabular-nums focus:border-gold focus:outline-none"
                         dir="ltr"
                       />
                       <button
                         type="button"
                         onClick={() => setCalcQty((q) => Math.min(500, q + (activeCalcUnit === 'ton' ? 1 : 5)))}
-                        aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}
+                        aria-label={isAr ? 'زيادة الكمية' : tx('Increase quantity')}
                         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-background hover:border-gold"
                       >
                         <Plus className="w-4 h-4" />
@@ -753,7 +754,7 @@ export default function ProductDetail() {
                   {/* Summary metrics */}
                   <div className="mt-5 rounded-xl border border-border/70 bg-background/70 p-4 space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">{isAr ? 'سعر الوحدة الصافي' : 'Effective unit price'}</span>
+                      <span className="text-muted-foreground">{isAr ? 'سعر الوحدة الصافي' : tx('Effective unit price')}</span>
                       <span className="font-bold text-foreground tabular-nums" dir="ltr">
                         {fmtSAR.format(calcEffectiveUnitPrice)}
                         {calcEffectiveUnitPrice < calcBaseUnitPrice ? (
@@ -765,18 +766,18 @@ export default function ProductDetail() {
                     </div>
                     {calcSavings > 0 ? (
                       <div className="flex items-center justify-between text-emerald-400">
-                        <span>{isAr ? 'إجمالي التوفير' : 'Total savings'}</span>
+                        <span>{isAr ? 'إجمالي التوفير' : tx('Total savings')}</span>
                         <span className="font-bold tabular-nums" dir="ltr">
                           -{fmtSAR.format(calcSavings)}
                         </span>
                       </div>
                     ) : null}
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : 'VAT (15%)'}</span>
+                      <span>{isAr ? 'ضريبة القيمة المضافة (15%)' : tx('VAT (15%)')}</span>
                       <span className="tabular-nums" dir="ltr">{fmtSAR.format(calcVat)}</span>
                     </div>
                     <div className="pt-2 border-t border-border/60 flex items-baseline justify-between">
-                      <span className="font-semibold text-foreground">{isAr ? 'الإجمالي شامل الضريبة' : 'Total incl. VAT'}</span>
+                      <span className="font-semibold text-foreground">{isAr ? 'الإجمالي شامل الضريبة' : tx('Total incl. VAT')}</span>
                       <span className="font-editorial-bold text-2xl text-gold-hi tabular-nums" dir="ltr">
                         {fmtSAR.format(calcGrandTotal)}
                       </span>
@@ -787,7 +788,7 @@ export default function ProductDetail() {
                     <p className="mt-2.5 text-xs text-gold-hi/90">
                       {isAr
                         ? `أضف ${Math.max(1, calcVolumeInfo.nextThreshold - calcQty)} ${PRICING_UNIT_LABELS[activeCalcUnit].ar} إضافية لفتح خصم ${Math.round(calcVolumeInfo.nextRate * 100)}%.`
-                        : `Add ${Math.max(1, calcVolumeInfo.nextThreshold - calcQty)} more ${PRICING_UNIT_LABELS[activeCalcUnit].en} to unlock ${Math.round(calcVolumeInfo.nextRate * 100)}% off.`}
+                        : tx`Add ${Math.max(1, calcVolumeInfo.nextThreshold - calcQty)} more ${PRICING_UNIT_LABELS[activeCalcUnit].en} to unlock ${Math.round(calcVolumeInfo.nextRate * 100)}% off.`}
                     </p>
                   ) : null}
                 </div>
@@ -801,7 +802,7 @@ export default function ProductDetail() {
                   <span>
                     {isAr
                       ? `أضف ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].ar} إلى السلة`
-                      : `Add ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].en} to Cart`}
+                      : tx`Add ${calcQty} ${PRICING_UNIT_LABELS[activeCalcUnit].en} to Cart`}
                   </span>
                 </button>
               </section>
@@ -809,34 +810,34 @@ export default function ProductDetail() {
 
             {/* Enhanced Technical Specifications & Official Certifications */}
             <section
-              aria-label={isAr ? 'المواصفات الفنية' : 'Technical Specifications'}
+              aria-label={isAr ? 'المواصفات الفنية' : tx('Technical Specifications')}
               className={`${calcUnits.length > 0 && calcBaseUnitPrice > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-6`}
             >
               <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.28em] text-gold-ink">
-                      {isAr ? 'البيانات المخبرية المعتمدة' : 'Lab-Verified Specifications'}
+                      {isAr ? 'البيانات المخبرية المعتمدة' : tx('Lab-Verified Specifications')}
                     </p>
                     <h2 className="mt-1 font-editorial-bold text-2xl text-foreground">
-                      {isAr ? 'المواصفات الفنية للمنتج' : 'Technical Specifications'}
+                      {isAr ? 'المواصفات الفنية للمنتج' : tx('Technical Specifications')}
                     </h2>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold-hi">
                     <BadgeCheck className="w-3.5 h-3.5" aria-hidden />
-                    {isAr ? 'مفحوص مخبرياً 2026' : 'Lab Tested 2026'}
+                    {isAr ? 'مفحوص مخبرياً 2026' : tx('Lab Tested 2026')}
                   </span>
                 </div>
 
                 {staticProduct?.specs ? (
                   <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
-                      { icon: Timer, label: isAr ? 'مدة الاحتراق' : 'Burn Duration', value: staticProduct.specs.burn },
-                      { icon: Sparkles, label: isAr ? 'نسبة الرماد' : 'Ash Content', value: staticProduct.specs.ash },
-                      { icon: ShieldCheck, label: isAr ? 'الكربون الثابت' : 'Fixed Carbon', value: staticProduct.specs.carbon },
-                      { icon: Droplets, label: isAr ? 'نسبة الرطوبة' : 'Moisture', value: staticProduct.specs.moisture },
-                      { icon: Thermometer, label: isAr ? 'أقصى حرارة' : 'Max Heat', value: staticProduct.specs.heat },
-                      { icon: Package, label: isAr ? 'خيارات التعبئة' : 'Packaging', value: staticProduct.specs.packaging },
+                      { icon: Timer, label: isAr ? 'مدة الاحتراق' : tx('Burn Duration'), value: tx(staticProduct.specs.burn) },
+                      { icon: Sparkles, label: isAr ? 'نسبة الرماد' : tx('Ash Content'), value: tx(staticProduct.specs.ash) },
+                      { icon: ShieldCheck, label: isAr ? 'الكربون الثابت' : tx('Fixed Carbon'), value: tx(staticProduct.specs.carbon) },
+                      { icon: Droplets, label: isAr ? 'نسبة الرطوبة' : tx('Moisture'), value: tx(staticProduct.specs.moisture) },
+                      { icon: Thermometer, label: isAr ? 'أقصى حرارة' : tx('Max Heat'), value: tx(staticProduct.specs.heat) },
+                      { icon: Package, label: isAr ? 'خيارات التعبئة' : tx('Packaging'), value: isAr ? staticProduct.specs.packaging : tx(staticProduct.specs.packaging) },
                     ].map((spec) => {
                       const Icon = spec.icon;
                       return (
@@ -861,10 +862,10 @@ export default function ProductDetail() {
                   <div className="mt-6 pt-5 border-t border-border/60 grid sm:grid-cols-2 gap-5">
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink mb-2.5">
-                        {isAr ? 'أبرز المميزات' : 'Key Advantages'}
+                        {isAr ? 'أبرز المميزات' : tx('Key Advantages')}
                       </h3>
                       <ul className="space-y-2">
-                        {(isAr ? staticProduct.featuresAr : staticProduct.featuresEn).map((feat) => (
+                        {(isAr ? staticProduct.featuresAr : tx(staticProduct.featuresEn)).map((feat) => (
                           <li key={feat} className="flex items-start gap-2 text-sm text-foreground/85">
                             <Check className="w-4 h-4 text-gold-hi shrink-0 mt-0.5" aria-hidden />
                             <span>{feat}</span>
@@ -874,10 +875,10 @@ export default function ProductDetail() {
                     </div>
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink mb-2.5">
-                        {isAr ? 'الاستخدامات المثالية' : 'Recommended Uses'}
+                        {isAr ? 'الاستخدامات المثالية' : tx('Recommended Uses')}
                       </h3>
                       <div className="flex flex-wrap gap-2">
-                        {(isAr ? staticProduct.useCasesAr : staticProduct.useCasesEn).map((use) => (
+                        {(isAr ? staticProduct.useCasesAr : tx(staticProduct.useCasesEn)).map((use) => (
                           <span
                             key={use}
                             className="rounded-lg border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/85"
@@ -915,7 +916,7 @@ export default function ProductDetail() {
                 </span>
                 {variant ? (
                   <span className="text-[11px] text-muted-foreground truncate">
-                    · {isAr ? variant.label_ar : variant.label_en} × {qty}
+                    · {isAr ? variant.label_ar : tx(variant.label_en)} × {qty}
                   </span>
                 ) : null}
               </div>
@@ -927,7 +928,7 @@ export default function ProductDetail() {
               className="inline-flex items-center justify-center gap-1.5 h-11 px-4 shrink-0 rounded-xl bg-gradient-to-br from-gold-hi to-gold-lo text-dark font-bold text-xs disabled:opacity-50"
             >
               <ShoppingBag className="w-4 h-4" aria-hidden />
-              <span>{isAr ? 'أضف للسلة' : 'Add to Cart'}</span>
+              <span>{isAr ? 'أضف للسلة' : tx('Add to Cart')}</span>
             </button>
           </div>
         </div>

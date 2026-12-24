@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { waLink } from '@/lib/brand';
 import { HomeSection, HomeHeading } from './HomeSection';
 import { WholesaleCalculator } from './WholesaleCalculator';
+import { tx } from '@/i18n/tx';
 
 /**
  * 4 · B2B (wholesale & export):
@@ -65,7 +66,7 @@ export function HomeTrade() {
       toast.error(
         ar
           ? 'أكمل الحقول المطلوبة: الاسم، المنشأة، الجوال، الكمية'
-          : 'Fill in name, company, phone and quantity',
+          : tx('Fill in name, company, phone and quantity'),
       );
       return;
     }
@@ -91,7 +92,7 @@ export function HomeTrade() {
       });
       if (error) {
         // Still allow instant WhatsApp handoff instead of blocking the lead
-        toast.info(ar ? 'تم تجهيز الطلب للإرسال المباشر عبر واتساب' : 'Request prepared for instant WhatsApp handoff');
+        toast.info(ar ? 'تم تجهيز الطلب للإرسال المباشر عبر واتساب' : tx('Request prepared for instant WhatsApp handoff'));
       }
     }
 
@@ -131,23 +132,23 @@ export function HomeTrade() {
         [FlaskConical, 'عينة للتجربة قبل الطلب الكبير'],
         [FileSpreadsheet, 'فاتورة ضريبية ومتابعة عبر بوابة العملاء'],
       ] as const
-    : [
+    : tx([
         [Building2, 'Tiered pricing for restaurants, cafés and distributors'],
         [Globe2, 'Container export with origin & spec certificates'],
         [FlaskConical, 'Trial sample before a large order'],
         [FileSpreadsheet, 'VAT invoice and tracking in the customer portal'],
-      ] as const;
+      ] as const);
 
   return (
     <HomeSection id="trade" labelledBy="trade-title">
       <HomeHeading
         id="trade-title"
-        eyebrow={ar ? 'للشركات · الجملة والتصدير' : 'Business · wholesale & export'}
-        title={ar ? 'حاسبة الجملة وطلب عروض الأسعار' : 'Wholesale Calculator & Trade Quotes'}
+        eyebrow={ar ? 'للشركات · الجملة والتصدير' : tx('Business · wholesale & export')}
+        title={ar ? 'حاسبة الجملة وطلب عروض الأسعار' : tx('Wholesale Calculator & Trade Quotes')}
         lead={
           ar
             ? 'احسب السعر التقديري فوراً بالكرتون أو الطن مع خصم الكميات، ثم أرسل الطلب مباشرة عبر واتساب أو النموذج الرسمي.'
-            : 'Estimate bulk carton or tonnage rates with automatic volume tiers, then send directly via WhatsApp or our formal quote desk.'
+            : tx('Estimate bulk carton or tonnage rates with automatic volume tiers, then send directly via WhatsApp or our formal quote desk.')
         }
       />
 
@@ -161,7 +162,7 @@ export function HomeTrade() {
             product,
             quantity,
             unit,
-            destination: isExport && !prev.destination ? (ar ? 'تصدير دولي' : 'International Export') : prev.destination,
+            destination: isExport && !prev.destination ? (ar ? 'تصدير دولي' : tx('International Export')) : prev.destination,
           }));
           setDoneId(null);
         }}
@@ -170,12 +171,12 @@ export function HomeTrade() {
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <h3 className="text-xl font-bold text-foreground sm:text-2xl">
-            {ar ? 'مزايا التوريد التجاري والتصدير' : 'Commercial Supply & Export Perks'}
+            {ar ? 'مزايا التوريد التجاري والتصدير' : tx('Commercial Supply & Export Perks')}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             {ar
               ? 'فريق مبيعات الجملة في جدة يجهّز العروض الرسمية وعينات الفحص خلال يوم عمل واحد.'
-              : 'Our Jeddah wholesale desk prepares formal quotations and trial samples within one business day.'}
+              : tx('Our Jeddah wholesale desk prepares formal quotations and trial samples within one business day.')}
           </p>
           <ul className="mt-6 space-y-4">
             {perks.map(([Icon, text]) => (
@@ -192,10 +193,10 @@ export function HomeTrade() {
             <div role="status" className="rounded-brand-lg border border-gold/35 bg-surface p-8 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden />
               <h3 className="mt-3 !font-body text-lg font-bold">
-                {ar ? 'تم تجهيز وتسجيل طلبك بنجاح' : 'Request received & ready'}
+                {ar ? 'تم تجهيز وتسجيل طلبك بنجاح' : tx('Request received & ready')}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                {ar ? 'رقم الطلب' : 'Reference'}:{' '}
+                {ar ? 'رقم الطلب' : tx('Reference')}:{' '}
                 <bdi dir="ltr" className="font-mono font-semibold">
                   {doneId.slice(0, 8).toUpperCase()}
                 </bdi>
@@ -209,11 +210,11 @@ export function HomeTrade() {
                     className="inline-flex items-center gap-2 rounded-brand-sm bg-whatsapp-solid px-5 py-2.5 text-sm font-bold text-ivory transition hover:bg-whatsapp-solid-hover"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden />
-                    <span>{ar ? 'أرسله الآن عبر واتساب' : 'Send Now via WhatsApp'}</span>
+                    <span>{ar ? 'أرسله الآن عبر واتساب' : tx('Send Now via WhatsApp')}</span>
                   </a>
                 )}
                 <Link to={`/quote/track?id=${doneId}`} className="btn-ghost-gold">
-                  {ar ? 'تتبّع الطلب' : 'Track request'}
+                  {ar ? 'تتبّع الطلب' : tx('Track request')}
                 </Link>
               </div>
             </div>
@@ -224,7 +225,7 @@ export function HomeTrade() {
               className="rounded-brand-lg border border-border bg-surface p-5 shadow-soft sm:p-8"
             >
               <fieldset className="mb-5">
-                <legend className="text-sm font-semibold">{ar ? 'نوع الطلب' : 'Request type'}</legend>
+                <legend className="text-sm font-semibold">{ar ? 'نوع الطلب' : tx('Request type')}</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(['quote', 'sample'] as const).map((k) => (
                     <label
@@ -241,14 +242,14 @@ export function HomeTrade() {
                         onChange={() => set('kind', k)}
                         className="sr-only"
                       />
-                      {k === 'quote' ? (ar ? 'عرض سعر رسمي' : 'Formal Quote') : (ar ? 'طلب عينة' : 'Sample')}
+                      {k === 'quote' ? (ar ? 'عرض سعر رسمي' : tx('Formal Quote')) : (ar ? 'طلب عينة' : tx('Sample'))}
                     </label>
                   ))}
                 </div>
               </fieldset>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-medium">
-                  {ar ? 'الاسم' : 'Name'}
+                  {ar ? 'الاسم' : tx('Name')}
                   <input
                     required
                     autoComplete="name"
@@ -258,7 +259,7 @@ export function HomeTrade() {
                   />
                 </label>
                 <label className="text-sm font-medium">
-                  {ar ? 'المنشأة / الشركة' : 'Company'}
+                  {ar ? 'المنشأة / الشركة' : tx('Company')}
                   <input
                     required
                     autoComplete="organization"
@@ -268,7 +269,7 @@ export function HomeTrade() {
                   />
                 </label>
                 <label className="text-sm font-medium">
-                  {ar ? 'الجوال' : 'Phone'}
+                  {ar ? 'الجوال' : tx('Phone')}
                   <input
                     required
                     type="tel"
@@ -282,7 +283,7 @@ export function HomeTrade() {
                   />
                 </label>
                 <label className="text-sm font-medium">
-                  {ar ? 'المنتج' : 'Product'}
+                  {ar ? 'المنتج' : tx('Product')}
                   <select
                     value={f.product}
                     onChange={(e) => set('product', e.target.value)}
@@ -290,7 +291,7 @@ export function HomeTrade() {
                   >
                     {PRODUCTS.map((p) => (
                       <option key={p.v} value={p.v}>
-                        {ar ? p.v : p.en}
+                        {ar ? p.v : tx(p.en)}
                       </option>
                     ))}
                   </select>
@@ -299,10 +300,10 @@ export function HomeTrade() {
                   {f.kind === 'sample'
                     ? ar
                       ? 'الكمية المتوقعة لاحقاً'
-                      : 'Expected volume'
+                      : tx('Expected volume')
                     : ar
                       ? 'الكمية'
-                      : 'Quantity'}
+                      : tx('Quantity')}
                   <div className="flex gap-2">
                     <input
                       required
@@ -317,23 +318,23 @@ export function HomeTrade() {
                       value={f.unit}
                       onChange={(e) => set('unit', e.target.value)}
                       className={`${field} max-w-32`}
-                      aria-label={ar ? 'الوحدة' : 'Unit'}
+                      aria-label={ar ? 'الوحدة' : tx('Unit')}
                     >
                       {UNITS.map((u) => (
                         <option key={u.v} value={u.v}>
-                          {ar ? u.v : u.en}
+                          {ar ? u.v : tx(u.en)}
                         </option>
                       ))}
                     </select>
                   </div>
                 </label>
                 <label className="text-sm font-medium">
-                  {ar ? 'بلد الوجهة (للتصدير)' : 'Destination country (export)'}
+                  {ar ? 'بلد الوجهة (للتصدير)' : tx('Destination country (export)')}
                   <input
                     value={f.destination}
                     onChange={(e) => set('destination', e.target.value)}
                     className={field}
-                    placeholder={ar ? 'اختياري' : 'Optional'}
+                    placeholder={ar ? 'اختياري' : tx('Optional')}
                   />
                 </label>
               </div>
@@ -342,15 +343,15 @@ export function HomeTrade() {
                 {f.kind === 'sample'
                   ? ar
                     ? 'اطلب عينة'
-                    : 'Request sample'
+                    : tx('Request sample')
                   : ar
                     ? 'اطلب عرض سعر'
-                    : 'Request quote'}
+                    : tx('Request quote')}
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                {ar ? 'تحتاج تفاصيل أكثر؟ ' : 'Need more detail? '}
+                {ar ? 'تحتاج تفاصيل أكثر؟ ' : tx('Need more detail? ')}
                 <Link to="/quote" className="text-gold-ink underline underline-offset-4">
-                  {ar ? 'النموذج الكامل' : 'Full quote form'}
+                  {ar ? 'النموذج الكامل' : tx('Full quote form')}
                 </Link>
               </p>
             </form>

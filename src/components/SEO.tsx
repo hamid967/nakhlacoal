@@ -1,5 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { LANGUAGES, languageOf } from '@/i18n/languages';
+import { tx } from '@/i18n/tx';
 
 const SITE = 'https://alnakhlacoal.com';
 export const OG_IMAGE_VERSION = '20260726';
@@ -55,7 +57,7 @@ export function SEO({
   breadcrumbs,
 }: Props) {
   const { i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+  const { code: lang, dir, hreflang, og } = languageOf(i18n.language);
   const cleanPath = path.startsWith('http') ? path : `${SITE}${path}`;
   const base = cleanPath.split('?')[0];
   const imageUrl = image
@@ -68,23 +70,25 @@ export function SEO({
     else schemas.push(jsonLd);
   }
   if (breadcrumbs && breadcrumbs.length) {
-    schemas.push(buildBreadcrumbs(breadcrumbs, lang === 'ar' ? 'الرئيسية' : 'Home'));
+    schemas.push(buildBreadcrumbs(breadcrumbs, lang === 'ar' ? 'الرئيسية' : tx('Home')));
   }
 
   return (
     <Helmet>
-      <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} />
+      <html lang={hreflang} dir={dir} />
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={base} />
-      <link rel="alternate" hrefLang="ar" href={`${base}?lang=ar`} />
-      <link rel="alternate" hrefLang="en" href={`${base}?lang=en`} />
+      {LANGUAGES.map((l) => (
+        <link key={l.code} rel="alternate" hrefLang={l.hreflang} href={`${base}?lang=${l.code}`} />
+      ))}
       <link rel="alternate" hrefLang="x-default" href={base} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={base} />
       <meta property="og:type" content="website" />
+      <meta property="og:locale" content={og} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />

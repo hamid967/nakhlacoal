@@ -3,6 +3,7 @@ import { BookOpen, ArrowRight } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import { tx } from '@/i18n/tx';
 
 export default function Knowledge() {
   const { t, i18n } = useTranslation();
@@ -12,7 +13,7 @@ export default function Knowledge() {
   return (
     <>
       <SEO
-        title={isAr ? 'مركز المعرفة — فحم النخلة' : 'Knowledge Center — Palm Charcoal'}
+        title={isAr ? 'مركز المعرفة — فحم النخلة' : tx('Knowledge Center — Palm Charcoal')}
         description={t('knowledge.subtitle')}
         path="/knowledge"
       />
@@ -33,7 +34,7 @@ export default function Knowledge() {
                 <div className="flex items-center justify-between text-xs text-muted-foreground pt-6 border-t border-gold/10">
                   <span>{a.read}</span>
                   <span className="inline-flex items-center gap-1 text-gold-hi">
-                    {isAr ? 'اقرأ' : 'Read'} <ArrowRight className={`w-3 h-3 ${isAr ? 'rotate-180' : ''}`} />
+                    {isAr ? 'اقرأ' : tx('Read')} <ArrowRight className={`w-3 h-3 ${isAr ? 'rotate-180' : ''}`} />
                   </span>
                 </div>
               </article>

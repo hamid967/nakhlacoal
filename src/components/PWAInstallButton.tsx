@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Share, PlusSquare, WifiOff, X, Smartphone } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '@/hooks/usePWAInstall';
+import { tx } from '@/i18n/tx';
 
 type PWAInstallButtonProps = {
   variant?: 'header' | 'drawer';
@@ -31,8 +32,8 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
       ? 'تثبيت تطبيق فحم النخلة على جهازك'
       : 'تثبيت التطبيق'
     : variant === 'drawer'
-      ? 'Install Palm Charcoal App'
-      : 'Install App';
+      ? tx('Install Palm Charcoal App')
+      : tx('Install App');
 
   return (
     <>
@@ -63,7 +64,7 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
           className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-obsidian/60 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={isAr ? 'تثبيت التطبيق على iPhone و iPad' : 'Install on iPhone & iPad'}
+          aria-label={isAr ? 'تثبيت التطبيق على iPhone و iPad' : tx('Install on iPhone & iPad')}
         >
           <div className="w-full max-w-sm rounded-2xl border border-gold/30 bg-background text-foreground p-5 shadow-2xl space-y-4 font-arabic pb-safe">
             <div className="flex items-center justify-between gap-2">
@@ -73,10 +74,10 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
                 </span>
                 <div>
                   <h3 className="text-base font-bold">
-                    {isAr ? 'تثبيت على iPhone / iPad' : 'Install on iPhone / iPad'}
+                    {isAr ? 'تثبيت على iPhone / iPad' : tx('Install on iPhone / iPad')}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {isAr ? 'وصول فوري من الشاشة الرئيسية' : 'Instant access from your home screen'}
+                    {isAr ? 'وصول فوري من الشاشة الرئيسية' : tx('Instant access from your home screen')}
                   </p>
                 </div>
               </div>
@@ -84,7 +85,7 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-muted transition"
-                aria-label={isAr ? 'إغلاق' : 'Close'}
+                aria-label={isAr ? 'إغلاق' : tx('Close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -102,10 +103,8 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
                       <Share className="inline w-4 h-4 mx-0.5 text-gold-ink" /> في شريط متصفح Safari.
                     </>
                   ) : (
-                    <>
-                      Tap the <strong>Share</strong>{' '}
-                      <Share className="inline w-4 h-4 mx-0.5 text-gold-ink" /> button in Safari toolbar.
-                    </>
+                    <>{' '}{tx("Tap the")}{' '}<strong>{tx("Share")}</strong>{' '}
+                      <Share className="inline w-4 h-4 mx-0.5 text-gold-ink" />{' '}{tx("button in Safari toolbar.")}{' '}</>
                   )}
                 </span>
               </li>
@@ -120,9 +119,8 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
                       <PlusSquare className="inline w-4 h-4 mx-0.5 text-gold-ink" /> ثم اضغط <strong>إضافة</strong>.
                     </>
                   ) : (
-                    <>
-                      Scroll down and tap <strong>Add to Home Screen</strong>{' '}
-                      <PlusSquare className="inline w-4 h-4 mx-0.5 text-gold-ink" />, then tap <strong>Add</strong>.
+                    <>{' '}{tx("Scroll down and tap")}{' '}<strong>{tx("Add to Home Screen")}</strong>{' '}
+                      <PlusSquare className="inline w-4 h-4 mx-0.5 text-gold-ink" />{tx(", then tap")}{' '}<strong>{tx("Add")}</strong>.
                     </>
                   )}
                 </span>
@@ -134,7 +132,7 @@ export function PWAInstallButton({ variant = 'header', onActionDone }: PWAInstal
               onClick={() => setShowIOSGuide(false)}
               className="w-full min-h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition"
             >
-              {isAr ? 'حسناً، فهمت' : 'Got it'}
+              {isAr ? 'حسناً، فهمت' : tx('Got it')}
             </button>
           </div>
         </div>
@@ -160,7 +158,7 @@ export function OfflineIndicator() {
       <span>
         {isAr
           ? 'وضع عدم الاتصال — يتم عرض النسخة المحفوظة محلياً'
-          : 'Offline mode — showing cached content'}
+          : tx('Offline mode — showing cached content')}
       </span>
     </div>
   );

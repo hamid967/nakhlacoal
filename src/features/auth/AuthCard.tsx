@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import { UsernameLoginForm } from './UsernameLoginForm';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/i18n/tx';
 
 interface Props {
   isAr: boolean;
@@ -13,7 +15,8 @@ interface Props {
  * no magic links. New accounts are created from the admin dashboard.
  */
 export function AuthCard({ isAr, onSuccess }: Props) {
-  const t = (ar: string, en: string) => (isAr ? ar : en);
+  useTranslation(); // re-render when the language changes
+  const t = (ar: string, en: string) => (isAr ? ar : tx(en));
   const reduce = useReducedMotion();
 
   return (

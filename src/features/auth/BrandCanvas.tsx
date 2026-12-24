@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { BrandLogo } from '@/components/BrandLogo';
 import { imgUrl } from '@/data/alNakhlaProduct';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/i18n/tx';
 
 const canvasImg = imgUrl('al-nakhla-03-lifestyle', 1024, 'webp');
 
@@ -9,6 +11,7 @@ interface Props {
 }
 
 export function BrandCanvas({ isAr }: Props) {
+  useTranslation(); // re-render when the language changes
   const reduce = useReducedMotion();
   return (
     <aside
@@ -43,10 +46,10 @@ export function BrandCanvas({ isAr }: Props) {
         <BrandLogo eager variant="badge" alt="Palm Charcoal" className="h-12 w-12" />
         <div className="leading-tight">
           <div className="font-serif text-xl text-foreground">
-            {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
+            {isAr ? 'فحم النخلة' : tx('Palm Charcoal')}
           </div>
           <div className="text-xs text-muted-foreground tracking-[0.3em] uppercase">
-            {isAr ? 'تجربة فاخرة' : 'Luxury Experience'}
+            {isAr ? 'تجربة فاخرة' : tx('Luxury Experience')}
           </div>
         </div>
       </motion.div>
@@ -60,7 +63,7 @@ export function BrandCanvas({ isAr }: Props) {
       >
         <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.4em] text-primary">
           <span className="h-px w-8 bg-primary" />
-          {isAr ? '٠١ — الدخول' : '01 — Access'}
+          {isAr ? '٠١ — الدخول' : tx('01 — Access')}
         </span>
         <h2 className="font-serif text-4xl xl:text-5xl text-foreground leading-tight">
           {isAr ? (
@@ -70,17 +73,14 @@ export function BrandCanvas({ isAr }: Props) {
               للمحترفين والمشترين الدوليين
             </>
           ) : (
-            <>
-              The <span className="text-primary">Palm Charcoal</span>
-              <br />
-              private platform.
-            </>
+            <>{' '}{tx("The")}{' '}<span className="text-primary">{tx("Palm Charcoal")}</span>
+              <br />{' '}{tx("private platform.")}{' '}</>
           )}
         </h2>
         <p className="text-muted-foreground text-base xl:text-lg leading-relaxed">
           {isAr
             ? 'وصول آمن إلى الطلبات، شهادات الجودة، وأسعار الجملة.'
-            : 'Secure access to orders, quality reports, and wholesale pricing.'}
+            : tx('Secure access to orders, quality reports, and wholesale pricing.')}
         </p>
       </motion.div>
 
@@ -91,9 +91,9 @@ export function BrandCanvas({ isAr }: Props) {
         transition={{ delay: 0.7, duration: 1 }}
         className="flex items-center justify-between text-[11px] uppercase tracking-[0.3em] text-muted-foreground"
       >
-        <span>{isAr ? 'مشفّر TLS' : 'TLS encrypted'}</span>
-        <span>{isAr ? 'متوافق مع WCAG' : 'WCAG AA'}</span>
-        <span>{isAr ? 'الجودة 2026' : 'Edition 2026'}</span>
+        <span>{isAr ? 'مشفّر TLS' : tx('TLS encrypted')}</span>
+        <span>{isAr ? 'متوافق مع WCAG' : tx('WCAG AA')}</span>
+        <span>{isAr ? 'الجودة 2026' : tx('Edition 2026')}</span>
       </motion.div>
     </aside>
   );

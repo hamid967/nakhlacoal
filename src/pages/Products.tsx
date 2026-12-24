@@ -15,6 +15,7 @@ import {
 import { useCart } from '@/contexts/CartContext';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { toast } from 'sonner';
+import { tx } from '@/i18n/tx';
 
 type Category = {
   id: string;
@@ -238,11 +239,11 @@ export default function Products() {
   return (
     <>
       <SEO
-        title={isAr ? 'المنتجات — فحم النخلة' : 'Products — Palm Charcoal'}
+        title={isAr ? 'المنتجات — فحم النخلة' : tx('Products — Palm Charcoal')}
         description={
           isAr
             ? 'كتالوج فحم النخلة الفاخر — شيشة، شواء، ومجالس. كربنة نقية واحتراق طويل.'
-            : 'The Palm Charcoal catalogue — shisha, grill, and majlis grades. Pure carbon, long burn.'
+            : tx('The Palm Charcoal catalogue — shisha, grill, and majlis grades. Pure carbon, long burn.')
         }
         path="/products"
       />
@@ -257,7 +258,7 @@ export default function Products() {
           />
           <div className="container relative">
             <p className="text-[10px] uppercase tracking-[0.32em] text-gold-ink mb-4">
-              {isAr ? 'الكتالوج' : 'The Catalogue'}
+              {isAr ? 'الكتالوج' : tx('The Catalogue')}
             </p>
             <h1
               className="font-editorial-bold text-dark-foreground leading-[0.95] tracking-tight max-w-4xl"
@@ -268,15 +269,14 @@ export default function Products() {
                   فحم <span className="text-gold-ink italic">فاخر</span> لكل موقد.
                 </>
               ) : (
-                <>
-                  Premium charcoal <span className="text-gold-ink italic">for every hearth.</span>
+                <>{' '}{tx("Premium charcoal")}{' '}<span className="text-gold-ink italic">{tx("for every hearth.")}</span>
                 </>
               )}
             </h1>
             <p className="mt-6 max-w-xl text-dark-foreground/70 text-base leading-relaxed">
               {isAr
                 ? 'من مكعبات الشيشة إلى قطع الشواء الكبيرة وفحم مجالس الضيافة — كل درجة مصمّمة لغايتها.'
-                : 'From shisha cubes to restaurant-grade grill cuts and hospitality lounge charcoal — each grade engineered for its ritual.'}
+                : tx('From shisha cubes to restaurant-grade grill cuts and hospitality lounge charcoal — each grade engineered for its ritual.')}
             </p>
           </div>
         </section>
@@ -291,14 +291,14 @@ export default function Products() {
                 aria-hidden
               />
               <label htmlFor="product-search" className="sr-only">
-                {isAr ? 'ابحث في المنتجات' : 'Search products'}
+                {isAr ? 'ابحث في المنتجات' : tx('Search products')}
               </label>
               <input
                 id="product-search"
                 type="search"
                 value={q}
                 onChange={(e) => setParam('q', e.target.value)}
-                placeholder={isAr ? 'ابحث…' : 'Search…'}
+                placeholder={isAr ? 'ابحث…' : tx('Search…')}
                 className={`w-full h-11 rounded-none bg-transparent border border-border focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none text-sm text-foreground ${isAr ? 'pr-10 pl-10 text-right' : 'pl-10 pr-10 text-left'}`}
               />
               {q ? (
@@ -306,7 +306,7 @@ export default function Products() {
                   type="button"
                   onClick={() => setParam('q', null)}
                   className={`absolute top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground ${isAr ? 'left-3' : 'right-3'}`}
-                  aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+                  aria-label={isAr ? 'مسح البحث' : tx('Clear search')}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -316,11 +316,11 @@ export default function Products() {
             {/* Category chips */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 flex-1 lg:justify-center">
               <Chip active={cat === 'all'} onClick={() => setParam('cat', null)}>
-                {isAr ? 'الكل' : 'All'}
+                {isAr ? 'الكل' : tx('All')}
               </Chip>
               {cats.map((c) => (
                 <Chip key={c.id} active={cat === c.slug} onClick={() => setParam('cat', c.slug)}>
-                  {isAr ? c.name_ar : c.name_en}
+                  {isAr ? c.name_ar : tx(c.name_en)}
                 </Chip>
               ))}
             </div>
@@ -328,7 +328,7 @@ export default function Products() {
             {/* Sort */}
             <div className="flex items-center gap-2">
               <label htmlFor="sort-select" className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                {isAr ? 'ترتيب' : 'Sort'}
+                {isAr ? 'ترتيب' : tx('Sort')}
               </label>
               <select
                 id="sort-select"
@@ -336,10 +336,10 @@ export default function Products() {
                 onChange={(e) => setParam('sort', e.target.value)}
                 className="h-11 bg-transparent border border-border focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none text-sm px-3 text-foreground"
               >
-                <option value="featured">{isAr ? 'المميزة' : 'Featured'}</option>
-                <option value="price_asc">{isAr ? 'السعر: من الأقل' : 'Price: low → high'}</option>
-                <option value="price_desc">{isAr ? 'السعر: من الأعلى' : 'Price: high → low'}</option>
-                <option value="name">{isAr ? 'الاسم' : 'Name'}</option>
+                <option value="featured">{isAr ? 'المميزة' : tx('Featured')}</option>
+                <option value="price_asc">{isAr ? 'السعر: من الأقل' : tx('Price: low → high')}</option>
+                <option value="price_desc">{isAr ? 'السعر: من الأعلى' : tx('Price: high → low')}</option>
+                <option value="name">{isAr ? 'الاسم' : tx('Name')}</option>
               </select>
             </div>
           </div>
@@ -348,9 +348,9 @@ export default function Products() {
           <div className="container pb-4 flex flex-wrap items-center gap-4 border-t border-border/40 pt-3">
             <div className="flex items-center gap-2">
               <span className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                {isAr ? 'السعر (ر.س)' : 'Price (SAR)'}
+                {isAr ? 'السعر (ر.س)' : tx('Price (SAR)')}
               </span>
-              <label htmlFor="price-min" className="sr-only">{isAr ? 'أقل سعر' : 'Min price'}</label>
+              <label htmlFor="price-min" className="sr-only">{isAr ? 'أقل سعر' : tx('Min price')}</label>
               <input
                 id="price-min"
                 type="number"
@@ -359,12 +359,12 @@ export default function Products() {
                 step={5}
                 value={minParam ?? ''}
                 onChange={(e) => setParam('min', e.target.value.trim() || null)}
-                placeholder={isAr ? 'من' : 'Min'}
+                placeholder={isAr ? 'من' : tx('Min')}
                 dir="ltr"
                 className="h-9 w-20 bg-transparent border border-border focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none text-sm px-2 text-foreground"
               />
               <span aria-hidden className="text-muted-foreground">—</span>
-              <label htmlFor="price-max" className="sr-only">{isAr ? 'أعلى سعر' : 'Max price'}</label>
+              <label htmlFor="price-max" className="sr-only">{isAr ? 'أعلى سعر' : tx('Max price')}</label>
               <input
                 id="price-max"
                 type="number"
@@ -373,7 +373,7 @@ export default function Products() {
                 step={5}
                 value={maxParam ?? ''}
                 onChange={(e) => setParam('max', e.target.value.trim() || null)}
-                placeholder={isAr ? 'إلى' : 'Max'}
+                placeholder={isAr ? 'إلى' : tx('Max')}
                 dir="ltr"
                 className="h-9 w-20 bg-transparent border border-border focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none text-sm px-2 text-foreground"
               />
@@ -387,9 +387,9 @@ export default function Products() {
                     setParams(next, { replace: true });
                   }}
                   className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground hover:text-foreground"
-                  aria-label={isAr ? 'مسح نطاق السعر' : 'Clear price range'}
+                  aria-label={isAr ? 'مسح نطاق السعر' : tx('Clear price range')}
                 >
-                  {isAr ? 'مسح' : 'Reset'}
+                  {isAr ? 'مسح' : tx('Reset')}
                 </button>
               )}
             </div>
@@ -402,7 +402,7 @@ export default function Products() {
                 className="h-4 w-4 accent-gold cursor-pointer"
               />
               <span className="text-xs uppercase tracking-[0.22em] text-foreground/80">
-                {isAr ? 'المتوفر فقط' : 'In stock only'}
+                {isAr ? 'المتوفر فقط' : tx('In stock only')}
               </span>
             </label>
           </div>
@@ -414,16 +414,16 @@ export default function Products() {
           {loading ? (
             <div className="flex items-center justify-center py-24 text-muted-foreground">
               <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
-              <span className="ms-3 text-sm">{isAr ? 'جارِ التحميل…' : 'Loading…'}</span>
+              <span className="ms-3 text-sm">{isAr ? 'جارِ التحميل…' : tx('Loading…')}</span>
             </div>
           ) : error ? (
             <div role="alert" className="text-center py-24 text-ember-hi">
-              {isAr ? 'تعذّر تحميل المنتجات.' : 'Failed to load products.'}
+              {isAr ? 'تعذّر تحميل المنتجات.' : tx('Failed to load products.')}
             </div>
           ) : items.length === 0 ? (
             <div className="text-center py-24">
               <p className="text-lg text-foreground/70">
-                {isAr ? 'لا نتائج مطابقة.' : 'No matching products.'}
+                {isAr ? 'لا نتائج مطابقة.' : tx('No matching products.')}
               </p>
               {(q || cat !== 'all') && (
                 <button
@@ -431,7 +431,7 @@ export default function Products() {
                   onClick={() => setParams({}, { replace: true })}
                   className="mt-6 text-sm uppercase tracking-[0.22em] text-gold-hi hover:text-gold underline underline-offset-4"
                 >
-                  {isAr ? 'مسح الفلاتر' : 'Clear filters'}
+                  {isAr ? 'مسح الفلاتر' : tx('Clear filters')}
                 </button>
               )}
             </div>
@@ -450,11 +450,11 @@ export default function Products() {
                       <p className="text-xs text-muted-foreground">
                         {isAr
                           ? `${rangeStart}–${rangeEnd} من ${items.length} منتج${activeCat ? ` · ${activeCat.name_ar}` : ''}`
-                          : `${rangeStart}–${rangeEnd} of ${items.length} product${items.length === 1 ? '' : 's'}${activeCat ? ` · ${activeCat.name_en}` : ''}`}
+                          : tx`${rangeStart}–${rangeEnd} of ${items.length} product${items.length === 1 ? '' : 's'}${activeCat ? ` · ${activeCat.name_en}` : ''}`}
                       </p>
                       <div className="flex items-center gap-2">
                         <label htmlFor="per-page" className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                          {isAr ? 'لكل صفحة' : 'Per page'}
+                          {isAr ? 'لكل صفحة' : tx('Per page')}
                         </label>
                         <select
                           id="per-page"
@@ -544,12 +544,12 @@ function Pagination({
     if (i === 1 || i === totalPages || (i >= page - window && i <= page + window)) push(i);
     else if (pages[pages.length - 1] !== 'ellipsis') push('ellipsis');
   }
-  const prevLabel = isAr ? 'السابق' : 'Previous';
-  const nextLabel = isAr ? 'التالي' : 'Next';
+  const prevLabel = isAr ? 'السابق' : tx('Previous');
+  const nextLabel = isAr ? 'التالي' : tx('Next');
   return (
     <nav
       role="navigation"
-      aria-label={isAr ? 'ترقيم الصفحات' : 'Pagination'}
+      aria-label={isAr ? 'ترقيم الصفحات' : tx('Pagination')}
       className="mt-12 flex items-center justify-center gap-2 flex-wrap"
     >
       <button
@@ -615,8 +615,8 @@ function ProductCard({
   Arrow: typeof ArrowRight;
 }) {
   const { add, setOpen } = useCart();
-  const name = isAr ? product.name_ar : product.name_en;
-  const tagline = isAr ? product.tagline_ar : product.tagline_en;
+  const name = isAr ? product.name_ar : tx(product.name_en);
+  const tagline = isAr ? product.tagline_ar : tx(product.tagline_en);
   const isMark = isTrademarkSrc(product.hero_image);
   const isPoster = isPosterSrc(product.hero_image);
   const targetUrl = product.slug === 'incense' ? '/products/al-nakhla-coal' : `/products/${product.slug}`;
@@ -650,10 +650,10 @@ function ProductCard({
     toast.success(
       isAr
         ? `تمت إضافة ${qty} ${UNIT_LABELS[unit].ar} من ${product.name_ar} إلى السلة`
-        : `Added ${qty} ${UNIT_LABELS[unit].en} of ${product.name_en} to cart`,
+        : tx`Added ${qty} ${UNIT_LABELS[unit].en} of ${product.name_en} to cart`,
       {
         action: {
-          label: isAr ? 'عرض السلة' : 'View Cart',
+          label: isAr ? 'عرض السلة' : tx('View Cart'),
           onClick: () => setOpen(true),
         },
       },
@@ -684,7 +684,7 @@ function ProductCard({
         )}
         {product.is_featured ? (
           <span className="pointer-events-none absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] uppercase tracking-[0.22em] bg-gold text-dark font-semibold">
-            {isAr ? 'مميز' : 'Featured'}
+            {isAr ? 'مميز' : tx('Featured')}
           </span>
         ) : null}
       </div>
@@ -723,7 +723,7 @@ function ProductCard({
                       : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
                   }`}
                 >
-                  {UNIT_LABELS[u][isAr ? 'ar' : 'en']}
+                  {tx(UNIT_LABELS[u][isAr ? 'ar' : 'en'])}
                 </button>
               );
             })}
@@ -735,11 +735,11 @@ function ProductCard({
               <div className="text-gold-ink font-semibold text-sm" dir="ltr">
                 {unitPrice > 0
                   ? FMT_SAR.format(lineTotal)
-                  : (isAr ? 'حسب الطلب' : 'On request')}
+                  : (isAr ? 'حسب الطلب' : tx('On request'))}
               </div>
               {unitPrice > 0 && qty > 1 && (
                 <div className="text-[10px] text-muted-foreground" dir="ltr">
-                  {FMT_SAR.format(unitPrice)} / {UNIT_LABELS[unit][isAr ? 'ar' : 'en']}
+                  {FMT_SAR.format(unitPrice)} / {tx(UNIT_LABELS[unit][isAr ? 'ar' : 'en'])}
                 </div>
               )}
             </div>
@@ -748,7 +748,7 @@ function ProductCard({
               <button
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                aria-label={isAr ? 'إنقاص الكمية' : 'Decrease quantity'}
+                aria-label={isAr ? 'إنقاص الكمية' : tx('Decrease quantity')}
                 className="w-7 h-7 flex items-center justify-center text-foreground hover:bg-gold/10 transition"
               >
                 <Minus className="w-3 h-3" />
@@ -759,7 +759,7 @@ function ProductCard({
               <button
                 type="button"
                 onClick={() => setQty((q) => Math.min(999, q + 1))}
-                aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}
+                aria-label={isAr ? 'زيادة الكمية' : tx('Increase quantity')}
                 className="w-7 h-7 flex items-center justify-center text-foreground hover:bg-gold/10 transition"
               >
                 <Plus className="w-3 h-3" />
@@ -777,12 +777,12 @@ function ProductCard({
               {justAdded ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  {isAr ? 'أُضيف للسلة' : 'Added'}
+                  {isAr ? 'أُضيف للسلة' : tx('Added')}
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-3.5 h-3.5" />
-                  {isAr ? 'أضف للسلة' : 'Add to Cart'}
+                  {isAr ? 'أضف للسلة' : tx('Add to Cart')}
                 </>
               )}
             </button>
@@ -790,7 +790,7 @@ function ProductCard({
               to={targetUrl}
               className="inline-flex items-center gap-1 px-3 py-2 text-xs border border-border text-muted-foreground hover:border-gold hover:text-gold-hi transition-colors"
             >
-              {isAr ? 'التفاصيل' : 'Details'}
+              {isAr ? 'التفاصيل' : tx('Details')}
               <Arrow aria-hidden className="w-3.5 h-3.5" />
             </Link>
           </div>

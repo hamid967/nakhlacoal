@@ -128,7 +128,7 @@
   line-height: 1.3;
   letter-spacing: 0;
 }
-.pc-intro[lang='en'] :is(.pc-slide__title, .pc-closing__tagline) { font-family: var(--font-display); line-height: 1.12; }
+.pc-intro[dir='ltr'] :is(.pc-slide__title, .pc-closing__tagline) { font-family: var(--font-display); line-height: 1.12; }
 .pc-slide__lead,
 .pc-slide__text {
   max-width: 46ch;

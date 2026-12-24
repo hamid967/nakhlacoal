@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // supabase client not needed; using direct fetch to the edge function
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
+import { isArabicUi, tx } from '@/i18n/tx';
 
 type Prefs = {
   order_updates: boolean;
@@ -21,6 +23,7 @@ const LABELS: Record<keyof Omit<Prefs,'unsubscribed_all'>, string> = {
 };
 
 export default function Unsubscribe() {
+  useTranslation(); // re-render when the language changes
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const [state, setState] = useState<'loading'|'ready'|'invalid'|'saved'|'done'>('loading');
@@ -66,25 +69,24 @@ export default function Unsubscribe() {
   };
 
   return (
-    <div dir="rtl" className="min-h-screen flex items-center justify-center px-4 py-16" style={{ background: '#f6f5ef' }}>
-      <Helmet><title>إدارة تفضيلات البريد · فحم النخلة</title><meta name="robots" content="noindex,nofollow" /></Helmet>
+    <div dir={isArabicUi() ? 'rtl' : 'ltr'} className="min-h-screen flex items-center justify-center px-4 py-16" style={{ background: '#f6f5ef' }}>
+      <Helmet><title>{tx("إدارة تفضيلات البريد · فحم النخلة")}</title><meta name="robots" content="noindex,nofollow" /></Helmet>
       <div className="w-full max-w-lg rounded-2xl bg-white border p-8 shadow-sm" style={{ borderColor: '#e8e4d6' }}>
         <div className="text-center mb-6">
-          <div className="text-[11px] tracking-[0.35em] text-coal/70">PALM CHARCOAL</div>
-          <h1 className="text-2xl font-bold mt-2" style={{ color: '#1A4A00' }}>إدارة إشعارات البريد</h1>
+          <div className="text-[11px] tracking-[0.35em] text-coal/70">{tx("PALM CHARCOAL")}</div>
+          <h1 className="text-2xl font-bold mt-2" style={{ color: '#1A4A00' }}>{tx("إدارة إشعارات البريد")}</h1>
         </div>
 
-        {state === 'loading' && <p className="text-center text-sm text-gray-500">جاري التحقق…</p>}
+        {state === 'loading' && <p className="text-center text-sm text-gray-500">{tx("جاري التحقق…")}</p>}
         {state === 'invalid' && (
-          <p className="text-center text-sm text-red-600">الرابط غير صالح أو منتهي الصلاحية.</p>
+          <p className="text-center text-sm text-red-600">{tx("الرابط غير صالح أو منتهي الصلاحية.")}</p>
         )}
         {state === 'done' && (
-          <p className="text-center text-sm text-coal">تم إلغاء اشتراكك من جميع رسائل البريد. يمكنك إعادة تفعيلها من إعدادات حسابك في أي وقت.</p>
+          <p className="text-center text-sm text-coal">{tx("تم إلغاء اشتراكك من جميع رسائل البريد. يمكنك إعادة تفعيلها من إعدادات حسابك في أي وقت.")}</p>
         )}
         {(state === 'ready' || state === 'saved') && prefs && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 text-center">
-              التفضيلات الخاصة بـ <strong>{email}</strong>
+            <p className="text-sm text-gray-600 text-center">{tx("التفضيلات الخاصة بـ")}{' '}<strong>{tx(email)}</strong>
             </p>
             <div className="space-y-2">
               {(Object.keys(LABELS) as (keyof typeof LABELS)[]).map((k) => (
@@ -104,20 +106,16 @@ export default function Unsubscribe() {
               onClick={() => save({ prefs })}
               className="w-full rounded-lg py-2.5 text-sm font-semibold text-white"
               style={{ background: '#1A4A00' }}
-            >
-              حفظ التفضيلات
-            </button>
+            >{tx("حفظ التفضيلات")}</button>
 
             <button
               onClick={() => save({ all: true })}
               className="w-full rounded-lg py-2.5 text-sm font-semibold border"
               style={{ borderColor: '#e8e4d6', color: '#8a2b2b' }}
-            >
-              إلغاء الاشتراك من كل شيء
-            </button>
+            >{tx("إلغاء الاشتراك من كل شيء")}</button>
 
             {state === 'saved' && (
-              <p className="text-center text-xs text-coal">تم الحفظ ✓</p>
+              <p className="text-center text-xs text-coal">{tx("تم الحفظ ✓")}</p>
             )}
           </div>
         )}

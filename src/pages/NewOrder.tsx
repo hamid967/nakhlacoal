@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { SeoHead } from "@/components/SeoHead";
 import { Button } from "@/components/ui/button";
 import { useParallax } from "@/hooks/useParallax";
+import { tx } from '@/i18n/tx';
 
 const STEPS_AR = ["المنتج", "الكمية", "العنوان", "التأكيد"];
 const STEPS_EN = ["Product", "Quantity", "Address", "Confirm"];
@@ -11,7 +12,7 @@ const STEPS_EN = ["Product", "Quantity", "Address", "Confirm"];
 export default function NewOrder() {
   const { i18n } = useTranslation();
   const isAr = i18n.language?.startsWith("ar");
-  const steps = isAr ? STEPS_AR : STEPS_EN;
+  const steps = isAr ? STEPS_AR : tx(STEPS_EN);
   const [step, setStep] = useState(0);
   useParallax();
 
@@ -19,7 +20,7 @@ export default function NewOrder() {
 
   return (
     <>
-      <SeoHead title={isAr ? "طلب جديد" : "New Order"} description={isAr ? "إنشاء طلب جديد لمنتجات فحم النخلة مع خيارات الكمية والتوصيل." : "Create a new Palm Charcoal order with quantity and delivery options."} noindex />
+      <SeoHead title={isAr ? "طلب جديد" : tx("New Order")} description={isAr ? "إنشاء طلب جديد لمنتجات فحم النخلة مع خيارات الكمية والتوصيل." : tx("Create a new Palm Charcoal order with quantity and delivery options.")} noindex />
       <div className="relative overflow-hidden">
         {/* Natural-light parallax layers */}
         <div
@@ -41,7 +42,7 @@ export default function NewOrder() {
         <div className="container max-w-3xl py-24 relative">
         <header className="mb-10 text-center">
           <span className="text-xs tracking-[0.3em] text-gold-ink">11 · ORDER FLOW</span>
-          <h1 className="font-serif text-4xl mt-2">{isAr ? "طلب جديد" : "New Order"}</h1>
+          <h1 className="font-serif text-4xl mt-2">{isAr ? "طلب جديد" : tx("New Order")}</h1>
         </header>
 
         {/* Stepper timeline */}
@@ -75,19 +76,19 @@ export default function NewOrder() {
 
         <div className="glass-luxe lux-glass-hover rounded-lg p-8 min-h-[260px] flex items-center justify-center">
           <p className="text-muted-foreground">
-            {isAr ? "الخطوة" : "Step"} {step + 1} — {steps[step]}
+            {isAr ? "الخطوة" : tx("Step")} {step + 1} — {steps[step]}
           </p>
         </div>
 
         <div className="flex justify-between mt-8">
           <Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
-            {isAr ? "السابق" : "Back"}
+            {isAr ? "السابق" : tx("Back")}
           </Button>
           {step < steps.length - 1 ? (
-            <Button onClick={() => setStep((s) => s + 1)}>{isAr ? "التالي" : "Next"}</Button>
+            <Button onClick={() => setStep((s) => s + 1)}>{isAr ? "التالي" : tx("Next")}</Button>
           ) : (
             <Button asChild>
-              <Link to="/orders/demo">{isAr ? "تأكيد الطلب" : "Confirm Order"}</Link>
+              <Link to="/orders/demo">{isAr ? "تأكيد الطلب" : tx("Confirm Order")}</Link>
             </Button>
           )}
         </div>

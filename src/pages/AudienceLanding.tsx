@@ -6,6 +6,7 @@ import { brand } from '@/lib/brand';
 import { SEO } from '@/components/SEO';
 import { trackConversion } from '@/lib/track';
 import { Check, ArrowRight, MessageCircle } from 'lucide-react';
+import { tx } from '@/i18n/tx';
 
 export default function AudienceLanding() {
   const { slug = '' } = useParams();
@@ -20,12 +21,12 @@ export default function AudienceLanding() {
     .map((s) => products.find((p) => p.slug === s))
     .filter(Boolean) as typeof products;
 
-  const title = isAr ? a.titleAr : a.titleEn;
-  const sub = isAr ? a.subAr : a.subEn;
-  const bullets = isAr ? a.bulletsAr : a.bulletsEn;
-  const faqs = isAr ? a.faqsAr : a.faqsEn;
-  const cta = isAr ? a.ctaAr : a.ctaEn;
-  const prefill = encodeURIComponent(isAr ? a.whatsappPrefillAr : a.whatsappPrefillEn);
+  const title = isAr ? a.titleAr : tx(a.titleEn);
+  const sub = isAr ? a.subAr : tx(a.subEn);
+  const bullets = isAr ? a.bulletsAr : tx(a.bulletsEn);
+  const faqs = isAr ? a.faqsAr : tx(a.faqsEn);
+  const cta = isAr ? a.ctaAr : tx(a.ctaEn);
+  const prefill = encodeURIComponent(isAr ? a.whatsappPrefillAr : tx(a.whatsappPrefillEn));
   // Defensive: tolerate brand config without a contact/whatsapp field.
   const waBase =
     (brand as { footer?: { whatsapp?: string }; contact?: { whatsapp?: string } }).footer?.whatsapp ??
@@ -46,7 +47,7 @@ export default function AudienceLanding() {
   return (
     <div dir={dir} className="min-h-dvh bg-background text-foreground">
       <SEO
-        title={isAr ? `${a.titleAr} | فحم النخلة` : `${a.titleEn} | Palm Charcoal`}
+        title={isAr ? `${a.titleAr} | فحم النخلة` : tx`${a.titleEn} | Palm Charcoal`}
         description={sub}
         path={`/for/${a.slug}`}
         jsonLd={faqJsonLd}
@@ -55,7 +56,7 @@ export default function AudienceLanding() {
       {/* Hero */}
       <section className="container mx-auto px-4 pt-24 pb-12 max-w-5xl">
         <span className="inline-block text-[11px] tracking-[0.3em] uppercase text-primary mb-4 border-b border-primary/40 pb-1">
-          {isAr ? a.badgeAr : a.badgeEn}
+          {isAr ? a.badgeAr : tx(a.badgeEn)}
         </span>
         <h1 className="font-bold mb-4">{title}</h1>
         <p className="text-lg text-muted-foreground max-w-3xl">{sub}</p>
@@ -77,14 +78,14 @@ export default function AudienceLanding() {
               onClick={() => trackConversion('cta_click', { source: `audience_${a.slug}` })}
               className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold hover:opacity-90 transition"
             >
-              <MessageCircle className="w-4 h-4" /> {isAr ? 'تواصل معنا عبر النموذج' : 'Contact us'}
+              <MessageCircle className="w-4 h-4" /> {isAr ? 'تواصل معنا عبر النموذج' : tx('Contact us')}
             </Link>
           )}
           <Link
             to="/catalog"
             className="inline-flex items-center gap-2 border border-border px-6 py-3 rounded-md font-semibold hover:bg-muted transition"
           >
-            {isAr ? 'تحميل الكتالوج' : 'Download catalog'} <ArrowRight className="w-4 h-4" />
+            {isAr ? 'تحميل الكتالوج' : tx('Download catalog')} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -105,7 +106,7 @@ export default function AudienceLanding() {
       {featured.length > 0 && (
         <section className="container mx-auto px-4 py-10 max-w-5xl">
           <h2 className="text-2xl font-bold mb-6">
-            {isAr ? 'منتجات مناسبة لك' : 'Products built for you'}
+            {isAr ? 'منتجات مناسبة لك' : tx('Products built for you')}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {featured.map((p) => (
@@ -117,15 +118,15 @@ export default function AudienceLanding() {
                 <div className="aspect-video bg-muted overflow-hidden">
                   <img
                     src={p.image}
-                    alt={isAr ? p.nameAr : p.nameEn}
+                    alt={isAr ? p.nameAr : tx(p.nameEn)}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold mb-1">{isAr ? p.nameAr : p.nameEn}</h3>
+                  <h3 className="font-semibold mb-1">{isAr ? p.nameAr : tx(p.nameEn)}</h3>
                   <p className="text-xs text-muted-foreground line-clamp-2">
-                    {isAr ? p.descAr : p.descEn}
+                    {isAr ? p.descAr : tx(p.descEn)}
                   </p>
                 </div>
               </Link>
@@ -137,7 +138,7 @@ export default function AudienceLanding() {
       {/* FAQ */}
       <section className="container mx-auto px-4 py-10 max-w-3xl">
         <h2 className="text-2xl font-bold mb-6">
-          {isAr ? 'أسئلة شائعة' : 'Frequently asked'}
+          {isAr ? 'أسئلة شائعة' : tx('Frequently asked')}
         </h2>
         <div className="space-y-3">
           {faqs.map((f) => (
@@ -155,12 +156,12 @@ export default function AudienceLanding() {
       {waHref && (
         <section className="container mx-auto px-4 section-tight max-w-3xl text-center">
           <h2 className="text-3xl font-bold mb-3">
-            {isAr ? 'جاهز للبدء؟' : 'Ready to start?'}
+            {isAr ? 'جاهز للبدء؟' : tx('Ready to start?')}
           </h2>
           <p className="text-muted-foreground mb-6">
             {isAr
               ? 'تواصل مباشرة على واتساب وسنرسل لك عرض السعر خلال ساعة عمل.'
-              : 'Message us on WhatsApp — we send your quote within one business hour.'}
+              : tx('Message us on WhatsApp — we send your quote within one business hour.')}
           </p>
           <a
             href={waHref}

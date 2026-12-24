@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LegalPage } from '@/components/legal/LegalPage';
+import { tx } from '@/i18n/tx';
 
 export default function Privacy() {
   const { i18n } = useTranslation();
@@ -62,43 +63,43 @@ export default function Privacy() {
         </>
       ) : (
         <>
-          <h2>Introduction</h2>
-          <p><strong>Palm Charcoal</strong>, based in Jeddah, Saudi Arabia, respects the privacy of visitors and customers. This policy explains what personal data we collect, why we collect it, and how we protect it in line with the Saudi Personal Data Protection Law (PDPL).</p>
+          <h2>{tx("Introduction")}</h2>
+          <p><strong>{tx("Palm Charcoal")}</strong>{tx(", based in Jeddah, Saudi Arabia, respects the privacy of visitors and customers. This policy explains what personal data we collect, why we collect it, and how we protect it in line with the Saudi Personal Data Protection Law (PDPL).")}</p>
 
-          <h2>Data we collect</h2>
+          <h2>{tx("Data we collect")}</h2>
           <ul>
-            <li><strong>Identity &amp; contact:</strong> name, phone, email, company, commercial registration, shipping address.</li>
-            <li><strong>Order data:</strong> products, quantities, payment method, transaction history, tax invoices.</li>
-            <li><strong>Technical data:</strong> IP address, browser, page visits, performance telemetry.</li>
+            <li><strong>{tx("Identity & contact:")}</strong>{' '}{tx("name, phone, email, company, commercial registration, shipping address.")}</li>
+            <li><strong>{tx("Order data:")}</strong>{' '}{tx("products, quantities, payment method, transaction history, tax invoices.")}</li>
+            <li><strong>{tx("Technical data:")}</strong>{' '}{tx("IP address, browser, page visits, performance telemetry.")}</li>
           </ul>
 
-          <h2>Purposes of processing</h2>
+          <h2>{tx("Purposes of processing")}</h2>
           <ul>
-            <li>Fulfilling orders and issuing ZATCA-compliant tax invoices.</li>
-            <li>Communicating about orders, shipments, and customer support.</li>
-            <li>Improving site experience and aggregate analytics.</li>
-            <li>Complying with Saudi regulatory and accounting obligations.</li>
+            <li>{tx("Fulfilling orders and issuing ZATCA-compliant tax invoices.")}</li>
+            <li>{tx("Communicating about orders, shipments, and customer support.")}</li>
+            <li>{tx("Improving site experience and aggregate analytics.")}</li>
+            <li>{tx("Complying with Saudi regulatory and accounting obligations.")}</li>
           </ul>
 
-          <h2>Sharing</h2>
-          <p>We never sell your data. We share only what is necessary with trusted processors: shipping carriers, our hosting/database provider, our email provider (Resend), and government authorities when legally required.</p>
+          <h2>{tx("Sharing")}</h2>
+          <p>{tx("We never sell your data. We share only what is necessary with trusted processors: shipping carriers, our hosting/database provider, our email provider (Resend), and government authorities when legally required.")}</p>
 
-          <h2>Your rights (under PDPL)</h2>
+          <h2>{tx("Your rights (under PDPL)")}</h2>
           <ul>
-            <li>Access your data and request a copy.</li>
-            <li>Correct inaccurate information.</li>
-            <li>Request deletion when no longer legally required.</li>
-            <li>Withdraw marketing consent at any time.</li>
+            <li>{tx("Access your data and request a copy.")}</li>
+            <li>{tx("Correct inaccurate information.")}</li>
+            <li>{tx("Request deletion when no longer legally required.")}</li>
+            <li>{tx("Withdraw marketing consent at any time.")}</li>
           </ul>
 
-          <h2>Retention</h2>
-          <p>Order and invoice records are retained for <strong>10 years</strong> to comply with ZATCA requirements. Non-account browsing data is deleted within 12 months.</p>
+          <h2>{tx("Retention")}</h2>
+          <p>{tx("Order and invoice records are retained for")}{' '}<strong>{tx("10 years")}</strong>{' '}{tx("to comply with ZATCA requirements. Non-account browsing data is deleted within 12 months.")}</p>
 
-          <h2>Cookies</h2>
-          <p>We use essential cookies for cart and language preference only. We do not run third-party ad networks.</p>
+          <h2>{tx("Cookies")}</h2>
+          <p>{tx("We use essential cookies for cart and language preference only. We do not run third-party ad networks.")}</p>
 
-          <h2>Contact</h2>
-          <p>For privacy inquiries, please reach out through our <a href="/contact">Contact page</a>.</p>
+          <h2>{tx("Contact")}</h2>
+          <p>{tx("For privacy inquiries, please reach out through our")}{' '}<a href="/contact">{tx("Contact page")}</a>.</p>
         </>
       )}
     </LegalPage>

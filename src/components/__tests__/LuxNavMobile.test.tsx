@@ -29,7 +29,7 @@ function renderAt(path: string) {
   );
 }
 
-// The mobile drawer lives in a fixed container with "lg:hidden" — always in DOM.
+// The mobile drawer lives in a fixed container with "xl:hidden" — always in DOM.
 // We scope queries to that drawer to avoid colliding with the desktop nav.
 function getDrawer(container: HTMLElement) {
   const aside = container.querySelector('aside');

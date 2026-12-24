@@ -9,9 +9,10 @@ import {
 import { featureIcons, PalmOrnament } from './icons';
 import { NkPicture } from './NkPicture';
 import { useReveal } from './useReveal';
+import { tx } from '@/i18n/tx';
 
 type Bi = { ar: string; en: string };
-const pick = (isAr: boolean) => (b: Bi) => (isAr ? b.ar : b.en);
+const pick = (isAr: boolean) => (b: Bi) => (isAr ? b.ar : tx(b.en));
 const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` });
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -23,12 +24,12 @@ export function FeaturesSection({ isAr }: { isAr: boolean }) {
     <section ref={ref} className="bg-background text-foreground" aria-labelledby="nk-features-title" id="features">
       <div className="container">
         <div className="mx-auto max-w-2xl space-y-4 text-center" dir={isAr ? 'rtl' : 'ltr'} data-reveal>
-          <p className="eyebrow justify-center">{isAr ? 'المميزات' : 'Features'}</p>
+          <p className="eyebrow justify-center">{isAr ? 'المميزات' : tx('Features')}</p>
           <h2 id="nk-features-title" className="font-display text-foreground" style={{ fontSize: 'clamp(30px, 3.6vw, 52px)' }}>
-            {isAr ? 'لماذا فحم النخلة؟' : 'Why Al Nakhla?'}
+            {isAr ? 'لماذا فحم النخلة؟' : tx('Why Al Nakhla?')}
           </h2>
           <p className="text-base leading-8 text-muted-foreground">
-            {isAr ? 'تفاصيل صغيرة تصنع فرقًا في تجربة البخور' : 'Small details that make a difference to the incense experience'}
+            {isAr ? 'تفاصيل صغيرة تصنع فرقًا في تجربة البخور' : tx('Small details that make a difference to the incense experience')}
           </p>
         </div>
 
@@ -59,7 +60,7 @@ export function HospitalitySection({ isAr }: { isAr: boolean }) {
     <section ref={ref} className="nk-hosp relative isolate overflow-hidden bg-dark text-dark-foreground !py-0" aria-labelledby="nk-hosp-title">
       <div className="nk-hosp-grid">
         <div className="nk-hosp-copy space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
-          <p className="eyebrow" data-reveal>{isAr ? 'تجربة الضيافة' : 'The hospitality experience'}</p>
+          <p className="eyebrow" data-reveal>{isAr ? 'تجربة الضيافة' : tx('The hospitality experience')}</p>
           <h2 id="nk-hosp-title" className="font-display text-dark-foreground" data-reveal style={{ ...d(100), fontSize: 'clamp(36px, 4.8vw, 72px)', lineHeight: isAr ? 1.3 : 1.05 }}>
             {L(hospitality.title)}
           </h2>
@@ -85,9 +86,9 @@ export function SpecsSection({ isAr }: { isAr: boolean }) {
     <section ref={ref} className="bg-secondary/40 text-foreground" aria-labelledby="nk-specs-title" id="specs">
       <div className="container grid gap-12 lg:grid-cols-[0.8fr_1.2fr]" dir={isAr ? 'rtl' : 'ltr'}>
         <div className="space-y-5" data-reveal>
-          <p className="eyebrow">{isAr ? 'التفاصيل' : 'Details'}</p>
+          <p className="eyebrow">{isAr ? 'التفاصيل' : tx('Details')}</p>
           <h2 id="nk-specs-title" className="font-display text-foreground" style={{ fontSize: 'clamp(30px, 3.6vw, 52px)' }}>
-            {isAr ? 'مواصفات المنتج' : 'Product specifications'}
+            {isAr ? 'مواصفات المنتج' : tx('Product specifications')}
           </h2>
           <p className="max-w-md text-base leading-8 text-muted-foreground">{L(product.seoParagraph)}</p>
         </div>
@@ -113,9 +114,9 @@ export function FaqSection({ isAr }: { isAr: boolean }) {
     <section ref={ref} className="bg-background text-foreground" aria-labelledby="nk-faq-title" id="faq">
       <div className="container max-w-3xl" dir={isAr ? 'rtl' : 'ltr'}>
         <div className="space-y-4 text-center" data-reveal>
-          <p className="eyebrow justify-center">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</p>
+          <p className="eyebrow justify-center">{isAr ? 'الأسئلة الشائعة' : tx('FAQ')}</p>
           <h2 id="nk-faq-title" className="font-display text-foreground" style={{ fontSize: 'clamp(30px, 3.6vw, 52px)' }}>
-            {isAr ? 'أسئلة عن فحم النخلة' : 'Questions about Al Nakhla'}
+            {isAr ? 'أسئلة عن فحم النخلة' : tx('Questions about Al Nakhla')}
           </h2>
         </div>
 
@@ -151,17 +152,17 @@ export function TradeSection({ isAr }: { isAr: boolean }) {
       <PalmOrnament aria-hidden className="pointer-events-none absolute -bottom-16 end-[2%] h-[120%] text-gold/[0.10]" />
       <div className="container relative" dir={isAr ? 'rtl' : 'ltr'}>
         <div className="max-w-2xl space-y-5" data-reveal>
-          <p className="eyebrow">{isAr ? 'للتجار والموزعين' : 'For trade partners'}</p>
+          <p className="eyebrow">{isAr ? 'للتجار والموزعين' : tx('For trade partners')}</p>
           <h2 id="nk-trade-title" className="font-display text-dark-foreground" style={{ fontSize: 'clamp(32px, 4.2vw, 60px)', lineHeight: isAr ? 1.3 : 1.05 }}>
             {L(trade.title)}
           </h2>
           <p className="text-base leading-8 text-dark-foreground/80 md:text-lg">{L(trade.text)}</p>
           <div className="flex flex-wrap gap-3 pt-3">
             <Link to="/quote" onClick={() => trackQuote('wholesale')} className="btn-gold">
-              {isAr ? 'طلب عرض سعر' : 'Request a quote'}
+              {isAr ? 'طلب عرض سعر' : tx('Request a quote')}
             </Link>
             <a {...waLinkProps('wholesale')} onClick={() => trackWhatsApp('alnakhla_trade')} className="btn-ghost-gold">
-              {isAr ? 'تواصل مع المبيعات' : 'Contact sales'}
+              {isAr ? 'تواصل مع المبيعات' : tx('Contact sales')}
             </a>
           </div>
         </div>

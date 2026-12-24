@@ -14,6 +14,7 @@ import { SectionSkeleton } from '@/components/SectionSkeleton';
 import { trademarks } from '@/data/trademarks';
 import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { useLiveLabReport } from '@/hooks/useLiveLabReport';
+import { isArabicUi, numberLocale, tx } from '@/i18n/tx';
 
 const CinematicGallery = lazy(() => import('./quality/CinematicGallery'));
 const QualityCharts = lazy(() => import('./quality/QualityCharts'));
@@ -23,14 +24,14 @@ function Counter({ to, suffix = '', duration = 2 }: { to: number; suffix?: strin
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
   const mv = useMotionValue(0);
-  const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString('ar-EG'));
+  const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString(isArabicUi() ? 'ar-EG' : numberLocale()));
   useEffect(() => {
     if (inView) animate(mv, to, { duration, ease: [0.16, 1, 0.3, 1] });
   }, [inView, to, duration, mv]);
   return (
     <span ref={ref} className="inline-flex items-baseline">
-      <motion.span>{rounded}</motion.span>
-      {suffix && <span className="ms-1 text-gold-hi">{suffix}</span>}
+      <motion.span>{tx(rounded)}</motion.span>
+      {suffix && <span className="ms-1 text-gold-hi">{tx(suffix)}</span>}
     </span>
   );
 }
@@ -83,14 +84,14 @@ function Gauge({
           <Icon className="w-5 h-5 text-gold-hi/70 mb-1" />
           <span className="text-3xl font-display text-foreground">
             {progress.toFixed(progress < 10 ? 1 : 0)}
-            <span className="text-base text-muted-foreground ms-0.5">{suffix}</span>
+            <span className="text-base text-muted-foreground ms-0.5">{tx(suffix)}</span>
           </span>
         </div>
       </div>
-      <p className="mt-4 text-sm font-arabic font-bold">{label}</p>
+      <p className="mt-4 text-sm font-arabic font-bold">{tx(label)}</p>
       <div className="absolute inset-x-4 -bottom-2 translate-y-full opacity-0 group-hover:opacity-100 group-hover:translate-y-2 transition-all duration-300 pointer-events-none z-10">
         <div className="rounded-xl bg-foreground text-background text-xs leading-relaxed p-3 shadow-luxe font-arabic">
-          {tip}
+          {tx(tip)}
         </div>
       </div>
     </motion.div>
@@ -171,7 +172,7 @@ const aiSteps = [
 ];
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return <SectionHeader eyebrow={eyebrow} title={title} />;
+  return <SectionHeader eyebrow={tx(eyebrow)} title={tx(title)} />;
 }
 
 /* ---------------- Page ---------------- */
@@ -194,13 +195,13 @@ export default function Quality() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: isAr ? 'الجودة — فحم النخلة' : 'Quality — Palm Charcoal',
+    name: isAr ? 'الجودة — فحم النخلة' : tx('Quality — Palm Charcoal'),
     url: 'https://alnakhlacoal.com/quality',
     inLanguage: isAr ? 'ar' : 'en',
     about: {
       '@type': 'Product',
       name: 'Palm Charcoal',
-      brand: { '@type': 'Brand', name: 'فحم النخلة' },
+      brand: { '@type': 'Brand', name: tx('فحم النخلة') },
       additionalProperty: [
         { '@type': 'PropertyValue', name: 'Fixed Carbon', value: BENCHMARK_SPECS.carbon.value },
         { '@type': 'PropertyValue', name: 'Ash', value: BENCHMARK_SPECS.ash.value },
@@ -214,8 +215,8 @@ export default function Quality() {
   return (
     <>
       <SEO
-        title={isAr ? 'الجودة — فحم النخلة' : 'Quality — Palm Charcoal'}
-        description="كل دفعة من فحم النخلة تُفحص قبل الشحن: قيمة حرارية ونسبة رماد ورطوبة ومواد متطايرة."
+        title={isAr ? 'الجودة — فحم النخلة' : tx('Quality — Palm Charcoal')}
+        description={tx("كل دفعة من فحم النخلة تُفحص قبل الشحن: قيمة حرارية ونسبة رماد ورطوبة ومواد متطايرة.")}
         path="/quality"
         jsonLd={jsonLd}
       />
@@ -231,34 +232,28 @@ export default function Quality() {
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             className="eyebrow mb-8 text-gold-hi"
-          >
-            مختبر الجودة
-          </motion.p>
+          >{tx("مختبر الجودة")}</motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="text-5xl md:text-7xl lg:text-8xl font-arabic font-bold leading-[1.1] text-obsidian-foreground max-w-5xl"
-          >
-            كل دفعة... <span className="text-gold-hi">مقيسة</span> ومعتمدة.
-          </motion.h1>
+          >{tx("كل دفعة...")}{' '}<span className="text-gold-hi">{tx("مقيسة")}</span>{' '}{tx("ومعتمدة.")}</motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.3 }}
             className="text-lg md:text-xl text-obsidian-muted max-w-2xl mt-8 font-arabic leading-loose"
-          >
-            كل شحنة من فحم النخلة تمر عبر سلسلة من اختبارات الجودة الدقيقة لضمان أعلى مستويات الأداء والاحتراق والثبات.
-          </motion.p>
+          >{tx("كل شحنة من فحم النخلة تمر عبر سلسلة من اختبارات الجودة الدقيقة لضمان أعلى مستويات الأداء والاحتراق والثبات.")}</motion.p>
         </div>
       </section>
 
-      <Suspense fallback={<SectionSkeleton variant="grid" label="جارٍ تحميل معرض المختبر" />}>
+      <Suspense fallback={<SectionSkeleton variant="grid" label={tx("جارٍ تحميل معرض المختبر")} />}>
         <CinematicGallery />
       </Suspense>
 
       {/* Lab Dashboard */}
       <section className="section">
         <div className="container">
-          <SectionTitle eyebrow="لوحة المختبر الحية" title="مؤشرات الجودة في الزمن الحقيقي" />
+          <SectionTitle eyebrow={tx("لوحة المختبر الحية")} title={tx("مؤشرات الجودة في الزمن الحقيقي")} />
           <div
             aria-live="polite"
             className="flex flex-wrap items-center justify-center gap-3 mb-8 text-sm font-arabic"
@@ -269,9 +264,9 @@ export default function Quality() {
             </span>
             <span className="text-foreground/70">
               {latest ? (
-                <>دفعة <span className="text-gold-hi font-semibold">{latest.batch_code}</span> — تم التحديث {new Date(updatedAt).toLocaleTimeString('ar-EG')}</>
+                <>{tx("دفعة")}{' '}<span className="text-gold-hi font-semibold">{tx(latest.batch_code)}</span>{' '}{tx("— تم التحديث")}{' '}{new Date(updatedAt).toLocaleTimeString(isArabicUi() ? 'ar-EG' : numberLocale())}</>
               ) : (
-                <>جارٍ الاتصال بالمختبر…</>
+                <>{tx("جارٍ الاتصال بالمختبر…")}</>
               )}
             </span>
           </div>
@@ -284,8 +279,8 @@ export default function Quality() {
       {/* Live Analytics */}
       <section className="section bg-surface-2/40 border-y border-gold/10">
         <div className="container">
-          <SectionTitle eyebrow="تحليلات حية" title="بيانات الجودة عبر دفعات الإنتاج" />
-          <Suspense fallback={<SectionSkeleton variant="grid" label="جارٍ تحميل التحليلات" />}>
+          <SectionTitle eyebrow={tx("تحليلات حية")} title={tx("بيانات الجودة عبر دفعات الإنتاج")} />
+          <Suspense fallback={<SectionSkeleton variant="grid" label={tx("جارٍ تحميل التحليلات")} />}>
             <QualityCharts />
           </Suspense>
         </div>
@@ -294,11 +289,11 @@ export default function Quality() {
       {/* Digital Laboratory */}
       <section className="section">
         <div className="container">
-          <SectionTitle eyebrow="المختبر الرقمي" title="تحت العدسة — لحظات من داخل المعمل" />
+          <SectionTitle eyebrow={tx("المختبر الرقمي")} title={tx("تحت العدسة — لحظات من داخل المعمل")} />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {[
-              'مختبر حديث', 'اختبار حرارة الفحم', 'تحليل الكربون',
-              'اختبار الرطوبة', 'الفحص الصناعي', 'مراقبة الجودة',
+              tx('مختبر حديث'), tx('اختبار حرارة الفحم'), tx('تحليل الكربون'),
+              tx('اختبار الرطوبة'), tx('الفحص الصناعي'), tx('مراقبة الجودة'),
             ].map((label, i) => (
               <motion.div key={label}
                 initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
@@ -310,10 +305,9 @@ export default function Quality() {
                   style={{ backgroundImage: `radial-gradient(circle at ${30 + i * 8}% ${40 + i * 5}%, hsl(var(--gold-hi) / 0.5), transparent 60%)` }} />
                 <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-obsidian-foreground">
                   <FlaskConical className="w-8 h-8 text-gold-hi mb-3 opacity-70" />
-                  <span className="font-arabic font-bold text-lg">{label}</span>
+                  <span className="font-arabic font-bold text-lg">{tx(label)}</span>
                 </div>
-                <div className="absolute top-3 right-3 text-[10px] font-mono uppercase tracking-widest text-gold-hi/60">
-                  LAB · 0{i + 1}
+                <div className="absolute top-3 right-3 text-[10px] font-mono uppercase tracking-widest text-gold-hi/60">LAB · 0{i + 1}
                 </div>
               </motion.div>
             ))}
@@ -324,7 +318,7 @@ export default function Quality() {
       {/* Registered Trademarks Showcase */}
       <section className="section bg-gradient-to-b from-background to-surface-2/30 border-y border-gold/10">
         <div className="container">
-          <SectionTitle eyebrow="ملكية فكرية موثقة" title="علامات تجارية مسجلة رسمياً" />
+          <SectionTitle eyebrow={tx("ملكية فكرية موثقة")} title={tx("علامات تجارية مسجلة رسمياً")} />
           <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
             {trademarks.map((t, i) => (
               <motion.div key={t.id}
@@ -333,17 +327,15 @@ export default function Quality() {
                 className="group rounded-2xl clay-card p-4 hover:shadow-gold transition"
               >
                 <div className="aspect-square bg-cream rounded-lg overflow-hidden mb-3">
-                  <img src={t.image} alt={t.nameAr} className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" loading="lazy" decoding="async" />
+                  <img src={t.image} alt={tx(t.nameAr)} className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform" loading="lazy" decoding="async" />
                 </div>
-                <h4 className="font-arabic font-bold text-sm text-foreground">{t.nameAr}</h4>
-                <p className="text-[10px] text-muted-foreground font-mono mt-1">رقم {t.registrationNo}</p>
+                <h4 className="font-arabic font-bold text-sm text-foreground">{tx(t.nameAr)}</h4>
+                <p className="text-[10px] text-muted-foreground font-mono mt-1">{tx("رقم")}{' '}{tx(t.registrationNo)}</p>
               </motion.div>
             ))}
           </div>
           <div className="text-center">
-            <Link to="/trademarks" className="inline-block px-6 py-3 rounded-lg bg-emerald text-cream hover:bg-jade transition font-arabic text-sm">
-              عرض التقرير التفاعلي الكامل
-            </Link>
+            <Link to="/trademarks" className="inline-block px-6 py-3 rounded-lg bg-emerald text-cream hover:bg-jade transition font-arabic text-sm">{tx("عرض التقرير التفاعلي الكامل")}</Link>
           </div>
         </div>
       </section>
@@ -351,7 +343,7 @@ export default function Quality() {
       {/* Timeline */}
       <section className="section">
         <div className="container">
-          <SectionTitle eyebrow="رحلة الجودة" title="من النخلة إلى منصة التصدير" />
+          <SectionTitle eyebrow={tx("رحلة الجودة")} title={tx("من النخلة إلى منصة التصدير")} />
           <div className="relative max-w-4xl mx-auto">
             <div className="absolute right-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
             <div className="space-y-12">
@@ -362,13 +354,13 @@ export default function Quality() {
                   className={`flex items-center gap-6 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}
                 >
                   <div className="flex-1 text-end font-arabic">
-                    {i % 2 === 0 && (<><h4 className="font-bold text-xl mb-2">{step.t}</h4><p className="text-foreground/70 leading-relaxed">{step.d}</p></>)}
+                    {i % 2 === 0 && (<><h4 className="font-bold text-xl mb-2">{tx(step.t)}</h4><p className="text-foreground/70 leading-relaxed">{tx(step.d)}</p></>)}
                   </div>
                   <div className="relative z-10 w-14 h-14 rounded-full bg-gradient-to-br from-gold-hi to-jade text-background flex items-center justify-center shadow-gold">
                     <step.icon className="w-6 h-6" />
                   </div>
                   <div className="flex-1 font-arabic">
-                    {i % 2 !== 0 && (<><h4 className="font-bold text-xl mb-2">{step.t}</h4><p className="text-foreground/70 leading-relaxed">{step.d}</p></>)}
+                    {i % 2 !== 0 && (<><h4 className="font-bold text-xl mb-2">{tx(step.t)}</h4><p className="text-foreground/70 leading-relaxed">{tx(step.d)}</p></>)}
                   </div>
                 </motion.div>
               ))}
@@ -380,10 +372,8 @@ export default function Quality() {
       {/* AI Verification */}
       <section className="section">
         <div className="container">
-          <SectionTitle eyebrow="الذكاء الاصطناعي" title="ذكاء اصطناعي لضمان الجودة" />
-          <p className="text-center text-foreground/70 font-arabic max-w-2xl mx-auto leading-loose -mt-8 mb-16">
-            يقوم النظام بتحليل بيانات الإنتاج ومقارنة نتائج المختبر تلقائياً لاكتشاف أي اختلافات قبل خروج المنتج من المصنع.
-          </p>
+          <SectionTitle eyebrow={tx("الذكاء الاصطناعي")} title={tx("ذكاء اصطناعي لضمان الجودة")} />
+          <p className="text-center text-foreground/70 font-arabic max-w-2xl mx-auto leading-loose -mt-8 mb-16">{tx("يقوم النظام بتحليل بيانات الإنتاج ومقارنة نتائج المختبر تلقائياً لاكتشاف أي اختلافات قبل خروج المنتج من المصنع.")}</p>
           <div className="flex flex-wrap justify-center items-center gap-4">
             {aiSteps.map((s, i) => (
               <div key={s.t} className="flex items-center gap-4">
@@ -393,7 +383,7 @@ export default function Quality() {
                   className="w-32 h-32 rounded-2xl bg-gradient-to-br from-foreground to-jade text-background flex flex-col items-center justify-center p-3 text-center shadow-luxe"
                 >
                   <s.i className="w-7 h-7 text-gold-hi mb-2" />
-                  <span className="font-arabic text-sm font-bold leading-tight">{s.t}</span>
+                  <span className="font-arabic text-sm font-bold leading-tight">{tx(s.t)}</span>
                 </motion.div>
                 {i < aiSteps.length - 1 && (
                   <motion.div
@@ -413,7 +403,7 @@ export default function Quality() {
         <div className="absolute inset-0 opacity-20"
           style={{ backgroundImage: 'radial-gradient(circle at 30% 50%, hsl(var(--gold) / 0.6), transparent 50%)' }} />
         <div className="container relative">
-          <SectionTitle eyebrow="ثقة العملاء" title="أرقام تتحدث عن نفسها" />
+          <SectionTitle eyebrow={tx("ثقة العملاء")} title={tx("أرقام تتحدث عن نفسها")} />
           <div className="grid grid-cols-2 md:grid-cols-5 gap-8 text-center">
             {counters.map((c, i) => (
               <motion.div key={c.l}
@@ -422,8 +412,8 @@ export default function Quality() {
               >
                 <Stat
                   size="lg"
-                  value={<Counter to={c.v} suffix={c.s} />}
-                  label={<span className="text-background/70">{c.l}</span>}
+                  value={<Counter to={c.v} suffix={tx(c.s)} />}
+                  label={<span className="text-background/70">{tx(c.l)}</span>}
                 />
               </motion.div>
             ))}
@@ -434,7 +424,7 @@ export default function Quality() {
       {/* Download Center */}
       <section className="section">
         <div className="container">
-          <SectionTitle eyebrow="مركز التنزيل" title="ملفات الجودة والمواصفات" />
+          <SectionTitle eyebrow={tx("مركز التنزيل")} title={tx("ملفات الجودة والمواصفات")} />
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {downloads.map((f, i) => (
               <motion.a
@@ -448,8 +438,8 @@ export default function Quality() {
                   <f.icon className="w-6 h-6" />
                 </div>
                 <div className="flex-1 font-arabic">
-                  <h4 className="font-bold mb-1">{f.t}</h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.d}</p>
+                  <h4 className="font-bold mb-1">{tx(f.t)}</h4>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{tx(f.d)}</p>
                 </div>
                 <Download className="w-5 h-5 text-muted-foreground group-hover:text-gold-hi transition-colors" />
               </motion.a>

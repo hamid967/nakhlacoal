@@ -9,6 +9,7 @@ import { FaqSection, FeaturesSection, HospitalitySection, SpecsSection, TradeSec
 import { StickyOrderBar } from '@/components/alnakhla/StickyOrderBar';
 import { faqJsonLd, PRODUCT_PATH, product, productJsonLd, seo, visibleImages } from '@/data/alNakhlaProduct';
 import '@/components/alnakhla/alnakhla.css';
+import { tx } from '@/i18n/tx';
 
 /**
  * صفحة المنتج المستقلة: /products/al-nakhla-coal
@@ -25,27 +26,27 @@ export default function AlNakhlaProduct() {
   return (
     <>
       <SEO
-        title={seo.title[lang]}
-        description={seo.description[lang]}
+        title={tx(seo.title[lang])}
+        description={tx(seo.description[lang])}
         path={PRODUCT_PATH}
         preloadImages={heroPreload}
         jsonLd={[productJsonLd(lang), faqJsonLd(lang)]}
         breadcrumbs={[
-          { name: isAr ? 'المنتجات' : 'Products', path: '/products' },
-          { name: product.name[lang], path: PRODUCT_PATH },
+          { name: isAr ? 'المنتجات' : tx('Products'), path: '/products' },
+          { name: tx(product.name[lang]), path: PRODUCT_PATH },
         ]}
       />
 
       <div className="bg-background text-foreground pb-24 md:pb-0">
         <ProductHero isAr={isAr} />
 
-        <section id="product" className="scroll-mt-20 bg-background" aria-label={product.name[lang]}>
+        <section id="product" className="scroll-mt-20 bg-background" aria-label={tx(product.name[lang])}>
           <div className="container">
-            <nav className="nk-crumbs mb-8" aria-label={isAr ? 'مسار التنقل' : 'Breadcrumb'} dir={isAr ? 'rtl' : 'ltr'}>
+            <nav className="nk-crumbs mb-8" aria-label={isAr ? 'مسار التنقل' : tx('Breadcrumb')} dir={isAr ? 'rtl' : 'ltr'}>
               <ol>
-                <li><Link to="/">{isAr ? 'الرئيسية' : 'Home'}</Link></li>
-                <li><Link to="/products">{isAr ? 'المنتجات' : 'Products'}</Link></li>
-                <li aria-current="page" className="text-foreground">{product.name[lang]}</li>
+                <li><Link to="/">{isAr ? 'الرئيسية' : tx('Home')}</Link></li>
+                <li><Link to="/products">{isAr ? 'المنتجات' : tx('Products')}</Link></li>
+                <li aria-current="page" className="text-foreground">{tx(product.name[lang])}</li>
               </ol>
             </nav>
             <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">

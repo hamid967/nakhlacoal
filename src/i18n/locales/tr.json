@@ -1,0 +1,288 @@
+{
+  "brand": {
+    "name": "Palm Charcoal",
+    "nameAr": "فحم النخلة",
+    "tagline": "Seçkin Suudi kömürü"
+  },
+  "nav": {
+    "home": "Ana sayfa",
+    "products": "Ürünler",
+    "about": "Hakkımızda",
+    "quality": "Kalite",
+    "wholesale": "Toptan",
+    "export": "İhracat",
+    "knowledge": "Bilgi",
+    "track": "Sipariş takibi",
+    "portal": "Portal",
+    "contact": "İletişim",
+    "order": "Sipariş ver",
+    "trademarks": "Markalar",
+    "uses": "Kullanım",
+    "articles": "Makaleler"
+  },
+  "hero": {
+    "eyebrow": "Krallık'ta üretildi",
+    "title": "Çölün koru",
+    "subtitle": "Uzun yanma, yüksek ısı, düşük kül ve ödünsüz saflıkla doğal Suudi hurma ağacı kömürü. Dünyanın en iyi ızgaraları, salonları ve sofraları için.",
+    "ctaOrder": "Sipariş ver",
+    "ctaWholesale": "Toptan",
+    "ctaDistributor": "Distribütör olun",
+    "stat1": "+7.500",
+    "stat1Label": "kcal / kg",
+    "stat2": "3+ saat",
+    "stat2Label": "yanma süresi",
+    "stat3": "<%3",
+    "stat3Label": "kül oranı",
+    "stat4": "%85+",
+    "stat4Label": "sabit karbon"
+  },
+  "features": {
+    "title": "Her kilogramda altı söz",
+    "subtitle": "Ağırlama sektörü için tasarlandı. İhracatçıların tercihi.",
+    "longBurn": {
+      "title": "Uzun yanma süresi",
+      "desc": "Tek tutuşturmayla üç saat dengeli, restoran düzeyinde ısı."
+    },
+    "highHeat": {
+      "title": "Yüksek ısı",
+      "desc": "7.500 kcal/kg üzeri — gerçek hurma odununun kalorifik imzası."
+    },
+    "lowAsh": {
+      "title": "Düşük kül",
+      "desc": "%3'ün altında kalıntı. Daha temiz ızgaralar, daha hızlı servis, daha az şikâyet."
+    },
+    "eco": {
+      "title": "Çevre dostu",
+      "desc": "Tamamen budanmış hurma odunundan. Ormansızlaşma yok, kimyasal yok."
+    },
+    "odor": {
+      "title": "Kokusuz",
+      "desc": "Kimyasal tat veya duman kirliliği olmadan doğal aroma."
+    },
+    "certified": {
+      "title": "Belgeli kalite",
+      "desc": "ISO 9001, Suudi Standartları (SASO) ve eksiksiz ihracat belgeleri."
+    }
+  },
+  "products": {
+    "title": "Koleksiyon",
+    "subtitle": "Yedi ürün ailesi, tek mükemmellik standardı.",
+    "viewAll": "Tüm ürünleri gör",
+    "spec": "Özellikler",
+    "burn": "Yanma süresi",
+    "ash": "Kül",
+    "carbon": "Sabit karbon",
+    "moisture": "Nem",
+    "packaging": "Ambalaj",
+    "addCart": "Sepete ekle",
+    "requestQuote": "Teklif iste",
+    "datasheet": "Teknik föyü indir",
+    "items": {
+      "bbq": {
+        "name": "Mangal kömürü",
+        "desc": "Steakhouse ve mandi restoranları için restoran tipi briketler."
+      },
+      "coconut": {
+        "name": "Hindistan cevizi kömürü",
+        "desc": "En temiz ve uzun nargile keyfi için seçkin hindistan cevizi kabuğu küpleri."
+      },
+      "hookah": {
+        "name": "Nargile kömürü",
+        "desc": "Hızlı tutuşan, kimyasal tat içermeyen preslenmiş hurma küpleri."
+      },
+      "compressed": {
+        "name": "Sıkıştırılmış kömür",
+        "desc": "Endüstriyel ısı için tasarlanmış yüksek yoğunluklu altıgen kütükler."
+      },
+      "restaurant": {
+        "name": "Restoran kömürü",
+        "desc": "Yoğun mutfaklar ve ızgara salonları için toplu paletler."
+      },
+      "hotel": {
+        "name": "Otel kömürü",
+        "desc": "Tatil köyleri ve beş yıldızlı oteller için özel markalı lüks koliler."
+      },
+      "wholesale": {
+        "name": "Toptan paketler",
+        "desc": "Eksiksiz ihracat belgeleriyle konteyner ve palet miktarları."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "Palm Charcoal hakkında",
+    "title": "Bir Suudi ateş evi",
+    "story": "Seçkin doğal kömürün üretimi, ithalatı ve tedariğinde uzman bir Suudi markası — Cidde El-Beled'deki Kömür Çarşısı'ndan dünyaya.",
+    "mission": {
+      "title": "Misyon",
+      "body": "Doğal, izlenebilir ve seçkin kömürde dünya ölçütünü belirlemek."
+    },
+    "vision": {
+      "title": "Vizyon",
+      "body": "Orta Doğu'nun ve dünya pazarlarının önde gelen kömür markalarından biri olmak."
+    },
+    "values": {
+      "title": "Değerler",
+      "body": "Saflık, izlenebilirlik, sürdürülebilirlik ve ödünsüz işçilik."
+    },
+    "timelineTitle": "Yolculuğumuz",
+    "timeline": [
+      {
+        "year": "2014",
+        "label": "El-Ahsa'da ilk fırın yakıldı"
+      },
+      {
+        "year": "2017",
+        "label": "ISO 9001 belgesi"
+      },
+      {
+        "year": "2020",
+        "label": "Avrupa'ya ilk konteyner ihracatı"
+      },
+      {
+        "year": "2023",
+        "label": "200'den fazla Suudi hurma çiftliğiyle iş birliği"
+      },
+      {
+        "year": "2026",
+        "label": "Dünya genelinde 32 ülkeye sevkiyat"
+      }
+    ],
+    "paragraphs": [
+      "Palm Charcoal, seçkin doğal kömürün üretimi, ithalatı ve tedariğinde uzman bir Suudi markasıdır. Suudi pazarına, Körfez'e ve dünyadaki müşterilere tutarlı kalite ve üstün performans sunar. Çözümlerimiz bireylere, kafelere, restoranlara, otellere, distribütörlere ve ihracat şirketlerine yöneliktir.",
+      "Merkezimiz Cidde'nin tarihî El-Beled semtinde, Krallığın en eski ve en tanınmış kömür pazarlarından Kömür Çarşısı'ndadır. Burada derin bir uygulama deneyimi ve farklı pazarlardaki müşteri ihtiyaçlarına dair net bir anlayış edindik.",
+      "En iyi doğal kömürü ve ham maddeleri özenle seçer; üretim, ambalaj ve depolamada sıkı kalite kontrolü uygularız. Sonuç: uzun yanma, dengeli ısı, düşük kül ve temiz, kokusuz bir yapı — nargile, tütsü, mangal ve endüstriyel kullanım için ideal.",
+      "Ürünlerin ötesinde; toptan satış, proje tedariği, bölgesel ve uluslararası ihracat yoluyla uzun vadeli ortaklıklar kurarız. Zamanında teslimata, tutarlı kaliteye ve profesyonel hizmete bağlıyız.",
+      "Kömür sektöründe Suudi kalitesini gururla temsil ediyor, ürünlerimizi ve süreçlerimizi en yüksek standartlar için sürekli geliştiriyoruz.",
+      "Vizyonumuz: yenilik, kalite, sürdürülebilirlik ve güvenle Orta Doğu'nun ve dünya pazarlarının önde gelen kömür markalarından biri olmak."
+    ],
+    "tagline": "Palm Charcoal — doğal kalite, kalıcı performans, Cidde'den dünyaya güven."
+  },
+  "quality": {
+    "eyebrow": "Laboratuvar onaylı saflık",
+    "title": "Her parti ölçülür.",
+    "subtitle": "Bağımsız laboratuvarlar her sevkiyatı doğrular. Aşağıda en son sınıfımızın güncel görünümü yer alır.",
+    "carbon": "Sabit karbon",
+    "ash": "Kül oranı",
+    "moisture": "Nem",
+    "burn": "Yanma süresi",
+    "heat": "Isı gücü",
+    "volatile": "Uçucu madde",
+    "certs": "Sertifikalar",
+    "iso": "ISO 9001:2015",
+    "saso": "Suudi Standartları (SASO)",
+    "export": "KİK ve AB ihracatı"
+  },
+  "wholesale": {
+    "eyebrow": "Toptan ve distribütörlük",
+    "title": "Hacim için tasarlandı, distribütörler için fiyatlandı",
+    "subtitle": "İster restoran zinciri, ister nargile salonu ağı, ister ulusal dağıtım kanalı işletin — size uygun bir kademe var.",
+    "tierRestaurant": {
+      "name": "Restoran",
+      "qty": "500 kg'dan itibaren",
+      "desc": "Mutfaklar ve ızgara salonları için düzenli teslimat."
+    },
+    "tierLounge": {
+      "name": "Nargile salonu",
+      "qty": "250 kg'dan itibaren",
+      "desc": "Özel markalı ambalajda seçkin nargile küpleri."
+    },
+    "tierDistributor": {
+      "name": "Distribütör",
+      "qty": "5 tondan itibaren",
+      "desc": "Tüm ürün ailelerinden karışık paletler."
+    },
+    "tierContainer": {
+      "name": "Konteyner",
+      "qty": "20 / 40 ft",
+      "desc": "FOB Cidde fiyatıyla tam konteyner yükleri."
+    },
+    "register": "Distribütör olarak kaydol",
+    "uploadDocs": "Şirket belgelerini yükle"
+  },
+  "exportPage": {
+    "eyebrow": "Küresel ihracat",
+    "title": "Cidde'den dünyaya",
+    "subtitle": "Haftalık seferler, eksiksiz gümrük işlemleri, belgeli ambalaj. KİK, Avrupa, Asya ve ötesinde 32 ülkeye gönderiyoruz.",
+    "countries": "Hizmet verilen ülkeler",
+    "ports": "Yükleme limanları",
+    "containers": "Konteyner boyutları",
+    "packaging": "Ambalaj seçenekleri",
+    "requestQuote": "İhracat teklifi iste"
+  },
+  "knowledge": {
+    "eyebrow": "Bilgi merkezi",
+    "title": "Kömürün inceliklerini öğrenin",
+    "subtitle": "Şefler, salon sahipleri ve ithalatçılar için rehberler, karşılaştırmalar ve uzman önerileri.",
+    "articles": [
+      {
+        "title": "Kaliteli kömür nasıl anlaşılır?",
+        "tag": "Satın alma rehberi",
+        "read": "8 dk okuma"
+      },
+      {
+        "title": "Hurma, hindistan cevizi ve sert odun — tam karşılaştırma",
+        "tag": "Karşılaştırma",
+        "read": "12 dk okuma"
+      },
+      {
+        "title": "Şefin mangal sıcaklıkları rehberi",
+        "tag": "Pişirme önerileri",
+        "read": "6 dk okuma"
+      },
+      {
+        "title": "Nargile kömürü: küp mü, düz mü, çabuk tutuşan mı?",
+        "tag": "Nargile önerileri",
+        "read": "9 dk okuma"
+      },
+      {
+        "title": "Kömür laboratuvar raporunu okumak (karbon, kül, nem)",
+        "tag": "Kalite",
+        "read": "10 dk okuma"
+      },
+      {
+        "title": "Suudi kömürü ithalatı: gümrük ve belgeler",
+        "tag": "İhracat",
+        "read": "14 dk okuma"
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "İletişim",
+    "title": "Kömürü konuşalım",
+    "subtitle": "İhracat masamız bir iş günü içinde yanıt verir.",
+    "name": "Ad soyad",
+    "email": "E-posta",
+    "phone": "Telefon (ülke koduyla)",
+    "company": "Şirket (isteğe bağlı)",
+    "country": "Ülke",
+    "message": "Mesaj",
+    "messagePlaceholder": "Hacim, varış yeri ve kullanım amacı (mangal, nargile, ağırlama)…",
+    "send": "Mesajı gönder",
+    "sent": "Mesaj gönderildi",
+    "sentDesc": "İhracat masamız 24 saat içinde yanıtlayacak.",
+    "addressLabel": "Merkez",
+    "address": "Kömür Çarşısı, El-Beled, Cidde, Suudi Arabistan Krallığı",
+    "phoneLabel": "Telefon",
+    "phoneValue": "Yakında güncellenecek",
+    "emailLabel": "E-posta",
+    "emailValue": "Yakında güncellenecek"
+  },
+  "footer": {
+    "tagline": "Seçkin Suudi hurma ağacı kömürü — Krallık'ta üretilir, dünyaya gönderilir.",
+    "company": "Şirket",
+    "products": "Ürünler",
+    "support": "Destek",
+    "legal": "Yasal",
+    "privacy": "Gizlilik politikası",
+    "terms": "Hizmet şartları",
+    "shipping": "Kargo ve iade",
+    "newsletter": "8.000'den fazla şef, distribütör ve ithalatçı katıldı.",
+    "newsletterPlaceholder": "eposta@ornek.com",
+    "subscribe": "Abone ol",
+    "rights": "Tüm hakları saklıdır."
+  },
+  "common": {
+    "soon": "Yakında",
+    "comingPhase": "Bu sayfa bir sonraki aşamada açılacak."
+  }
+}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from './ScrollReveal';
 import { BrandIcon } from '@/components/brand/BrandIcon';
+import { tx } from '@/i18n/tx';
 
 type Props = {
   eyebrow?: ReactNode;
@@ -39,9 +40,9 @@ export function PageHero({ eyebrow, title, subtitle, align = 'start' }: Props) {
         className="pointer-events-none absolute -bottom-16 end-[-60px] -z-10 hidden md:inline-flex"
       />
       <div className={`container relative ${center ? 'text-center' : ''}`} dir={isAr ? 'rtl' : 'ltr'}>
-        <nav aria-label={isAr ? 'مسار التنقل' : 'Breadcrumb'} className={`mb-8 text-sm text-dark-muted ${center ? 'flex justify-center' : ''}`}>
+        <nav aria-label={isAr ? 'مسار التنقل' : tx('Breadcrumb')} className={`mb-8 text-sm text-dark-muted ${center ? 'flex justify-center' : ''}`}>
           <Link to="/" className="inline-flex min-h-11 items-center hover:text-gold-hi">
-            {isAr ? 'الرئيسية' : 'Home'}
+            {isAr ? 'الرئيسية' : tx('Home')}
           </Link>
           {eyebrow ? (
             <>

@@ -3,6 +3,7 @@ import { Loader2, Tag, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { validateCouponCode } from '@/lib/checkoutHelpers';
 import { toast } from 'sonner';
+import { numberLocale, tx } from '@/i18n/tx';
 
 interface CouponInputBoxProps {
   isAr: boolean;
@@ -16,7 +17,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fmt = (n: number) =>
-    new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 }).format(n);
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 2 }).format(n);
 
   const handleApply = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -27,7 +28,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
     setChecking(false);
 
     if (!res.ok || !res.coupon) {
-      setErrorMsg(res.error ?? (isAr ? 'كود الخصم غير صالح' : 'Invalid promo code'));
+      setErrorMsg(res.error ?? (isAr ? 'كود الخصم غير صالح' : tx('Invalid promo code')));
       return;
     }
 
@@ -35,7 +36,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
     setCodeInput('');
     setErrorMsg(null);
     toast.success(
-      isAr ? `تم تفعيل كود الخصم ${res.coupon.code}` : `Promo code ${res.coupon.code} applied`,
+      isAr ? `تم تفعيل كود الخصم ${res.coupon.code}` : tx`Promo code ${res.coupon.code} applied`,
     );
   };
 
@@ -51,7 +52,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
             <span className="text-xs text-emerald-500 font-semibold tabular-nums whitespace-nowrap">
               {coupon.discountType === 'percent'
                 ? `-${coupon.discountValue}%`
-                : `-${fmt(coupon.discountValue)} ${isAr ? 'ر.س' : 'SAR'}`}
+                : `-${fmt(coupon.discountValue)} ${isAr ? 'ر.س' : tx('SAR')}`}
             </span>
           </div>
           <button
@@ -60,7 +61,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
               removeCoupon();
               setErrorMsg(null);
             }}
-            aria-label={isAr ? 'إزالة كود الخصم' : 'Remove promo code'}
+            aria-label={isAr ? 'إزالة كود الخصم' : tx('Remove promo code')}
             className="rounded p-1 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -70,14 +71,14 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
           <p className="mt-1 text-[11px] text-amber-500">
             {isAr
               ? `أضف بقيمة ${fmt(Math.max(0, coupon.minOrderSar - subtotal))} ر.س لتفعيل الخصم (الحد الأدنى ${fmt(coupon.minOrderSar)} ر.س).`
-              : `Add ${fmt(Math.max(0, coupon.minOrderSar - subtotal))} SAR more to activate (min ${fmt(coupon.minOrderSar)} SAR).`}
+              : tx`Add ${fmt(Math.max(0, coupon.minOrderSar - subtotal))} SAR more to activate (min ${fmt(coupon.minOrderSar)} SAR).`}
           </p>
         ) : (
           discount > 0 && (
             <p className="mt-0.5 text-[11px] text-emerald-500 tabular-nums">
               {isAr
                 ? `وفّرت ${fmt(discount)} ر.س على هذا الطلب`
-                : `You saved ${fmt(discount)} SAR on this order`}
+                : tx`You saved ${fmt(discount)} SAR on this order`}
             </p>
           )
         )}
@@ -102,9 +103,9 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
                 void handleApply();
               }
             }}
-            placeholder={isAr ? 'كود الخصم' : 'Promo code'}
+            placeholder={isAr ? 'كود الخصم' : tx('Promo code')}
             dir="ltr"
-            aria-label={isAr ? 'كود الخصم' : 'Promo code'}
+            aria-label={isAr ? 'كود الخصم' : tx('Promo code')}
             className={`w-full rounded-lg border border-[hsl(var(--input))] bg-[hsl(var(--background))] px-3 font-mono text-xs uppercase outline-none focus:border-[hsl(var(--gold-hi))] ${
               compact ? 'h-9' : 'h-10'
             }`}
@@ -119,7 +120,7 @@ export function CouponInputBox({ isAr, compact = false }: CouponInputBoxProps) {
           }`}
         >
           {checking && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          <span>{isAr ? 'تطبيق' : 'Apply'}</span>
+          <span>{isAr ? 'تطبيق' : tx('Apply')}</span>
         </button>
       </div>
       {errorMsg && (

@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Home, Package, Phone, ShoppingCart, Truck } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { tx } from '@/i18n/tx';
 
 /**
  * Unified thumb-zone bottom navigation bar for Mobile and iPad Portrait (< 1024px).
@@ -25,27 +26,27 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      aria-label={isAr ? 'التنقل السريع للجوال والآيباد' : 'Mobile & tablet navigation'}
+      aria-label={isAr ? 'التنقل السريع للجوال والآيباد' : tx('Mobile & tablet navigation')}
       className="fixed inset-x-0 bottom-0 z-40 lg:hidden bg-background/95 backdrop-blur-md border-t border-gold/25 shadow-[0_-8px_24px_-16px_rgba(17,43,34,0.28)] pb-safe"
     >
       <div className="mx-auto grid max-w-2xl grid-cols-5 h-[56px] items-center">
         <Link to="/" className={tabClass(isHome)} aria-current={isHome ? 'page' : undefined}>
           {isHome && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
           <Home className="w-5 h-5" aria-hidden />
-          <span className="text-[11px] leading-none">{isAr ? 'الرئيسية' : 'Home'}</span>
+          <span className="text-[11px] leading-none">{isAr ? 'الرئيسية' : tx('Home')}</span>
         </Link>
 
         <Link to="/products" className={tabClass(isProducts)} aria-current={isProducts ? 'page' : undefined}>
           {isProducts && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
           <Package className="w-5 h-5" aria-hidden />
-          <span className="text-[11px] leading-none">{isAr ? 'المنتجات' : 'Shop'}</span>
+          <span className="text-[11px] leading-none">{isAr ? 'المنتجات' : tx('Shop')}</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setOpen(true)}
           className={tabClass(false)}
-          aria-label={isAr ? 'فتح السلة' : 'Open cart'}
+          aria-label={isAr ? 'فتح السلة' : tx('Open cart')}
         >
           <span className="relative inline-flex items-center justify-center">
             <ShoppingCart className="w-5 h-5" aria-hidden />
@@ -55,19 +56,19 @@ export function MobileBottomNav() {
               </span>
             )}
           </span>
-          <span className="text-[11px] leading-none">{isAr ? 'السلة' : 'Cart'}</span>
+          <span className="text-[11px] leading-none">{isAr ? 'السلة' : tx('Cart')}</span>
         </button>
 
         <Link to="/track" className={tabClass(isTrack)} aria-current={isTrack ? 'page' : undefined}>
           {isTrack && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
           <Truck className="w-5 h-5" aria-hidden />
-          <span className="text-[11px] leading-none">{isAr ? 'تتبع' : 'Track'}</span>
+          <span className="text-[11px] leading-none">{isAr ? 'تتبع' : tx('Track')}</span>
         </Link>
 
         <Link to="/contact" className={tabClass(isContact)} aria-current={isContact ? 'page' : undefined}>
           {isContact && <span className="absolute top-0 inset-x-4 h-0.5 bg-primary rounded-full" aria-hidden />}
           <Phone className="w-5 h-5" aria-hidden />
-          <span className="text-[11px] leading-none">{isAr ? 'تواصل' : 'Contact'}</span>
+          <span className="text-[11px] leading-none">{isAr ? 'تواصل' : tx('Contact')}</span>
         </Link>
       </div>
     </nav>

@@ -5,6 +5,7 @@ import { bestPrice } from '@/data/pricing';
 import { useCart } from '@/contexts/CartContext';
 import { trackWhatsApp } from '@/lib/track';
 import { specIcons } from './icons';
+import { numberLocale, tx } from '@/i18n/tx';
 
 type Props = { isAr: boolean; qty: number; setQty: (n: number) => void };
 
@@ -13,7 +14,7 @@ const MAX_QTY = 99;
 /** تفاصيل المنتج بجوار المعرض: الاسم، الشارة، الوصف، بطاقات المواصفات، الكمية، أزرار الطلب */
 export function ProductInfo({ isAr, qty, setQty }: Props) {
   const { add, setOpen } = useCart();
-  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : b.en);
+  const L = (b: { ar: string; en: string }) => (isAr ? b.ar : tx(b.en));
   const clamp = (n: number) => Math.min(MAX_QTY, Math.max(1, Math.floor(n) || 1));
   const unitPrice = bestPrice('incense', qty, 'carton');
   const subtotal = unitPrice * qty;
@@ -55,9 +56,9 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <label htmlFor="nk-qty" className="text-sm font-semibold text-foreground">{isAr ? 'الكمية (عبوات / كرتون)' : 'Quantity (packs)'}</label>
-            <div className="nk-qty" role="group" aria-label={isAr ? 'تحديد الكمية' : 'Select quantity'}>
-              <button type="button" onClick={() => setQty(clamp(qty - 1))} disabled={qty <= 1} aria-label={isAr ? 'تقليل الكمية' : 'Decrease quantity'}>
+            <label htmlFor="nk-qty" className="text-sm font-semibold text-foreground">{isAr ? 'الكمية (عبوات / كرتون)' : tx('Quantity (packs)')}</label>
+            <div className="nk-qty" role="group" aria-label={isAr ? 'تحديد الكمية' : tx('Select quantity')}>
+              <button type="button" onClick={() => setQty(clamp(qty - 1))} disabled={qty <= 1} aria-label={isAr ? 'تقليل الكمية' : tx('Decrease quantity')}>
                 <Minus className="h-4 w-4" aria-hidden />
               </button>
               <input
@@ -70,16 +71,16 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
                 onChange={(e) => setQty(clamp(Number(e.target.value)))}
                 dir="ltr"
               />
-              <button type="button" onClick={() => setQty(clamp(qty + 1))} disabled={qty >= MAX_QTY} aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'}>
+              <button type="button" onClick={() => setQty(clamp(qty + 1))} disabled={qty >= MAX_QTY} aria-label={isAr ? 'زيادة الكمية' : tx('Increase quantity')}>
                 <Plus className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>
           <div className="text-end">
             <span className="text-2xl font-bold tabular-nums text-gold-ink">
-              {subtotal.toLocaleString(isAr ? 'ar-SA' : 'en-US')}
+              {subtotal.toLocaleString(numberLocale())}
             </span>{' '}
-            <span className="text-xs text-muted-foreground">{isAr ? 'ر.س' : 'SAR'}</span>
+            <span className="text-xs text-muted-foreground">{isAr ? 'ر.س' : tx('SAR')}</span>
           </div>
         </div>
 
@@ -100,7 +101,7 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
             className="btn-gold flex-1"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden />
-            {isAr ? `أضف للسلة (${qty})` : `Add to Cart (${qty})`}
+            {isAr ? `أضف للسلة (${qty})` : tx`Add to Cart (${qty})`}
           </button>
           <a
             href={orderUrl(qty)}
@@ -110,13 +111,13 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
             className="btn-ghost-gold flex-1"
           >
             <MessageCircle className="h-4 w-4" aria-hidden />
-            {isAr ? 'اطلب عبر واتساب' : 'Order via WhatsApp'}
+            {isAr ? 'اطلب عبر واتساب' : tx('Order via WhatsApp')}
           </a>
         </div>
         <p className="text-sm text-muted-foreground">
           {isAr
             ? 'أضف الكمية إلى السلة لإتمام الطلب السريع أو تواصل مباشرة عبر واتساب، كما يمكنك '
-            : 'Add to cart for instant checkout or order directly on WhatsApp, or '}
+            : tx('Add to cart for instant checkout or order directly on WhatsApp, or ')}
           <a
             href={inquiryUrl()}
             target="_blank"
@@ -124,7 +125,7 @@ export function ProductInfo({ isAr, qty, setQty }: Props) {
             onClick={() => trackWhatsApp('alnakhla_product_inquiry')}
             className="font-semibold text-gold-ink underline underline-offset-4"
           >
-            {isAr ? 'الاستفسار عن أسعار الجملة' : 'ask about wholesale pricing'}
+            {isAr ? 'الاستفسار عن أسعار الجملة' : tx('ask about wholesale pricing')}
           </a>
           .
         </p>

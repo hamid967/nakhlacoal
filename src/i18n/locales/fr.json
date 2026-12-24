@@ -1,0 +1,288 @@
+{
+  "brand": {
+    "name": "Palm Charcoal",
+    "nameAr": "فحم النخلة",
+    "tagline": "Charbon saoudien haut de gamme"
+  },
+  "nav": {
+    "home": "Accueil",
+    "products": "Produits",
+    "about": "À propos",
+    "quality": "Qualité",
+    "wholesale": "Vente en gros",
+    "export": "Export",
+    "knowledge": "Guides",
+    "track": "Suivi",
+    "portal": "Portail",
+    "contact": "Contact",
+    "order": "Commander",
+    "trademarks": "Marques",
+    "uses": "Utilisations",
+    "articles": "Articles"
+  },
+  "hero": {
+    "eyebrow": "Façonné dans le Royaume",
+    "title": "La braise du désert",
+    "subtitle": "Charbon naturel de palmier-dattier saoudien : combustion plus longue, chaleur plus forte, moins de cendres et pureté sans compromis. Pour les meilleurs grills, lounges et tables du monde.",
+    "ctaOrder": "Commander",
+    "ctaWholesale": "Vente en gros",
+    "ctaDistributor": "Devenir distributeur",
+    "stat1": "+7 500",
+    "stat1Label": "kcal / kg",
+    "stat2": "3 h et +",
+    "stat2Label": "de combustion",
+    "stat3": "<3 %",
+    "stat3Label": "de cendres",
+    "stat4": "85 % et +",
+    "stat4Label": "de carbone fixe"
+  },
+  "features": {
+    "title": "Six promesses dans chaque kilo",
+    "subtitle": "Conçu pour l'hôtellerie-restauration. Choisi par les exportateurs.",
+    "longBurn": {
+      "title": "Longue combustion",
+      "desc": "Trois heures de chaleur régulière, digne d'un restaurant, en un seul allumage."
+    },
+    "highHeat": {
+      "title": "Forte chaleur",
+      "desc": "Plus de 7 500 kcal/kg — la signature calorifique du vrai bois de palmier-dattier."
+    },
+    "lowAsh": {
+      "title": "Peu de cendres",
+      "desc": "Moins de 3 % de résidu. Grills plus propres, service plus rapide, moins de réclamations."
+    },
+    "eco": {
+      "title": "Écologique",
+      "desc": "Entièrement issu de bois de palmier élagué. Sans déforestation ni produits chimiques."
+    },
+    "odor": {
+      "title": "Sans odeur",
+      "desc": "Naturellement aromatique, sans arrière-goût chimique ni fumée gênante."
+    },
+    "certified": {
+      "title": "Qualité certifiée",
+      "desc": "ISO 9001, normes saoudiennes (SASO) et documents d'export complets."
+    }
+  },
+  "products": {
+    "title": "La collection",
+    "subtitle": "Sept familles de produits, un même niveau d'exigence.",
+    "viewAll": "Voir tous les produits",
+    "spec": "Caractéristiques",
+    "burn": "Durée de combustion",
+    "ash": "Cendres",
+    "carbon": "Carbone fixe",
+    "moisture": "Humidité",
+    "packaging": "Emballage",
+    "addCart": "Ajouter au panier",
+    "requestQuote": "Demander un devis",
+    "datasheet": "Télécharger la fiche technique",
+    "items": {
+      "bbq": {
+        "name": "Charbon de barbecue",
+        "desc": "Briquettes de qualité restaurant pour steakhouses et maisons de mandi."
+      },
+      "coconut": {
+        "name": "Charbon de coco",
+        "desc": "Cubes de coque de coco haut de gamme pour une chicha plus nette et plus longue."
+      },
+      "hookah": {
+        "name": "Charbon à chicha",
+        "desc": "Cubes de palmier pressés, allumage rapide et aucun goût chimique."
+      },
+      "compressed": {
+        "name": "Charbon compressé",
+        "desc": "Bûches hexagonales haute densité conçues pour la chaleur industrielle."
+      },
+      "restaurant": {
+        "name": "Charbon pour restaurants",
+        "desc": "Palettes en volume pour cuisines à fort débit et grills."
+      },
+      "hotel": {
+        "name": "Charbon pour hôtels",
+        "desc": "Cartons de luxe à votre marque pour resorts et hôtels cinq étoiles."
+      },
+      "wholesale": {
+        "name": "Formats de gros",
+        "desc": "Quantités par conteneur et palette, avec documents d'export complets."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "À propos de Palm Charcoal",
+    "title": "Une maison saoudienne du feu",
+    "story": "Une marque saoudienne spécialisée dans la production, l'importation et la fourniture de charbon naturel haut de gamme — du souk du charbon d'Al-Balad, à Djeddah, au monde entier.",
+    "mission": {
+      "title": "Mission",
+      "body": "Établir la référence mondiale du charbon naturel, traçable et haut de gamme."
+    },
+    "vision": {
+      "title": "Vision",
+      "body": "Devenir l'une des grandes marques de charbon au Moyen-Orient et dans le monde."
+    },
+    "values": {
+      "title": "Valeurs",
+      "body": "Pureté, traçabilité, durabilité et savoir-faire sans compromis."
+    },
+    "timelineTitle": "Notre parcours",
+    "timeline": [
+      {
+        "year": "2014",
+        "label": "Premier four allumé à Al-Ahsa"
+      },
+      {
+        "year": "2017",
+        "label": "Certification ISO 9001"
+      },
+      {
+        "year": "2020",
+        "label": "Premier conteneur exporté vers l'Europe"
+      },
+      {
+        "year": "2023",
+        "label": "Partenariats avec plus de 200 palmeraies saoudiennes"
+      },
+      {
+        "year": "2026",
+        "label": "Expéditions vers 32 pays"
+      }
+    ],
+    "paragraphs": [
+      "Palm Charcoal est une marque saoudienne spécialisée dans la production, l'importation et la fourniture de charbon naturel haut de gamme. Elle apporte qualité constante et hautes performances au marché saoudien, au Golfe et à ses clients du monde entier : particuliers, cafés, restaurants, hôtels, distributeurs et sociétés d'export.",
+      "Notre siège se trouve à Al-Balad, quartier historique de Djeddah, dans le souk du charbon, l'un des marchés les plus anciens et les plus réputés du Royaume. Nous y avons acquis une solide expérience et une connaissance précise des besoins de chaque marché.",
+      "Nous sélectionnons avec soin les meilleurs charbons et matières premières, sous contrôle qualité strict de la production au stockage, pour une combustion longue, une chaleur stable, peu de cendres et un profil net et sans odeur — idéal pour la chicha, l'encens, le barbecue et l'industrie.",
+      "Au-delà des produits, nous bâtissons des partenariats durables par la vente en gros, l'approvisionnement de projets et l'export régional et international, avec ponctualité, qualité constante et service professionnel.",
+      "Nous sommes fiers de représenter la qualité saoudienne et faisons évoluer en permanence nos produits et nos méthodes selon les normes les plus exigeantes.",
+      "Notre vision : devenir l'une des grandes marques de charbon au Moyen-Orient et dans le monde, par l'innovation, la qualité, la durabilité et la confiance."
+    ],
+    "tagline": "Palm Charcoal — qualité naturelle, performance durable, confiance de Djeddah au monde entier."
+  },
+  "quality": {
+    "eyebrow": "Pureté vérifiée en laboratoire",
+    "title": "Chaque lot est mesuré.",
+    "subtitle": "Des laboratoires indépendants vérifient chaque expédition. Voici un aperçu de notre qualité la plus récente.",
+    "carbon": "Carbone fixe",
+    "ash": "Taux de cendres",
+    "moisture": "Humidité",
+    "burn": "Durée de combustion",
+    "heat": "Puissance calorifique",
+    "volatile": "Matières volatiles",
+    "certs": "Certifications",
+    "iso": "ISO 9001:2015",
+    "saso": "Normes saoudiennes (SASO)",
+    "export": "Export CCG et UE"
+  },
+  "wholesale": {
+    "eyebrow": "Gros et distribution",
+    "title": "Pensé pour le volume, au prix des distributeurs",
+    "subtitle": "Chaîne de restaurants, réseau de lounges ou distribution nationale : nous avons une formule pour vous.",
+    "tierRestaurant": {
+      "name": "Restaurant",
+      "qty": "À partir de 500 kg",
+      "desc": "Livraison régulière pour cuisines et grills."
+    },
+    "tierLounge": {
+      "name": "Lounge à chicha",
+      "qty": "À partir de 250 kg",
+      "desc": "Cubes à chicha haut de gamme sous votre marque."
+    },
+    "tierDistributor": {
+      "name": "Distributeur",
+      "qty": "À partir de 5 tonnes",
+      "desc": "Palettes mixtes, toutes familles de produits."
+    },
+    "tierContainer": {
+      "name": "Conteneur",
+      "qty": "20 / 40 pieds",
+      "desc": "Conteneurs complets au prix FOB Djeddah."
+    },
+    "register": "S'inscrire comme distributeur",
+    "uploadDocs": "Envoyer les documents de la société"
+  },
+  "exportPage": {
+    "eyebrow": "Export mondial",
+    "title": "De Djeddah au monde entier",
+    "subtitle": "Départs hebdomadaires, formalités douanières complètes, emballage certifié. Nous expédions vers 32 pays : CCG, Europe, Asie et au-delà.",
+    "countries": "Pays desservis",
+    "ports": "Ports d'expédition",
+    "containers": "Tailles de conteneurs",
+    "packaging": "Options d'emballage",
+    "requestQuote": "Demander un devis export"
+  },
+  "knowledge": {
+    "eyebrow": "Centre de connaissances",
+    "title": "Apprendre l'art du charbon",
+    "subtitle": "Guides, comparatifs et conseils d'experts pour chefs, gérants de lounges et importateurs.",
+    "articles": [
+      {
+        "title": "Reconnaître un charbon de qualité",
+        "tag": "Guide d'achat",
+        "read": "8 min de lecture"
+      },
+      {
+        "title": "Palmier, coco ou bois dur — comparatif complet",
+        "tag": "Comparatif",
+        "read": "12 min de lecture"
+      },
+      {
+        "title": "Le guide du chef des températures de grillade",
+        "tag": "Conseils de cuisson",
+        "read": "6 min de lecture"
+      },
+      {
+        "title": "Charbon à chicha : cube, plat ou allumage rapide ?",
+        "tag": "Conseils chicha",
+        "read": "9 min de lecture"
+      },
+      {
+        "title": "Lire un rapport d'analyse du charbon (carbone, cendres, humidité)",
+        "tag": "Qualité",
+        "read": "10 min de lecture"
+      },
+      {
+        "title": "Importer du charbon saoudien : douane et documents",
+        "tag": "Export",
+        "read": "14 min de lecture"
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Parlons charbon",
+    "subtitle": "Notre service export répond sous un jour ouvré.",
+    "name": "Nom complet",
+    "email": "E-mail",
+    "phone": "Téléphone (avec indicatif)",
+    "company": "Société (facultatif)",
+    "country": "Pays",
+    "message": "Message",
+    "messagePlaceholder": "Volume, destination et usage prévu (grill, chicha, restauration)…",
+    "send": "Envoyer la demande",
+    "sent": "Demande envoyée",
+    "sentDesc": "Notre service export répondra sous 24 heures.",
+    "addressLabel": "Siège",
+    "address": "Souk du charbon, Al-Balad, Djeddah, Royaume d'Arabie saoudite",
+    "phoneLabel": "Téléphone",
+    "phoneValue": "Bientôt disponible",
+    "emailLabel": "E-mail",
+    "emailValue": "Bientôt disponible"
+  },
+  "footer": {
+    "tagline": "Charbon de palmier-dattier saoudien haut de gamme — façonné dans le Royaume, expédié dans le monde.",
+    "company": "Entreprise",
+    "products": "Produits",
+    "support": "Assistance",
+    "legal": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "shipping": "Livraison et retours",
+    "newsletter": "Déjà plus de 8 000 chefs, distributeurs et importateurs inscrits.",
+    "newsletterPlaceholder": "votre@email.com",
+    "subscribe": "S'abonner",
+    "rights": "Tous droits réservés."
+  },
+  "common": {
+    "soon": "Bientôt disponible",
+    "comingPhase": "Cette page ouvrira à la prochaine phase."
+  }
+}

@@ -3,6 +3,7 @@ import { MapPin, Clock, Navigation } from 'lucide-react';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { LuxSection, SectionHeader, Eyebrow, useDir } from '@/components/ui-lux';
 import { useTilt } from '@/hooks/useTilt';
+import { tx } from '@/i18n/tx';
 
 const QUERY = 'سوق الفحم البلد جدة';
 const MAPS_LINK = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(QUERY)}`;
@@ -16,24 +17,24 @@ export function LocationSection() {
   const tiltB = useTilt<HTMLDivElement>(3);
 
   const rows = [
-    { icon: MapPin, label: isAr ? 'العنوان' : 'Address', value: isAr ? 'سوق الفحم، البلد، جدة 21433' : 'Charcoal Souq, Al-Balad, Jeddah 21433' },
-    { icon: Clock, label: isAr ? 'أوقات العمل' : 'Hours', value: isAr ? 'السبت – الخميس · 9 ص – 11 م' : 'Sat – Thu · 9 AM – 11 PM' },
+    { icon: MapPin, label: isAr ? 'العنوان' : tx('Address'), value: isAr ? 'سوق الفحم، البلد، جدة 21433' : tx('Charcoal Souq, Al-Balad, Jeddah 21433') },
+    { icon: Clock, label: isAr ? 'أوقات العمل' : tx('Hours'), value: isAr ? 'السبت – الخميس · 9 ص – 11 م' : tx('Sat – Thu · 9 AM – 11 PM') },
   ];
 
   return (
     <LuxSection tone="surface" id="location">
       <SectionHeader
-        eyebrow={isAr ? 'زورونا' : 'Visit us'}
-        title={isAr ? 'سوق الفحم في البلد، جدة' : 'Charcoal Souq, Al-Balad, Jeddah'}
+        eyebrow={isAr ? 'زورونا' : tx('Visit us')}
+        title={isAr ? 'سوق الفحم في البلد، جدة' : tx('Charcoal Souq, Al-Balad, Jeddah')}
         lead={isAr
           ? 'نرحب بزيارتكم في مقرنا الرئيسي في أعرق أسواق الفحم في المملكة — فريقنا جاهز لاستقبالكم ومساعدتكم.'
-          : 'Visit our headquarters in the oldest charcoal market in the Kingdom — our team is ready to welcome you.'}
+          : tx('Visit our headquarters in the oldest charcoal market in the Kingdom — our team is ready to welcome you.')}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-stretch">
         <ScrollReveal className="lg:col-span-5">
           <div ref={tiltA.ref} onPointerMove={tiltA.onPointerMove} onPointerLeave={tiltA.onPointerLeave} className="clay-card h-full p-5 sm:p-8 md:p-10 flex flex-col">
-            <Eyebrow>{isAr ? 'تفاصيل التواصل' : 'Contact details'}</Eyebrow>
+            <Eyebrow>{isAr ? 'تفاصيل التواصل' : tx('Contact details')}</Eyebrow>
 
             <ul className="mt-6 sm:mt-8 space-y-4 sm:space-y-6 flex-1">
               {rows.map((r, i) => (
@@ -57,7 +58,7 @@ export function LocationSection() {
               className="mt-8 sm:mt-10 inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-obsidian text-obsidian-foreground text-xs sm:text-sm font-bold hover:bg-jade transition-colors font-arabic"
             >
               <Navigation className="w-4 h-4" />
-              {isAr ? 'افتح في خرائط جوجل' : 'Open in Google Maps'}
+              {isAr ? 'افتح في خرائط جوجل' : tx('Open in Google Maps')}
               <Arrow className="w-4 h-4" />
             </a>
           </div>
@@ -66,7 +67,7 @@ export function LocationSection() {
         <ScrollReveal delay={150} className="lg:col-span-7">
           <div ref={tiltB.ref} onPointerMove={tiltB.onPointerMove} onPointerLeave={tiltB.onPointerLeave} className="clay-card relative h-[300px] sm:h-[380px] lg:h-full lg:min-h-[420px] overflow-hidden p-0">
             <iframe
-              title={isAr ? 'موقع فحم النخلة' : 'Palm Charcoal location'}
+              title={isAr ? 'موقع فحم النخلة' : tx('Palm Charcoal location')}
               src={EMBED}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -80,7 +81,7 @@ export function LocationSection() {
                 <span className="relative w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-jade" />
               </span>
               <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] font-arabic text-dark">
-                {isAr ? 'مفتوح الآن' : 'Open now'}
+                {isAr ? 'مفتوح الآن' : tx('Open now')}
               </span>
             </div>
           </div>

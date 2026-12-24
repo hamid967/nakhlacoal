@@ -5,6 +5,7 @@ import { Mail, MapPin, Phone, Send, Check, Loader2, MessageCircle } from 'lucide
 import { BrandLogo } from '@/components/BrandLogo';
 import { brand } from '@/lib/brand';
 import { supabase } from '@/integrations/supabase/client';
+import { tx } from '@/i18n/tx';
 
 /**
  * LuxFooter — Palm Charcoal identity (Coal ground · Palm-Gold accents).
@@ -57,18 +58,18 @@ export function LuxFooter() {
           <Link to="/" className="inline-flex items-center gap-3.5 mb-6" aria-label="Palm Charcoal">
             <BrandLogo variant="badge" width={56} height={56} alt="" className="h-14 w-14" />
             <span className="font-display font-bold text-dark-foreground text-3xl leading-none">
-              {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
+              {isAr ? 'فحم النخلة' : tx('Palm Charcoal')}
             </span>
           </Link>
           <p className="text-dark-foreground/75 max-w-md leading-relaxed text-[15px]">
             {isAr
               ? 'فحم معسل وبخور وشواء فاخر من سوق الفحم في جدة البلد — للبيوت والمقاهي والجملة والتصدير.'
-              : "Premium hookah, incense and BBQ charcoal from Jeddah's historic Charcoal Souq — for homes, lounges, wholesale and export."}
+              : tx("Premium hookah, incense and BBQ charcoal from Jeddah's historic Charcoal Souq — for homes, lounges, wholesale and export.")}
           </p>
 
           <form onSubmit={subscribe} className="mt-8 max-w-md" noValidate>
             <label htmlFor="footer-email" className="block text-[13px] font-semibold uppercase tracking-[0.2em] text-gold-ink mb-3">
-              {isAr ? 'النشرة البريدية' : 'Newsletter'}
+              {isAr ? 'النشرة البريدية' : tx('Newsletter')}
             </label>
             <div className="flex gap-2">
               <input
@@ -90,7 +91,7 @@ export function LuxFooter() {
                 type="submit"
                 disabled={state === 'loading'}
                 className="btn-gold !min-h-12 !px-5 !py-0 h-12 disabled:opacity-60"
-                aria-label={isAr ? 'اشترك' : 'Subscribe'}
+                aria-label={isAr ? 'اشترك' : tx('Subscribe')}
               >
                 {state === 'loading' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -100,13 +101,13 @@ export function LuxFooter() {
                   <Send className="w-3.5 h-3.5" />
                 )}
                 <span className="hidden sm:inline">
-                  {state === 'ok' ? (isAr ? 'تم' : 'Done') : t('footer.subscribe')}
+                  {state === 'ok' ? (isAr ? 'تم' : tx('Done')) : t('footer.subscribe')}
                 </span>
               </button>
             </div>
             {state === 'err' ? (
               <p role="alert" className="mt-2 text-xs text-ember-hi">
-                {isAr ? 'أدخل بريداً صحيحاً' : 'Please enter a valid email'}
+                {isAr ? 'أدخل بريداً صحيحاً' : tx('Please enter a valid email')}
               </p>
             ) : null}
           </form>
@@ -114,30 +115,30 @@ export function LuxFooter() {
 
         {/* Link columns */}
         <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-4 gap-10" dir={isAr ? 'rtl' : 'ltr'}>
-          <FooterCol title={isAr ? 'الشركة' : 'Company'}>
-            <FooterLink to="/about">{isAr ? 'عن فحم النخلة' : 'About'}</FooterLink>
-            <FooterLink to="/quality">{isAr ? 'الجودة' : 'Quality Lab'}</FooterLink>
-            <FooterLink to="/trademarks">{isAr ? 'علاماتنا' : 'Trademarks'}</FooterLink>
+          <FooterCol title={isAr ? 'الشركة' : tx('Company')}>
+            <FooterLink to="/about">{isAr ? 'عن فحم النخلة' : tx('About')}</FooterLink>
+            <FooterLink to="/quality">{isAr ? 'الجودة' : tx('Quality Lab')}</FooterLink>
+            <FooterLink to="/trademarks">{isAr ? 'علاماتنا' : tx('Trademarks')}</FooterLink>
           </FooterCol>
 
-          <FooterCol title={isAr ? 'المنتجات' : 'Products'}>
-            <FooterLink to="/products">{isAr ? 'كل المنتجات' : 'All Products'}</FooterLink>
-            <FooterLink to="/wholesale">{isAr ? 'الجملة' : 'Wholesale'}</FooterLink>
-            <FooterLink to="/export">{isAr ? 'التصدير' : 'Export'}</FooterLink>
-            <FooterLink to="/catalog">{isAr ? 'الكتالوج PDF' : 'Catalog PDF'}</FooterLink>
-            <FooterLink to="/quote">{isAr ? 'طلب عرض سعر' : 'Request a Quote'}</FooterLink>
+          <FooterCol title={isAr ? 'المنتجات' : tx('Products')}>
+            <FooterLink to="/products">{isAr ? 'كل المنتجات' : tx('All Products')}</FooterLink>
+            <FooterLink to="/wholesale">{isAr ? 'الجملة' : tx('Wholesale')}</FooterLink>
+            <FooterLink to="/export">{isAr ? 'التصدير' : tx('Export')}</FooterLink>
+            <FooterLink to="/catalog">{isAr ? 'الكتالوج PDF' : tx('Catalog PDF')}</FooterLink>
+            <FooterLink to="/quote">{isAr ? 'طلب عرض سعر' : tx('Request a Quote')}</FooterLink>
           </FooterCol>
 
-          <FooterCol title={isAr ? 'المعرفة' : 'Knowledge'}>
-            <FooterLink to="/articles">{isAr ? 'المدوّنة' : 'The Journal'}</FooterLink>
-            <FooterLink to="/uses">{isAr ? 'الاستخدامات' : 'Uses'}</FooterLink>
-            <FooterLink to="/faq">{isAr ? 'الأسئلة الشائعة' : 'FAQ'}</FooterLink>
+          <FooterCol title={isAr ? 'المعرفة' : tx('Knowledge')}>
+            <FooterLink to="/articles">{isAr ? 'المدوّنة' : tx('The Journal')}</FooterLink>
+            <FooterLink to="/uses">{isAr ? 'الاستخدامات' : tx('Uses')}</FooterLink>
+            <FooterLink to="/faq">{isAr ? 'الأسئلة الشائعة' : tx('FAQ')}</FooterLink>
           </FooterCol>
 
-          <FooterCol title={isAr ? 'الدعم' : 'Support'}>
-            <FooterLink to="/contact">{isAr ? 'تواصل معنا' : 'Contact'}</FooterLink>
-            <FooterLink to="/quote/track">{isAr ? 'تتبع عرض السعر' : 'Track a Quote'}</FooterLink>
-            <FooterLink to="/portal/login">{isAr ? 'دخول العملاء' : 'Customer Login'}</FooterLink>
+          <FooterCol title={isAr ? 'الدعم' : tx('Support')}>
+            <FooterLink to="/contact">{isAr ? 'تواصل معنا' : tx('Contact')}</FooterLink>
+            <FooterLink to="/quote/track">{isAr ? 'تتبع عرض السعر' : tx('Track a Quote')}</FooterLink>
+            <FooterLink to="/portal/login">{isAr ? 'دخول العملاء' : tx('Customer Login')}</FooterLink>
           </FooterCol>
         </div>
       </div>
@@ -148,13 +149,13 @@ export function LuxFooter() {
           className={`grid grid-cols-1 ${brand.footer.phone || brand.footer.email ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-6 text-sm`}
           dir={isAr ? 'rtl' : 'ltr'}
         >
-          <ContactBit icon={MapPin} label={isAr ? 'العنوان' : 'Address'}>
+          <ContactBit icon={MapPin} label={isAr ? 'العنوان' : tx('Address')}>
             {isAr
               ? 'سوق الفحم، البلد، جدة — المملكة العربية السعودية'
-              : 'Charcoal Souq, Al-Balad, Jeddah — Saudi Arabia'}
+              : tx('Charcoal Souq, Al-Balad, Jeddah — Saudi Arabia')}
           </ContactBit>
           {brand.footer.phone ? (
-            <ContactBit icon={Phone} label={isAr ? 'الهاتف' : 'Phone'}>
+            <ContactBit icon={Phone} label={isAr ? 'الهاتف' : tx('Phone')}>
               <a
                 href={`tel:${brand.footer.phone.replace(/\s/g, '')}`}
                 className="hover:text-gold-ink transition-colors"
@@ -164,7 +165,7 @@ export function LuxFooter() {
             </ContactBit>
           ) : null}
           {brand.footer.email ? (
-            <ContactBit icon={Mail} label={isAr ? 'البريد' : 'Email'}>
+            <ContactBit icon={Mail} label={isAr ? 'البريد' : tx('Email')}>
               <a
                 href={`mailto:${brand.footer.email}`}
                 className="hover:text-gold-ink transition-colors"
@@ -181,9 +182,9 @@ export function LuxFooter() {
         <p className="text-[13px] leading-relaxed text-dark-muted text-center lg:text-start">
           © {year} {isAr ? brand.legal.nameAr : `${brand.legal.nameEn} (${brand.legal.nameAr})`} — {t('footer.rights')}
           <span className="mx-2 text-gold/40" aria-hidden>·</span>
-          {isAr ? 'السجل التجاري' : 'CR'} <bdi dir="ltr" className="tabular-nums">{brand.legal.cr}</bdi>
+          {isAr ? 'السجل التجاري' : tx('CR')} <bdi dir="ltr" className="tabular-nums">{brand.legal.cr}</bdi>
           <span className="mx-2 text-gold/40" aria-hidden>·</span>
-          {isAr ? 'الرقم الضريبي' : 'VAT'} <bdi dir="ltr" className="tabular-nums">{brand.legal.vat}</bdi>
+          {isAr ? 'الرقم الضريبي' : tx('VAT')} <bdi dir="ltr" className="tabular-nums">{brand.legal.vat}</bdi>
         </p>
 
         {(brand.footer.whatsapp || brand.footer.email) ? (
@@ -193,7 +194,7 @@ export function LuxFooter() {
                 href={brand.footer.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={isAr ? 'واتساب' : 'WhatsApp'}
+                aria-label={isAr ? 'واتساب' : tx('WhatsApp')}
                 className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
               >
                 <MessageCircle className="w-[18px] h-[18px]" />
@@ -202,7 +203,7 @@ export function LuxFooter() {
             {brand.footer.email ? (
               <a
                 href={`mailto:${brand.footer.email}`}
-                aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
+                aria-label={isAr ? 'البريد الإلكتروني' : tx('Email')}
                 className="grid h-11 w-11 place-items-center hover:text-gold-ink transition-colors"
               >
                 <Mail className="w-[18px] h-[18px]" />
@@ -211,12 +212,12 @@ export function LuxFooter() {
           </div>
         ) : null}
 
-        <nav aria-label={isAr ? 'السياسات' : 'Policies'} className="flex flex-wrap items-center justify-center text-[13px] text-dark-muted">
+        <nav aria-label={isAr ? 'السياسات' : tx('Policies')} className="flex flex-wrap items-center justify-center text-[13px] text-dark-muted">
           {[
-            ['/privacy', isAr ? 'الخصوصية' : 'Privacy'],
-            ['/terms', isAr ? 'الشروط' : 'Terms'],
-            ['/refund-policy', isAr ? 'الاسترجاع' : 'Refunds'],
-            ['/shipping-policy', isAr ? 'الشحن' : 'Shipping'],
+            ['/privacy', isAr ? 'الخصوصية' : tx('Privacy')],
+            ['/terms', isAr ? 'الشروط' : tx('Terms')],
+            ['/refund-policy', isAr ? 'الاسترجاع' : tx('Refunds')],
+            ['/shipping-policy', isAr ? 'الشحن' : tx('Shipping')],
           ].map(([to, label]) => (
             <Link key={to} to={to} className="inline-flex min-h-11 items-center px-3 hover:text-gold-ink transition-colors">
               {label}

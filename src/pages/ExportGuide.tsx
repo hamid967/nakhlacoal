@@ -6,6 +6,8 @@ import {
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/i18n/tx';
 
 /**
  * English-first export protocol page targeting international importers.
@@ -13,6 +15,7 @@ import { ScrollReveal } from '@/components/ScrollReveal';
  * Route: /export/guide
  */
 export default function ExportGuide() {
+  useTranslation(); // re-render when the language changes
   const incoterms = [
     {
       icon: Anchor,
@@ -89,16 +92,16 @@ export default function ExportGuide() {
   return (
     <>
       <SEO
-        title="Export Protocol — FOB Jeddah, CIF, Packaging & HS Codes | Palm Charcoal"
-        description="Complete export protocol for international importers: Incoterms (FOB/CIF/EXW), packaging, container loads, HS codes, certificates, and payment terms. Premium Saudi charcoal shipped worldwide."
+        title={tx("Export Protocol — FOB Jeddah, CIF, Packaging & HS Codes | Palm Charcoal")}
+        description={tx("Complete export protocol for international importers: Incoterms (FOB/CIF/EXW), packaging, container loads, HS codes, certificates, and payment terms. Premium Saudi charcoal shipped worldwide.")}
         path="/export/guide"
       />
 
       <PageHero
         number={8}
-        eyebrow="Export Protocol"
-        title="Importer Handbook — From Jeddah to Your Port"
-        subtitle="Everything an international buyer needs: Incoterms, packaging, container loads, HS codes, certifications and documents. Built for B2B procurement teams."
+        eyebrow={tx("Export Protocol")}
+        title={tx("Importer Handbook — From Jeddah to Your Port")}
+        subtitle={tx("Everything an international buyer needs: Incoterms, packaging, container loads, HS codes, certifications and documents. Built for B2B procurement teams.")}
       />
 
       {/* Incoterms */}
@@ -106,13 +109,11 @@ export default function ExportGuide() {
         <div className="container">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow mb-3">Incoterms 2020</span>
+              <span className="eyebrow mb-3">{tx("Incoterms 2020")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">Trade Terms We Quote</span>
+                <span className="text-gold-metal">{tx("Trade Terms We Quote")}</span>
               </h2>
-              <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto">
-                Pick the term that matches your import experience and freight relationships.
-              </p>
+              <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto">{tx("Pick the term that matches your import experience and freight relationships.")}</p>
             </div>
           </ScrollReveal>
           <div className="grid md:grid-cols-2 gap-5">
@@ -124,12 +125,12 @@ export default function ExportGuide() {
                       <it.icon className="w-5 h-5 text-gold-hi" />
                     </span>
                     <div>
-                      <div className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-1">{it.code}</div>
-                      <h3 className="font-display text-xl text-gold-hi">{it.title}</h3>
+                      <div className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mb-1">{tx(it.code)}</div>
+                      <h3 className="font-display text-xl text-gold-hi">{tx(it.title)}</h3>
                     </div>
                   </div>
-                  <p className="text-sm text-foreground/75 leading-relaxed mb-3">{it.detail}</p>
-                  <p className="text-xs text-muted-foreground"><span className="text-gold-hi/80">Best for:</span> {it.bestFor}</p>
+                  <p className="text-sm text-foreground/75 leading-relaxed mb-3">{tx(it.detail)}</p>
+                  <p className="text-xs text-muted-foreground"><span className="text-gold-hi/80">{tx("Best for:")}</span> {tx(it.bestFor)}</p>
                 </article>
               </ScrollReveal>
             ))}
@@ -142,9 +143,9 @@ export default function ExportGuide() {
         <div className="container">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow mb-3">Packaging</span>
+              <span className="eyebrow mb-3">{tx("Packaging")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">From Inner Box to Pallet</span>
+                <span className="text-gold-metal">{tx("From Inner Box to Pallet")}</span>
               </h2>
             </div>
           </ScrollReveal>
@@ -153,8 +154,8 @@ export default function ExportGuide() {
               <ScrollReveal key={p.name} delay={i * 60}>
                 <div className="clay-card p-6 rounded-2xl h-full">
                   <Box className="w-5 h-5 text-gold-hi mb-3" />
-                  <h3 className="font-display text-lg text-gold-hi mb-1.5">{p.name}</h3>
-                  <p className="text-sm text-foreground/70">{p.detail}</p>
+                  <h3 className="font-display text-lg text-gold-hi mb-1.5">{tx(p.name)}</h3>
+                  <p className="text-sm text-foreground/70">{tx(p.detail)}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -167,29 +168,29 @@ export default function ExportGuide() {
         <div className="container max-w-5xl">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow mb-3">Container Loads</span>
+              <span className="eyebrow mb-3">{tx("Container Loads")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">Ocean Freight Capacity</span>
+                <span className="text-gold-metal">{tx("Ocean Freight Capacity")}</span>
               </h2>
             </div>
           </ScrollReveal>
           <div className="overflow-hidden rounded-2xl border-luxe">
             <table className="w-full text-sm">
-              <thead className="bg-surface-2 text-foreground/75 text-left">
+              <thead className="bg-surface-2 text-foreground/75 text-start">
                 <tr>
-                  <th className="px-5 py-4 font-display text-gold-hi">Container</th>
-                  <th className="px-5 py-4 font-display text-gold-hi">Net payload</th>
-                  <th className="px-5 py-4 font-display text-gold-hi">Cartons (10 kg)</th>
-                  <th className="px-5 py-4 font-display text-gold-hi">Notes</th>
+                  <th className="px-5 py-4 font-display text-gold-hi">{tx("Container")}</th>
+                  <th className="px-5 py-4 font-display text-gold-hi">{tx("Net payload")}</th>
+                  <th className="px-5 py-4 font-display text-gold-hi">{tx("Cartons (10 kg)")}</th>
+                  <th className="px-5 py-4 font-display text-gold-hi">{tx("Notes")}</th>
                 </tr>
               </thead>
               <tbody>
                 {containers.map((c) => (
                   <tr key={c.type} className="border-t border-gold/10 hover:bg-surface-2/40 transition">
-                    <td className="px-5 py-4 inline-flex items-center gap-2 text-foreground"><Container className="w-4 h-4 text-gold-hi" /> {c.type}</td>
-                    <td className="px-5 py-4 text-foreground/80">{c.payload}</td>
-                    <td className="px-5 py-4 text-foreground/80">{c.cartons}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{c.notes}</td>
+                    <td className="px-5 py-4 inline-flex items-center gap-2 text-foreground"><Container className="w-4 h-4 text-gold-hi" /> {tx(c.type)}</td>
+                    <td className="px-5 py-4 text-foreground/80">{tx(c.payload)}</td>
+                    <td className="px-5 py-4 text-foreground/80">{tx(c.cartons)}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{tx(c.notes)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -203,13 +204,11 @@ export default function ExportGuide() {
         <div className="container max-w-4xl">
           <ScrollReveal>
             <div className="text-center mb-10">
-              <span className="eyebrow mb-3">Customs Codes</span>
+              <span className="eyebrow mb-3">{tx("Customs Codes")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">HS Tariff Reference</span>
+                <span className="text-gold-metal">{tx("HS Tariff Reference")}</span>
               </h2>
-              <p className="mt-4 text-sm text-muted-foreground">
-                Confirm with your customs broker — duty rates vary by destination.
-              </p>
+              <p className="mt-4 text-sm text-muted-foreground">{tx("Confirm with your customs broker — duty rates vary by destination.")}</p>
             </div>
           </ScrollReveal>
           <div className="grid sm:grid-cols-3 gap-4">
@@ -217,8 +216,8 @@ export default function ExportGuide() {
               <ScrollReveal key={h.code} delay={i * 80}>
                 <div className="p-6 rounded-2xl bg-surface border-luxe text-center h-full">
                   <ScrollText className="w-5 h-5 text-gold-hi mx-auto mb-3" />
-                  <div className="font-display text-2xl text-gold-hi mb-2">{h.code}</div>
-                  <p className="text-xs text-foreground/70 leading-relaxed">{h.label}</p>
+                  <div className="font-display text-2xl text-gold-hi mb-2">{tx(h.code)}</div>
+                  <p className="text-xs text-foreground/70 leading-relaxed">{tx(h.label)}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -231,9 +230,9 @@ export default function ExportGuide() {
         <div className="container max-w-5xl">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow mb-3">Documentation</span>
+              <span className="eyebrow mb-3">{tx("Documentation")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">Shipping Documents We Issue</span>
+                <span className="text-gold-metal">{tx("Shipping Documents We Issue")}</span>
               </h2>
             </div>
           </ScrollReveal>
@@ -242,7 +241,7 @@ export default function ExportGuide() {
               <ScrollReveal key={d} delay={i * 40}>
                 <div className="flex items-start gap-3 p-5 rounded-xl bg-surface border-luxe">
                   <FileText className="w-4 h-4 text-gold-hi shrink-0 mt-1" />
-                  <p className="text-sm text-foreground/80 leading-relaxed">{d}</p>
+                  <p className="text-sm text-foreground/80 leading-relaxed">{tx(d)}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -255,9 +254,9 @@ export default function ExportGuide() {
         <div className="container max-w-4xl">
           <ScrollReveal>
             <div className="text-center mb-10">
-              <span className="eyebrow mb-3">Payment Terms</span>
+              <span className="eyebrow mb-3">{tx("Payment Terms")}</span>
               <h2 className="mt-3 font-display">
-                <span className="text-gold-metal">How We Get Paid</span>
+                <span className="text-gold-metal">{tx("How We Get Paid")}</span>
               </h2>
             </div>
           </ScrollReveal>
@@ -266,8 +265,8 @@ export default function ExportGuide() {
               <ScrollReveal key={p.label} delay={i * 80}>
                 <div className="clay-card p-6 rounded-2xl h-full">
                   <CreditCard className="w-5 h-5 text-gold-hi mb-3" />
-                  <p className="text-sm text-foreground/85 mb-3 leading-relaxed">{p.label}</p>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{p.best}</p>
+                  <p className="text-sm text-foreground/85 mb-3 leading-relaxed">{tx(p.label)}</p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{tx(p.best)}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -286,8 +285,8 @@ export default function ExportGuide() {
             <ScrollReveal key={b.t} delay={i * 80}>
               <div className="p-6 rounded-2xl bg-surface border-luxe h-full">
                 <b.icon className="w-5 h-5 text-gold-hi mb-3" />
-                <h3 className="font-display text-lg text-gold-hi mb-1.5">{b.t}</h3>
-                <p className="text-sm text-foreground/70 leading-relaxed">{b.d}</p>
+                <h3 className="font-display text-lg text-gold-hi mb-1.5">{tx(b.t)}</h3>
+                <p className="text-sm text-foreground/70 leading-relaxed">{tx(b.d)}</p>
               </div>
             </ScrollReveal>
           ))}
@@ -299,15 +298,13 @@ export default function ExportGuide() {
         <div className="container max-w-3xl text-center">
           <ScrollReveal>
             <h2 className="text-3xl md:text-4xl font-display mb-4">
-              <span className="text-gold-metal">Ready to request a quote?</span>
+              <span className="text-gold-metal">{tx("Ready to request a quote?")}</span>
             </h2>
-            <p className="text-foreground/70 mb-8">
-              Send us your destination port, target volume, and preferred Incoterm. We respond within one business day.
-            </p>
+            <p className="text-foreground/70 mb-8">{tx("Send us your destination port, target volume, and preferred Incoterm. We respond within one business day.")}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Link to="/export" className="btn-gold">Request export quote</Link>
-              <Link to="/quality" className="btn-ghost">View QC protocol</Link>
-              <Link to="/catalog" className="btn-ghost">Download catalog</Link>
+              <Link to="/export" className="btn-gold">{tx("Request export quote")}</Link>
+              <Link to="/quality" className="btn-ghost">{tx("View QC protocol")}</Link>
+              <Link to="/catalog" className="btn-ghost">{tx("Download catalog")}</Link>
             </div>
           </ScrollReveal>
         </div>

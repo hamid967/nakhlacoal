@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { inquiryUrl, orderUrl } from '@/data/alNakhlaProduct';
 import { trackWhatsApp } from '@/lib/track';
+import { tx } from '@/i18n/tx';
 
 /**
  * شريط طلب ثابت أسفل شاشة الجوال — يظهر بعد تجاوز الـ Hero، يراعي Safe Area،
@@ -17,7 +18,7 @@ export function StickyOrderBar({ isAr, qty }: { isAr: boolean; qty: number }) {
   }, []);
 
   return (
-    <div className="nk-sticky md:hidden" data-show={show ? '1' : '0'} role="region" aria-label={isAr ? 'طلب سريع' : 'Quick order'}>
+    <div className="nk-sticky md:hidden" data-show={show ? '1' : '0'} role="region" aria-label={isAr ? 'طلب سريع' : tx('Quick order')}>
       <div className="surface-dark flex items-center gap-2 rounded-sm border border-gold/25 bg-dark/95 p-2 shadow-xl backdrop-blur">
         <a
           href={orderUrl(qty)}
@@ -27,7 +28,7 @@ export function StickyOrderBar({ isAr, qty }: { isAr: boolean; qty: number }) {
           onClick={() => trackWhatsApp('alnakhla_sticky_order')}
           className="btn-gold min-h-12 flex-1 !px-4 !py-3 !text-sm"
         >
-          {isAr ? 'اطلب الآن' : 'Order now'}
+          {isAr ? 'اطلب الآن' : tx('Order now')}
         </a>
         <a
           href={inquiryUrl()}
@@ -35,7 +36,7 @@ export function StickyOrderBar({ isAr, qty }: { isAr: boolean; qty: number }) {
           rel="noopener noreferrer"
           tabIndex={show ? 0 : -1}
           onClick={() => trackWhatsApp('alnakhla_sticky_inquiry')}
-          aria-label={isAr ? 'استفسر عبر واتساب' : 'Ask on WhatsApp'}
+          aria-label={isAr ? 'استفسر عبر واتساب' : tx('Ask on WhatsApp')}
           className="btn-ghost-gold min-h-12 !px-4 !py-3"
         >
           <MessageCircle className="h-5 w-5" aria-hidden />

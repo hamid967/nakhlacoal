@@ -18,7 +18,7 @@ import "@fontsource/amiri/700.css";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 
-import "./i18n";
+import { i18nReady } from "./i18n";
 import App from "./App.tsx";
 import "./index.css";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -62,18 +62,21 @@ window.addEventListener("unhandledrejection", (e) => handleChunkError(String(e.r
 // Clear the guard once the app has successfully loaded.
 window.addEventListener("load", () => sessionStorage.removeItem(RELOAD_KEY));
 
-createRoot(document.getElementById("root")!).render(
-  <ErrorBoundary>
-    <HelmetProvider>
-      <BrowserRouter
-      >
-        <App />
-        {DevErrorPanel && (
-          <Suspense fallback={null}>
-            <DevErrorPanel />
-          </Suspense>
-        )}
-      </BrowserRouter>
-    </HelmetProvider>
-  </ErrorBoundary>
-);
+// Arabic resolves at once; other languages fetch their text before the first paint.
+void i18nReady.then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <ErrorBoundary>
+      <HelmetProvider>
+        <BrowserRouter
+        >
+          <App />
+          {DevErrorPanel && (
+            <Suspense fallback={null}>
+              <DevErrorPanel />
+            </Suspense>
+          )}
+        </BrowserRouter>
+      </HelmetProvider>
+    </ErrorBoundary>
+  );
+});

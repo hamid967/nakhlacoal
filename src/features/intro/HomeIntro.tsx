@@ -21,6 +21,7 @@ import { trademarks } from '@/data/trademarks';
 import { BrandLogo } from '@/components/BrandLogo';
 import { startEmber, type EmberPose } from './emberShader';
 import './intro.css';
+import { tx } from '@/i18n/tx';
 
 const EXIT_MS = 900;
 const PHOTO = '/images/products/al-nakhla/al-nakhla-03-lifestyle';
@@ -40,8 +41,8 @@ export default function HomeIntro() {
 
 function IntroOverlay({ mode, onDone }: { mode: IntroMode; onDone: () => void }) {
   const { i18n } = useTranslation();
-  const isAr = !(i18n?.language || 'ar').toLowerCase().startsWith('en');
-  const t = isAr ? INTRO_COPY.ar : INTRO_COPY.en;
+  const isAr = (i18n?.language || 'ar').toLowerCase().startsWith('ar');
+  const t = isAr ? INTRO_COPY.ar : tx(INTRO_COPY.en);
 
   const [slide, setSlide] = useState(0);
   const [exiting, setExiting] = useState(false);
@@ -158,7 +159,7 @@ function IntroOverlay({ mode, onDone }: { mode: IntroMode; onDone: () => void })
       aria-modal="true"
       aria-label={t.dialog}
       dir={isAr ? 'rtl' : 'ltr'}
-      lang={isAr ? 'ar' : 'en'}
+      lang={i18n.language || 'ar'}
       data-exiting={exiting ? 'true' : 'false'}
       data-live={live ? 'true' : 'false'}
       data-slide={slide}

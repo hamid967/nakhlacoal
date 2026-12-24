@@ -1,0 +1,10 @@
+/* Noto Serif SC SemiBold (OFL, see fonts/OFL.txt), cut down to the characters the
+   Chinese dictionaries use. Rebuild with scripts/subset-zh-font.sh after editing them. */
+@font-face {
+  font-family: "Nakhla Serif SC";
+  src: url("./fonts/nakhla-serif-sc.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+3400-9FFF, U+FF00-FFEF;
+}

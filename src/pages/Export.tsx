@@ -23,6 +23,7 @@ import { ScrollReveal } from '@/components/ScrollReveal';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { brand, waLink } from '@/lib/brand';
+import { tx } from '@/i18n/tx';
 
 const COUNTRIES = [
   { flag: '🇸🇦', ar: 'السعودية', en: 'Saudi Arabia' },
@@ -133,7 +134,7 @@ export default function ExportPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.company.trim() || !form.country.trim() || !form.qty || !form.phone.trim()) {
-      toast.error(isAr ? 'الرجاء تعبئة الحقول المطلوبة' : 'Please complete all required fields');
+      toast.error(isAr ? 'الرجاء تعبئة الحقول المطلوبة' : tx('Please complete all required fields'));
       return;
     }
 
@@ -218,29 +219,29 @@ export default function ExportPage() {
     toast.success(
       isAr
         ? 'تم حفظ طلب التصدير بنجاح — يمكنك إرساله فوراً لفريق التصدير عبر واتساب'
-        : 'Export inquiry saved — tap WhatsApp below to connect directly with our export desk',
+        : tx('Export inquiry saved — tap WhatsApp below to connect directly with our export desk'),
     );
   };
 
   return (
     <>
       <SEO
-        title={isAr ? 'التصدير الدولي B2B | فحم النخلة' : 'Global Export B2B | Palm Charcoal'}
+        title={isAr ? 'التصدير الدولي B2B | فحم النخلة' : tx('Global Export B2B | Palm Charcoal')}
         description={
           isAr
             ? t('exportPage.subtitle')
-            : 'Supplying premium Saudi charcoal worldwide — MOQ 500 KG, FOB Jeddah.'
+            : tx('Supplying premium Saudi charcoal worldwide — MOQ 500 KG, FOB Jeddah.')
         }
         path="/export"
       />
       <PageHero
         number={7}
-        eyebrow={isAr ? t('exportPage.eyebrow') : 'Global Export'}
-        title={isAr ? t('exportPage.title') : 'Supplying Premium Saudi Charcoal to 20+ Countries'}
+        eyebrow={isAr ? t('exportPage.eyebrow') : tx('Global Export')}
+        title={isAr ? t('exportPage.title') : tx('Supplying Premium Saudi Charcoal to 20+ Countries')}
         subtitle={
           isAr
             ? t('exportPage.subtitle')
-            : 'Weekly shipments, full customs clearance, OEM packaging. We ship from Jeddah to the Gulf, Europe, Asia and beyond.'
+            : tx('Weekly shipments, full customs clearance, OEM packaging. We ship from Jeddah to the Gulf, Europe, Asia and beyond.')
         }
       />
 
@@ -266,9 +267,9 @@ export default function ExportPage() {
         <div className="container">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <span className="eyebrow mb-3">{isAr ? 'شروط التجارة الدولية' : 'Trade Terms'}</span>
+              <span className="eyebrow mb-3">{isAr ? 'شروط التجارة الدولية' : tx('Trade Terms')}</span>
               <h2 className={`text-3xl md:text-5xl mt-3 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                <span className="text-gold-metal">{isAr ? 'بيانات للمستورد' : 'B2B Importer Sheet'}</span>
+                <span className="text-gold-metal">{isAr ? 'بيانات للمستورد' : tx('B2B Importer Sheet')}</span>
               </h2>
             </div>
           </ScrollReveal>
@@ -278,10 +279,10 @@ export default function ExportPage() {
                 <div className="glass-card p-5 rounded-2xl text-center h-full">
                   <tt.icon className="w-5 h-5 text-gold-hi mx-auto mb-2.5" />
                   <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                    {isAr ? tt.arLabel : tt.enLabel}
+                    {isAr ? tt.arLabel : tx(tt.enLabel)}
                   </div>
                   <div className="text-sm font-bold text-gold-hi">
-                    {isAr ? tt.arVal : tt.enVal}
+                    {isAr ? tt.arVal : tx(tt.enVal)}
                   </div>
                 </div>
               </ScrollReveal>
@@ -297,15 +298,15 @@ export default function ExportPage() {
             <div className="text-center mb-12 space-y-3">
               <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.24em] text-gold-ink">
                 <ShieldCheck className="w-4 h-4" />
-                {isAr ? 'مستندات التخليص والشحن البحري' : 'EXPORT COMPLIANCE PACK'}
+                {isAr ? 'مستندات التخليص والشحن البحري' : tx('EXPORT COMPLIANCE PACK')}
               </span>
               <h2 className={`text-3xl md:text-5xl ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                {isAr ? 'قائمة مستندات التصدير المعتمدة' : 'Certified Export Documents Included'}
+                {isAr ? 'قائمة مستندات التصدير المعتمدة' : tx('Certified Export Documents Included')}
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
                 {isAr
                   ? 'نجهّز مع كل شحنة تصدير ملفاً جمركياً وبحرياً متكاملاً لضمان سرعة التخليص في ميناء الوصول دون تأخير.'
-                  : 'Every export shipment includes a complete customs and maritime compliance dossier for smooth clearance at destination ports.'}
+                  : tx('Every export shipment includes a complete customs and maritime compliance dossier for smooth clearance at destination ports.')}
               </p>
             </div>
           </ScrollReveal>
@@ -321,14 +322,14 @@ export default function ExportPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] text-emerald dark:text-gold-hi font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {isAr ? 'متوفر مع الشحنة' : 'Included'}
+                      {isAr ? 'متوفر مع الشحنة' : tx('Included')}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-foreground leading-snug">
-                    {isAr ? doc.arTitle : doc.enTitle}
+                    {isAr ? doc.arTitle : tx(doc.enTitle)}
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {isAr ? doc.arDesc : doc.enDesc}
+                    {isAr ? doc.arDesc : tx(doc.enDesc)}
                   </p>
                 </div>
               </ScrollReveal>
@@ -342,14 +343,14 @@ export default function ExportPage() {
         <div className="container">
           <ScrollReveal>
             <h2 className={`text-3xl md:text-5xl text-center mb-12 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-              {isAr ? 'الدول التي نُصدّر إليها' : 'Countries We Export To'}
+              {isAr ? 'الدول التي نُصدّر إليها' : tx('Countries We Export To')}
             </h2>
           </ScrollReveal>
           <div className="flex flex-wrap gap-2.5 justify-center max-w-4xl mx-auto">
             {COUNTRIES.map((c, i) => (
               <ScrollReveal key={c.en} delay={i * 15}>
                 <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border-luxe text-sm text-foreground/75 hover:border-luxe-strong hover:text-gold-hi transition-all duration-500">
-                  <span className="text-base leading-none">{c.flag}</span> {isAr ? c.ar : c.en}
+                  <span className="text-base leading-none">{c.flag}</span> {isAr ? c.ar : tx(c.en)}
                 </span>
               </ScrollReveal>
             ))}
@@ -362,14 +363,14 @@ export default function ExportPage() {
         <div className="container max-w-3xl">
           <ScrollReveal>
             <div className="text-center mb-10">
-              <span className="eyebrow mb-3">{isAr ? 'طلب عرض سعر دولي' : 'B2B Export Inquiry'}</span>
+              <span className="eyebrow mb-3">{isAr ? 'طلب عرض سعر دولي' : tx('B2B Export Inquiry')}</span>
               <h2 className={`text-3xl md:text-5xl mt-3 ${isAr ? 'font-arabic font-bold' : 'font-display'}`}>
-                <span className="text-gold-metal">{isAr ? 'احصل على عرض سعر تصدير' : 'Request an Export Quote'}</span>
+                <span className="text-gold-metal">{isAr ? 'احصل على عرض سعر تصدير' : tx('Request an Export Quote')}</span>
               </h2>
               <p className="mt-4 text-sm text-muted-foreground">
                 {isAr
                   ? 'يُحفظ طلبك مباشرة في نظام عروض الأسعار ويجهّز رسالة واتساب فورية لفريق التصدير.'
-                  : 'Your inquiry is saved directly in our quote desk with instant WhatsApp dispatch to our export team.'}
+                  : tx('Your inquiry is saved directly in our quote desk with instant WhatsApp dispatch to our export team.')}
               </p>
             </div>
           </ScrollReveal>
@@ -381,7 +382,7 @@ export default function ExportPage() {
               </div>
               <div className="space-y-1.5">
                 <h3 className="text-2xl font-bold text-foreground">
-                  {isAr ? 'تم تسجيل طلب التصدير بنجاح' : 'Export Inquiry Registered'}
+                  {isAr ? 'تم تسجيل طلب التصدير بنجاح' : tx('Export Inquiry Registered')}
                 </h3>
                 <p className="font-mono text-sm text-gold-ink" dir="ltr">
                   #{submitted.ref}
@@ -390,10 +391,10 @@ export default function ExportPage() {
                   {submitted.savedToDb
                     ? isAr
                       ? 'تم حفظ طلبك في لوحة إدارة عروض الأسعار. أرسله الآن عبر واتساب لتسريع التسعير وجدولة الحاوية.'
-                      : 'Saved in our export quote desk. Tap WhatsApp below to expedite pricing and container scheduling.'
+                      : tx('Saved in our export quote desk. Tap WhatsApp below to expedite pricing and container scheduling.')
                     : isAr
                       ? 'ملخص طلب التصدير جاهز — أرسله الآن مباشرة عبر واتساب أو البريد الإلكتروني.'
-                      : 'Your export inquiry summary is ready — send it directly via WhatsApp or email below.'}
+                      : tx('Your export inquiry summary is ready — send it directly via WhatsApp or email below.')}
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -404,18 +405,18 @@ export default function ExportPage() {
                   className="btn-gold"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {isAr ? 'إرسال الطلب عبر واتساب' : 'Send via WhatsApp'}
+                  {isAr ? 'إرسال الطلب عبر واتساب' : tx('Send via WhatsApp')}
                 </a>
                 <a href={submitted.mailtoUrl} className="btn-ghost-gold">
                   <Mail className="w-4 h-4" />
-                  {isAr ? 'إرسال بالبريد الإلكتروني' : 'Send via Email'}
+                  {isAr ? 'إرسال بالبريد الإلكتروني' : tx('Send via Email')}
                 </a>
                 <button
                   type="button"
                   onClick={() => setSubmitted(null)}
                   className="btn-ghost-gold"
                 >
-                  {isAr ? 'تقديم طلب آخر' : 'New Inquiry'}
+                  {isAr ? 'تقديم طلب آخر' : tx('New Inquiry')}
                 </button>
               </div>
             </div>
@@ -424,25 +425,25 @@ export default function ExportPage() {
               onSubmit={submit}
               className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 md:p-8 rounded-3xl bg-surface border-luxe"
             >
-              <Field label={isAr ? 'اسم الشركة *' : 'Company name *'}>
+              <Field label={isAr ? 'اسم الشركة *' : tx('Company name *')}>
                 <input
                   required
                   value={form.company}
                   onChange={onChange('company')}
-                  placeholder={isAr ? 'اسم شركة الاستيراد' : 'Importer company name'}
+                  placeholder={isAr ? 'اسم شركة الاستيراد' : tx('Importer company name')}
                   className="lux-input"
                 />
               </Field>
-              <Field label={isAr ? 'اسم المسؤول *' : 'Contact person *'}>
+              <Field label={isAr ? 'اسم المسؤول *' : tx('Contact person *')}>
                 <input
                   required
                   value={form.fullName}
                   onChange={onChange('fullName')}
-                  placeholder={isAr ? 'الاسم الكامل' : 'Full name'}
+                  placeholder={isAr ? 'الاسم الكامل' : tx('Full name')}
                   className="lux-input"
                 />
               </Field>
-              <Field label={isAr ? 'رقم الجوال / واتساب *' : 'Phone / WhatsApp *'}>
+              <Field label={isAr ? 'رقم الجوال / واتساب *' : tx('Phone / WhatsApp *')}>
                 <input
                   required
                   type="tel"
@@ -453,7 +454,7 @@ export default function ExportPage() {
                   className="lux-input font-mono"
                 />
               </Field>
-              <Field label={isAr ? 'البريد الإلكتروني الرسمي' : 'Business email'}>
+              <Field label={isAr ? 'البريد الإلكتروني الرسمي' : tx('Business email')}>
                 <input
                   type="email"
                   dir="ltr"
@@ -463,60 +464,60 @@ export default function ExportPage() {
                   className="lux-input"
                 />
               </Field>
-              <Field label={isAr ? 'الدولة *' : 'Destination Country *'}>
+              <Field label={isAr ? 'الدولة *' : tx('Destination Country *')}>
                 <input
                   required
                   value={form.country}
                   onChange={onChange('country')}
-                  placeholder={isAr ? 'مثال: الإمارات، ألمانيا، الكويت...' : 'e.g. UAE, Germany, UK'}
+                  placeholder={isAr ? 'مثال: الإمارات، ألمانيا، الكويت...' : tx('e.g. UAE, Germany, UK')}
                   className="lux-input"
                 />
               </Field>
-              <Field label={isAr ? 'ميناء الوصول (اختياري)' : 'Destination Port (optional)'}>
+              <Field label={isAr ? 'ميناء الوصول (اختياري)' : tx('Destination Port (optional)')}>
                 <input
                   value={form.port}
                   onChange={onChange('port')}
-                  placeholder={isAr ? 'مثال: جبل علي، هامبورغ، الشويخ' : 'e.g. Jebel Ali, Hamburg'}
+                  placeholder={isAr ? 'مثال: جبل علي، هامبورغ، الشويخ' : tx('e.g. Jebel Ali, Hamburg')}
                   className="lux-input"
                 />
               </Field>
-              <Field label={isAr ? 'نوع المنتج *' : 'Product *'}>
+              <Field label={isAr ? 'نوع المنتج *' : tx('Product *')}>
                 <select value={form.product} onChange={onChange('product')} className="lux-input">
                   <option value="فحم جوز الهند الفاخر (مكعبات معسل)">
-                    {isAr ? 'فحم جوز الهند الفاخر (مكعبات معسل)' : 'Hookah Charcoal — Coconut Cubes'}
+                    {isAr ? 'فحم جوز الهند الفاخر (مكعبات معسل)' : tx('Hookah Charcoal — Coconut Cubes')}
                   </option>
                   <option value="فحم النخلة للبخور سريع الاشتعال">
-                    {isAr ? 'فحم النخلة للبخور سريع الاشتعال' : 'Incense Charcoal — Quick-Light'}
+                    {isAr ? 'فحم النخلة للبخور سريع الاشتعال' : tx('Incense Charcoal — Quick-Light')}
                   </option>
                   <option value="فحم شواء طبيعي للمطاعم">
-                    {isAr ? 'فحم شواء طبيعي للمطاعم' : 'Natural BBQ Charcoal'}
+                    {isAr ? 'فحم شواء طبيعي للمطاعم' : tx('Natural BBQ Charcoal')}
                   </option>
                   <option value="فحم مضغوط سداسي">
-                    {isAr ? 'فحم مضغوط سداسي' : 'Hexagonal Compressed Charcoal'}
+                    {isAr ? 'فحم مضغوط سداسي' : tx('Hexagonal Compressed Charcoal')}
                   </option>
                   <option value="حاوية متنوعة / تغليف OEM">
-                    {isAr ? 'حاوية متنوعة / تغليف OEM' : 'Mixed Container / Custom OEM'}
+                    {isAr ? 'حاوية متنوعة / تغليف OEM' : tx('Mixed Container / Custom OEM')}
                   </option>
                 </select>
               </Field>
-              <Field label={isAr ? 'حجم الشحنة / الحاوية' : 'Shipment / Container'}>
+              <Field label={isAr ? 'حجم الشحنة / الحاوية' : tx('Shipment / Container')}>
                 <select
                   value={form.containerType}
                   onChange={(e) => handleContainerPreset(e.target.value)}
                   className="lux-input"
                 >
                   <option value="20ft (~14 Ton)">
-                    {isAr ? 'حاوية 20 قدم (~14 طن)' : '20ft Container (~14 Ton)'}
+                    {isAr ? 'حاوية 20 قدم (~14 طن)' : tx('20ft Container (~14 Ton)')}
                   </option>
                   <option value="40ft HC (~26 Ton)">
-                    {isAr ? 'حاوية 40 قدم (~26 طن)' : '40ft HC Container (~26 Ton)'}
+                    {isAr ? 'حاوية 40 قدم (~26 طن)' : tx('40ft HC Container (~26 Ton)')}
                   </option>
                   <option value="LCL / Custom KG">
-                    {isAr ? 'شحن جزئي / كمية مخصصة' : 'LCL / Custom Quantity'}
+                    {isAr ? 'شحن جزئي / كمية مخصصة' : tx('LCL / Custom Quantity')}
                   </option>
                 </select>
               </Field>
-              <Field label={isAr ? 'الكمية التقديرية (كجم) *' : 'Quantity (KG) *'}>
+              <Field label={isAr ? 'الكمية التقديرية (كجم) *' : tx('Quantity (KG) *')}>
                 <input
                   required
                   type="number"
@@ -526,14 +527,14 @@ export default function ExportPage() {
                   className="lux-input font-mono"
                 />
               </Field>
-              <Field label={isAr ? 'شروط الشحن (Incoterm)' : 'Incoterm'}>
+              <Field label={isAr ? 'شروط الشحن (Incoterm)' : tx('Incoterm')}>
                 <select value={form.incoterm} onChange={onChange('incoterm')} className="lux-input">
-                  <option value="FOB Jeddah">FOB Jeddah (جدة)</option>
-                  <option value="CIF Destination">CIF (واصل ميناء الوجهة)</option>
-                  <option value="EXW Warehouse">EXW (تسليم المستودع)</option>
+                  <option value="FOB Jeddah">{isAr ? 'FOB Jeddah (جدة)' : tx('FOB Jeddah')}</option>
+                  <option value="CIF Destination">{isAr ? 'CIF (واصل ميناء الوجهة)' : tx('CIF (destination port)')}</option>
+                  <option value="EXW Warehouse">{isAr ? 'EXW (تسليم المستودع)' : tx('EXW (warehouse pickup)')}</option>
                 </select>
               </Field>
-              <Field label={isAr ? 'ملاحظات التعبئة والمستندات' : 'Packaging & Document Notes'} className="md:col-span-2">
+              <Field label={isAr ? 'ملاحظات التعبئة والمستندات' : tx('Packaging & Document Notes')} className="md:col-span-2">
                 <textarea
                   rows={3}
                   value={form.notes}
@@ -541,7 +542,7 @@ export default function ExportPage() {
                   placeholder={
                     isAr
                       ? 'اذكر متطلبات التغليف OEM أو المستندات الخاصة ببلدك...'
-                      : 'Specify OEM branding requirements or country-specific documents...'
+                      : tx('Specify OEM branding requirements or country-specific documents...')
                   }
                   className="lux-input resize-none"
                 />
@@ -551,18 +552,18 @@ export default function ExportPage() {
                   <FileText className="w-3.5 h-3.5" />
                   {isAr
                     ? 'يُحفظ الطلب في نظامنا مع تجهيز رابط واتساب فوري.'
-                    : 'Saved directly to our export desk with instant WhatsApp link.'}
+                    : tx('Saved directly to our export desk with instant WhatsApp link.')}
                 </p>
                 <button type="submit" disabled={submitting} className="btn-gold disabled:opacity-50">
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      {isAr ? 'جارٍ الحفظ...' : 'Saving...'}
+                      {isAr ? 'جارٍ الحفظ...' : tx('Saving...')}
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      {isAr ? 'حفظ وإرسال طلب التصدير' : 'Save & Send Export Inquiry'}
+                      {isAr ? 'حفظ وإرسال طلب التصدير' : tx('Save & Send Export Inquiry')}
                     </>
                   )}
                 </button>
@@ -572,10 +573,10 @@ export default function ExportPage() {
 
           <div className="text-center mt-10 space-y-3">
             <Link to="/export/guide" className="block text-xs uppercase tracking-[0.22em] text-gold-hi hover:text-gold transition">
-              {isAr ? 'دليل التصدير الكامل (Incoterms · Packaging · HS) →' : 'Full Export Protocol (Incoterms · Packaging · HS) →'}
+              {isAr ? 'دليل التصدير الكامل (Incoterms · Packaging · HS) →' : tx('Full Export Protocol (Incoterms · Packaging · HS) →')}
             </Link>
             <Link to="/contact" className="block text-xs uppercase tracking-[0.22em] text-muted-foreground hover:text-gold-hi transition">
-              {isAr ? 'أو تواصل معنا مباشرة →' : 'Or contact us directly →'}
+              {isAr ? 'أو تواصل معنا مباشرة →' : tx('Or contact us directly →')}
             </Link>
           </div>
         </div>

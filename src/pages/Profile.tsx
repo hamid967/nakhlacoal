@@ -10,12 +10,15 @@ import { toast } from 'sonner';
 import { SeoHead } from '@/components/SeoHead';
 import { Loader2, Upload } from 'lucide-react';
 import { useParallax } from '@/hooks/useParallax';
+import { tx } from '@/i18n/tx';
+import { setLanguage } from '@/i18n';
+import { LANGUAGES, languageOf, type LanguageCode } from '@/i18n/languages';
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, 'الاسم قصير جدًا').max(80),
   phone: z.string().trim().regex(/^\+?[0-9\s-]{8,20}$/, 'رقم جوال غير صالح').or(z.literal('')),
   company: z.string().trim().max(120).optional().or(z.literal('')),
-  preferred_language: z.enum(['ar', 'en']),
+  preferred_language: z.enum(['ar', 'en', 'tr', 'zh', 'fr']),
 });
 
 export default function Profile() {
@@ -32,7 +35,7 @@ export default function Profile() {
     phone: '',
     company: '',
     avatar_url: '',
-    preferred_language: 'ar' as 'ar' | 'en',
+    preferred_language: 'ar' as LanguageCode,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -50,7 +53,7 @@ export default function Profile() {
           phone: data.phone ?? '',
           company: data.company ?? '',
           avatar_url: data.avatar_url ?? '',
-          preferred_language: (data.preferred_language as 'ar' | 'en') ?? 'ar',
+          preferred_language: languageOf(data.preferred_language ?? 'ar').code,
         });
       }
       setLoading(false);
@@ -61,7 +64,7 @@ export default function Profile() {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     if (file.size > 2_000_000) {
-      toast.error(isAr ? 'الحد الأقصى 2MB' : 'Max 2MB');
+      toast.error(isAr ? 'الحد الأقصى 2MB' : tx('Max 2MB'));
       return;
     }
     setUploading(true);
@@ -98,8 +101,8 @@ export default function Profile() {
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success(isAr ? 'تم حفظ التغييرات' : 'Saved');
-      if (form.preferred_language !== i18n.language) i18n.changeLanguage(form.preferred_language);
+      toast.success(isAr ? 'تم حفظ التغييرات' : tx('Saved'));
+      if (form.preferred_language !== i18n.language) void setLanguage(form.preferred_language);
     }
   };
 
@@ -113,7 +116,7 @@ export default function Profile() {
 
   return (
     <>
-      <SeoHead title={isAr ? 'الملف الشخصي' : 'Profile'} description={isAr ? 'إدارة بيانات حسابك في فحم النخلة: الاسم، العناوين، وتفضيلات التواصل.' : 'Manage your Palm Charcoal account: name, addresses and contact preferences.'} noindex />
+      <SeoHead title={isAr ? 'الملف الشخصي' : tx('Profile')} description={isAr ? 'إدارة بيانات حسابك في فحم النخلة: الاسم، العناوين، وتفضيلات التواصل.' : tx('Manage your Palm Charcoal account: name, addresses and contact preferences.')} noindex />
       <div className="relative overflow-hidden">
         {/* Natural-light parallax layers */}
         <div
@@ -133,8 +136,8 @@ export default function Profile() {
         />
 
         <div className="container max-w-2xl py-24 relative">
-          <h1 className="font-serif text-4xl mb-2 lux-rise">{isAr ? 'الملف الشخصي' : 'Profile'}</h1>
-          <p className="text-muted-foreground mb-8 lux-rise lux-rise-1">{isAr ? 'إدارة معلوماتك الشخصية' : 'Manage your account'}</p>
+          <h1 className="font-serif text-4xl mb-2 lux-rise">{isAr ? 'الملف الشخصي' : tx('Profile')}</h1>
+          <p className="text-muted-foreground mb-8 lux-rise lux-rise-1">{isAr ? 'إدارة معلوماتك الشخصية' : tx('Manage your account')}</p>
 
           <div className="glass-luxe lux-glass-hover lux-rise lux-rise-2 rounded-lg p-6 space-y-5">
           <div className="flex items-center gap-4">
@@ -147,50 +150,49 @@ export default function Profile() {
             </div>
             <label className="cursor-pointer inline-flex items-center gap-2 text-sm text-primary hover:underline">
               <Upload className="w-4 h-4" />
-              {isAr ? 'تغيير الصورة' : 'Change photo'}
+              {isAr ? 'تغيير الصورة' : tx('Change photo')}
               <input type="file" accept="image/*" className="hidden" onChange={handleAvatar} disabled={uploading} />
             </label>
           </div>
 
           <div>
-            <Label htmlFor="full_name">{isAr ? 'الاسم الكامل' : 'Full name'}</Label>
+            <Label htmlFor="full_name">{isAr ? 'الاسم الكامل' : tx('Full name')}</Label>
             <Input id="full_name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} maxLength={80} />
             {errors.full_name && <p className="text-sm text-destructive mt-1">{errors.full_name}</p>}
           </div>
 
           <div>
-            <Label htmlFor="phone">{isAr ? 'رقم الجوال' : 'Phone'}</Label>
+            <Label htmlFor="phone">{isAr ? 'رقم الجوال' : tx('Phone')}</Label>
             <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+9665XXXXXXXX" />
             {errors.phone && <p className="text-sm text-destructive mt-1">{errors.phone}</p>}
           </div>
 
           <div>
-            <Label htmlFor="company">{isAr ? 'الشركة' : 'Company'}</Label>
+            <Label htmlFor="company">{isAr ? 'الشركة' : tx('Company')}</Label>
             <Input id="company" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} maxLength={120} />
             {errors.company && <p className="text-sm text-destructive mt-1">{errors.company}</p>}
           </div>
 
           <div>
-            <Label htmlFor="lang">{isAr ? 'اللغة المفضلة' : 'Preferred language'}</Label>
+            <Label htmlFor="lang">{isAr ? 'اللغة المفضلة' : tx('Preferred language')}</Label>
             <select
               id="lang"
               value={form.preferred_language}
-              onChange={(e) => setForm({ ...form, preferred_language: e.target.value as 'ar' | 'en' })}
+              onChange={(e) => setForm({ ...form, preferred_language: e.target.value as LanguageCode })}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             >
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
+              {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
             </select>
           </div>
 
           <div>
-            <Label>{isAr ? 'البريد الإلكتروني' : 'Email'}</Label>
+            <Label>{isAr ? 'البريد الإلكتروني' : tx('Email')}</Label>
             <Input value={user?.email ?? ''} disabled />
           </div>
 
           <Button onClick={handleSave} disabled={saving} className="w-full">
             {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-            {isAr ? 'حفظ التغييرات' : 'Save changes'}
+            {isAr ? 'حفظ التغييرات' : tx('Save changes')}
           </Button>
         </div>
         </div>
