@@ -127,7 +127,7 @@ export function HomeShop() {
             onClick={() => setShowcaseTab('incense')}
             className={`inline-flex items-center gap-2 rounded-brand-sm border px-4 py-2 text-xs font-bold transition sm:text-sm ${
               showcaseTab === 'incense'
-                ? 'border-gold bg-gold text-[#0B120F] shadow-sm'
+                ? 'border-gold bg-gold text-obsidian shadow-sm'
                 : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
             }`}
           >
@@ -142,7 +142,7 @@ export function HomeShop() {
             onClick={() => setShowcaseTab('coconut')}
             className={`inline-flex items-center gap-2 rounded-brand-sm border px-4 py-2 text-xs font-bold transition sm:text-sm ${
               showcaseTab === 'coconut'
-                ? 'border-gold bg-gold text-[#0B120F] shadow-sm'
+                ? 'border-gold bg-gold text-obsidian shadow-sm'
                 : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
             }`}
           >
@@ -250,7 +250,7 @@ export function HomeShop() {
                           aria-pressed={active}
                           className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-gold bg-gold text-[#0B120F]'
+                              ? 'border-gold bg-gold text-obsidian'
                               : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
                           }`}
                         >
@@ -438,7 +438,7 @@ export function HomeShop() {
                           aria-pressed={active}
                           className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-gold bg-gold text-[#0B120F]'
+                              ? 'border-gold bg-gold text-obsidian'
                               : 'border-border bg-card text-muted-foreground hover:border-gold/50 hover:text-foreground'
                           }`}
                         >
@@ -650,7 +650,7 @@ export function HomeShop() {
       {/* Modern Product Quick View Modal */}
       {quickViewLine && quickViewProduct && quickViewSel && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-obsidian/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={ar ? `معاينة سريعة — ${quickViewLine.ar}` : `Quick view — ${quickViewLine.en}`}
@@ -714,7 +714,7 @@ export function HomeShop() {
                           onClick={() => setUnit(quickViewLine.slug, u)}
                           className={`rounded-brand-sm border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-gold bg-gold text-[#0B120F]'
+                              ? 'border-gold bg-gold text-obsidian'
                               : 'border-border bg-background text-muted-foreground hover:border-gold/50 hover:text-foreground'
                           }`}
                         >

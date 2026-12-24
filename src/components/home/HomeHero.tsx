@@ -16,6 +16,7 @@ import { useSiteTemplate } from '@/lib/siteTemplate';
 import { useCart } from '@/contexts/CartContext';
 import { availableUnits, bestPrice, UNIT_LABELS, type PriceUnit } from '@/data/pricing';
 import { getProduct } from '@/data/products';
+import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { HERO_IMAGE } from './homeImages';
 
 const QUICK_CATEGORIES = [
@@ -72,14 +73,14 @@ export function HomeHero() {
         <div
           className={
             isCinematic
-              ? 'relative overflow-hidden rounded-brand-lg border border-[#C8A45D]/40 p-6 sm:p-10 lg:p-12 text-[#FBF7EC] shadow-luxe'
+              ? 'relative overflow-hidden rounded-brand-lg border border-gold/40 p-6 sm:p-10 lg:p-12 text-obsidian-foreground shadow-luxe'
               : ''
           }
           style={
             isCinematic
               ? {
                   background:
-                    'linear-gradient(135deg, #0B1611 0%, #132820 55%, #0D1B15 100%)',
+                    'linear-gradient(135deg, hsl(var(--obsidian)) 0%, hsl(var(--obsidian-3)) 55%, hsl(var(--obsidian-2)) 100%)',
                 }
               : undefined
           }
@@ -90,7 +91,7 @@ export function HomeHero() {
               <p
                 className={
                   isCinematic
-                    ? 'text-xs font-semibold uppercase tracking-[0.22em] text-[#E6C985]'
+                    ? 'text-xs font-semibold uppercase tracking-[0.22em] text-gold-hi'
                     : 'eyebrow'
                 }
               >
@@ -99,32 +100,51 @@ export function HomeHero() {
 
               <h1
                 id="home-hero-title"
-                className={`mt-3 ${isCinematic ? 'text-[#FBF7EC]' : 'text-foreground'}`}
+                className={`mt-3 ${isCinematic ? 'text-obsidian-foreground' : 'text-foreground'}`}
               >
                 {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
               </h1>
 
               <p
                 className={`lead mt-4 ${
-                  isCinematic ? '!text-[#DCD7C9]' : ''
+                  isCinematic ? '!text-obsidian-muted' : ''
                 }`}
               >
-                {ar
-                  ? 'فحم المعسل والبخور والشواء وجوز الهند بمواصفات ثابتة: رطوبة أقل من 8%، ورماد أقل من 3%، واحتراق يدوم 4–5 ساعات.'
-                  : 'Hookah, incense, BBQ and coconut charcoal with consistent specs: under 8% moisture, under 3% ash, and a 4–5 hour burn.'}
+                {ar ? (
+                  <>
+                    فحم المعسل والبخور والشواء وجوز الهند بمواصفات ثابتة: رطوبة{' '}
+                    <bdi dir="ltr">{BENCHMARK_SPECS.moisture.value}</bdi>، ورماد{' '}
+                    <bdi dir="ltr">{BENCHMARK_SPECS.ash.value}</bdi>، واحتراق{' '}
+                    {BENCHMARK_SPECS.burn.valueAr}.
+                  </>
+                ) : (
+                  `Hookah, incense, BBQ and coconut charcoal with consistent specs: ${BENCHMARK_SPECS.moisture.value} moisture, ${BENCHMARK_SPECS.ash.value} ash, and ${BENCHMARK_SPECS.burn.valueEn.toLowerCase()} burn.`
+                )}
               </p>
 
               {/* Spec Highlights Inline Text Row (zero-pill discipline) */}
               <div
                 className={`mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium ${
-                  isCinematic ? 'text-[#E6C985]' : 'text-gold-ink'
+                  isCinematic ? 'text-gold-hi' : 'text-gold-ink'
                 }`}
               >
-                <span className="tabular-nums">{ar ? 'كربون ثابت 85%' : '85% Fixed Carbon'}</span>
+                <span className="tabular-nums">
+                  {ar ? (
+                    <>كربون ثابت <bdi dir="ltr">{BENCHMARK_SPECS.carbon.value}</bdi></>
+                  ) : (
+                    `${BENCHMARK_SPECS.carbon.value} Fixed Carbon`
+                  )}
+                </span>
                 <span aria-hidden>·</span>
-                <span className="tabular-nums">{ar ? 'رماد أقل من 3%' : '< 3% Ash'}</span>
+                <span className="tabular-nums">
+                  {ar ? (
+                    <>رماد <bdi dir="ltr">{BENCHMARK_SPECS.ash.value}</bdi></>
+                  ) : (
+                    `${BENCHMARK_SPECS.ash.value} Ash`
+                  )}
+                </span>
                 <span aria-hidden>·</span>
-                <span className="tabular-nums">{ar ? 'حرارة 750°م' : '750°C Peak Heat'}</span>
+                <span className="tabular-nums">{ar ? `حرارة ${BENCHMARK_SPECS.heat.valueAr}` : `${BENCHMARK_SPECS.heat.valueEn} Peak Heat`}</span>
                 <span aria-hidden>·</span>
                 <span>{ar ? 'فاتورة ZATCA ضريبية' : 'ZATCA VAT Invoice'}</span>
               </div>
@@ -139,7 +159,7 @@ export function HomeHero() {
                   href="#shop"
                   className={
                     isCinematic
-                      ? 'inline-flex min-h-12 items-center justify-center gap-2 rounded-brand-sm border border-[#E6C985]/45 px-5 py-2.5 text-sm font-semibold text-[#FBF7EC] hover:border-[#E6C985] hover:bg-white/5 transition'
+                      ? 'inline-flex min-h-12 items-center justify-center gap-2 rounded-brand-sm border border-gold-hi/45 px-5 py-2.5 text-sm font-semibold text-obsidian-foreground hover:border-gold-hi hover:bg-ivory/5 transition'
                       : 'btn-ghost-gold'
                   }
                 >
@@ -150,7 +170,7 @@ export function HomeHero() {
 
               <p
                 className={`mt-4 text-sm ${
-                  isCinematic ? 'text-[#CFC9B9]' : 'text-muted-foreground'
+                  isCinematic ? 'text-obsidian-muted' : 'text-muted-foreground'
                 }`}
               >
                 {ar
@@ -159,7 +179,7 @@ export function HomeHero() {
                 <Link
                   to="/quote"
                   className={`font-semibold underline underline-offset-4 ${
-                    isCinematic ? 'text-[#F3D78A]' : 'text-gold-ink'
+                    isCinematic ? 'text-gold-hi' : 'text-gold-ink'
                   }`}
                 >
                   {ar ? 'اطلب عينة أو عرض سعر' : 'request a sample or quote'}
@@ -205,7 +225,7 @@ export function HomeHero() {
                             onClick={() => setQuickUnit(u)}
                             className={`rounded-brand-sm border py-1.5 text-xs font-semibold transition ${
                               active
-                                ? 'border-gold bg-gold text-[#0B120F]'
+                                ? 'border-gold bg-gold text-obsidian'
                                 : 'border-border bg-background text-muted-foreground hover:border-gold/50'
                             }`}
                           >
@@ -254,7 +274,7 @@ export function HomeHero() {
                   isAr={ar}
                   priority
                   className={`w-full max-w-[290px] sm:max-w-[330px] aspect-[4/5] rounded-brand-lg border ${
-                    isCinematic ? 'border-[#C8A45D]/55 bg-black/30' : 'border-gold/35 bg-surface-2'
+                    isCinematic ? 'border-gold/55 bg-obsidian/30' : 'border-gold/35 bg-surface-2'
                   } shadow-luxe`}
                   imgClassName="object-contain p-2"
                 />

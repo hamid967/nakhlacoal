@@ -54,16 +54,15 @@ describe('AudienceLanding WhatsApp CTA fallback', () => {
     expect(wa).toBeTruthy();
   });
 
-  it('renders no WhatsApp link and shows DEV badge when both are missing', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('renders no WhatsApp link and falls back to the contact form when both are missing', async () => {
     await renderPage();
     const waLink = screen
       .queryAllByRole('link')
       .find((a) => a.getAttribute('href')?.startsWith('https://wa.me'));
     expect(waLink).toBeUndefined();
-    // catalog fallback still rendered
+    // catalog and contact form fallbacks rendered cleanly
     expect(screen.getByRole('link', { name: /catalog/i })).toBeInTheDocument();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Missing WhatsApp link'));
-    warn.mockRestore();
+    const contactLink = screen.getByRole('link', { name: /contact us/i });
+    expect(contactLink).toHaveAttribute('href', '/contact');
   });
 });

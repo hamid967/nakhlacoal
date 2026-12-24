@@ -6,7 +6,7 @@ import { SEO } from '@/components/SEO';
 import { LuxSection, SectionHeader } from '@/components/ui-lux';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { PageHero } from '@/components/PageHero';
-import { waLink } from '@/lib/brand';
+import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
 
 type Item = { q: string; a: string; cat: string };
 
@@ -43,7 +43,7 @@ export default function Faq() {
         { cat: 'orders', q: 'كيف يمكنني الطلب أو طلب عرض سعر؟', a: 'استخدم صفحة /quote للحصول على سعر فوري، أو تواصل معنا عبر صفحة /contact. عروض الجملة تُصدر خلال ساعة عمل واحدة.' },
         { cat: 'orders', q: 'ما مدة التوصيل داخل المملكة؟', a: 'داخل جدة ومكة: 24-48 ساعة. الرياض والدمام: 2-4 أيام عمل. باقي المدن: 3-5 أيام عمل عبر شركاء لوجستيين موثوقين.' },
         { cat: 'orders', q: 'هل هناك حد أدنى للطلب؟', a: 'التجزئة تبدأ من كرتون واحد (10 كجم). الجملة تبدأ من 500 كجم، والحاويات التصديرية من 20 طن.' },
-        { cat: 'orders', q: 'ما طرق الدفع المتاحة؟', a: 'تحويل بنكي، مدى، Apple Pay، بطاقات ائتمانية، والدفع عند الاستلام لعملاء الشركات المعتمدين.' },
+        { cat: 'orders', q: 'ما طرق الدفع المتاحة؟', a: 'الدفع الإلكتروني عبر الموقع متوقف حالياً؛ يتم إرسال طلب عرض سعر ثم التنسيق مع فريق المبيعات للدفع خارج الموقع (تحويل بنكي رسمي، الدفع عند الاستلام، أو شروط آجلة للشركات المعتمدة).' },
 
         { cat: 'wholesale', q: 'هل تقدمون خدمة التصدير خارج المملكة؟', a: 'نعم، نصدّر إلى دول الخليج، أوروبا، آسيا، وأمريكا الشمالية مع توثيق كامل: شهادة منشأ سعودية، Phytosanitary، Fumigation، وBill of Lading.' },
         { cat: 'wholesale', q: 'هل يمكنكم توفير علامة تجارية خاصة (Private Label)؟', a: 'نعم — نوفر تعبئة بعلامتك الخاصة (OEM/Private Label) من 5,000 كرتون فما فوق، بتصميم كامل ومطبوعات فاخرة.' },
@@ -62,7 +62,7 @@ export default function Faq() {
         { cat: 'orders', q: 'How can I place an order or request a quote?', a: 'Use /quote for an instant estimate, or reach out via /contact. Wholesale quotes are issued within one business hour.' },
         { cat: 'orders', q: 'What are delivery times inside Saudi Arabia?', a: 'Jeddah & Makkah: 24-48h. Riyadh & Dammam: 2-4 business days. Other cities: 3-5 days via trusted logistics partners.' },
         { cat: 'orders', q: 'Is there a minimum order quantity?', a: 'Retail starts at a single 10 kg carton. Wholesale from 500 kg, and export containers from 20 tons.' },
-        { cat: 'orders', q: 'What payment methods do you accept?', a: 'Bank transfer, Mada, Apple Pay, major credit cards, and net terms for approved corporate accounts.' },
+        { cat: 'orders', q: 'What payment methods do you accept?', a: 'Online checkout payments are currently disabled. Submit a quote request and coordinate payment offline with our sales team via official bank transfer, cash on delivery, or approved corporate net terms.' },
 
         { cat: 'wholesale', q: 'Do you export internationally?', a: 'Yes, we export to the GCC, Europe, Asia, and North America with full documentation: Saudi Certificate of Origin, Phytosanitary, Fumigation, and Bill of Lading.' },
         { cat: 'wholesale', q: 'Do you offer Private Label / OEM?', a: 'Yes — private-label packaging is available from 5,000 cartons and up, with full artwork and premium print finishing.' },
@@ -217,13 +217,13 @@ export default function Faq() {
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <a
-                href={waLink('support')}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...waLinkProps('support')}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-jade text-background font-semibold hover:bg-jade/90 transition"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden />
-                {isAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
+                {WHATSAPP_NUMBER
+                  ? (isAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp')
+                  : (isAr ? 'تواصل معنا' : 'Contact us')}
               </a>
               <Link
                 to="/quote"

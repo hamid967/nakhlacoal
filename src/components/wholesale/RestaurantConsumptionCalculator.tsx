@@ -198,7 +198,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                       aria-pressed={active}
                       className={`min-h-[60px] text-start p-4 rounded-2xl border transition-all flex items-center gap-3 ${
                         active
-                          ? 'border-gold bg-gold/10 text-foreground shadow-[0_0_0_1px_hsl(46_90%_50%/0.35)]'
+                          ? 'border-gold bg-gold/10 text-foreground ring-1 ring-gold/35'
                           : 'border-luxe bg-background/40 text-muted-foreground hover:border-luxe-strong hover:text-foreground'
                       }`}
                     >
@@ -248,7 +248,7 @@ export default function RestaurantConsumptionCalculator({ isAr }: { isAr: boolea
                   step={1}
                   value={stations}
                   onChange={(e) => setStations(Number(e.target.value))}
-                  className="w-full accent-[hsl(46_90%_55%)]"
+                  className="w-full accent-gold"
                   dir="ltr"
                 />
                 <button

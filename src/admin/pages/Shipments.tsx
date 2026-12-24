@@ -70,6 +70,11 @@ const empty: Partial<Shipment> = {
   shipping_cost_sar: 0,
 };
 
+type ShipmentForm = Omit<Partial<Shipment>, 'weight_kg' | 'shipping_cost_sar'> & {
+  weight_kg?: number | string | null;
+  shipping_cost_sar?: number | string | null;
+};
+
 export default function AdminShipments() {
   const [rows, setRows] = useState<Shipment[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -78,7 +83,7 @@ export default function AdminShipments() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState<Partial<Shipment>>(empty);
+  const [form, setForm] = useState<ShipmentForm>(empty);
 
   const load = async () => {
     setLoading(true);
@@ -159,7 +164,7 @@ export default function AdminShipments() {
   };
 
   const updateStatus = async (s: Shipment, status: Shipment['status']) => {
-    const patch: any = { status };
+    const patch: Partial<Pick<Shipment, 'status' | 'shipped_at' | 'delivered_at'>> = { status };
     if (status === 'shipped' && !s.shipped_at) patch.shipped_at = new Date().toISOString();
     if (status === 'delivered' && !s.delivered_at) patch.delivered_at = new Date().toISOString();
     const { error } = await supabase.from('shipments').update(patch).eq('id', s.id);
@@ -171,14 +176,14 @@ export default function AdminShipments() {
   const save = async () => {
     if (!form.carrier) return toast.error('الناقل مطلوب');
     setSaving(true);
-    const payload: any = {
+    const payload = {
       order_id: form.order_id || null,
       customer_user_id: form.customer_user_id || null,
       carrier: form.carrier,
       tracking_no: form.tracking_no || null,
       tracking_url: form.tracking_url || null,
       status: form.status || 'preparing',
-      weight_kg: form.weight_kg != null && form.weight_kg !== ('' as any) ? Number(form.weight_kg) : null,
+      weight_kg: form.weight_kg != null && form.weight_kg !== '' ? Number(form.weight_kg) : null,
       shipping_cost_sar: Number(form.shipping_cost_sar) || 0,
       origin_city: form.origin_city || null,
       destination_city: form.destination_city || null,
@@ -205,7 +210,7 @@ export default function AdminShipments() {
     setRows((r) => r.filter((x) => x.id !== s.id));
   };
 
-  const set = (k: keyof Shipment, v: any) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof ShipmentForm>(k: K, v: ShipmentForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
     <div className="space-y-5">
@@ -389,7 +394,7 @@ export default function AdminShipments() {
                 <label className="text-xs mb-1 block" style={{ color: 'var(--a-text-muted)' }}>الحالة</label>
                 <select
                   value={form.status || 'preparing'}
-                  onChange={(e) => set('status', e.target.value)}
+                  onChange={(e) => set('status', e.target.value as Shipment['status'])}
                   className="w-full rounded-lg border px-3 py-2 text-sm bg-transparent outline-none"
                   style={{ borderColor: 'var(--a-border)' }}
                 >

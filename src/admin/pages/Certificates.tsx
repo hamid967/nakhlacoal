@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   BadgeCheck,
   Calendar,
@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
+import { AdminSyncBanner } from '@/admin/components/AdminSyncBanner';
 
 type CertStatus = 'active' | 'expiring_soon' | 'renewing';
 
@@ -24,55 +26,6 @@ type AdminCert = {
   status: CertStatus;
   visibleInPortal: boolean;
 };
-
-const STORAGE_KEY = 'palm-admin-certificates-v1';
-
-const SEED_CERTS: AdminCert[] = [
-  {
-    id: 'cert-lab',
-    code: 'PC-LAB-2026-01',
-    title: 'شهادة التحليل المخبري لجودة الفحم الطبيعي',
-    issuer: 'مختبر مطابقة الجودة الصناعية — جدة',
-    scope: 'الكربون الثابت ≥ 85% · الرماد < 2% · الرطوبة < 5%',
-    issuedAt: '2026-01-15',
-    expiresAt: '2027-01-15',
-    status: 'active',
-    visibleInPortal: true,
-  },
-  {
-    id: 'cert-msds',
-    code: 'PC-MSDS-2026-02',
-    title: 'صحيفة السلامة البحرية وعدم الاشتعال الذاتي (MSDS & SHT)',
-    issuer: 'هيئة الفحص البحري — IMDG Class 4.2',
-    scope: 'صلاحية الشحن بالحاويات المغلقة 20 و40 قدم',
-    issuedAt: '2026-02-01',
-    expiresAt: '2027-02-01',
-    status: 'active',
-    visibleInPortal: true,
-  },
-  {
-    id: 'cert-iso',
-    code: 'ISO-9001-2026-SA',
-    title: 'شهادة نظام إدارة الجودة ISO 9001 & SASO',
-    issuer: 'هيئة المواصفات والمقاييس السعودية',
-    scope: 'تعبئة وتوريد وتوزيع الفحم الطبيعي والتجاري',
-    issuedAt: '2025-11-10',
-    expiresAt: '2026-11-10',
-    status: 'active',
-    visibleInPortal: true,
-  },
-  {
-    id: 'cert-zatca',
-    code: 'CR-7011423162',
-    title: 'شهادة السجل التجاري والامتثال الضريبي ZATCA',
-    issuer: 'وزارة التجارة · هيئة الزكاة والضريبة والجمارك',
-    scope: 'الرقم الضريبي 314632743400003 — الفوترة الإلكترونية',
-    issuedAt: '2025-06-01',
-    expiresAt: '2027-06-01',
-    status: 'active',
-    visibleInPortal: true,
-  },
-];
 
 const STATUS_META: Record<CertStatus, { label: string; cls: string }> = {
   active: { label: 'سارية ومعتمدة', cls: 'a-pill-green' },
@@ -90,37 +43,27 @@ const EMPTY_FORM = {
 };
 
 export default function AdminCertificates() {
-  const [certs, setCerts] = useState<AdminCert[]>(SEED_CERTS);
+  const {
+    rows: certs,
+    version,
+    updatedAt,
+    loading,
+    saving,
+    error,
+    conflict,
+    isConfigured,
+    reload,
+    persist,
+  } = useAdminModuleState<AdminCert>('certificates');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AdminCert[];
-        if (Array.isArray(parsed) && parsed.length > 0) setCerts(parsed);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const persist = (next: AdminCert[]) => {
-    setCerts(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
-
   const togglePortalVisibility = (id: string) => {
-    persist(certs.map((c) => (c.id === id ? { ...c, visibleInPortal: !c.visibleInPortal } : c)));
-    toast.success('تم تحديث ظهور الشهادة في بوابة العملاء');
+    const next = certs.map((c) => (c.id === id ? { ...c, visibleInPortal: !c.visibleInPortal } : c));
+    void persist(next, 'تم تحديث ظهور الشهادة في بوابة العملاء');
   };
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.code.trim() || !form.title.trim()) {
       toast.error('يرجى إدخال رمز الشهادة وعنوانها.');
@@ -137,10 +80,11 @@ export default function AdminCertificates() {
       status: 'active',
       visibleInPortal: true,
     };
-    persist([created, ...certs]);
-    setForm(EMPTY_FORM);
-    setModalOpen(false);
-    toast.success(`تمت إضافة الشهادة ${created.code}`);
+    const ok = await persist([created, ...certs], `تمت إضافة الشهادة ${created.code}`);
+    if (ok) {
+      setForm(EMPTY_FORM);
+      setModalOpen(false);
+    }
   };
 
   return (
@@ -161,6 +105,17 @@ export default function AdminCertificates() {
           </button>
         </div>
       </div>
+
+      <AdminSyncBanner
+        isConfigured={isConfigured}
+        loading={loading}
+        saving={saving}
+        error={error}
+        conflict={conflict}
+        version={version}
+        updatedAt={updatedAt}
+        onReload={() => void reload()}
+      />
 
       {/* Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

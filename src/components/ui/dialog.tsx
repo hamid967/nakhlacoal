@@ -34,7 +34,7 @@ const DialogContent = React.forwardRef<
   <DialogPortal>
     <DialogOverlay />
     {/* Centering wrapper sits above the overlay; keeps Content's transform slot free for
-        fade-only enter/exit so 3D children (e.g. InspectionCube) aren't flattened by an
+        fade-only enter/exit so transformed children aren't flattened by an
         inherited scale transform on the dialog itself. */}
     <div className="fixed inset-0 z-[70] grid place-items-center p-4 pointer-events-none">
       <DialogPrimitive.Content

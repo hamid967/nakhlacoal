@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Bell, CheckCheck, AlertTriangle, Info, CheckCircle2, AlertOctagon } from 'lucide-react';
+import { Bell, CheckCheck, AlertTriangle, Info, CheckCircle2, AlertOctagon, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAdminNotifications, type AdminNotification } from '@/admin/hooks/useNotifications';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const SEV_ICON: Record<AdminNotification['severity'], any> = {
+const SEV_ICON: Record<AdminNotification['severity'], LucideIcon> = {
   info: Info, success: CheckCircle2, warning: AlertTriangle, critical: AlertOctagon,
 };
 const SEV_COLOR: Record<AdminNotification['severity'], string> = {

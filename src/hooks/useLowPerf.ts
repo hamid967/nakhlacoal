@@ -11,8 +11,8 @@ export function useLowPerf(fpsThreshold = 45): boolean {
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const weakCPU = (navigator.hardwareConcurrency ?? 8) <= 4;
-    // Device memory is only exposed in Chromium; treat missing as normal.
-    const weakMem = (navigator as any).deviceMemory && (navigator as any).deviceMemory <= 4;
+    const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    const weakMem = typeof deviceMemory === 'number' && deviceMemory <= 4;
     return isMobile || reduced || weakCPU || weakMem;
   });
 

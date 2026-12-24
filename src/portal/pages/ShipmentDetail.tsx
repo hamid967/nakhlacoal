@@ -4,12 +4,43 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Truck, Package, CheckCircle2, Clock, XCircle, RotateCcw,
-  ExternalLink, ArrowRight, Loader2, MapPin, User, FileText,
+  ExternalLink, ArrowRight, Loader2, MapPin, User, FileText, type LucideIcon,
 } from 'lucide-react';
 
-type Shipment = any;
-type Order = any;
-type Customer = any;
+type Shipment = {
+  id: string;
+  order_id: string | null;
+  customer_user_id: string | null;
+  carrier: string;
+  tracking_no: string | null;
+  tracking_url: string | null;
+  status: string;
+  weight_kg: number | null;
+  shipping_cost_sar: number | null;
+  origin_city: string | null;
+  destination_city: string | null;
+  destination_address: string | null;
+  recipient_name: string | null;
+  recipient_phone: string | null;
+  shipped_at: string | null;
+  delivered_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  notes: string | null;
+};
+type Order = {
+  id: string;
+  product_type?: string | null;
+  quantity?: number | null;
+  unit?: string | null;
+  grand_total_sar?: number | null;
+};
+type Customer = {
+  contact_name?: string | null;
+  company_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+};
 
 const statusLabel: Record<string, string> = {
   preparing: 'قيد التجهيز', shipped: 'تم الشحن', out_for_delivery: 'خارج للتوصيل',
@@ -19,7 +50,7 @@ const statusColor: Record<string, string> = {
   preparing: '#9ca3af', shipped: '#2563eb', out_for_delivery: '#d97706',
   delivered: '#16a34a', returned: '#dc2626', cancelled: '#6b7280',
 };
-const statusIcon: Record<string, any> = {
+const statusIcon: Record<string, LucideIcon> = {
   preparing: Package, shipped: Truck, out_for_delivery: Truck,
   delivered: CheckCircle2, returned: RotateCcw, cancelled: XCircle,
 };
@@ -67,7 +98,7 @@ export default function ShipmentDetail() {
   }
 
   // Build timeline from available timestamps
-  const events: { key: string; label: string; at: string | null; color: string; Icon: any }[] = [
+  const events: { key: string; label: string; at: string | null; color: string; Icon: LucideIcon }[] = [
     { key: 'created', label: 'تم إنشاء الشحنة', at: shipment.created_at, color: '#9ca3af', Icon: Package },
     { key: 'shipped', label: 'تم الشحن', at: shipment.shipped_at, color: statusColor.shipped, Icon: Truck },
     { key: 'delivered', label: 'تم التسليم', at: shipment.delivered_at, color: statusColor.delivered, Icon: CheckCircle2 },
@@ -228,7 +259,7 @@ export default function ShipmentDetail() {
   );
 }
 
-function Card({ title, Icon, children }: { title: string; Icon: any; children: React.ReactNode }) {
+function Card({ title, Icon, children }: { title: string; Icon: LucideIcon; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--a-border)', background: 'var(--a-surface)' }}>
       <h3 className="text-xs font-semibold flex items-center gap-2 mb-2">

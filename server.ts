@@ -40,13 +40,50 @@ const adminCopilotSchema = z.object({
   snapshot: z.record(z.unknown()).optional(),
 });
 
+const RATE_BUCKETS = new Map<string, { count: number; resetAt: number }>();
+
+function checkApiRateLimit(
+  req: express.Request,
+  res: express.Response,
+  scope: string,
+  maxRequests: number,
+  windowMs: number,
+): boolean {
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = typeof forwarded === 'string' && forwarded.trim()
+    ? forwarded.split(',')[0].trim()
+    : req.socket.remoteAddress ?? 'unknown';
+  const key = `${scope}:${ip}`;
+  const now = Date.now();
+  const bucket = RATE_BUCKETS.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    RATE_BUCKETS.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (bucket.count >= maxRequests) {
+    res.status(429).json({
+      code: 'RATE_LIMITED',
+      error: 'تم تجاوز الحد المسموح من الطلبات مؤقتاً. يرجى المحاولة بعد دقيقة.',
+    });
+    return false;
+  }
+  bucket.count += 1;
+  return true;
+}
+
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
 
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()');
+    next();
+  });
+  app.use(express.json({ limit: '512kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'palm-charcoal-assistant' });
@@ -59,6 +96,7 @@ async function startServer() {
   app.post('/api/admin-auth/logout', handleAdminAuthLogout);
 
   app.post('/api/admin/copilot', async (req, res) => {
+    if (!checkApiRateLimit(req, res, 'copilot', 20, 60_000)) return;
     const authHeader = req.headers.authorization || '';
     const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     if (!bearer) {
@@ -92,6 +130,7 @@ async function startServer() {
   });
 
   app.post('/api/assistant/chat', async (req, res) => {
+    if (!checkApiRateLimit(req, res, 'assistant', 30, 60_000)) return;
     const parsed = chatRequestSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Globe2, Plus, Search, Star, Trash2, Truck, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
+import { AdminSyncBanner } from '@/admin/components/AdminSyncBanner';
 
 interface Supplier {
   id: string;
@@ -15,8 +17,6 @@ interface Supplier {
   notes: string;
 }
 
-const STORAGE_KEY = 'palm-admin-suppliers-v1';
-
 const SPECIALTY_LABELS: Record<Supplier['specialty'], string> = {
   'raw-coconut': 'قشر جوز الهند والمكعبات',
   'incense-discs': 'أقراص فحم البخور',
@@ -30,69 +30,6 @@ const STATUS_LABELS: Record<Supplier['status'], { label: string; color: string }
   review: { label: 'قيد التقييم', color: 'var(--a-gold)' },
 };
 
-const SEED_SUPPLIERS: Supplier[] = [
-  {
-    id: 'sup-1',
-    name: 'PT Nusantara Coco Carbon',
-    country: 'إندونيسيا — سومطرة',
-    specialty: 'raw-coconut',
-    leadTimeDays: 28,
-    moqTons: 20,
-    rating: 4.9,
-    status: 'preferred',
-    lastOrderDate: '2026-12-10',
-    notes: 'رماد أقل من 2.3% — شهادة فحص SGS مرفقة لكل حاوية 40 قدم.',
-  },
-  {
-    id: 'sup-2',
-    name: 'Sulawesi Premium Briquettes CV',
-    country: 'إندونيسيا — سولاويسي',
-    specialty: 'raw-coconut',
-    leadTimeDays: 32,
-    moqTons: 18,
-    rating: 4.7,
-    status: 'active',
-    lastOrderDate: '2026-11-22',
-    notes: 'خط إنتاج مخصص لمقاس 26×26مم للمقاهي.',
-  },
-  {
-    id: 'sup-3',
-    name: 'Zhejiang Golden Spark Charcoal',
-    country: 'الصين — تشجيانغ',
-    specialty: 'incense-discs',
-    leadTimeDays: 24,
-    moqTons: 10,
-    rating: 4.8,
-    status: 'preferred',
-    lastOrderDate: '2026-12-01',
-    notes: 'أقراص بخور سريعة الاشتعال درجة أولى (80 قرص/كرتون).',
-  },
-  {
-    id: 'sup-4',
-    name: 'مصنع جدة للتغليف والكرتون المضلع',
-    country: 'السعودية — جدة',
-    specialty: 'packaging',
-    leadTimeDays: 7,
-    moqTons: 2,
-    rating: 4.9,
-    status: 'preferred',
-    lastOrderDate: '2026-12-18',
-    notes: 'طباعة علب فحم النخلة الذهبية وكراتين 10 كجم المقاومة للرطوبة.',
-  },
-  {
-    id: 'sup-5',
-    name: 'البحر الأحمر للتخليص والخدمات اللوجستية',
-    country: 'السعودية — ميناء جدة الإسلامي',
-    specialty: 'logistics',
-    leadTimeDays: 4,
-    moqTons: 1,
-    rating: 4.6,
-    status: 'active',
-    lastOrderDate: '2026-12-19',
-    notes: 'تخليص فوري للحاويات ونقل مباشر لمستودعات جدة.',
-  },
-];
-
 const EMPTY_FORM = {
   name: '',
   country: '',
@@ -105,30 +42,22 @@ const EMPTY_FORM = {
 };
 
 export default function AdminSuppliers() {
-  const [suppliers, setSuppliers] = useState<Supplier[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Supplier[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      /* ignore */
-    }
-    return SEED_SUPPLIERS;
-  });
+  const {
+    rows: suppliers,
+    version,
+    updatedAt,
+    loading,
+    saving,
+    error,
+    conflict,
+    isConfigured,
+    reload,
+    persist,
+  } = useAdminModuleState<Supplier>('suppliers');
   const [q, setQ] = useState('');
   const [specFilter, setSpecFilter] = useState<'all' | Supplier['specialty']>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(suppliers));
-    } catch {
-      /* ignore */
-    }
-  }, [suppliers]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -143,7 +72,7 @@ export default function AdminSuppliers() {
     });
   }, [suppliers, q, specFilter]);
 
-  const addSupplier = () => {
+  const addSupplier = async () => {
     if (!form.name.trim() || !form.country.trim()) {
       toast.error('أدخل اسم المورّد والدولة');
       return;
@@ -153,23 +82,24 @@ export default function AdminSuppliers() {
       ...form,
       lastOrderDate: new Date().toISOString().slice(0, 10),
     };
-    setSuppliers((prev) => [created, ...prev]);
-    setForm(EMPTY_FORM);
-    setModalOpen(false);
-    toast.success(`تمت إضافة المورّد "${created.name}"`);
+    const ok = await persist([created, ...suppliers], `تمت إضافة المورّد "${created.name}"`);
+    if (ok) {
+      setForm(EMPTY_FORM);
+      setModalOpen(false);
+    }
   };
 
   const logPurchaseOrder = (s: Supplier) => {
     const today = new Date().toISOString().slice(0, 10);
-    setSuppliers((prev) =>
-      prev.map((item) => (item.id === s.id ? { ...item, lastOrderDate: today } : item)),
+    const next = suppliers.map((item) =>
+      item.id === s.id ? { ...item, lastOrderDate: today } : item,
     );
-    toast.success(`تم تسجيل طلب شراء جديد لدى ${s.name}`);
+    void persist(next, `تم تسجيل طلب شراء جديد لدى ${s.name}`);
   };
 
   const remove = (s: Supplier) => {
-    setSuppliers((prev) => prev.filter((item) => item.id !== s.id));
-    toast.success(`تم حذف المورّد "${s.name}"`);
+    const next = suppliers.filter((item) => item.id !== s.id);
+    void persist(next, `تم حذف المورّد "${s.name}"`);
   };
 
   const avgLeadTime = suppliers.length
@@ -188,6 +118,17 @@ export default function AdminSuppliers() {
           <Plus className="w-4 h-4" /> إضافة مورّد
         </button>
       </header>
+
+      <AdminSyncBanner
+        isConfigured={isConfigured}
+        loading={loading}
+        saving={saving}
+        error={error}
+        conflict={conflict}
+        version={version}
+        updatedAt={updatedAt}
+        onReload={() => void reload()}
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="a-card p-4">

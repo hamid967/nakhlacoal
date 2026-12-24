@@ -48,7 +48,7 @@ export default function NewOrder() {
         <div className="relative mb-12">
           <div
             className="lux-timeline-line absolute top-3 start-0 end-0 h-[2px] rounded-full"
-            style={{ ["--progress" as any]: `${progress}%` }}
+            style={{ '--progress': `${progress}%` } as React.CSSProperties}
           />
           <ol className="relative flex justify-between">
             {steps.map((label, i) => {

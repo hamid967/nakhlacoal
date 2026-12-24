@@ -75,24 +75,24 @@ export default function Copilot() {
       const [{ data: dbOrders }, { count: dbQuotesCount }] = await Promise.all([
         supabase
           .from('orders')
-          .select('id, order_number, status, total_sar, city, created_at')
+          .select('id, status, total_sar, grand_total_sar, city, created_at')
           .order('created_at', { ascending: false })
           .limit(30),
-        supabase.from('quotes').select('id', { count: 'exact', head: true }),
+        supabase.from('quote_requests').select('id', { count: 'exact', head: true }),
       ]);
 
       if (typeof dbQuotesCount === 'number') quotesCount = dbQuotesCount;
 
       if (dbOrders && dbOrders.length > 0) {
-        const rows = dbOrders as Array<Record<string, unknown>>;
+        const rows = dbOrders;
         ordersCount = rows.length + localOrders.length;
         pendingOrdersCount += rows.filter((r) => ['pending', 'new'].includes(String(r.status || '').toLowerCase())).length;
-        ordersRevenueSar += rows.reduce((s, r) => s + (Number(r.total_sar) || 0), 0);
+        ordersRevenueSar += rows.reduce((s, r) => s + (Number(r.grand_total_sar ?? r.total_sar) || 0), 0);
         recentOrders = [
           ...rows.slice(0, 8).map((r) => ({
-            id: String(r.order_number || r.id || ''),
+            id: String(r.id || ''),
             status: String(r.status || 'pending'),
-            totalSar: Number(r.total_sar) || 0,
+            totalSar: Number(r.grand_total_sar ?? r.total_sar) || 0,
             city: r.city ? String(r.city) : undefined,
             createdAt: r.created_at ? String(r.created_at) : undefined,
           })),

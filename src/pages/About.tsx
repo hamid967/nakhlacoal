@@ -49,7 +49,7 @@ export default function About() {
       <LuxSection tone="surface">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(['mission', 'vision', 'values'] as const).map((key, i) => {
-            const item: any = t(`about.${key}`, { returnObjects: true });
+            const item = t(`about.${key}`, { returnObjects: true }) as { title: string; body: string };
             return (
               <FeatureCard
                 key={key}

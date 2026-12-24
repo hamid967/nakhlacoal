@@ -8,7 +8,7 @@ import { ScrollReveal } from '@/components/ScrollReveal';
 import WholesaleSampleSection from '@/components/wholesale/WholesaleSampleSection';
 import RestaurantConsumptionCalculator from '@/components/wholesale/RestaurantConsumptionCalculator';
 import PrintableQuoteModal from '@/components/wholesale/PrintableQuoteModal';
-import { waLink } from '@/lib/brand';
+import { waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
 
 type TierKey = 'restaurant' | 'lounge' | 'distributor' | 'container';
 
@@ -204,14 +204,18 @@ export default function Wholesale() {
 
               <div className="mt-6 flex flex-col gap-3">
                 <a
-                  href={waLink(decodeURIComponent(waMsg))}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...waLinkProps(decodeURIComponent(waMsg))}
                   className="btn-gold w-full justify-center"
-                  aria-label={isAr ? 'تواصل عبر واتساب لعرض السعر' : 'Contact on WhatsApp for a quote'}
+                  aria-label={
+                    WHATSAPP_NUMBER
+                      ? (isAr ? 'تواصل عبر واتساب لعرض السعر' : 'Contact on WhatsApp for a quote')
+                      : (isAr ? 'تواصل لطلب عرض السعر' : 'Contact us for a quote')
+                  }
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {isAr ? 'تواصل واتساب' : 'WhatsApp us'}
+                  {WHATSAPP_NUMBER
+                    ? (isAr ? 'تواصل واتساب' : 'WhatsApp us')
+                    : (isAr ? 'تواصل لطلب التسعيرة' : 'Request quote')}
                 </a>
                 <button
                   type="button"

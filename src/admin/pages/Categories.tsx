@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Edit3, Plus, Search, Tag, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { products } from '@/data/products';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
+import { AdminSyncBanner } from '@/admin/components/AdminSyncBanner';
 
 interface AdminCategory {
   id: string;
@@ -14,96 +15,33 @@ interface AdminCategory {
   productCount: number;
 }
 
-const STORAGE_KEY = 'palm-admin-categories-v1';
-
-const SEED_CATEGORIES: AdminCategory[] = [
-  {
-    id: 'cat-coconut',
-    nameAr: 'فحم جوز الهند الطبيعي',
-    nameEn: 'Natural Coconut Charcoal',
-    slug: 'coconut',
-    descriptionAr: 'مكعبات فحم قشر جوز الهند الطبيعي 100% عالي الحرارة وقليل الرماد.',
-    sortOrder: 1,
-    active: true,
-    productCount: products.filter((p) => p.slug === 'coconut' || p.slug === 'hookah').length || 2,
-  },
-  {
-    id: 'cat-incense',
-    nameAr: 'فحم البخور والعود',
-    nameEn: 'Incense & Oud Charcoal',
-    slug: 'incense',
-    descriptionAr: 'أقراص فحم سريعة الاشتعال بدون رائحة للعود والبخور والضيافة.',
-    sortOrder: 2,
-    active: true,
-    productCount: 2,
-  },
-  {
-    id: 'cat-bbq',
-    nameAr: 'فحم الشواء والرحلات',
-    nameEn: 'BBQ & Camping Charcoal',
-    slug: 'bbq',
-    descriptionAr: 'قطع فحم عالية الكثافة بطيئة الاحتراق للمشاوي والرحلات البرية.',
-    sortOrder: 3,
-    active: true,
-    productCount: 2,
-  },
-  {
-    id: 'cat-horeca',
-    nameAr: 'فحم المطاعم والمقاهي (HoReCa)',
-    nameEn: 'Restaurants & Cafes',
-    slug: 'commercial',
-    descriptionAr: 'توريد تجاري بالكراتين والباليت للمطاعم والمقاهي بأسعار الجملة.',
-    sortOrder: 4,
-    active: true,
-    productCount: 3,
-  },
-  {
-    id: 'cat-export',
-    nameAr: 'عبوات التصدير والعلامة الخاصة',
-    nameEn: 'Export & Private Label (OEM)',
-    slug: 'export',
-    descriptionAr: 'تغليف فاخر وتخصيص OEM للتصدير إلى دول الخليج وأوروبا.',
-    sortOrder: 5,
-    active: true,
-    productCount: 2,
-  },
-];
-
 const EMPTY_FORM = {
   nameAr: '',
   nameEn: '',
   slug: '',
   descriptionAr: '',
-  sortOrder: 6,
+  sortOrder: 1,
   active: true,
 };
 
 export default function AdminCategories() {
-  const [rows, setRows] = useState<AdminCategory[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AdminCategory[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      /* ignore */
-    }
-    return SEED_CATEGORIES;
-  });
+  const {
+    rows,
+    version,
+    updatedAt,
+    loading,
+    saving,
+    error,
+    conflict,
+    isConfigured,
+    reload,
+    persist,
+  } = useAdminModuleState<AdminCategory>('categories');
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
-    } catch {
-      /* ignore */
-    }
-  }, [rows]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -140,7 +78,7 @@ export default function AdminCategories() {
     setModalOpen(true);
   };
 
-  const saveCategory = () => {
+  const saveCategory = async () => {
     if (!form.nameAr.trim()) {
       toast.error('أدخل اسم التصنيف بالعربية');
       return;
@@ -150,38 +88,35 @@ export default function AdminCategories() {
       form.nameEn.trim().toLowerCase().replace(/\s+/g, '-') ||
       `cat-${Date.now()}`;
 
-    if (editingId) {
-      setRows((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? { ...item, ...form, slug: cleanSlug }
-            : item,
-        ),
-      );
-      toast.success('تم تحديث التصنيف');
-    } else {
-      setRows((prev) => [
-        ...prev,
-        {
-          id: `cat-${Date.now()}`,
-          ...form,
-          slug: cleanSlug,
-          productCount: 0,
-        },
-      ]);
-      toast.success('تمت إضافة التصنيف الجديد');
-    }
-    setModalOpen(false);
+    const next = editingId
+      ? rows.map((item) =>
+          item.id === editingId ? { ...item, ...form, slug: cleanSlug } : item,
+        )
+      : [
+          ...rows,
+          {
+            id: `cat-${Date.now()}`,
+            ...form,
+            slug: cleanSlug,
+            productCount: 0,
+          },
+        ];
+
+    const ok = await persist(
+      next,
+      editingId ? 'تم تحديث التصنيف وحفظه' : 'تمت إضافة التصنيف الجديد وحفظه',
+    );
+    if (ok) setModalOpen(false);
   };
 
   const toggleActive = (id: string) => {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r)));
-    toast.success('تم تحديث حالة الظهور');
+    const next = rows.map((r) => (r.id === id ? { ...r, active: !r.active } : r));
+    void persist(next, 'تم تحديث حالة الظهور');
   };
 
   const remove = (cat: AdminCategory) => {
-    setRows((prev) => prev.filter((r) => r.id !== cat.id));
-    toast.success(`تم حذف التصنيف "${cat.nameAr}"`);
+    const next = rows.filter((r) => r.id !== cat.id);
+    void persist(next, `تم حذف التصنيف "${cat.nameAr}"`);
   };
 
   const activeCount = rows.filter((r) => r.active).length;
@@ -199,6 +134,17 @@ export default function AdminCategories() {
           <Plus className="w-4 h-4" /> تصنيف جديد
         </button>
       </header>
+
+      <AdminSyncBanner
+        isConfigured={isConfigured}
+        loading={loading}
+        saving={saving}
+        error={error}
+        conflict={conflict}
+        version={version}
+        updatedAt={updatedAt}
+        onReload={() => void reload()}
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="a-card p-4">

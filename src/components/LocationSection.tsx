@@ -54,7 +54,7 @@ export function LocationSection() {
               href={MAPS_LINK}
               target="_blank"
               rel="noreferrer"
-              className="mt-8 sm:mt-10 inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-dark text-background text-xs sm:text-sm font-bold hover:bg-jade transition-colors font-arabic"
+              className="mt-8 sm:mt-10 inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-obsidian text-obsidian-foreground text-xs sm:text-sm font-bold hover:bg-jade transition-colors font-arabic"
             >
               <Navigation className="w-4 h-4" />
               {isAr ? 'افتح في خرائط جوجل' : 'Open in Google Maps'}

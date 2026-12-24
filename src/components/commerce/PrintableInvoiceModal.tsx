@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Download, Loader2, MessageCircle, Printer, X } from 'lucide-react';
+import { Download, Loader2, Mail, MessageCircle, Printer, X } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { bestPrice, UNIT_LABELS } from '@/data/pricing';
-import { buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
+import { buildOrderEmailUrl, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
 import { WHATSAPP_NUMBER } from '@/lib/brand';
 import { LuxuryInvoiceTemplate } from '@/components/commerce/LuxuryInvoiceTemplate';
 import { exportInvoiceElementToPdf } from '@/lib/exportInvoicePdf';
@@ -23,7 +23,7 @@ export interface PrintableInvoiceData {
   phone?: string;
   city?: string;
   address?: string;
-  paymentMethod?: 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
+  paymentMethod?: 'sales_coordination' | 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
 }
 
 interface PrintableInvoiceModalProps {
@@ -34,9 +34,10 @@ interface PrintableInvoiceModalProps {
 }
 
 const PAYMENT_TEXT = {
+  sales_coordination: { ar: 'التنسيق مع المبيعات خارج الموقع', en: 'Offline Sales Coordination' },
   cash_on_delivery: { ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' },
-  bank_transfer: { ar: 'تحويل بنكي', en: 'Bank Transfer' },
-  moyasar: { ar: 'دفع إلكتروني (مدى / بطاقة)', en: 'Online Payment (Mada / Card)' },
+  bank_transfer: { ar: 'تحويل بنكي رسمي (خارج الموقع)', en: 'Official Bank Transfer (Offline)' },
+  moyasar: { ar: 'دفع إلكتروني سابق (سجل تاريخي)', en: 'Legacy Online Payment (Historical)' },
 } as const;
 
 export function PrintableInvoiceModal({
@@ -49,6 +50,25 @@ export function PrintableInvoiceModal({
 
   if (!invoice) return null;
 
+  const emailUrl = buildOrderEmailUrl(
+    invoice.items,
+    invoice.subtotal,
+    invoice.vat,
+    invoice.total,
+    isAr,
+    {
+      ref: invoice.ref,
+      contactName: invoice.contactName,
+      companyName: invoice.companyName,
+      phone: invoice.phone,
+      city: invoice.city,
+      address: invoice.address,
+      paymentMethod: invoice.paymentMethod,
+      couponCode: invoice.couponCode,
+      discount: invoice.discount,
+      shippingFee: invoice.shippingFee,
+    },
+  );
   const waUrl = buildOrderWhatsAppUrl(
     invoice.items,
     invoice.subtotal,
@@ -132,6 +152,13 @@ export function PrintableInvoiceModal({
               )}
               <span>{isAr ? 'تنزيل PDF' : 'Download PDF'}</span>
             </button>
+            <a
+              href={emailUrl}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A45D]/50 bg-white/5 px-3 py-2 text-xs font-medium text-[#FBF7EC] transition hover:bg-white/10 whitespace-nowrap"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden />
+              <span>{isAr ? 'إرسال بالبريد' : 'Email'}</span>
+            </a>
             {WHATSAPP_NUMBER ? (
               <a
                 href={waUrl}

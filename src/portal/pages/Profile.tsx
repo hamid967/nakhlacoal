@@ -3,9 +3,16 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
+interface ProfileForm {
+  full_name?: string | null;
+  phone?: string | null;
+  company?: string | null;
+  preferred_language?: string | null;
+}
+
 export default function PortalProfile() {
   const { user } = useAuth();
-  const [p, setP] = useState<any>({ full_name: '', phone: '', company: '', preferred_language: 'ar' });
+  const [p, setP] = useState<ProfileForm>({ full_name: '', phone: '', company: '', preferred_language: 'ar' });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {

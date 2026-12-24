@@ -47,7 +47,7 @@ export default function Unsubscribe() {
     })();
   }, [token, fnBase]);
 
-  const save = async (payload: any) => {
+  const save = async (payload: { all?: boolean; [key: string]: unknown }) => {
     const resp = await fetch(fnBase, {
       method: 'POST',
       headers: {

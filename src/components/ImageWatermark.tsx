@@ -17,10 +17,9 @@ export function ImageWatermark({ variant = 'light', position = 'br' }: Props) {
 
   return (
     <div
-      className={`pointer-events-none absolute ${pos} z-10 flex items-center gap-2 px-2.5 py-1.5 rounded-full backdrop-blur-md ${
-        isLight ? 'bg-dark/55 text-background' : 'bg-background/70 text-dark'
+      className={`pointer-events-none absolute ${pos} z-10 flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-gold/55 backdrop-blur-md ${
+        isLight ? 'bg-obsidian/65 text-obsidian-foreground' : 'bg-ivory/85 text-obsidian'
       }`}
-      style={{ border: '1px solid rgba(212,175,55,0.55)' }}
     >
       <img
         src={logo}
@@ -29,7 +28,7 @@ export function ImageWatermark({ variant = 'light', position = 'br' }: Props) {
         height={20}
         loading="lazy"
         decoding="async"
-        className="w-5 h-5 rounded-full object-contain bg-[#FDF8EB] p-[1px] drop-shadow"
+        className="w-5 h-5 rounded-full object-contain bg-ivory p-[1px] drop-shadow"
       />
       <span
         className="text-[9px] md:text-[10px] tracking-[0.18em] font-semibold uppercase text-gold-hi"

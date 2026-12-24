@@ -1,5 +1,5 @@
 import { bestPrice, UNIT_LABELS } from '@/data/pricing';
-import { waLink } from '@/lib/brand';
+import { brand, waLink } from '@/lib/brand';
 import type { CartItem } from '@/contexts/CartContext';
 
 export interface CustomerOrderMeta {
@@ -9,7 +9,7 @@ export interface CustomerOrderMeta {
   companyName?: string;
   city?: string;
   address?: string;
-  paymentMethod?: 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
+  paymentMethod?: 'sales_coordination' | 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
   notes?: string;
   couponCode?: string;
   discount?: number;
@@ -17,8 +17,15 @@ export interface CustomerOrderMeta {
 }
 
 const PAYMENT_LABEL = {
-  moyasar: { ar: 'دفع إلكتروني (مدى / بطاقة / Apple Pay)', en: 'Online Payment (Mada / Card / Apple Pay)' },
-  bank_transfer: { ar: 'تحويل بنكي', en: 'Bank Transfer' },
+  sales_coordination: {
+    ar: 'التنسيق مع المبيعات خارج الموقع',
+    en: 'Offline Coordination with Sales',
+  },
+  moyasar: {
+    ar: 'دفع إلكتروني سابق (سجل تاريخي)',
+    en: 'Legacy Online Payment (Historical Record)',
+  },
+  bank_transfer: { ar: 'تحويل بنكي رسمي (بعد التأكيد)', en: 'Official Bank Transfer (After Confirmation)' },
   cash_on_delivery: { ar: 'الدفع عند الاستلام', en: 'Cash on Delivery' },
 } as const;
 
@@ -40,8 +47,8 @@ export function buildOrderWhatsAppText(
   const lines: string[] = [];
 
   if (isAr) {
-    lines.push('السلام عليكم، أرغب بتأكيد الطلب التالي من *فحم النخلة*:');
-    if (customer?.ref) lines.push(`رقم الطلب: ${customer.ref}`);
+    lines.push('السلام عليكم، أرغب بطلب عرض سعر / تنسيق الطلب التالي من *فحم النخلة*:');
+    if (customer?.ref) lines.push(`الرقم المرجعي: ${customer.ref}`);
     lines.push('');
     lines.push('*المنتجات:*');
     for (const item of items) {
@@ -81,8 +88,8 @@ export function buildOrderWhatsAppText(
       if (customer.notes) lines.push(`ملاحظات: ${customer.notes}`);
     }
   } else {
-    lines.push('Hello Palm Charcoal, I would like to confirm the following order:');
-    if (customer?.ref) lines.push(`Order Ref: ${customer.ref}`);
+    lines.push('Hello Palm Charcoal, I would like to request a quote / coordinate the following order:');
+    if (customer?.ref) lines.push(`Reference: ${customer.ref}`);
     lines.push('');
     lines.push('*Items:*');
     for (const item of items) {
@@ -135,4 +142,20 @@ export function buildOrderWhatsAppUrl(
   customer?: CustomerOrderMeta,
 ): string {
   return waLink(buildOrderWhatsAppText(items, subtotal, vat, total, isAr, customer));
+}
+
+export function buildOrderEmailUrl(
+  items: CartItem[],
+  subtotal: number,
+  vat: number,
+  total: number,
+  isAr: boolean,
+  customer?: CustomerOrderMeta,
+): string {
+  const refPart = customer?.ref ? ` (${customer.ref})` : '';
+  const subject = isAr
+    ? `طلب عرض سعر — فحم النخلة${refPart}`
+    : `Quote Request — Palm Charcoal${refPart}`;
+  const body = buildOrderWhatsAppText(items, subtotal, vat, total, isAr, customer).replace(/\*/g, '');
+  return `mailto:${brand.footer.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

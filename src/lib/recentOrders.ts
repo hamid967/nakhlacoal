@@ -14,7 +14,7 @@ export interface RecentOrder {
   companyName?: string;
   contactName?: string;
   phone?: string;
-  paymentMethod?: 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
+  paymentMethod?: 'sales_coordination' | 'moyasar' | 'bank_transfer' | 'cash_on_delivery';
   status?: string;
   items: CartItem[];
 }

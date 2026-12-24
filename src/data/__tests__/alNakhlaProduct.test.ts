@@ -29,11 +29,16 @@ describe('al-nakhla product data', () => {
     expect(msg).toContain(`عدد الأقراص: ${DISC_COUNT} قرصًا`);
     expect(msg).toContain('الكمية المطلوبة: 3');
     expect(msg.trim().endsWith(PRODUCT_URL)).toBe(true);
-    const url = new URL(orderUrl(3));
-    expect(url.origin + url.pathname).toBe(`https://wa.me/${WHATSAPP_NUMBER}`);
-    expect(url.searchParams.get('text')).toBe(msg);
+    if (WHATSAPP_NUMBER) {
+      const url = new URL(orderUrl(3));
+      expect(url.origin + url.pathname).toBe(`https://wa.me/${WHATSAPP_NUMBER}`);
+      expect(url.searchParams.get('text')).toBe(msg);
+      expect(new URL(inquiryUrl()).searchParams.get('text')).toContain(PRODUCT_URL);
+    } else {
+      expect(orderUrl(3)).toBe('/contact');
+      expect(inquiryUrl()).toBe('/contact');
+    }
     expect(orderMessage(0)).toContain('الكمية المطلوبة: 1');
-    expect(new URL(inquiryUrl()).searchParams.get('text')).toContain(PRODUCT_URL);
   });
 
   it('declares no unverified claims (certificates, burn time, chemical-free, price)', () => {

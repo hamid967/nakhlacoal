@@ -61,8 +61,8 @@ export default function BulkOrder() {
         }
       }
       toast({ title: 'تمت الإضافة إلى السلة', description: `${lines.filter((l) => l.status === 'ok').length} صنف` });
-    } catch (e: any) {
-      toast({ title: 'خطأ', description: e?.message ?? 'حدث خطأ', variant: 'destructive' });
+    } catch (e: unknown) {
+      toast({ title: 'خطأ', description: e instanceof Error ? e.message : 'حدث خطأ', variant: 'destructive' });
     } finally {
       setBusy(false);
     }

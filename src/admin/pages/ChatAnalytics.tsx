@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { SEO } from '@/components/SEO';
-import { Loader2, MessageSquare, Users, Sparkles, TrendingUp, Radio } from 'lucide-react';
+import { Loader2, MessageSquare, Users, Sparkles, TrendingUp, Radio, type LucideIcon } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar,
@@ -254,7 +254,7 @@ export default function ChatAnalytics() {
   );
 }
 
-function StatCard({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+function StatCard({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="a-glass p-5 rounded-2xl">
       <div className="flex items-center justify-between">

@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({
     t: (k: string) => k,
     i18n: { language: 'en', changeLanguage: vi.fn() },
   }),
-  Trans: ({ children }: any) => children,
+  Trans: ({ children }: { children?: React.ReactNode }) => children,
 }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, signOut: vi.fn(), role: null, loading: false }),
@@ -51,7 +51,7 @@ describe('LuxNav mobile drawer NavLink active states', () => {
     const about = drawer.querySelector('a[href="/about"]') as HTMLElement;
     const home = drawer.querySelector('a[href="/"]') as HTMLElement;
     expect(about).toHaveAttribute('aria-current', 'page');
-    expect(about.className).toMatch(/text-gold-hi/);
+    expect(about.className).toMatch(/text-gold-ink/);
     expect(home).not.toHaveAttribute('aria-current');
   });
 
@@ -61,7 +61,7 @@ describe('LuxNav mobile drawer NavLink active states', () => {
     const wholesale = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
     const compare = drawer.querySelector('a[href="/catalog"]') as HTMLElement;
     expect(wholesale).toHaveAttribute('aria-current', 'page');
-    expect(wholesale.className).toMatch(/text-gold-hi/);
+    expect(wholesale.className).toMatch(/text-gold-ink/);
     expect(compare).not.toHaveAttribute('aria-current');
     a.unmount();
 

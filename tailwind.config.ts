@@ -1,4 +1,6 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
+import tailwindcssTypography from "@tailwindcss/typography";
 
 export default {
   darkMode: ["class"],
@@ -69,6 +71,19 @@ export default {
         whatsapp: {
           DEFAULT: "hsl(var(--brand-whatsapp))",
           hover: "hsl(var(--brand-whatsapp-hover))",
+          solid: "hsl(var(--brand-whatsapp-solid))",
+          'solid-hover': "hsl(var(--brand-whatsapp-solid-hover))",
+          surface: "hsl(var(--brand-whatsapp-surface))",
+          'surface-hover': "hsl(var(--brand-whatsapp-surface-hover))",
+          ink: "hsl(var(--brand-whatsapp-ink))",
+        },
+        obsidian: {
+          DEFAULT: "hsl(var(--obsidian))",
+          2: "hsl(var(--obsidian-2))",
+          3: "hsl(var(--obsidian-3))",
+          foreground: "hsl(var(--obsidian-foreground))",
+          muted: "hsl(var(--obsidian-muted))",
+          dim: "hsl(var(--obsidian-dim))",
         },
         dark: {
           DEFAULT: "hsl(var(--dark))",
@@ -170,5 +185,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [tailwindcssAnimate, tailwindcssTypography],
 } satisfies Config;

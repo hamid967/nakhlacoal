@@ -15,10 +15,23 @@ import { ProductRecommender } from '@/components/ProductRecommender';
 
 const PALETTE = ['#1A4A00', '#C9A84C', '#2F6A12', '#B58E2E', '#3F6B2A', '#8B5A2B'];
 
+interface PortalOrder {
+  id: string;
+  status: string;
+  product_type?: string | null;
+  quantity?: number | null;
+  unit?: string | null;
+  created_at: string;
+}
+
+interface PortalProfile {
+  full_name?: string | null;
+}
+
 export default function PortalDashboard() {
   const { user } = useAuth();
-  const [orders, setOrders] = useState<any[]>([]);
-  const [profile, setProfile] = useState<any>(null);
+  const [orders, setOrders] = useState<PortalOrder[]>([]);
+  const [profile, setProfile] = useState<PortalProfile | null>(null);
 
   useEffect(() => {
     if (!user) return;

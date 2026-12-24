@@ -35,7 +35,7 @@ import {
   VAT_RATE,
   type PriceUnit,
 } from '@/data/pricing';
-import { brand, waLink } from '@/lib/brand';
+import { brand, waLinkProps, WHATSAPP_NUMBER } from '@/lib/brand';
 import { useCart, type CartUnit } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import ProductReviews from '@/components/ProductReviews';
@@ -388,7 +388,7 @@ export default function ProductDetail() {
                       activeImage.includes('/images/products/coconut/') || activeImage.includes('/assets/aistudio/')
                         ? 'aspect-[4/5] bg-surface-2 p-2'
                         : /trademark-\d/i.test(activeImage)
-                          ? 'aspect-square bg-[#faf7f0] p-6'
+                          ? 'aspect-square bg-ivory p-6'
                           : 'aspect-square bg-surface-2'
                     }`}
                     imgClassName={
@@ -419,7 +419,7 @@ export default function ProductDetail() {
                             onClick={() => setActiveImage(img.url)}
                             aria-label={(isAr ? img.alt_ar : img.alt_en) ?? name}
                             className={`aspect-square w-full overflow-hidden rounded-lg border transition-all ${
-                              thumbIsMark ? 'bg-[#faf7f0] p-1' : 'bg-surface-2'
+                              thumbIsMark ? 'bg-ivory p-1' : 'bg-surface-2'
                             } ${
                               activeImage === img.url ? 'border-gold ring-2 ring-gold/30' : 'border-border/60 hover:border-foreground/40'
                             }`}
@@ -592,17 +592,17 @@ export default function ProductDetail() {
                       : isAr ? 'أضف إلى السلة' : 'Add to cart'}
                 </button>
                 <a
-                  href={waLink(
+                  {...waLinkProps(
                     isAr
                       ? `${waMsg} — الكمية: ${qty}`
                       : `${waMsg} — Qty: ${qty}`,
                   )}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 h-12 px-6 border border-gold/60 text-gold-hi hover:bg-gold/10 text-sm uppercase tracking-[0.18em] transition-all"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden />
-                  {isAr ? 'واتساب' : 'WhatsApp'}
+                  {WHATSAPP_NUMBER
+                    ? (isAr ? 'واتساب' : 'WhatsApp')
+                    : (isAr ? 'استفسار' : 'Inquire')}
                 </a>
                 <Link
                   to={`/quote?product=${product.slug}${variant ? `&variant=${variant.sku}` : ''}`}

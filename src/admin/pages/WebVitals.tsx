@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, Activity, Gauge, MousePointerClick, Timer, Layers } from 'lucide-react';
+import { Loader2, Activity, Gauge, MousePointerClick, Timer, Layers, type LucideIcon } from 'lucide-react';
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   BarChart, Bar,
@@ -17,7 +17,7 @@ type Row = {
 const METRICS = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
 type MetricName = typeof METRICS[number];
 
-const META: Record<MetricName, { label: string; icon: any; unit: string; good: number; poor: number }> = {
+const META: Record<MetricName, { label: string; icon: LucideIcon; unit: string; good: number; poor: number }> = {
   LCP:  { label: 'Largest Contentful Paint', icon: Layers,             unit: 'ms', good: 2500, poor: 4000 },
   INP:  { label: 'Interaction to Next Paint', icon: MousePointerClick, unit: 'ms', good: 200,  poor: 500 },
   CLS:  { label: 'Cumulative Layout Shift',   icon: Activity,          unit: '',   good: 0.1,  poor: 0.25 },
@@ -79,7 +79,7 @@ export default function AdminWebVitals() {
   }, [days]);
 
   const summary = useMemo(() => {
-    const out: Record<MetricName, { p75: number; count: number }> = {} as any;
+    const out = {} as Record<MetricName, { p75: number; count: number }>;
     for (const m of METRICS) {
       const vs = rows.filter(r => r.metric_name === m).map(r => Number(r.metric_value));
       out[m] = { p75: p75(vs), count: vs.length };
@@ -100,7 +100,7 @@ export default function AdminWebVitals() {
       (b[r.metric_name] ||= []).push(Number(r.metric_value));
     }
     return Array.from(map.entries()).map(([t, b]) => {
-      const row: any = { t };
+      const row: Record<string, string | number | null> = { t };
       for (const m of METRICS) row[m] = b[m] ? p75(b[m]) : null;
       return row;
     });

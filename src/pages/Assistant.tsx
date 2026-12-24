@@ -382,7 +382,7 @@ export default function Assistant() {
               type="button"
               aria-label="إغلاق قائمة المحادثات"
               onClick={() => setThreadsDrawerOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-obsidian/45 backdrop-blur-[2px]"
             />
             <aside className="relative z-10 w-[84vw] max-w-[300px] h-dvh bg-background border-e border-border p-4 pb-safe flex flex-col gap-3 shadow-2xl">
               <div className="flex items-center justify-between pb-2 border-b border-border">

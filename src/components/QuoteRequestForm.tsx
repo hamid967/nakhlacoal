@@ -103,9 +103,10 @@ export function QuoteRequestForm({ initialProduct, initialSku }: QuoteRequestFor
       setDone(id);
       setValues(initial);
       toast.success('تم إرسال طلب عرض السعر — سنعاود التواصل خلال 24 ساعة');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[QuoteRequestForm]', err);
-      toast.error(err?.message || 'تعذّر إرسال الطلب، حاول مجدداً');
+      const msg = err instanceof Error ? err.message : undefined;
+      toast.error(msg || 'تعذّر إرسال الطلب، حاول مجدداً');
     } finally {
       setSubmitting(false);
     }

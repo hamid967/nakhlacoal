@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { TriangleAlert } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { waLink } from '@/lib/brand';
+import { waLinkProps } from '@/lib/brand';
 import { trackQuote, trackWhatsApp } from '@/lib/track';
 import {
   faq, features, hospitality, product, productImages, safetyNote, specsTable, trade,
@@ -160,7 +160,7 @@ export function TradeSection({ isAr }: { isAr: boolean }) {
             <Link to="/quote" onClick={() => trackQuote('wholesale')} className="btn-gold">
               {isAr ? 'طلب عرض سعر' : 'Request a quote'}
             </Link>
-            <a href={waLink('wholesale')} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp('alnakhla_trade')} className="btn-ghost-gold">
+            <a {...waLinkProps('wholesale')} onClick={() => trackWhatsApp('alnakhla_trade')} className="btn-ghost-gold">
               {isAr ? 'تواصل مع المبيعات' : 'Contact sales'}
             </a>
           </div>

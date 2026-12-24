@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
       changeLanguage: vi.fn(),
     },
   }),
-  Trans: ({ children }: any) => children,
+  Trans: ({ children }: { children?: React.ReactNode }) => children,
 }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, signOut: vi.fn(), role: null, loading: false }),
@@ -74,7 +74,7 @@ describe('LuxNav RTL behavior preserves NavLink active state', () => {
     expect(drawer.className).toMatch(/start-0/); // drawer opens from the reading-start side (right in RTL)
     const wholesale = drawer.querySelector('a[href="/wholesale"]') as HTMLElement;
     expect(wholesale).toHaveAttribute('aria-current', 'page');
-    expect(wholesale.className).toMatch(/text-gold-hi/);
+    expect(wholesale.className).toMatch(/text-gold-ink/);
     a.unmount();
 
     const b = renderAt('/catalog', 'rtl');

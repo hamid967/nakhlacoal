@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Beaker,
@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
+import { AdminSyncBanner } from '@/admin/components/AdminSyncBanner';
 
 type QcStatus = 'passed' | 'review' | 'rejected';
 
@@ -27,67 +29,6 @@ type QualityBatch = {
   status: QcStatus;
   notes?: string;
 };
-
-const STORAGE_KEY = 'palm-admin-qc-batches-v1';
-
-const SEED_BATCHES: QualityBatch[] = [
-  {
-    id: 'qc-1',
-    batchCode: 'LOT-2026-CC-114',
-    productName: 'فحم النخلة الأصلي — جوز الهند 100%',
-    testedAt: '2026-12-20',
-    inspector: 'مختبر جدة المركزي',
-    fixedCarbonPct: 88.4,
-    ashPct: 1.7,
-    moisturePct: 4.1,
-    burnMinutes: 135,
-    maxHeatC: 675,
-    status: 'passed',
-    notes: 'رماد أبيض متماسك، صفر رائحة، مطابق لشروط التصدير.',
-  },
-  {
-    id: 'qc-2',
-    batchCode: 'LOT-2026-HK-089',
-    productName: 'فحم المعسل والشيشة (مكعبات 25مم)',
-    testedAt: '2026-12-18',
-    inspector: 'فريق مراقبة الجودة',
-    fixedCarbonPct: 90.2,
-    ashPct: 1.4,
-    moisturePct: 3.6,
-    burnMinutes: 105,
-    maxHeatC: 620,
-    status: 'passed',
-    notes: 'مكعبات منتظمة بدون تشقق أثناء الاشتعال.',
-  },
-  {
-    id: 'qc-3',
-    batchCode: 'LOT-2026-CM-203',
-    productName: 'فحم المطاعم والمقاهي المضغوط',
-    testedAt: '2026-12-15',
-    inspector: 'مختبر جدة المركزي',
-    fixedCarbonPct: 86.1,
-    ashPct: 2.6,
-    moisturePct: 5.4,
-    burnMinutes: 255,
-    maxHeatC: 760,
-    status: 'passed',
-    notes: 'احتراق يتجاوز 4 ساعات دون تطاير شرر.',
-  },
-  {
-    id: 'qc-4',
-    batchCode: 'LOT-2026-BBQ-077',
-    productName: 'فحم الشواء والرحلات الطبيعي',
-    testedAt: '2026-12-12',
-    inspector: 'فريق مراقبة الجودة',
-    fixedCarbonPct: 83.2,
-    ashPct: 3.3,
-    moisturePct: 6.4,
-    burnMinutes: 170,
-    maxHeatC: 710,
-    status: 'review',
-    notes: 'رطوبة أعلى بـ 0.4% من المستهدف — جاري إعادة التجفيف قبل التعبئة.',
-  },
-];
 
 const STATUS_META: Record<QcStatus, { label: string; cls: string }> = {
   passed: { label: 'مطابق ومعتمد', cls: 'a-pill-green' },
@@ -108,32 +49,22 @@ const EMPTY_FORM = {
 };
 
 export default function AdminQuality() {
-  const [batches, setBatches] = useState<QualityBatch[]>(SEED_BATCHES);
+  const {
+    rows: batches,
+    version,
+    updatedAt,
+    loading,
+    saving,
+    error,
+    conflict,
+    isConfigured,
+    reload,
+    persist,
+  } = useAdminModuleState<QualityBatch>('quality');
   const [filter, setFilter] = useState<'all' | QcStatus>('all');
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as QualityBatch[];
-        if (Array.isArray(parsed) && parsed.length > 0) setBatches(parsed);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const persist = (next: QualityBatch[]) => {
-    setBatches(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -161,7 +92,7 @@ export default function AdminQuality() {
     };
   }, [batches]);
 
-  const handleAddBatch = (e: React.FormEvent) => {
+  const handleAddBatch = async (e: React.FormEvent) => {
     e.preventDefault();
     const ash = Number(form.ashPct);
     const moisture = Number(form.moisturePct);
@@ -187,15 +118,19 @@ export default function AdminQuality() {
       status: autoStatus,
       notes: form.notes.trim() || undefined,
     };
-    persist([created, ...batches]);
-    setForm(EMPTY_FORM);
-    setModalOpen(false);
-    toast.success(`تم تسجيل فحص الدفعة ${created.batchCode} (${STATUS_META[autoStatus].label})`);
+    const ok = await persist(
+      [created, ...batches],
+      `تم تسجيل فحص الدفعة ${created.batchCode} (${STATUS_META[autoStatus].label})`,
+    );
+    if (ok) {
+      setForm(EMPTY_FORM);
+      setModalOpen(false);
+    }
   };
 
   const setStatus = (id: string, status: QcStatus) => {
-    persist(batches.map((b) => (b.id === id ? { ...b, status } : b)));
-    toast.success('تم تحديث حالة اعتماد الدفعة');
+    const next = batches.map((b) => (b.id === id ? { ...b, status } : b));
+    void persist(next, 'تم تحديث حالة اعتماد الدفعة');
   };
 
   const exportCsv = () => {
@@ -234,6 +169,17 @@ export default function AdminQuality() {
           </button>
         </div>
       </div>
+
+      <AdminSyncBanner
+        isConfigured={isConfigured}
+        loading={loading}
+        saving={saving}
+        error={error}
+        conflict={conflict}
+        version={version}
+        updatedAt={updatedAt}
+        onReload={() => void reload()}
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

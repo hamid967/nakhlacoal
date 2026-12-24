@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 
 /**
  * Admin-only Realtime listener for new orders.
@@ -32,13 +33,14 @@ export function useRealtimeOrders() {
             description: `${row.product_type || 'منتج'} · ${row.company_name || row.contact_name || 'عميل'}`,
             duration: 8000,
             action: (
-              <button
+              <ToastAction
+                altText="عرض الطلب"
                 onClick={() => navigate(`/admin/orders?highlight=${row.id}`)}
                 className="text-xs font-semibold underline"
               >
                 عرض
-              </button>
-            ) as any,
+              </ToastAction>
+            ),
           });
         },
       )

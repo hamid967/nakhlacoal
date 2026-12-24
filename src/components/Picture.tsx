@@ -48,7 +48,7 @@ export function Picture({
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        {...(priority ? ({ fetchpriority: "high" } as any) : {})}
+        {...(priority ? ({ fetchpriority: "high" } as Record<string, string>) : {})}
         className={imgClassName}
         style={imgStyle}
       />

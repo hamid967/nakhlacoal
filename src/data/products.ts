@@ -6,15 +6,9 @@ import productHookahImg from '@/assets/product-hookah.jpg';
 import productBbqImg from '@/assets/product-bbq.jpg';
 import productLumpImg from '@/assets/product-lump.jpg';
 import productBoxImg from '@/assets/product-box.jpg';
+import { PRODUCT_SPECS, type ProductSpec } from '@/data/charcoalSpecs';
 
-export type ProductSpec = {
-  burn: string;
-  ash: string;
-  carbon: string;
-  moisture: string;
-  heat: string;
-  packaging: string;
-};
+export type { ProductSpec };
 
 export type ProductCategory = 'bbq' | 'shisha' | 'commercial' | 'export';
 export type ProductUseCase = 'home' | 'restaurant' | 'lounge' | 'outdoor' | 'export';
@@ -71,7 +65,7 @@ export const products: Product[] = [
     featuresEn: ['100% natural coconut shell', 'Even, long-lasting heat', 'Ultra-low ash & odorless', 'All-purpose 1 kg pack'],
     useCasesAr: ['الشيشة والمعسل', 'البخور والعود', 'الشواء والرحلات', 'المطاعم والمقاهي', 'الطهي التقليدي والبطيء'],
     useCasesEn: ['Hookah & Shisha', 'Incense & Oud', 'Outdoor BBQ & trips', 'Restaurants & cafés', 'Traditional slow cooking'],
-    specs: { burn: '+2h', ash: '<2%', carbon: '88%', moisture: '<5%', heat: '650°C+', packaging: '1 / 5 / 10 kg' },
+    specs: PRODUCT_SPECS.coconut,
   },
   {
     slug: 'incense',
@@ -90,7 +84,7 @@ export const products: Product[] = [
     featuresEn: ['80-disc pack', 'Instant ignition in 10 seconds', 'Grade-A durable discs', 'Ideal for all oud & bukhoor'],
     useCasesAr: ['المجالس والاستقبالات', 'المساجد والمناسبات', 'الاستخدام المنزلي اليومي'],
     useCasesEn: ['Majlis & receptions', 'Mosques & occasions', 'Daily home use'],
-    specs: { burn: '~45 min', ash: '<2%', carbon: '80%', moisture: '<5%', heat: '500°C', packaging: '80 discs / pack (33mm / 40mm)' },
+    specs: PRODUCT_SPECS.incense,
   },
   {
     slug: 'hookah',
@@ -113,7 +107,7 @@ export const products: Product[] = [
     featuresEn: ['100% natural coconut', 'Chemical & odor free', 'Steady 90+ min burn', 'Uniform cubes, white ash'],
     useCasesAr: ['مقاهي ولاونجات شيشة', 'استخدام منزلي فاخر', 'مناسبات خاصة'],
     useCasesEn: ['Shisha lounges & cafés', 'Premium home use', 'Private events'],
-    specs: { burn: '90+ min', ash: '<1.5%', carbon: '90%', moisture: '<4%', heat: '600°C', packaging: '1 kg (72/96/108 cubes)' },
+    specs: PRODUCT_SPECS.hookah,
   },
   {
     slug: 'bbq',
@@ -133,11 +127,11 @@ export const products: Product[] = [
     taglineEn: 'Steady, even heat without sudden flare-ups',
     descAr: 'فحم شواء طبيعي فاخر يمنحك حرارة عالية وثابتة لفترة طويلة، مع رماد أقل ودون أي روائح مزعجة، مثالي للمناسبات العائلية والرحلات البرية والطهي التقليدي البطيء.',
     descEn: 'Premium natural BBQ charcoal delivering high, steady heat for hours with minimal ash and no off-odors. Built for family gatherings, slow cooking, and outdoor escapes.',
-    featuresAr: ['احتراق طويل +3 ساعات', 'حرارة ثابتة 700°C دون لهب مفاجئ', 'بدون رائحة', 'مثالي للشواء والطهي البطيء'],
-    featuresEn: ['3+ hour burn', 'Steady 700°C heat, no flare-ups', 'Odor-free', 'Ideal for grilling & slow cooking'],
+    featuresAr: ['احتراق طويل 3–4 ساعات', 'حرارة ثابتة 700°C دون لهب مفاجئ', 'بدون رائحة', 'مثالي للشواء والطهي البطيء'],
+    featuresEn: ['3–4 hour burn', 'Steady 700°C heat, no flare-ups', 'Odor-free', 'Ideal for grilling & slow cooking'],
     useCasesAr: ['شواء خارجي ورحلات', 'طهي تقليدي وبطيء', 'تجمعات عائلية وفعاليات'],
     useCasesEn: ['Outdoor BBQ & trips', 'Traditional slow cooking', 'Family gatherings & events'],
-    specs: { burn: '+3h', ash: '<3%', carbon: '85%', moisture: '<6%', heat: '700°C+', packaging: '1 / 5 / 10 / 15 kg' },
+    specs: PRODUCT_SPECS.bbq,
   },
   {
     slug: 'compressed',
@@ -156,11 +150,11 @@ export const products: Product[] = [
     taglineEn: 'Consistent performance, easy storage & transport',
     descAr: 'فحم عالي الكثافة مصمم للمطاعم والمقاهي والفنادق، يمنحك أطول زمن احتراق وحرارة قوية متواصلة مع سهولة التخزين والنقل وكفاءة اقتصادية عالية.',
     descEn: 'High-density charcoal built for restaurants, cafés, and hotels — delivering sustained high heat, consistent performance, and compact storage.',
-    featuresAr: ['احتراق +4 ساعات', 'ثبات عالي في الأداء', 'سهولة التخزين والنقل', 'اقتصادي للمطاعم والمقاهي'],
-    featuresEn: ['4+ hour burn', 'Consistent heat output', 'Easy storage & handling', 'Cost-effective for HoReCa'],
+    featuresAr: ['احتراق 4–5 ساعات', 'ثبات عالي في الأداء', 'سهولة التخزين والنقل', 'اقتصادي للمطاعم والمقاهي'],
+    featuresEn: ['4–5 hour burn', 'Consistent heat output', 'Easy storage & handling', 'Cost-effective for HoReCa'],
     useCasesAr: ['مطاعم المشاوي', 'المقاهي واللاونجات', 'فنادق وضيافة تجارية'],
     useCasesEn: ['Grill restaurants', 'Cafés & lounges', 'Hotels & commercial catering'],
-    specs: { burn: '+4h', ash: '<3%', carbon: '86%', moisture: '<6%', heat: '750°C+', packaging: '10 kg commercial cartons' },
+    specs: PRODUCT_SPECS.compressed,
   },
   {
     slug: 'export',
@@ -179,7 +173,7 @@ export const products: Product[] = [
     featuresEn: ['Private label', 'Luxury packaging', 'Export-ready', '20/40 ft containers'],
     useCasesAr: ['التصدير العالمي', 'متاجر فاخرة', 'فنادق 5 نجوم'],
     useCasesEn: ['Global export', 'Premium retail', '5-star hotels'],
-    specs: { burn: 'Mixed', ash: '<3%', carbon: '85%+', moisture: '<6%', heat: '700°C+', packaging: '20 / 40 ft container' },
+    specs: PRODUCT_SPECS.export,
   },
 ];
 

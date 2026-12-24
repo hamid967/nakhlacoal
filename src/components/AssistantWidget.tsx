@@ -15,8 +15,10 @@ import {
 
 
 
+import type { ComponentPropsWithoutRef } from 'react';
+
 const mdComponents = {
-  a: ({ href, children }: any) => (
+  a: ({ href, children }: ComponentPropsWithoutRef<'a'>) => (
     <a
       href={href}
       target="_blank"
@@ -50,15 +52,53 @@ const loadMsgs = (): Msg[] => {
     return raw ? JSON.parse(raw) : [greet];
   } catch { return [greet]; }
 };
-const loadPendingOrder = (): Record<string, any> | null => {
+type PendingOrder = Record<string, unknown> & {
+  product_type?: string;
+  quantity?: number | string;
+  unit?: string;
+  company_name?: string;
+  contact_name?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+  address?: string;
+  delivery_method?: string;
+  notes?: string;
+  ai_summary?: string;
+};
+
+type SpeechRecognitionResultEventLike = {
+  resultIndex: number;
+  results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: SpeechRecognitionResultEventLike) => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+type WindowWithSpeech = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+
+const loadPendingOrder = (): PendingOrder | null => {
   try {
     const raw = sessionStorage.getItem(ORDER_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return raw ? (JSON.parse(raw) as PendingOrder) : null;
   } catch { return null; }
 };
 const makeId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-type ToolActivity = { name: string; args: Record<string, any>; result: any };
+type ToolActivity = { name: string; args: Record<string, unknown>; result: unknown };
 function extractTools(text: string): { tools: ToolActivity[]; clean: string } {
   const m = text.match(/<<TOOLS>>([\s\S]*?)<<END>>\n?/);
   if (!m) return { tools: [], clean: text };
@@ -73,7 +113,7 @@ const TOOL_META: Record<string, { icon: string; label: string }> = {
   recall_preferences: { icon: '💾', label: 'استرجاع التفضيلات' },
 };
 
-const buildWa = (o: Record<string, any>) => [
+const buildWa = (o: PendingOrder) => [
   '🌴 *طلب جديد — فحم النخلة*', '',
   `*المنتج:* ${o.product_type}`,
   `*الكمية:* ${o.quantity} ${o.unit}`,
@@ -96,7 +136,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   const [model, setModel] = useState<AssistantModelId>('gemini-helium');
   const [streaming, setStreaming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [pendingOrder, setPendingOrder] = useState<Record<string, any> | null>(() => loadPendingOrder());
+  const [pendingOrder, setPendingOrder] = useState<PendingOrder | null>(() => loadPendingOrder());
   const [formData, setFormData] = useState({ contact_name: '', phone: '', address: '', delivery_method: 'توصيل' as 'توصيل' | 'استلام من المستودع' });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [reviewMode, setReviewMode] = useState(false);
@@ -116,19 +156,21 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   const [threadsLoading, setThreadsLoading] = useState(false);
   const hydratedFromCloud = useRef(false);
   const [listening, setListening] = useState(false);
-  const recognitionRef = useRef<any>(null);
-  const voiceSupported = typeof window !== 'undefined' && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const speechCtor = typeof window !== 'undefined'
+    ? ((window as WindowWithSpeech).SpeechRecognition || (window as WindowWithSpeech).webkitSpeechRecognition)
+    : undefined;
+  const voiceSupported = !!speechCtor;
 
   const toggleVoice = () => {
-    if (!voiceSupported) { toast.error('المتصفح لا يدعم الإدخال الصوتي'); return; }
+    if (!speechCtor) { toast.error('المتصفح لا يدعم الإدخال الصوتي'); return; }
     if (listening) { recognitionRef.current?.stop(); return; }
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    const rec = new SR();
+    const rec = new speechCtor();
     rec.lang = 'ar-SA';
     rec.interimResults = true;
     rec.continuous = false;
     let finalText = '';
-    rec.onresult = (e: any) => {
+    rec.onresult = (e) => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
@@ -136,7 +178,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
       }
       setInput((finalText + interim).trim());
     };
-    rec.onerror = (e: any) => { setListening(false); if (e.error !== 'aborted' && e.error !== 'no-speech') toast.error('تعذّر الاستماع'); };
+    rec.onerror = (e) => { setListening(false); if (e.error !== 'aborted' && e.error !== 'no-speech') toast.error('تعذّر الاستماع'); };
     rec.onend = () => { setListening(false); recognitionRef.current = null; inputRef.current?.focus(); };
     recognitionRef.current = rec;
     setListening(true);
@@ -171,7 +213,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
         .eq('user_id', userId)
         .maybeSingle();
       if (pending?.data && Object.keys(pending.data as object).length) {
-        setPendingOrder(pending.data as Record<string, any>);
+        setPendingOrder(pending.data as PendingOrder);
       }
       if (pending?.form && Object.keys(pending.form as object).length) {
         setFormData(f => ({ ...f, ...(pending.form as typeof f) }));
@@ -214,7 +256,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
       .limit(30);
-    setThreads((data ?? []).map((r: any) => ({ id: r.id, title: r.title, preview: r.last_message_preview, updated_at: r.updated_at })));
+    setThreads((data ?? []).map((r) => ({ id: r.id, title: r.title, preview: r.last_message_preview, updated_at: r.updated_at })));
     setThreadsLoading(false);
   };
   useEffect(() => { if (threadsOpen) loadThreads(); }, [threadsOpen, userId, conversationId]);
@@ -229,7 +271,11 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
       .eq('conversation_id', id)
       .order('created_at', { ascending: true })
       .limit(200);
-    const restored: Msg[] = (rows ?? []).map((r: any) => ({ id: r.id, role: r.role, content: r.content }));
+    const restored: Msg[] = (rows ?? []).map((r) => ({
+      id: r.id,
+      role: r.role === 'user' ? 'user' : 'assistant',
+      content: r.content,
+    }));
     setMessages([greet, ...restored]);
     setPendingOrder(null);
     setTimeout(() => scrollRef.current?.scrollTo({ top: 9e9 }), 60);
@@ -251,7 +297,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   useEffect(() => {
     if (userId && hydratedFromCloud.current) {
       if (pendingOrder) {
-        supabase.from('pending_orders').upsert({ user_id: userId, data: pendingOrder, form: formData }).then(() => {});
+        supabase.from('pending_orders').upsert({ user_id: userId, data: pendingOrder as unknown as import('@/integrations/supabase/types').Json, form: formData }).then(() => {});
       } else {
         supabase.from('pending_orders').delete().eq('user_id', userId).then(() => {});
       }
@@ -268,7 +314,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
     }
   }, [open, messages]);
 
-  const finalize = async (order: Record<string, any>) => {
+  const finalize = async (order: PendingOrder) => {
     setSubmitting(true);
     const waText = buildWa(order);
     const waUrl = waLink(waText);
@@ -413,12 +459,12 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
   const waHref = waLink(contextSummary);
 
   const lastAssistant = [...messages].reverse().find(m => m.role === 'assistant' && m.content.trim());
-  const preview = lastAssistant?.content.replace(/[#*`_>\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  const preview = lastAssistant?.content.replace(/[#*`_>-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
 
   return (
     <>
       {/* Last-message preview pill (shown when widget is closed) */}
-      {!open && preview && preview !== greet.content.replace(/[#*`_>\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) && (
+      {!open && preview && preview !== greet.content.replace(/[#*`_>-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) && (
         <div
           className="fixed bottom-[calc(136px+env(safe-area-inset-bottom,0px))] lg:bottom-24 end-3.5 sm:end-5 lg:end-6 z-40 max-w-[250px] sm:max-w-[280px] rounded-2xl rounded-br-sm glass-strip !border-gold/30 px-3 py-2 text-xs text-foreground animate-fade-in font-arabic"
           role="status"
@@ -438,7 +484,7 @@ export function AssistantWidget({ open, onClose }: { open: boolean; onClose: () 
           type="button"
           onClick={onClose}
           aria-label="إغلاق نافذة المساعد"
-          className="sm:hidden fixed inset-0 z-[65] bg-black/45 backdrop-blur-[1px]"
+          className="sm:hidden fixed inset-0 z-[65] bg-obsidian/45 backdrop-blur-[1px]"
         />
       )}
 

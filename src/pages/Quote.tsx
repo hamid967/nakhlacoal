@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SEO } from '@/components/SEO';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FileText, Sparkles, MessageCircle, Phone, Mail, Clock, Calculator, Copy, Check, Send } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -106,7 +106,14 @@ export default function Quote() {
     if (!parsed.success || parsed.data.count === 0) return null;
     const d = parsed.data;
     // Strip control chars and clamp label length on the final formatting step.
-    const clean = (s: string) => s.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 120);
+    const clean = (s: string) =>
+      Array.from(s)
+        .filter((ch) => {
+          const code = ch.charCodeAt(0);
+          return code >= 32 && code !== 127;
+        })
+        .join('')
+        .slice(0, 120);
     const lines = d.items
       .map((i, idx) => `${idx + 1}) ${clean(i.label)} — ${i.qty} ${unitAr(i.unit)} = ${fmt(i.lineTotal)} ر.س`)
       .join('\n');
@@ -123,11 +130,17 @@ export default function Quote() {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const navigate = useNavigate();
   const sendSummaryWhatsApp = () => {
     const t = buildValidatedSummary();
     if (!t) return toast.error('أضف منتجاً أولاً لتوليد الملخص');
-    // waLink centralizes number + encodeURIComponent; never bypass it.
-    window.open(waLink(t), '_blank', 'noopener,noreferrer');
+    if (WHATSAPP_NUMBER) {
+      window.open(waLink(t), '_blank', 'noopener,noreferrer');
+    } else {
+      navigator.clipboard?.writeText(t).catch(() => {});
+      toast.info('تم نسخ ملخص التسعيرة — يمكنك إرساله عبر نموذج التواصل');
+      navigate('/contact');
+    }
   };
 
   return (

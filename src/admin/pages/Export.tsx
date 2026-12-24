@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { waLink } from '@/lib/brand';
+import { useAdminModuleState } from '@/admin/hooks/useAdminModuleState';
+import { AdminSyncBanner } from '@/admin/components/AdminSyncBanner';
 
 type ExportStage = 'inquiry' | 'production' | 'customs' | 'shipped' | 'delivered';
 
@@ -36,8 +38,6 @@ type ExportShipment = {
   eta: string;
 };
 
-const STORAGE_KEY = 'palm-admin-export-shipments-v1';
-
 const STAGE_META: Record<ExportStage, { label: string; pill: string }> = {
   inquiry: { label: 'عرض سعر', pill: 'a-pill' },
   production: { label: 'قيد التجهيز والتعبئة', pill: 'a-pill-gold' },
@@ -45,54 +45,6 @@ const STAGE_META: Record<ExportStage, { label: string; pill: string }> = {
   shipped: { label: 'مشحون بحرياً', pill: 'a-pill-green' },
   delivered: { label: 'تم التسليم', pill: 'a-pill-green' },
 };
-
-const SEED_SHIPMENTS: ExportShipment[] = [
-  {
-    id: 'exp-1',
-    ref: 'EXP-2026-041',
-    client: 'Al Khaleej Hospitality Trading',
-    country: 'الإمارات — دبي',
-    port: 'Jebel Ali Port',
-    incoterm: 'CIF',
-    container: '40ft HC (24–26t)',
-    grade: 'فحم جوز الهند الأصلي (مكعبات 25مم)',
-    tons: 24,
-    valueUsd: 38400,
-    stage: 'shipped',
-    docs: { co: true, msds: true, sgs: true, invoice: true },
-    eta: '2026-12-28',
-  },
-  {
-    id: 'exp-2',
-    ref: 'EXP-2026-042',
-    client: 'Hanseatic Shisha GmbH',
-    country: 'ألمانيا — هامبورغ',
-    port: 'Port of Hamburg',
-    incoterm: 'FOB Jeddah',
-    container: '20ft (11–13t)',
-    grade: 'فحم المعسل والشيشة OEM',
-    tons: 12,
-    valueUsd: 21600,
-    stage: 'customs',
-    docs: { co: true, msds: true, sgs: true, invoice: false },
-    eta: '2027-01-12',
-  },
-  {
-    id: 'exp-3',
-    ref: 'EXP-2026-043',
-    client: 'Kuwait Grill Supply Co.',
-    country: 'الكويت',
-    port: 'Shuwaikh Port',
-    incoterm: 'CIF',
-    container: '20ft (11–13t)',
-    grade: 'فحم المطاعم المضغوط (كراتين 10 كجم)',
-    tons: 13,
-    valueUsd: 16900,
-    stage: 'production',
-    docs: { co: true, msds: true, sgs: false, invoice: false },
-    eta: '2027-01-05',
-  },
-];
 
 const EMPTY_FORM = {
   client: '',
@@ -109,32 +61,22 @@ const EMPTY_FORM = {
 const fmtNum = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 export default function AdminExport() {
-  const [shipments, setShipments] = useState<ExportShipment[]>(SEED_SHIPMENTS);
+  const {
+    rows: shipments,
+    version,
+    updatedAt,
+    loading,
+    saving,
+    error,
+    conflict,
+    isConfigured,
+    reload,
+    persist,
+  } = useAdminModuleState<ExportShipment>('export');
   const [stageFilter, setStageFilter] = useState<'all' | ExportStage>('all');
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as ExportShipment[];
-        if (Array.isArray(parsed) && parsed.length > 0) setShipments(parsed);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const persist = (next: ExportShipment[]) => {
-    setShipments(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -157,7 +99,7 @@ export default function AdminExport() {
     return { totalUsd, totalTons, active, count: shipments.length };
   }, [shipments]);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.client.trim() || !form.country.trim()) {
       toast.error('يرجى إدخال اسم العميل والدولة الوجهة.');
@@ -165,7 +107,7 @@ export default function AdminExport() {
     }
     const created: ExportShipment = {
       id: `exp-${Date.now().toString(36)}`,
-      ref: `EXP-2026-${String(shipments.length + 41).padStart(3, '0')}`,
+      ref: `EXP-2026-${String(shipments.length + 1).padStart(3, '0')}`,
       client: form.client.trim(),
       country: form.country.trim(),
       port: form.port.trim() || 'Jeddah Islamic Port',
@@ -178,23 +120,23 @@ export default function AdminExport() {
       docs: { co: false, msds: true, sgs: false, invoice: false },
       eta: form.eta,
     };
-    persist([created, ...shipments]);
-    setForm(EMPTY_FORM);
-    setModalOpen(false);
-    toast.success(`تمت إضافة شحنة التصدير ${created.ref}`);
+    const ok = await persist([created, ...shipments], `تمت إضافة شحنة التصدير ${created.ref}`);
+    if (ok) {
+      setForm(EMPTY_FORM);
+      setModalOpen(false);
+    }
   };
 
   const updateStage = (id: string, stage: ExportStage) => {
-    persist(shipments.map((s) => (s.id === id ? { ...s, stage } : s)));
-    toast.success('تم تحديث مرحلة الشحنة');
+    const next = shipments.map((s) => (s.id === id ? { ...s, stage } : s));
+    void persist(next, 'تم تحديث مرحلة الشحنة');
   };
 
   const toggleDoc = (id: string, docKey: keyof ExportShipment['docs']) => {
-    persist(
-      shipments.map((s) =>
-        s.id === id ? { ...s, docs: { ...s.docs, [docKey]: !s.docs[docKey] } } : s,
-      ),
+    const next = shipments.map((s) =>
+      s.id === id ? { ...s, docs: { ...s.docs, [docKey]: !s.docs[docKey] } } : s,
     );
+    void persist(next);
   };
 
   const exportCsv = () => {
@@ -233,6 +175,17 @@ export default function AdminExport() {
           </button>
         </div>
       </div>
+
+      <AdminSyncBanner
+        isConfigured={isConfigured}
+        loading={loading}
+        saving={saving}
+        error={error}
+        conflict={conflict}
+        version={version}
+        updatedAt={updatedAt}
+        onReload={() => void reload()}
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

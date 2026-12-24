@@ -5,6 +5,7 @@ import {
   Award, ShieldCheck, Globe, FileText, Download, Cpu, FlaskConical,
   Trees, Flame, Snowflake, Filter, Package, ClipboardCheck, Ship,
   Sparkles, Thermometer, Droplets, Wind, Mountain, Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Link } from 'react-router-dom';
@@ -12,6 +13,7 @@ import { SEO } from '@/components/SEO';
 import { SectionHeader, Stat } from '@/components/ui-lux';
 import { SectionSkeleton } from '@/components/SectionSkeleton';
 import { trademarks } from '@/data/trademarks';
+import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
 import { useLiveLabReport } from '@/hooks/useLiveLabReport';
 
 const CinematicGallery = lazy(() => import('./quality/CinematicGallery'));
@@ -37,7 +39,7 @@ function Counter({ to, suffix = '', duration = 2 }: { to: number; suffix?: strin
 /* ---------------- Radial Gauge ---------------- */
 function Gauge({
   label, value, suffix, max = 100, tip, icon: Icon,
-}: { label: string; value: number; suffix: string; max?: number; tip: string; icon: any }) {
+}: { label: string; value: number; suffix: string; max?: number; tip: string; icon: LucideIcon }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: '-80px' });
   const [progress, setProgress] = useState(0);
@@ -127,10 +129,10 @@ function Embers() {
 
 /* ---------------- Data ---------------- */
 const gauges = [
-  { label: 'نسبة الكربون', value: 85, suffix: '%', tip: 'كلما ارتفعت نسبة الكربون الثابت، زادت كفاءة الاحتراق ومدته.', icon: Flame },
-  { label: 'نسبة الرماد', value: 3, suffix: '%', max: 10, tip: 'رماد منخفض = نظافة أعلى وقيمة حرارية أكبر لكل كيلوغرام.', icon: Mountain },
-  { label: 'الرطوبة', value: 6, suffix: '%', max: 20, tip: 'الرطوبة المنخفضة تضمن إشعالاً سريعاً ودخاناً أقل.', icon: Droplets },
-  { label: 'زمن الاحتراق', value: 185, suffix: 'د', max: 240, tip: 'متوسط زمن احتراق قطعة واحدة في ظروف مشواة قياسية.', icon: Thermometer },
+  { label: 'نسبة الكربون', value: BENCHMARK_SPECS.carbon.numericMin, suffix: '%', tip: 'كلما ارتفعت نسبة الكربون الثابت، زادت كفاءة الاحتراق ومدته.', icon: Flame },
+  { label: 'نسبة الرماد', value: BENCHMARK_SPECS.ash.numericMax, suffix: '%', max: 10, tip: 'رماد منخفض = نظافة أعلى وقيمة حرارية أكبر لكل كيلوغرام.', icon: Mountain },
+  { label: 'الرطوبة', value: BENCHMARK_SPECS.moisture.numericMax, suffix: '%', max: 20, tip: 'الرطوبة المنخفضة تضمن إشعالاً سريعاً ودخاناً أقل.', icon: Droplets },
+  { label: 'زمن الاحتراق', value: 240, suffix: 'د', max: 300, tip: 'أعلى زمن احتراق للفئات الكثيفة والتجارية (4–5 ساعات).', icon: Thermometer },
   { label: 'الأداء الحراري', value: 750, suffix: '°C', max: 900, tip: 'أقصى درجة حرارة سطحية مقاسة في غرفة الاحتراق.', icon: Zap },
   { label: 'المواد المتطايرة', value: 6, suffix: '%', max: 15, tip: 'مواد متطايرة منخفضة تعني دخاناً أقل ورائحة محايدة.', icon: Wind },
 ];
@@ -210,11 +212,11 @@ export default function Quality() {
       name: 'Palm Charcoal',
       brand: { '@type': 'Brand', name: 'فحم النخلة' },
       additionalProperty: [
-        { '@type': 'PropertyValue', name: 'Fixed Carbon', value: '85%' },
-        { '@type': 'PropertyValue', name: 'Ash', value: '3%' },
-        { '@type': 'PropertyValue', name: 'Moisture', value: '6%' },
-        { '@type': 'PropertyValue', name: 'Burn Time', value: '185 min' },
-        { '@type': 'PropertyValue', name: 'Max Temperature', value: '750°C' },
+        { '@type': 'PropertyValue', name: 'Fixed Carbon', value: BENCHMARK_SPECS.carbon.value },
+        { '@type': 'PropertyValue', name: 'Ash', value: BENCHMARK_SPECS.ash.value },
+        { '@type': 'PropertyValue', name: 'Moisture', value: BENCHMARK_SPECS.moisture.value },
+        { '@type': 'PropertyValue', name: 'Burn Time', value: BENCHMARK_SPECS.burn.valueEn },
+        { '@type': 'PropertyValue', name: 'Max Temperature', value: BENCHMARK_SPECS.heat.raw },
       ],
     },
     hasCredential: certificates.map((c) => ({
@@ -235,7 +237,7 @@ export default function Quality() {
       />
 
       {/* Cinematic Hero */}
-      <section className="relative pt-40 pb-32 overflow-hidden bg-gradient-to-b from-dark via-dark-2 to-background">
+      <section className="relative pt-40 pb-32 overflow-hidden bg-gradient-to-b from-obsidian via-obsidian-2 to-obsidian text-obsidian-foreground">
         <div className="absolute inset-0 opacity-40"
           style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, hsl(var(--gold) / 0.18), transparent 40%), radial-gradient(circle at 80% 70%, hsl(var(--jade) / 0.25), transparent 50%)' }}
         />
@@ -251,14 +253,14 @@ export default function Quality() {
           <motion.h1
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-5xl md:text-7xl lg:text-8xl font-arabic font-bold leading-[1.1] text-background max-w-5xl"
+            className="text-5xl md:text-7xl lg:text-8xl font-arabic font-bold leading-[1.1] text-obsidian-foreground max-w-5xl"
           >
             كل دفعة... <span className="text-gold-hi">مقيسة</span> ومعتمدة.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.3 }}
-            className="text-lg md:text-xl text-background/70 max-w-2xl mt-8 font-arabic leading-loose"
+            className="text-lg md:text-xl text-obsidian-muted max-w-2xl mt-8 font-arabic leading-loose"
           >
             كل شحنة من فحم النخلة تمر عبر سلسلة من اختبارات الجودة الدقيقة لضمان أعلى مستويات الأداء والاحتراق والثبات.
           </motion.p>
@@ -318,11 +320,11 @@ export default function Quality() {
                 initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.08 }}
                 whileHover={{ y: -6 }}
-                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-dark via-dark-2 to-dark border border-gold/20"
+                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-obsidian via-obsidian-2 to-obsidian border border-gold/20"
               >
                 <div className="absolute inset-0 opacity-30 group-hover:opacity-50 transition-opacity"
                   style={{ backgroundImage: `radial-gradient(circle at ${30 + i * 8}% ${40 + i * 5}%, hsl(var(--gold-hi) / 0.5), transparent 60%)` }} />
-                <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-background">
+                <div className="absolute inset-0 flex flex-col items-end justify-end p-5 text-obsidian-foreground">
                   <FlaskConical className="w-8 h-8 text-gold-hi mb-3 opacity-70" />
                   <span className="font-arabic font-bold text-lg">{label}</span>
                 </div>
@@ -422,7 +424,7 @@ export default function Quality() {
               <DialogHeader>
                 <DialogTitle className="font-arabic text-2xl">{certificates[openCert].name}</DialogTitle>
               </DialogHeader>
-              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-dark to-dark-2 flex flex-col items-center justify-center text-background border border-gold/30">
+              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-obsidian to-obsidian-2 flex flex-col items-center justify-center text-obsidian-foreground border border-gold/30">
                 {(() => { const I = certificates[openCert].icon; return <I className="w-20 h-20 text-gold-hi mb-4" />; })()}
                 <p className="font-arabic text-lg">{certificates[openCert].name}</p>
                 <p className="text-xs font-mono text-gold-hi/70 mt-2">{certificates[openCert].code}</p>

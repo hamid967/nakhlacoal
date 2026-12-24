@@ -38,7 +38,7 @@ export function StickyMobileCTA() {
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-full opacity-0'
       }`}
     >
-      <div className="surface-dark flex items-center gap-2 rounded-brand-md border border-gold/30 bg-[#0B120F]/95 p-2 shadow-xl">
+      <div className="surface-dark flex items-center gap-2 rounded-brand-md border border-gold/30 bg-obsidian/95 p-2 shadow-xl">
         <button
           type="button"
           onClick={() => {
@@ -59,7 +59,7 @@ export function StickyMobileCTA() {
           <span className="relative inline-flex items-center">
             <ShoppingBag className="h-4 w-4" aria-hidden />
             {count > 0 && (
-              <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded bg-[#0B120F] px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#F4DE9D]">
+              <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded bg-obsidian px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-hi">
                 {count}
               </span>
             )}
@@ -81,7 +81,7 @@ export function StickyMobileCTA() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={isAr ? 'إرسال الطلب عبر واتساب' : 'Order via WhatsApp'}
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-brand-sm border border-[#25D366]/55 bg-[#123020] text-[#7CF4A8] transition hover:bg-[#173D29]"
+          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-brand-sm border border-whatsapp/55 bg-whatsapp-surface text-whatsapp-ink transition hover:bg-whatsapp-surface-hover"
         >
           <MessageCircle className="h-5 w-5" aria-hidden />
         </a>

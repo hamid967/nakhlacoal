@@ -12,7 +12,25 @@ const statusTint: Record<string, string> = {
   delivered: 'green', completed: 'green', cancelled: 'rose',
 };
 
-async function downloadOrderPdf(o: any) {
+interface PortalOrderRow {
+  id: string;
+  unit_price_sar?: number | null;
+  quantity?: number | null;
+  subtotal_sar?: number | null;
+  vat_amount_sar?: number | null;
+  grand_total_sar?: number | null;
+  contact_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  company_name?: string | null;
+  city?: string | null;
+  product_type?: string | null;
+  unit?: string | null;
+  status: string;
+  created_at: string;
+}
+
+async function downloadOrderPdf(o: PortalOrderRow) {
   try {
     const unitPrice = Number(o.unit_price_sar || 0);
     const qty = Number(o.quantity || 0);
@@ -44,7 +62,7 @@ async function downloadOrderPdf(o: any) {
 
 export default function PortalOrders() {
   const { user } = useAuth();
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<PortalOrderRow[]>([]);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<string>('');
 

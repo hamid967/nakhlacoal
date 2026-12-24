@@ -57,10 +57,17 @@ function segmentOf(count: number, revenue: number): Segment {
   return 'new';
 }
 
+type PriceTier = { pricePerKg?: number | string; price_sar?: number | string };
+type InventoryRow = {
+  slug?: string;
+  match_pattern?: string | null;
+  tiers?: unknown;
+};
+
 export default function AdminCustomers() {
   const [rows, setRows] = useState<Customer[]>([]);
   const [allOrders, setAllOrders] = useState<OrderRow[]>([]);
-  const [inv, setInv] = useState<any[]>([]);
+  const [inv, setInv] = useState<InventoryRow[]>([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -159,10 +166,10 @@ export default function AdminCustomers() {
     const q = Number(o.quantity) || 0;
     const kg = u.includes('ton') || u.includes('طن') ? q * 1000 : u.includes('box') || u.includes('كرت') ? q * 10 : q;
     const item = inv.find((it) => {
-      try { return new RegExp(it.match_pattern || it.slug, 'i').test(o.product_type || ''); } catch { return false; }
+      try { return new RegExp(it.match_pattern || it.slug || '', 'i').test(o.product_type || ''); } catch { return false; }
     });
-    const tiers = Array.isArray(item?.tiers) ? item!.tiers : [];
-    const price = tiers.length ? Math.min(...tiers.map((t: any) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
+    const tiers = Array.isArray(item?.tiers) ? (item.tiers as PriceTier[]) : [];
+    const price = tiers.length ? Math.min(...tiers.map((t) => Number(t.pricePerKg ?? t.price_sar) || 0).filter(Boolean)) : 0;
     return kg * price;
   };
   const ordersOf = (c: Customer): OrderRow[] => {
@@ -181,7 +188,11 @@ export default function AdminCustomers() {
     return { count: os.length, revenue, segment: segmentOf(os.length, revenue), lastAt: os[0]?.created_at ?? null, orders: os };
   };
 
-  const set = (k: keyof Customer, v: any) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof Customer, v: string) =>
+    setForm((f) => ({
+      ...f,
+      [k]: k === 'payment_terms_days' || k === 'credit_limit_sar' || k === 'balance_sar' ? Number(v) : v,
+    }));
 
   return (
     <div className="space-y-5">

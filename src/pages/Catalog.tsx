@@ -87,7 +87,7 @@ export default function Catalog() {
             </h3>
             <div className="grid grid-cols-5 gap-3">
               {trademarks.map((tm) => (
-                <div key={tm.id} className="rounded border border-stone-200 bg-[#faf7f0] p-2 text-center">
+                <div key={tm.id} className="rounded border border-stone-200 bg-ivory p-2 text-center">
                   <img
                     src={tm.image}
                     alt={isAr ? tm.nameAr : tm.nameEn}
@@ -127,9 +127,9 @@ export default function Catalog() {
                   alt={p.nameEn}
                   className={`w-full rounded border border-stone-200 ${
                     p.isTrademarkImage
-                      ? 'h-56 object-contain bg-[#faf7f0] p-3'
+                      ? 'h-56 object-contain bg-ivory p-3'
                       : p.isPosterImage
-                        ? 'h-72 object-contain bg-[#0d0b09]'
+                        ? 'h-72 object-contain bg-obsidian'
                         : 'h-56 object-cover'
                   }`}
                 />
