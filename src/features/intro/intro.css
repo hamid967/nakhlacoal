@@ -1,335 +1,344 @@
 /* ─────────────────────────────────────────────────────────────
-   Palm Charcoal — 10-second company intro (light palm theme).
-   Colours come only from the site tokens in src/index.css.
+   Palm Charcoal — "From ember to palm" 4-second single-scene intro.
+   Always dark obsidian, opaque from frame 0, tokens from src/index.css.
+   No hex colors. Only transform, opacity, and clip-path are animated.
    ───────────────────────────────────────────────────────────── */
 
 .pc-intro {
   --pc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pc-reveal-x: 50%;
+  --pc-reveal-y: 46%;
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  color: hsl(var(--foreground));
   isolation: isolate;
-  animation: pc-fade-in 360ms ease-out both;
+  color: hsl(var(--obsidian-foreground));
+  background-color: hsl(var(--obsidian));
+  opacity: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.pc-intro[data-exiting='true'] {
-  animation: pc-fade-out 520ms var(--pc-ease) forwards;
+
+/* Remove default browser ring on the dialog container itself;
+   focus ring stays clearly visible on the Skip button during Tab nav. */
+.pc-intro:focus {
+  outline: none;
+}
+
+/* Phase 4 (3.4–4.0s): expanding circular hole opens from the logo center */
+.pc-intro[data-phase='reveal'] {
+  animation: pc-iris-hole 600ms cubic-bezier(0.32, 0, 0.2, 1) forwards;
   pointer-events: none;
 }
 
+/* Early skip (button / tap / click / Esc): crisp 300ms exit */
+.pc-intro[data-exiting='true'] {
+  animation: pc-skip-fade 300ms var(--pc-ease) forwards;
+  pointer-events: none;
+}
+
+/* Always-dark warm obsidian backdrop (opaque from frame 0) */
 .pc-intro__bg {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   background:
-    radial-gradient(60% 55% at 50% 42%, hsl(var(--gold) / 0.16), transparent 70%),
-    radial-gradient(80% 70% at 85% 100%, hsl(var(--palm-deep) / 0.08), transparent 70%),
-    radial-gradient(70% 60% at 10% 0%, hsl(var(--surface-2)), transparent 70%),
-    hsl(var(--background));
+    radial-gradient(56% 48% at 50% 48%, hsl(var(--obsidian-3) / 0.72), transparent 72%),
+    radial-gradient(90% 80% at 50% 100%, hsl(var(--ember) / 0.08), transparent 68%),
+    hsl(var(--obsidian));
+  pointer-events: none;
 }
 
-/* ── top bar: progress + skip ─────────────────────────────── */
-.pc-intro__bar {
+/* Single Canvas 2D layer for breathing ember + rising palm sparks */
+.pc-intro__canvas {
   position: absolute;
-  inset-inline: 0;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: max(1rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 2.5rem) 0;
-}
-.pc-intro__progress {
-  display: flex;
-  flex: 1;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pc-intro__progress li {
-  flex: 1;
-  height: 3px;
-  border-radius: 3px;
-  background: hsl(var(--foreground) / 0.12);
-  overflow: hidden;
-}
-.pc-intro__progress i {
-  display: block;
-  height: 100%;
+  inset: 0;
+  z-index: 1;
   width: 100%;
-  background: hsl(var(--gold-ink));
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-html[dir='rtl'] .pc-intro__progress i,
-.pc-intro[dir='rtl'] .pc-intro__progress i { transform-origin: right center; }
-.pc-intro__progress li[data-state='done'] i { transform: scaleX(1); }
-.pc-intro__progress li[data-state='active'] i {
-  animation: pc-seg var(--pc-seg-ms, 2500ms) linear forwards;
+  height: 100%;
+  display: block;
+  pointer-events: none;
 }
 
+/* Minimal top-corner Skip control (≥44×44px, safe-area aware) */
 .pc-intro__skip {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  right: auto;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0.5rem 1.1rem;
+  padding: 0.5rem 1.15rem;
   border-radius: 999px;
-  border: 1px solid hsl(var(--gold-ink) / 0.55);
-  background: hsl(var(--surface) / 0.85);
-  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--gold) / 0.42);
+  background: hsl(var(--obsidian-2) / 0.78);
+  color: hsl(var(--obsidian-foreground));
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
-  transition: background 200ms, border-color 200ms;
-  backdrop-filter: blur(6px);
-}
-.pc-intro__skip:hover { background: hsl(var(--gold) / 0.16); border-color: hsl(var(--gold-ink)); }
-.pc-intro__count {
-  min-width: 1.5em;
-  padding: 0 0.35em;
-  border-radius: 999px;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  font-size: 0.75rem;
-  line-height: 1.6;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.pc-intro[dir='rtl'] .pc-intro__skip-icon { transform: scaleX(-1); }
-
-/* ── slides ────────────────────────────────────────────────── */
-.pc-intro__stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 5.5rem clamp(1rem, 5vw, 3rem) 2rem;
-}
-.pc-slide {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  width: min(100%, 1040px);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px) scale(0.985);
-  transition: opacity 600ms var(--pc-ease), transform 800ms var(--pc-ease), visibility 0s linear 600ms;
-}
-.pc-slide[data-active='true'] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 650ms var(--pc-ease) 120ms, transform 900ms var(--pc-ease) 120ms, visibility 0s;
+  transition: opacity 200ms var(--pc-ease), transform 200ms var(--pc-ease);
 }
 
-/* staggered children — only animate while their slide is active */
-.pc-in { opacity: 0; transform: translateY(12px); }
-.pc-slide[data-active='true'] .pc-in {
-  animation: pc-rise 700ms var(--pc-ease) both;
-  animation-delay: calc(var(--d, 0ms) + 150ms);
+.pc-intro[dir='ltr'] .pc-intro__skip {
+  left: auto;
+  right: max(1rem, env(safe-area-inset-right));
 }
 
-.pc-slide__eyebrow {
-  margin-top: 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem);
-  font-weight: 700;
-  color: hsl(var(--foreground));
-  max-width: none;
-}
-.pc-slide__title {
-  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.2rem);
-  color: hsl(var(--foreground));
-}
-.pc-slide__lead {
-  margin-top: 0.5rem;
-  color: hsl(var(--muted-foreground));
-  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
-  max-width: 46ch;
-}
-.pc-slide__text {
-  margin-top: 1rem;
-  font-size: clamp(1.02rem, 0.9rem + 0.6vw, 1.3rem);
-  line-height: 1.9;
-  color: hsl(var(--foreground) / 0.86);
-  max-width: 60ch;
+.pc-intro__skip:hover {
+  transform: translateY(-1px);
+  border-color: hsl(var(--gold-hi) / 0.85);
 }
 
-/* 1 — logo */
-.pc-logo {
-  position: relative;
-  width: min(44vh, 72vw, 340px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-.pc-logo__img {
-  position: relative;
-  width: 90%;
-  height: 90%;
-  border-radius: 50%;
-  object-fit: contain;
-  background: #FDF8EB;
-  padding: 5%;
-  box-shadow: 0 18px 34px -14px hsl(var(--palm-deep) / 0.24);
-}
-.pc-slide[data-active='true'] .pc-logo__img { animation: pc-logo-in 1400ms var(--pc-ease) both; }
-.pc-logo__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid hsl(var(--gold) / 0.85);
-  box-shadow: 0 0 0 10px hsl(var(--gold) / 0.08), inset 0 0 40px hsl(var(--gold) / 0.14);
-  background: #FDF8EB;
-}
-.pc-slide[data-active='true'] .pc-logo__ring { animation: pc-ring 1600ms var(--pc-ease) both; }
-
-/* 2 — about */
-.pc-about__mark {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 0.45rem;
-  border-radius: 50%;
-  object-fit: contain;
-  background: #FDF8EB;
-  padding: 5px;
-  border: 1.5px solid hsl(var(--gold) / 0.7);
-  box-shadow: 0 10px 24px -12px hsl(var(--palm-deep) / 0.25);
-}
-.pc-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pc-facts li {
-  padding: 0.45rem 1rem;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--gold-ink) / 0.35);
-  background: hsl(var(--surface));
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
-}
-
-/* 3 — trademarks */
-.pc-marks {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1.5vw, 1.25rem);
-  width: 100%;
-  margin: 1.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pc-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.75rem 0.5rem 1rem;
-  border-radius: 16px;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--surface));
-  box-shadow: 0 14px 30px -18px hsl(var(--palm-deep) / 0.25);
-}
-.pc-mark img {
-  width: 100%;
-  max-width: 150px;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 10px;
-}
-.pc-mark__ar { font-weight: 700; font-size: 0.98rem; }
-.pc-mark__en { font-size: 0.78rem; color: hsl(var(--muted-foreground)); }
-
-/* 4 — closing */
-.pc-closing__logo {
-  width: min(28vh, 170px);
-  height: min(28vh, 170px);
-  border-radius: 50%;
-  object-fit: contain;
-  background: #FDF8EB;
-  padding: 10px;
-  border: 1.5px solid hsl(var(--gold) / 0.8);
-  box-shadow: 0 18px 36px -16px hsl(var(--palm-deep) / 0.26);
-}
-.pc-closing__tagline {
-  margin-top: 0.75rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 1.1rem + 3vw, 3.4rem);
-  font-weight: 700;
-  color: hsl(var(--foreground));
-  max-width: none;
-}
-.pc-closing__rule {
-  display: block;
-  width: 120px;
-  height: 1px;
-  margin: 1rem auto;
-  background: linear-gradient(to right, transparent, hsl(var(--gold)), transparent);
-}
-.pc-closing__cta {
-  min-height: 48px;
-  padding: 0.75rem 2.25rem;
-  border-radius: 2px;
-  background: var(--gradient-gold);
-  color: hsl(var(--palm-deep));
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--shadow-gold);
-}
-
-.pc-intro button:focus-visible {
+.pc-intro__skip:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
 }
 
-/* ── small screens ─────────────────────────────────────────── */
-@media (max-width: 760px) {
-  .pc-marks { display: flex; flex-wrap: wrap; justify-content: center; }
-  .pc-mark { flex: 0 0 calc((100% - 2 * clamp(0.5rem, 1.5vw, 1.25rem)) / 3); }
-  .pc-mark { padding: 0.5rem 0.35rem 0.6rem; border-radius: 12px; }
-  .pc-mark__ar { font-size: 0.82rem; }
-  .pc-mark__en { display: none; }
-  .pc-slide__text { line-height: 1.8; }
-  .pc-facts li { font-size: 0.8rem; padding: 0.35rem 0.75rem; }
-}
-@media (max-height: 560px) {
-  .pc-logo { width: min(36vh, 220px); }
-  .pc-mark img { max-width: 84px; }
-}
-
-/* ── keyframes ─────────────────────────────────────────────── */
-@keyframes pc-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pc-fade-out { to { opacity: 0; transform: scale(1.015); } }
-@keyframes pc-seg { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes pc-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes pc-logo-in {
-  from { opacity: 0; transform: scale(0.86); filter: blur(6px) drop-shadow(0 18px 30px hsl(var(--palm-deep) / 0)); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes pc-ring {
-  from { opacity: 0; transform: scale(0.7) rotate(-20deg); }
-  to { opacity: 1; transform: none; }
+/* Centered emblem + single tagline stage */
+.pc-intro__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.85rem, 2.2vh, 1.5rem);
+  padding:
+    max(4.5rem, calc(env(safe-area-inset-top) + 3.75rem))
+    clamp(1.25rem, 5vw, 3rem)
+    max(1.5rem, env(safe-area-inset-bottom));
+  pointer-events: none;
 }
 
-/* ── reduced motion: same 10 s content, no movement ─────────── */
+/* Official BrandLogo wrapper — fades in as the spark palm dissolves */
+.pc-intro__logo-wrap {
+  display: grid;
+  place-items: center;
+  width: clamp(112px, min(30vh, 48vw), 216px);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.pc-intro__logo {
+  width: 100%;
+  height: 100%;
+}
+
+.pc-intro__tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: hsl(var(--obsidian-foreground));
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.pc-intro[dir='ltr'] .pc-intro__tagline {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Phase 3: logo & tagline materialize smoothly */
+.pc-intro[data-phase='logo'] .pc-intro__logo-wrap {
+  animation: pc-logo-bloom 780ms var(--pc-ease) forwards;
+}
+
+.pc-intro[data-phase='logo'] .pc-intro__tagline {
+  animation: pc-tagline-in 760ms var(--pc-ease) 160ms forwards;
+}
+
+/* Phase 4: hold logo/tagline briefly then lift softly as the iris hole expands */
+.pc-intro[data-phase='reveal'] .pc-intro__logo-wrap {
+  opacity: 1;
+  transform: scale(1);
+  animation: pc-stage-lift 360ms var(--pc-ease) forwards;
+}
+
+.pc-intro[data-phase='reveal'] .pc-intro__tagline {
+  opacity: 1;
+  transform: translateY(0);
+  animation: pc-stage-lift 320ms var(--pc-ease) forwards;
+}
+
+.pc-intro[data-phase='reveal'] .pc-intro__skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reduced motion: static logo + tagline on opaque obsidian, simple fade */
+.pc-intro[data-reduced='true'] .pc-intro__logo-wrap,
+.pc-intro[data-reduced='true'] .pc-intro__tagline {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.pc-intro[data-reduced='true'][data-exiting='true'] {
+  animation: pc-skip-fade 300ms linear forwards;
+}
+
+/* Compact landscape viewports (phones turned sideways) */
+@media (max-height: 460px) {
+  .pc-intro__stage {
+    gap: 0.65rem;
+    padding-top: max(3.5rem, calc(env(safe-area-inset-top) + 2.75rem));
+  }
+
+  .pc-intro__logo-wrap {
+    width: clamp(92px, 34vh, 148px);
+  }
+
+  .pc-intro__tagline {
+    font-size: clamp(1.1rem, 2.8vh + 0.6rem, 1.5rem);
+  }
+}
+
+/* ── Keyframes (transform, opacity, clip-path only) ────────── */
+@keyframes pc-logo-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-tagline-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pc-stage-lift {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* 24-gon evenodd hole centered at (--pc-reveal-x, --pc-reveal-y).
+   Outer rect covers 0..100%; inner circle grows from 0vmax → 78vmax
+   so the opening fills the entire 600ms reveal while clearing every corner. */
+@keyframes pc-iris-hole {
+  from {
+    clip-path: polygon(
+      evenodd,
+      0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y),
+      var(--pc-reveal-x) var(--pc-reveal-y)
+    );
+  }
+  to {
+    clip-path: polygon(
+      evenodd,
+      0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
+      calc(var(--pc-reveal-x) + 78vmax * 1.000) calc(var(--pc-reveal-y) + 78vmax * 0.000),
+      calc(var(--pc-reveal-x) + 78vmax * 0.966) calc(var(--pc-reveal-y) + 78vmax * 0.259),
+      calc(var(--pc-reveal-x) + 78vmax * 0.866) calc(var(--pc-reveal-y) + 78vmax * 0.500),
+      calc(var(--pc-reveal-x) + 78vmax * 0.707) calc(var(--pc-reveal-y) + 78vmax * 0.707),
+      calc(var(--pc-reveal-x) + 78vmax * 0.500) calc(var(--pc-reveal-y) + 78vmax * 0.866),
+      calc(var(--pc-reveal-x) + 78vmax * 0.259) calc(var(--pc-reveal-y) + 78vmax * 0.966),
+      calc(var(--pc-reveal-x) + 78vmax * 0.000) calc(var(--pc-reveal-y) + 78vmax * 1.000),
+      calc(var(--pc-reveal-x) - 78vmax * 0.259) calc(var(--pc-reveal-y) + 78vmax * 0.966),
+      calc(var(--pc-reveal-x) - 78vmax * 0.500) calc(var(--pc-reveal-y) + 78vmax * 0.866),
+      calc(var(--pc-reveal-x) - 78vmax * 0.707) calc(var(--pc-reveal-y) + 78vmax * 0.707),
+      calc(var(--pc-reveal-x) - 78vmax * 0.866) calc(var(--pc-reveal-y) + 78vmax * 0.500),
+      calc(var(--pc-reveal-x) - 78vmax * 0.966) calc(var(--pc-reveal-y) + 78vmax * 0.259),
+      calc(var(--pc-reveal-x) - 78vmax * 1.000) calc(var(--pc-reveal-y) + 78vmax * 0.000),
+      calc(var(--pc-reveal-x) - 78vmax * 0.966) calc(var(--pc-reveal-y) - 78vmax * 0.259),
+      calc(var(--pc-reveal-x) - 78vmax * 0.866) calc(var(--pc-reveal-y) - 78vmax * 0.500),
+      calc(var(--pc-reveal-x) - 78vmax * 0.707) calc(var(--pc-reveal-y) - 78vmax * 0.707),
+      calc(var(--pc-reveal-x) - 78vmax * 0.500) calc(var(--pc-reveal-y) - 78vmax * 0.866),
+      calc(var(--pc-reveal-x) - 78vmax * 0.259) calc(var(--pc-reveal-y) - 78vmax * 0.966),
+      calc(var(--pc-reveal-x) + 78vmax * 0.000) calc(var(--pc-reveal-y) - 78vmax * 1.000),
+      calc(var(--pc-reveal-x) + 78vmax * 0.259) calc(var(--pc-reveal-y) - 78vmax * 0.966),
+      calc(var(--pc-reveal-x) + 78vmax * 0.500) calc(var(--pc-reveal-y) - 78vmax * 0.866),
+      calc(var(--pc-reveal-x) + 78vmax * 0.707) calc(var(--pc-reveal-y) - 78vmax * 0.707),
+      calc(var(--pc-reveal-x) + 78vmax * 0.866) calc(var(--pc-reveal-y) - 78vmax * 0.500),
+      calc(var(--pc-reveal-x) + 78vmax * 0.966) calc(var(--pc-reveal-y) - 78vmax * 0.259),
+      calc(var(--pc-reveal-x) + 78vmax * 1.000) calc(var(--pc-reveal-y) + 78vmax * 0.000)
+    );
+  }
+}
+
+@keyframes pc-skip-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── OS / in-app reduced-motion safety overrides ───────────── */
 @media (prefers-reduced-motion: reduce) {
-  .pc-intro, .pc-intro[data-exiting='true'] { animation-duration: 1ms; }
-  .pc-slide, .pc-slide[data-active='true'] { transform: none; transition: opacity 200ms linear, visibility 0s; }
-  .pc-in, .pc-slide[data-active='true'] .pc-in,
-  .pc-slide[data-active='true'] .pc-logo__img,
-  .pc-slide[data-active='true'] .pc-logo__ring { animation: none; opacity: 1; transform: none; }
-  .pc-intro__progress li[data-state='active'] i { animation-timing-function: steps(1, end); }
+  .pc-intro__logo-wrap,
+  .pc-intro__tagline {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pc-intro[data-phase='reveal'] {
+    animation: pc-skip-fade 300ms linear forwards;
+  }
 }
-html[data-reduce-motion='1'] .pc-slide[data-active='true'] .pc-in { animation: none; opacity: 1; transform: none; }
+
+html[data-reduce-motion='1'] .pc-intro__logo-wrap,
+html[data-reduce-motion='1'] .pc-intro__tagline {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-reduce-motion='1'] .pc-intro[data-phase='reveal'] {
+  animation: pc-skip-fade 300ms linear forwards;
+}

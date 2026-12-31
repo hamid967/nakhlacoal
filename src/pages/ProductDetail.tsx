@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
+  Box,
   Calculator,
   Check,
   Droplets,
@@ -490,6 +491,14 @@ export default function ProductDetail() {
                   })}
                 </div>
               ) : null}
+
+              <Link
+                to="/studio-3d"
+                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold-ink underline underline-offset-4 hover:text-gold transition-colors"
+              >
+                <Box className="w-4 h-4" aria-hidden />
+                {isAr ? 'افتح معاينة مكعب الفحم والعبوة 3D' : 'Open interactive 3D cube & pack studio'}
+              </Link>
 
               {/* Price */}
               <div className="mt-8 flex items-baseline gap-3" dir="ltr">

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   BadgePercent,
+  Box,
   Flame,
   Headset,
   ShieldCheck,
@@ -100,9 +101,21 @@ export function HomeHero() {
 
               <h1
                 id="home-hero-title"
-                className={`mt-3 ${isCinematic ? 'text-obsidian-foreground' : 'text-foreground'}`}
+                className={`mt-3 [text-wrap:balance] ${isCinematic ? 'text-obsidian-foreground' : 'text-foreground'}`}
               >
-                {ar ? 'فحم النخلة — جمرة تليق بمجلسك' : 'Palm Charcoal — an ember worthy of your majlis'}
+                {ar ? (
+                  <>
+                    فحم النخلة —{' '}
+                    <span className={isCinematic ? 'text-gold-hi' : 'text-gold-ink'}>جمرة</span>{' '}
+                    تليق بمجلسك
+                  </>
+                ) : (
+                  <>
+                    Palm Charcoal — an{' '}
+                    <span className={isCinematic ? 'text-gold-hi' : 'text-gold-ink'}>ember</span>{' '}
+                    worthy of your majlis
+                  </>
+                )}
               </h1>
 
               <p
@@ -183,6 +196,16 @@ export function HomeHero() {
                   }`}
                 >
                   {ar ? 'اطلب عينة أو عرض سعر' : 'request a sample or quote'}
+                </Link>
+                <span aria-hidden className="mx-2 opacity-50">·</span>
+                <Link
+                  to="/studio-3d"
+                  className={`inline-flex items-center gap-1 font-semibold underline underline-offset-4 ${
+                    isCinematic ? 'text-gold-hi' : 'text-gold-ink'
+                  }`}
+                >
+                  <Box className="h-3.5 w-3.5" aria-hidden />
+                  {ar ? 'معاينة ثلاثية الأبعاد 3D' : 'Interactive 3D Studio'}
                 </Link>
               </p>
             </div>
@@ -320,6 +343,30 @@ export function HomeHero() {
             ))}
           </ul>
         )}
+        {/* Calm Editorial Scroll Cue */}
+        <div className="mt-8 flex justify-center">
+          <a
+            href="#trademarks"
+            onClick={(e) => {
+              const target = document.getElementById('trademarks') || document.getElementById('shop');
+              if (target) {
+                e.preventDefault();
+                const reduce = document.documentElement.getAttribute('data-reduce-motion') === '1';
+                target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              }
+            }}
+            className="group inline-flex flex-col items-center gap-2 text-[11px] font-medium tracking-[0.22em] text-muted-foreground transition-colors hover:text-gold-ink focus-visible:text-gold-ink"
+            aria-label={ar ? 'انتقل إلى الأقسام التالية' : 'Scroll to explore more sections'}
+          >
+            <span className={ar ? 'font-arabic tracking-normal text-xs' : 'uppercase'}>
+              {ar ? 'مرّر للاستكشاف' : 'Scroll'}
+            </span>
+            <span
+              aria-hidden
+              className="block h-7 w-px bg-gold-ink/70 scroll-cue-line"
+            />
+          </a>
+        </div>
       </div>
     </section>
   );

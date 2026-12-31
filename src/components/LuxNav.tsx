@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck, Moon, Sun } from 'lucide-react';
+import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck, Moon, Sun, Pause, Play } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { patchSiteTemplate, useSiteTemplate } from '@/lib/siteTemplate';
+import { useReadingPreferences } from '@/lib/readingPreferences';
 
 // Modals (and their PDF/forms dependencies) load only when first opened.
 const OrderModal = lazy(() => import('./OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -59,6 +60,7 @@ export function LuxNav() {
   const [activeMega, setActiveMega] = useState<string | null>(null);
   const tpl = useSiteTemplate();
   const isDarkSkin = tpl.skin === 'majlis-obsidian';
+  const { reduceMotion, toggleReduceMotion, isLargeText, toggleLargeText } = useReadingPreferences();
   const closeTimer = useRef<number | null>(null);
   const location = useLocation();
 
@@ -194,6 +196,48 @@ export function LuxNav() {
             </button>
             <button
               type="button"
+              onClick={toggleReduceMotion}
+              aria-pressed={reduceMotion}
+              data-testid="toggle-motion"
+              aria-label={
+                reduceMotion
+                  ? isAr ? 'تشغيل الحركات' : 'Resume animations'
+                  : isAr ? 'إيقاف الحركات' : 'Pause animations'
+              }
+              title={
+                reduceMotion
+                  ? isAr ? 'تشغيل الحركات' : 'Resume animations'
+                  : isAr ? 'إيقاف الحركات' : 'Pause animations'
+              }
+              className={`hidden md:inline-flex lux-emerald-icon-btn w-10 h-10 ${
+                reduceMotion ? 'text-gold-ink bg-gold/15' : ''
+              }`}
+            >
+              {reduceMotion ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleLargeText}
+              aria-pressed={isLargeText}
+              data-testid="toggle-font-size"
+              aria-label={
+                isLargeText
+                  ? isAr ? 'إعادة حجم الخط الافتراضي' : 'Reset text size'
+                  : isAr ? 'تكبير حجم الخط' : 'Increase text size'
+              }
+              title={
+                isLargeText
+                  ? isAr ? 'حجم الخط الافتراضي' : 'Default text size'
+                  : isAr ? 'تكبير الخط A+' : 'Larger text A+'
+              }
+              className={`hidden md:inline-flex lux-emerald-icon-btn w-10 h-10 font-mono text-xs font-bold whitespace-nowrap shrink-0 ${
+                isLargeText ? 'text-gold-ink bg-gold/15' : ''
+              }`}
+            >
+              <span dir="ltr">{isLargeText ? 'A−' : 'A+'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() =>
                 patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })
               }
@@ -207,15 +251,6 @@ export function LuxNav() {
             >
               {isDarkSkin ? <Sun className="w-4 h-4 text-gold-hi" /> : <Moon className="w-4 h-4" />}
             </button>
-            <Link
-              to="/track"
-              aria-label={isAr ? 'تتبع الطلب' : 'Track Order'}
-              title={isAr ? 'تتبع الطلب' : 'Track Order'}
-              className="hidden md:inline-flex items-center gap-1.5 h-10 px-2.5 rounded-full border border-gold/25 text-xs text-dark-foreground/90 hover:border-gold hover:text-gold-hi transition-colors whitespace-nowrap"
-            >
-              <Truck className="w-3.5 h-3.5 text-gold" />
-              <span className="hidden xl:inline font-arabic">{isAr ? 'تتبع الطلب' : 'Track'}</span>
-            </Link>
             <PWAInstallButton variant="header" />
             <AccountButton />
             <CartButton />
@@ -397,6 +432,34 @@ export function LuxNav() {
             ))}
           </ul>
           <div className="mt-auto space-y-2.5 pt-6 pb-4">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={toggleReduceMotion}
+                aria-pressed={reduceMotion}
+                className={`flex items-center justify-center gap-1.5 min-h-11 rounded-lg border text-xs font-medium transition ${
+                  reduceMotion
+                    ? 'border-gold bg-gold/15 text-gold-ink'
+                    : 'border-gold/30 text-dark-foreground hover:bg-gold/10'
+                }`}
+              >
+                {reduceMotion ? <Play className="w-3.5 h-3.5 text-gold-ink" /> : <Pause className="w-3.5 h-3.5 text-gold-ink" />}
+                {reduceMotion ? (isAr ? 'تشغيل الحركة' : 'Resume motion') : (isAr ? 'إيقاف الحركة' : 'Pause motion')}
+              </button>
+              <button
+                type="button"
+                onClick={toggleLargeText}
+                aria-pressed={isLargeText}
+                className={`flex items-center justify-center gap-1.5 min-h-11 rounded-lg border text-xs font-medium transition ${
+                  isLargeText
+                    ? 'border-gold bg-gold/15 text-gold-ink'
+                    : 'border-gold/30 text-dark-foreground hover:bg-gold/10'
+                }`}
+              >
+                <span dir="ltr" className="font-mono font-bold text-gold-ink">{isLargeText ? 'A−' : 'A+'}</span>
+                {isLargeText ? (isAr ? 'خط عادي' : 'Normal text') : (isAr ? 'تكبير الخط' : 'Larger text')}
+              </button>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <Link
                 to="/track"

@@ -5,7 +5,6 @@
  * break the page.
  */
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
-import { supabase } from '@/integrations/supabase/client';
 import { hasWebGL, webglDisabledReason } from './hasWebGL';
 
 const SESSION_KEY = '__wv_sid__';
@@ -40,7 +39,12 @@ async function send(metric: Metric) {
     return;
   }
 
+  if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+    return;
+  }
+
   try {
+    const { supabase } = await import('@/integrations/supabase/client');
     await supabase.from('web_vitals').insert(row);
   } catch {
     /* swallow */

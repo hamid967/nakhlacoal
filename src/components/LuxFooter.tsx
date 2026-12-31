@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Mail, MapPin, Phone, Send, Check, Loader2, MessageCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { brand } from '@/lib/brand';
-import { supabase } from '@/integrations/supabase/client';
 
 /**
  * LuxFooter — Palm Charcoal identity (Coal ground · Palm-Gold accents).
@@ -27,6 +26,7 @@ export function LuxFooter() {
       return;
     }
     setState('loading');
+    const { supabase } = await import('@/integrations/supabase/client');
     const { error } = await supabase.from('newsletter_subscribers').insert({
       email: clean,
       locale: isAr ? 'ar' : 'en',

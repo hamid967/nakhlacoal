@@ -29,8 +29,11 @@ export function SmoothScroll() {
       );
     };
 
+    const shouldDisable = () =>
+      mq.matches || document.documentElement.getAttribute('data-reduce-motion') === '1';
+
     const start = () => {
-      if (mq.matches) return; // reduced-motion → native scroll only
+      if (shouldDisable()) return; // reduced-motion → native scroll only
       lenis = new Lenis({
         duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -92,14 +95,27 @@ export function SmoothScroll() {
 
     start();
 
-    // React live to preference changes
+    // React live to OS preference & in-app reduce-motion toggle changes
     const onChange = () => {
       stop();
       start();
     };
     mq.addEventListener('change', onChange);
 
+    const observer = new MutationObserver(() => {
+      if (shouldDisable() && lenis) {
+        stop();
+      } else if (!shouldDisable() && !lenis) {
+        start();
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-reduce-motion'],
+    });
+
     return () => {
+      observer.disconnect();
       mq.removeEventListener('change', onChange);
       stop();
     };

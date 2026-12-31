@@ -5,8 +5,9 @@ import { LuxFooter } from './LuxFooter';
 import { PromoBar } from './commerce/PromoBar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { OfflineIndicator } from './PWAInstallButton';
-import { StoreScrollProgress, TemplateCustomizerDrawer } from './TemplateCustomizerBar';
+import { StoreScrollProgress } from './TemplateCustomizerBar';
 import { useSiteTemplate } from '@/lib/siteTemplate';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 
 // Developer image diagnostics: dev builds or ?debug only, never for visitors.
@@ -21,11 +22,17 @@ const WhatsAppFab = lazy(() =>
   import('./WhatsAppFab').then((m) => ({ default: m.WhatsAppFab })),
 );
 
+const TemplateCustomizerDrawer = lazy(() =>
+  import('./TemplateCustomizerBar').then((m) => ({ default: m.TemplateCustomizerDrawer })),
+);
+
 export function Layout() {
   const { pathname } = useLocation();
   const { i18n } = useTranslation();
   const tpl = useSiteTemplate();
+  const { roles } = useAuth();
   const isAr = i18n.language?.startsWith('ar');
+  const isAdmin = roles.includes('admin') || roles.includes('super_admin');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -51,7 +58,11 @@ export function Layout() {
         <LuxFooter />
       </div>
       <MobileBottomNav />
-      <TemplateCustomizerDrawer />
+      {isAdmin && (
+        <Suspense fallback={null}>
+          <TemplateCustomizerDrawer />
+        </Suspense>
+      )}
       <OfflineIndicator />
       <Suspense fallback={null}>
         <WhatsAppFab />

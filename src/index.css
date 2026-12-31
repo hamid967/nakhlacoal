@@ -1195,8 +1195,27 @@ textarea {
   --section-y: clamp(2.5rem, 4.5vw, 4.25rem);
 }
 
+:root[data-store-font="large"] {
+  font-size: 112.5%;
+}
 :root[data-store-font="large"] body {
-  font-size: 18.5px;
+  font-size: 19px;
+}
+
+@keyframes palm-scroll-cue {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.scroll-cue-line {
+  transform-origin: top center;
+  animation: palm-scroll-cue 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 /* Header Variant Styles */

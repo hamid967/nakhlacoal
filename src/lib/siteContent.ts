@@ -1,6 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+
+function isSupabaseEnvReady(): boolean {
+  const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+  return Boolean(url && key);
+}
 
 /**
  * Admin-editable site content, stored as one JSON row in `site_settings`
@@ -59,7 +64,9 @@ export function useSiteContent(): SiteContent {
   const { data } = useQuery({
     queryKey: ['site-content'],
     staleTime: 5 * 60_000,
+    enabled: isSupabaseEnvReady(),
     queryFn: async () => {
+      const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.from('site_settings').select('value').eq('key', KEY).maybeSingle();
       if (error) throw error;
       return mergeSiteContent(data?.value);
@@ -71,6 +78,7 @@ export function useSiteContent(): SiteContent {
 export function useSaveSiteContent() {
   const qc = useQueryClient();
   return async (content: SiteContent) => {
+    const { supabase } = await import('@/integrations/supabase/client');
     const { error } = await supabase
       .from('site_settings')
       .upsert({ key: KEY, value: content as unknown as Json, updated_at: new Date().toISOString() }, { onConflict: 'key' });

@@ -1,15 +1,39 @@
-import { Fragment, memo, type ReactNode } from 'react';
+import { Fragment, lazy, memo, Suspense, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import HomeIntro from '@/features/intro/HomeIntro';
 import { SEO } from '@/components/SEO';
 import { HomeHero } from '@/components/home/HomeHero';
-import { HomeTrademarks } from '@/components/home/HomeTrademarks';
-import { HomeShop } from '@/components/home/HomeShop';
-import { HomeQuality } from '@/components/home/HomeQuality';
-import { HomeTrade } from '@/components/home/HomeTrade';
-import { HomeJournal } from '@/components/home/HomeJournal';
-import CharcoalFinderAndBundles from '@/components/commerce/CharcoalFinderAndBundles';
+import { buildHomeGeoJsonLd } from '@/data/geoFaq';
 import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
+
+// Below-the-fold sections are lazy-loaded to keep the initial Home JS minimal.
+const HomeTrademarks = lazy(() =>
+  import('@/components/home/HomeTrademarks').then((m) => ({ default: m.HomeTrademarks })),
+);
+const HomeShop = lazy(() =>
+  import('@/components/home/HomeShop').then((m) => ({ default: m.HomeShop })),
+);
+const HomeQuality = lazy(() =>
+  import('@/components/home/HomeQuality').then((m) => ({ default: m.HomeQuality })),
+);
+const HomeTrade = lazy(() =>
+  import('@/components/home/HomeTrade').then((m) => ({ default: m.HomeTrade })),
+);
+const HomeJournal = lazy(() =>
+  import('@/components/home/HomeJournal').then((m) => ({ default: m.HomeJournal })),
+);
+const CharcoalFinderAndBundles = lazy(() => import('@/components/commerce/CharcoalFinderAndBundles'));
+const HomeGeoFaq = lazy(() =>
+  import('@/components/home/HomeGeoFaq').then((m) => ({ default: m.HomeGeoFaq })),
+);
+
+function SectionSlot({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-[200px]" aria-hidden />}>
+      {children}
+    </Suspense>
+  );
+}
 
 /**
  * Home — seven sections, one 1280px content column (docs/HOME_LAYOUT.md):
@@ -20,16 +44,32 @@ import { useSiteContent, type HomeSectionId } from '@/lib/siteContent';
  */
 const SECTIONS: Record<HomeSectionId, ReactNode> = {
   hero: <HomeHero />,
-  trademarks: <HomeTrademarks />,
+  trademarks: (
+    <SectionSlot>
+      <HomeTrademarks />
+    </SectionSlot>
+  ),
   shop: (
-    <>
+    <SectionSlot>
       <HomeShop />
       <CharcoalFinderAndBundles />
-    </>
+    </SectionSlot>
   ),
-  quality: <HomeQuality />,
-  trade: <HomeTrade />,
-  journal: <HomeJournal />,
+  quality: (
+    <SectionSlot>
+      <HomeQuality />
+    </SectionSlot>
+  ),
+  trade: (
+    <SectionSlot>
+      <HomeTrade />
+    </SectionSlot>
+  ),
+  journal: (
+    <SectionSlot>
+      <HomeJournal />
+    </SectionSlot>
+  ),
 };
 
 function HomeInner() {
@@ -46,12 +86,16 @@ function HomeInner() {
             : "Palm Charcoal, from Jeddah's historic Charcoal Souq: hookah cubes, quick-light incense discs and BBQ charcoal, for retail, wholesale and export."
         }
         path="/"
+        jsonLd={buildHomeGeoJsonLd(isAr ? 'ar' : 'en')}
       />
       <HomeIntro />
       <div className="bg-background text-foreground">
         {content.home.order
           .filter((id) => !content.home.hidden.includes(id))
           .map((id) => <Fragment key={id}>{SECTIONS[id]}</Fragment>)}
+        <SectionSlot>
+          <HomeGeoFaq />
+        </SectionSlot>
       </div>
     </>
   );

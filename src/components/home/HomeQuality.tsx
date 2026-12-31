@@ -3,12 +3,14 @@ import { Droplets, Flame, Gem, Timer, Sprout, Microscope, Package, Ship } from '
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { HomeSection, HomeHeading } from './HomeSection';
 import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
+import { getVerifiedFacts } from '@/data/verifiedFacts';
 import { QUALITY_STRIP_IMAGES } from './homeImages';
 
-/** 3 · Specs + process + authentic visual craft strip (duplicate CharcoalFinder removed). */
+/** 3 · Specs + process + authentic visual craft strip + counted verified facts. */
 export function HomeQuality() {
   const { i18n } = useTranslation();
   const ar = i18n.language?.startsWith('ar');
+  const verifiedFacts = getVerifiedFacts();
 
   const specs = [
     { Icon: Droplets, value: BENCHMARK_SPECS.moisture.value, label: ar ? BENCHMARK_SPECS.moisture.labelAr : BENCHMARK_SPECS.moisture.labelEn, ltr: true },
@@ -81,6 +83,48 @@ export function HomeQuality() {
           );
         })}
       </ul>
+
+      {/* Counted, verified facts strip (editorial transparency) */}
+      <div
+        className="mt-14 border-t border-b border-border/80 py-8"
+        aria-labelledby="verified-facts-title"
+        data-testid="verified-facts-strip"
+      >
+        <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h3
+            id="verified-facts-title"
+            className="!font-body text-sm font-bold text-foreground"
+          >
+            {ar ? 'أرقام موثّقة ومعدودة' : 'Counted, verified facts'}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {ar
+              ? 'مستخرجة مباشرة من سجل العلامات والمواصفات المخبرية المعتمدة — وليست تقديرات.'
+              : 'Pulled directly from our live SAIP registry and lab benchmark specs — not estimates.'}
+          </p>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+          {verifiedFacts.map((fact) => (
+            <div key={fact.id} className="flex flex-col items-start text-start">
+              <dd className="font-display text-3xl font-bold text-gold-ink tabular-nums leading-none">
+                <bdi
+                  dir={fact.ltr ? 'ltr' : undefined}
+                  className="inline-block whitespace-nowrap"
+                >
+                  {fact.value}
+                </bdi>
+              </dd>
+              <dt className="mt-2.5 text-xs font-semibold text-foreground leading-snug">
+                {ar ? fact.labelAr : fact.labelEn}
+              </dt>
+              <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">
+                {ar ? fact.noteAr : fact.noteEn}
+              </p>
+            </div>
+          ))}
+        </dl>
+      </div>
     </HomeSection>
   );
 }

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { CheckCircle2, Loader2, Building2, Globe2, FlaskConical, FileSpreadsheet, MessageCircle } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { waLink } from '@/lib/brand';
 import { HomeSection, HomeHeading } from './HomeSection';
@@ -105,25 +104,32 @@ export function HomeTrade() {
     const id = crypto.randomUUID();
     setBusy(true);
 
-    if (isSupabaseConfigured) {
-      const { error } = await supabase.from('quote_requests').insert({
-        id,
-        full_name: d.full_name,
-        company_name: d.company_name,
-        phone: d.phone,
-        product: d.product,
-        quantity: d.kind === 'sample' ? 1 : d.quantity,
-        unit: d.kind === 'sample' ? 'عينة' : d.unit,
-        destination: d.destination || null,
-        notes:
-          d.kind === 'sample'
-            ? `[طلب عينة] الكمية المتوقعة: ${d.quantity} ${d.unit}`
-            : '[الصفحة الرئيسية]',
-        user_id: user?.id ?? null,
-      });
-      if (error) {
-        // Still allow instant WhatsApp handoff instead of blocking the lead
-        toast.info(ar ? 'تم تجهيز الطلب للإرسال المباشر عبر واتساب' : 'Request prepared for instant WhatsApp handoff');
+    const hasEnv = Boolean(
+      (import.meta.env.VITE_SUPABASE_URL ?? '').trim() &&
+      (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim(),
+    );
+    if (hasEnv) {
+      const { supabase, isSupabaseConfigured } = await import('@/integrations/supabase/client');
+      if (isSupabaseConfigured) {
+        const { error } = await supabase.from('quote_requests').insert({
+          id,
+          full_name: d.full_name,
+          company_name: d.company_name,
+          phone: d.phone,
+          product: d.product,
+          quantity: d.kind === 'sample' ? 1 : d.quantity,
+          unit: d.kind === 'sample' ? 'عينة' : d.unit,
+          destination: d.destination || null,
+          notes:
+            d.kind === 'sample'
+              ? `[طلب عينة] الكمية المتوقعة: ${d.quantity} ${d.unit}`
+              : '[الصفحة الرئيسية]',
+          user_id: user?.id ?? null,
+        });
+        if (error) {
+          // Still allow instant WhatsApp handoff instead of blocking the lead
+          toast.info(ar ? 'تم تجهيز الطلب للإرسال المباشر عبر واتساب' : 'Request prepared for instant WhatsApp handoff');
+        }
       }
     }
 

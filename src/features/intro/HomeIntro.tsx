@@ -1,36 +1,65 @@
 /**
- * Home intro — a 10-second company introduction, skippable at any time.
+ * Home intro — "From ember to palm" (من الجمرة إلى النخلة), 4 seconds.
  *
- *   0.0–2.4 s  the registered Palm Charcoal logo
- *   2.4–5.2 s  who we are (Charcoal Souq, Al-Balad, Jeddah · products · CR)
- *   5.2–8.2 s  the five registered trademarks
- *   8.2–10  s  tagline + "Enter site"
+ *   0.0–1.0 s  opaque obsidian screen, breathing ember at center
+ *   1.0–2.4 s  golden sparks rise and gather into a palm silhouette (trunk → fronds)
+ *   2.4–3.4 s  spark palm dissolves into the official BrandLogo + tagline
+ *   3.4–4.0 s  circular clip-path reveal opens from the logo center
  *
- * Skip: the Skip button, the "Enter site" button, Esc or Enter. A stray click
- * or scroll no longer ends it. A watchdog removes the overlay even if timers
- * are throttled. Pure CSS/React — no WebGL, so it runs the same everywhere.
- *
- * Mount inside pages/Home.tsx only. QA: `/?intro=css` forces it, `/?nointro` disables it.
+ * Mount inside pages/Home.tsx only.
+ * Both `css` and `3d` modes from shouldPlayIntro() render this unified scene.
+ * QA: `/?intro=css` or `/?intro=3d` forces it; `/?nointro` disables it.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { markIntroSeen, shouldPlayIntro, type IntroMode } from './shouldPlayIntro';
-import { INTRO_COPY, INTRO_SLIDES, INTRO_TOTAL_MS } from './introSlides';
-import { trademarks } from '@/data/trademarks';
+import { INTRO_COPY, INTRO_TIMING } from './introSlides';
+import { startEmberCanvas } from './emberCanvas';
 import { BrandLogo } from '@/components/BrandLogo';
 import './intro.css';
 
-const EXIT_MS = 520;
-const WATCHDOG_MS = INTRO_TOTAL_MS + EXIT_MS + 1500;
+type ScenePhase = 'ember' | 'logo' | 'reveal';
+
+function isReducedMotionActive(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (document.documentElement.getAttribute('data-reduce-motion') === '1') return true;
+  try {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Move focus to #main-content without flashing a focus ring, then restore normal rings. */
+function focusMainSilently(): void {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+  const prevOutline = main.style.outline;
+  main.style.outline = 'none';
+
+  const restore = () => {
+    main.style.outline = prevOutline;
+    main.removeEventListener('blur', restore);
+    window.removeEventListener('keydown', onKeyDown, true);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Tab') restore();
+  };
+
+  main.addEventListener('blur', restore);
+  window.addEventListener('keydown', onKeyDown, true);
+  main.focus({ preventScroll: true });
+}
 
 export default function HomeIntro() {
-  // Decided before first paint, so repeat visitors never see a flash.
   const [mode, setMode] = useState<IntroMode>(() => shouldPlayIntro());
+
   const finish = useCallback(() => {
     markIntroSeen();
     setMode('none');
-    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
+    requestAnimationFrame(focusMainSilently);
   }, []);
+
   if (mode === 'none') return null;
   return <IntroOverlay onDone={finish} />;
 }
@@ -40,13 +69,17 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   const isAr = !(i18n?.language || 'ar').toLowerCase().startsWith('en');
   const t = isAr ? INTRO_COPY.ar : INTRO_COPY.en;
 
-  const [slide, setSlide] = useState(0);
+  const [reduced] = useState<boolean>(() => isReducedMotionActive());
+  const [phase, setPhase] = useState<ScenePhase>(reduced ? 'logo' : 'ember');
   const [exiting, setExiting] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(INTRO_TOTAL_MS / 1000));
+
   const rootRef = useRef<HTMLDivElement>(null);
-  const skipRef = useRef<HTMLButtonElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const logoWrapRef = useRef<HTMLDivElement>(null);
+  const originRef = useRef({ x: 0, y: 0, scale: 160 });
   const doneRef = useRef(false);
   const exitingRef = useRef(false);
+  const exitTimerRef = useRef<number | null>(null);
 
   const done = useCallback(() => {
     if (doneRef.current) return;
@@ -55,61 +88,143 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   const exit = useCallback(() => {
-    if (exitingRef.current) return;
+    if (exitingRef.current || doneRef.current) return;
     exitingRef.current = true;
     setExiting(true);
-    window.setTimeout(done, EXIT_MS);
-  }, [done]);
+    if (exitTimerRef.current !== null) clearTimeout(exitTimerRef.current);
+    const waitMs = reduced ? INTRO_TIMING.reducedFadeMs : INTRO_TIMING.skipExitMs;
+    exitTimerRef.current = window.setTimeout(done, waitMs);
+  }, [done, reduced]);
 
-  // Scroll lock + initial focus on Skip.
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    const prev = html.style.overflow;
-    html.style.overflow = 'hidden';
-    skipRef.current?.focus({ preventScroll: true });
-    return () => { html.style.overflow = prev; };
+  // Measure and cache the circular reveal mask origin at the center of BrandLogo.
+  const syncRevealOrigin = useCallback(() => {
+    const root = rootRef.current;
+    const logo = logoWrapRef.current;
+    if (!root || !logo) {
+      originRef.current = {
+        x: window.innerWidth / 2,
+        y: window.innerHeight * 0.46,
+        scale: 160,
+      };
+      return originRef.current;
+    }
+    const rect = logo.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    root.style.setProperty('--pc-reveal-x', `${Math.round(x)}px`);
+    root.style.setProperty('--pc-reveal-y', `${Math.round(y)}px`);
+    const scale = Math.max(108, Math.min(rect.width * 0.92, 220));
+    originRef.current = { x, y, scale };
+    return originRef.current;
   }, []);
 
-  // Timeline: advance slides, then exit. One timer chain from a fixed start.
-  useEffect(() => {
-    const start = performance.now();
-    const ids: number[] = [];
-    let at = 0;
-    INTRO_SLIDES.forEach((s, i) => {
-      if (i > 0) ids.push(window.setTimeout(() => setSlide(i), at));
-      at += s.ms;
-    });
-    ids.push(window.setTimeout(exit, INTRO_TOTAL_MS));
-    ids.push(window.setTimeout(done, WATCHDOG_MS));
-    const tick = window.setInterval(() => {
-      setSecondsLeft(Math.max(0, Math.ceil((INTRO_TOTAL_MS - (performance.now() - start)) / 1000)));
-    }, 250);
-    return () => { ids.forEach(clearTimeout); clearInterval(tick); };
-  }, [exit, done]);
+  // Scroll lock + initial silent focus on the dialog container (not Skip).
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = 'hidden';
+    syncRevealOrigin();
+    rootRef.current?.focus({ preventScroll: true });
+    window.addEventListener('resize', syncRevealOrigin, { passive: true });
+    return () => {
+      window.removeEventListener('resize', syncRevealOrigin);
+      html.style.overflow = prevOverflow;
+    };
+  }, [syncRevealOrigin]);
 
-  // Keyboard: Esc / Enter skip; Tab stays inside the dialog. Hidden tab → finish.
+  // Canvas 2D spark animation (skipped completely in reduced-motion mode).
+  useEffect(() => {
+    if (reduced) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const destroy = startEmberCanvas({
+      canvas,
+      getOrigin: () => originRef.current,
+    });
+    return () => {
+      destroy();
+    };
+  }, [reduced]);
+
+  // Master timeline + safety watchdog.
+  useEffect(() => {
+    const timers: number[] = [];
+
+    if (reduced) {
+      timers.push(window.setTimeout(exit, INTRO_TIMING.reducedHoldMs));
+      timers.push(
+        window.setTimeout(
+          done,
+          INTRO_TIMING.reducedHoldMs + INTRO_TIMING.reducedFadeMs + INTRO_TIMING.watchdogBufferMs,
+        ),
+      );
+    } else {
+      timers.push(
+        window.setTimeout(() => {
+          if (!exitingRef.current) setPhase('logo');
+        }, INTRO_TIMING.gatherEndMs),
+      );
+      timers.push(
+        window.setTimeout(() => {
+          if (exitingRef.current) return;
+          syncRevealOrigin();
+          setPhase('reveal');
+        }, INTRO_TIMING.logoEndMs),
+      );
+      timers.push(
+        window.setTimeout(() => {
+          if (!exitingRef.current) done();
+        }, INTRO_TIMING.totalMs),
+      );
+      timers.push(
+        window.setTimeout(done, INTRO_TIMING.totalMs + INTRO_TIMING.watchdogBufferMs),
+      );
+    }
+
+    return () => {
+      timers.forEach(clearTimeout);
+      if (exitTimerRef.current !== null) {
+        clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+    };
+  }, [reduced, exit, done, syncRevealOrigin]);
+
+  // Keyboard (Esc skips, Tab trapped inside dialog) + finish on hidden tab.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); exit(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        exit();
+        return;
+      }
       if (e.key === 'Tab') {
         const focusables = rootRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])');
         if (!focusables?.length) return;
         const list = Array.from(focusables);
-        const i = list.indexOf(document.activeElement as HTMLElement);
+        const idx = list.indexOf(document.activeElement as HTMLElement);
         e.preventDefault();
-        list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
+        const nextIdx =
+          idx === -1
+            ? e.shiftKey
+              ? list.length - 1
+              : 0
+            : (idx + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+        list[nextIdx].focus();
       }
     };
-    const onVis = () => { if (document.visibilityState === 'hidden') done(); };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') done();
+    };
+
     window.addEventListener('keydown', onKey, true);
-    document.addEventListener('visibilitychange', onVis);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('keydown', onKey, true);
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [exit, done]);
-
-  const active = (i: number) => (slide === i ? 'true' : 'false');
 
   return (
     <div
@@ -118,85 +233,43 @@ function IntroOverlay({ onDone }: { onDone: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={t.dialog}
+      tabIndex={-1}
       dir={isAr ? 'rtl' : 'ltr'}
       lang={isAr ? 'ar' : 'en'}
+      data-phase={phase}
       data-exiting={exiting ? 'true' : 'false'}
+      data-reduced={reduced ? 'true' : 'false'}
+      onClick={exit}
     >
       <div className="pc-intro__bg" aria-hidden="true" />
 
-      <header className="pc-intro__bar">
-        <ol className="pc-intro__progress" aria-hidden="true">
-          {INTRO_SLIDES.map((s, i) => (
-            <li
-              key={s.id}
-              data-state={i < slide ? 'done' : i === slide ? 'active' : 'todo'}
-              style={{ ['--pc-seg-ms' as string]: `${s.ms}ms` }}
-            >
-              <i />
-            </li>
-          ))}
-        </ol>
-        <button ref={skipRef} type="button" className="pc-intro__skip" onClick={exit}>
-          {t.skip}
-          <span className="pc-intro__count" aria-hidden="true">{secondsLeft}</span>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" className="pc-intro__skip-icon">
-            <path d="M4 3l5 5-5 5M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </header>
+      {!reduced && (
+        <canvas ref={canvasRef} className="pc-intro__canvas" aria-hidden="true" />
+      )}
 
-      {/* Live region announces each slide's heading for screen readers. */}
-      <p className="sr-only" aria-live="polite">
-        {[t.company, t.aboutTitle, t.marksTitle, t.tagline][slide]}
-      </p>
+      <button
+        type="button"
+        className="pc-intro__skip"
+        onClick={(e) => {
+          e.stopPropagation();
+          exit();
+        }}
+      >
+        {t.skip}
+      </button>
 
       <div className="pc-intro__stage">
-        {/* 1 — logo */}
-        <section className="pc-slide pc-slide--logo" data-active={active(0)} aria-hidden={slide !== 0}>
-          <div className="pc-logo">
-            <span className="pc-logo__ring" />
-            <BrandLogo eager alt="" width={320} height={320} className="pc-logo__img" />
-          </div>
-          <p className="pc-slide__eyebrow pc-in" style={{ ['--d' as string]: '700ms' }}>{t.company}</p>
-          <p className="pc-slide__lead pc-in" style={{ ['--d' as string]: '950ms' }}>{t.logoLine}</p>
-        </section>
-
-        {/* 2 — about */}
-        <section className="pc-slide pc-slide--about" data-active={active(1)} aria-hidden={slide !== 1}>
-          <BrandLogo alt="" width={72} height={72} className="pc-about__mark pc-in" />
-          <h2 className="pc-slide__title pc-in" style={{ ['--d' as string]: '120ms' }}>{t.aboutTitle}</h2>
-          <p className="pc-slide__text pc-in" style={{ ['--d' as string]: '300ms' }}>{t.about}</p>
-          <ul className="pc-facts">
-            {t.facts.map((f, i) => (
-              <li key={f} className="pc-in" style={{ ['--d' as string]: `${600 + i * 160}ms` }}>{f}</li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 3 — trademarks */}
-        <section className="pc-slide pc-slide--marks" data-active={active(2)} aria-hidden={slide !== 2}>
-          <h2 className="pc-slide__title pc-in">{t.marksTitle}</h2>
-          <p className="pc-slide__lead pc-in" style={{ ['--d' as string]: '150ms' }}>{t.marksSub}</p>
-          <ul className="pc-marks">
-            {trademarks.map((m, i) => (
-              <li key={m.id} className="pc-mark pc-in" style={{ ['--d' as string]: `${350 + i * 180}ms` }}>
-                <img src={m.image} alt="" width={160} height={160} loading="eager" decoding="async" />
-                <span className="pc-mark__ar">{m.nameAr}</span>
-                <span className="pc-mark__en" dir="ltr">{m.nameEn}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 4 — closing */}
-        <section className="pc-slide pc-slide--closing" data-active={active(3)} aria-hidden={slide !== 3}>
-          <BrandLogo alt="" width={150} height={150} className="pc-closing__logo pc-in" />
-          <p className="pc-closing__tagline pc-in" style={{ ['--d' as string]: '200ms' }}>{t.tagline}</p>
-          <span className="pc-closing__rule pc-in" style={{ ['--d' as string]: '350ms' }} />
-          <button type="button" className="pc-closing__cta pc-in" style={{ ['--d' as string]: '450ms' }} onClick={exit} tabIndex={slide === 3 ? 0 : -1}>
-            {t.enter}
-          </button>
-        </section>
+        <div ref={logoWrapRef} className="pc-intro__logo-wrap">
+          <BrandLogo
+            eager
+            variant="badge"
+            width={216}
+            height={216}
+            alt=""
+            className="pc-intro__logo"
+          />
+        </div>
+        <p className="pc-intro__tagline">{t.tagline}</p>
       </div>
     </div>
   );

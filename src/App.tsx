@@ -41,6 +41,7 @@ const Articles = lazy(() => import('@/pages/Articles'));
 const ArticleDetail = lazy(() => import('@/pages/ArticleDetail'));
 const AudienceLanding = lazy(() => import('@/pages/AudienceLanding'));
 const Studio = lazy(() => import('@/pages/Studio'));
+const Studio3D = lazy(() => import('@/pages/Studio3D'));
 const Auth = lazy(() => import('@/pages/Auth'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const Profile = lazy(() => import('@/pages/Profile'));
@@ -238,6 +239,7 @@ export default function App() {
                   <Route path="/assistant/*" element={<Navigate to="/contact" replace />} />
                   <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 </Route>
+                <Route path="/studio-3d" element={<Studio3D />} />
                 <Route path="/showroom" element={<Navigate to="/products" replace />} />
                 <Route path="/admin/login" element={<Navigate to="/auth" replace />} />
                 <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminLayout /></ProtectedRoute>}>

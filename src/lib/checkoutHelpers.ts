@@ -1,5 +1,10 @@
-import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import type { CartItem } from '@/contexts/CartContext';
+
+function hasSupabaseEnv(): boolean {
+  const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+  return Boolean(url && key);
+}
 
 export const FREE_SHIPPING_THRESHOLD = 300;
 
@@ -128,8 +133,15 @@ export async function validateCouponCode(
     };
   }
 
-  if (isSupabaseConfigured) {
+  if (hasSupabaseEnv()) {
     try {
+      const { supabase, isSupabaseConfigured } = await import('@/integrations/supabase/client');
+      if (!isSupabaseConfigured) {
+        return {
+          ok: false,
+          error: isAr ? 'تعذّر التحقق من كود الخصم الآن، حاول لاحقاً' : 'Could not verify the promo code, try again later',
+        };
+      }
       const { data, error } = await supabase
         .from('coupons')
         .select('id, code, discount_type, discount_value, min_order_sar, max_uses, uses_count, starts_at, ends_at, is_active')
@@ -203,8 +215,10 @@ export async function validateCouponCode(
 
 /** Best-effort increment of coupon uses_count after order confirmation. */
 export async function recordCouponUsage(coupon: AppliedCoupon | null): Promise<void> {
-  if (!coupon || coupon.source !== 'supabase' || !coupon.id || !isSupabaseConfigured) return;
+  if (!coupon || coupon.source !== 'supabase' || !coupon.id || !hasSupabaseEnv()) return;
   try {
+    const { supabase, isSupabaseConfigured } = await import('@/integrations/supabase/client');
+    if (!isSupabaseConfigured) return;
     const { data } = await supabase
       .from('coupons')
       .select('uses_count')

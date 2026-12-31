@@ -8,7 +8,6 @@ import {
   Compass,
   ExternalLink,
   FlaskConical,
-  Maximize2,
   Package,
   RotateCcw,
   Send,
@@ -291,15 +290,6 @@ export function OfflineGuideWidget({
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
           )}
-          <Link
-            to="/assistant"
-            onClick={onClose}
-            title={isAr ? 'فتح الصفحة الكاملة' : 'Open full guide page'}
-            aria-label={isAr ? 'فتح الصفحة الكاملة' : 'Open full guide page'}
-            className="h-8 w-8 rounded-xl grid place-items-center text-ivory/80 hover:text-gold-hi hover:bg-white/10 transition"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-          </Link>
           <button
             type="button"
             onClick={onClose}

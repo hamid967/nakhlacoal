@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 
 // Dynamically injects GA4 (gtag.js) and/or GTM scripts based on admin settings.
 // Reads sanitized config from the public `get-tracking-config` edge function so
@@ -38,9 +37,14 @@ function injectGa4(measurementId: string) {
 
 export default function TrackingLoader() {
   useEffect(() => {
+    const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+    const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+    if (!url || !key) return;
+
     let cancelled = false;
-    (async () => {
+    const timer = window.setTimeout(async () => {
       try {
+        const { supabase } = await import('@/integrations/supabase/client');
         const { data } = await supabase.functions.invoke('get-tracking-config');
         if (cancelled || !data || !data.enabled) return;
 
@@ -53,8 +57,11 @@ export default function TrackingLoader() {
       } catch {
         /* fail closed — tracking is non-critical */
       }
-    })();
-    return () => { cancelled = true; };
+    }, 2500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
   return null;
 }
