@@ -1,0 +1,821 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Box, ChevronLeft, ChevronRight, Globe, Play, X } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import { SEO } from '@/components/SEO';
+import { trademarks } from '@/data/trademarks';
+import { getVerifiedFacts } from '@/data/verifiedFacts';
+import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
+import { BetaFilmPlayer } from './BetaFilmPlayer';
+import {
+  BETA_GALLERY_ITEMS,
+  GALLERY_CATEGORIES,
+  type GalleryCategory,
+  calculateScrollProgress,
+  filterGalleryItems,
+  formatPlateNumber,
+} from './betaConfig';
+
+import luxuryHeroMonolith from '@/assets/images/luxury_hero_monolith_1798749028181.jpg';
+import luxuryJeddahRawashin from '@/assets/images/luxury_jeddah_rawashin_1798749030095.jpg';
+import luxuryArchiveBrass from '@/assets/images/luxury_archive_brass_macro_1798749029686.jpg';
+import betaLuxuryPack from '@/assets/images/beta_luxury_pack_1798748516955.jpg';
+import betaMajlisIncense from '@/assets/images/beta_majlis_incense_1798748516216.jpg';
+import betaHeroEmber from '@/assets/images/beta_hero_ember_1798748516297.jpg';
+
+const FILM_IMAGES = [
+  luxuryHeroMonolith,
+  luxuryJeddahRawashin,
+  luxuryArchiveBrass,
+  betaLuxuryPack,
+  betaMajlisIncense,
+  betaHeroEmber,
+];
+
+interface BetaGateProps {
+  /** Called strictly when the visitor explicitly clicks the "دخول الموقع" button. */
+  onEnter: () => void;
+}
+
+/**
+ * BetaGate — «دار فحم النخلة | نموذج المعاينة الفاخر»
+ * Majlis Noir haute monograph preview cover featuring:
+ *  - Full-bleed chiaroscuro hero with subtle scroll parallax
+ *  - Museum screening room film player with live chapter rails
+ *  - Filterable 6-plate exhibition gallery with darkroom lightbox
+ *  - Editorial manifesto & live verified specification ledger
+ *  - Interactive SAIP-registered trademark heritage vault
+ *
+ * Strict rule: never opens the site automatically; waits strictly for explicit click.
+ */
+export default function BetaGate({ onEnter }: BetaGateProps) {
+  const { i18n } = useTranslation();
+  const isAr = !(i18n?.language || 'ar').toLowerCase().startsWith('en');
+  const EnterArrow = isAr ? ArrowLeft : ArrowRight;
+
+  const [galleryCategory, setGalleryCategory] = useState<GalleryCategory>('all');
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [selectedTmId, setSelectedTmId] = useState<string>(trademarks[0]?.id ?? '');
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [heroShift, setHeroShift] = useState<number>(0);
+
+  const facts = useMemo(() => getVerifiedFacts(), []);
+  const filteredPlates = useMemo(() => filterGalleryItems(galleryCategory), [galleryCategory]);
+  const selectedTm = useMemo(
+    () => trademarks.find((t) => t.id === selectedTmId) ?? trademarks[0],
+    [selectedTmId],
+  );
+
+  const toggleLanguage = useCallback(() => {
+    const next = isAr ? 'en' : 'ar';
+    i18n?.changeLanguage(next);
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = next;
+  }, [i18n, isAr]);
+
+  // Passive scroll listener for hairline reading progress & gentle hero parallax
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    let rafId = 0;
+
+    const update = () => {
+      const y = window.scrollY || 0;
+      const docH = document.documentElement.scrollHeight;
+      const vh = window.innerHeight;
+      setScrollProgress(calculateScrollProgress(y, docH, vh));
+      if (!reduce && y < vh * 1.2) {
+        setHeroShift(Math.round(y * 0.14));
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  // Keyboard navigation for darkroom gallery lightbox
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowRight') {
+        setLightboxIdx((i) =>
+          i === null ? null : (i + (isAr ? -1 : 1) + BETA_GALLERY_ITEMS.length) % BETA_GALLERY_ITEMS.length,
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIdx((i) =>
+          i === null ? null : (i + (isAr ? 1 : -1) + BETA_GALLERY_ITEMS.length) % BETA_GALLERY_ITEMS.length,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, isAr]);
+
+  const scrollTo = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const activeLightbox = lightboxIdx !== null ? BETA_GALLERY_ITEMS[lightboxIdx] : null;
+  const scrolled = scrollProgress > 0.015;
+
+  return (
+    <div
+      dir={isAr ? 'rtl' : 'ltr'}
+      data-beta-gate="true"
+      className="min-h-dvh bg-obsidian text-obsidian-foreground selection:bg-gold/30 selection:text-ivory"
+    >
+      <SEO
+        title={
+          isAr
+            ? 'فحم النخلة | نموذج المعاينة الفاخر — الفيلم، المعرض والعلامات'
+            : 'Palm Charcoal | Luxury Preview Edition — Film, Gallery & Marks'
+        }
+        description={
+          isAr
+            ? 'الإصدار التجريبي الفاخر لموقع فحم النخلة من جدة البلد: الفيلم التعريفي، معرض الصور المختارة، نبذة عن الدار، وخزانة العلامات التجارية المسجلة لدى SAIP.'
+            : 'Luxury preview edition of Palm Charcoal from Jeddah Al-Balad: brand film, curated exhibition gallery, house manifesto, and SAIP-registered trademarks.'
+        }
+        path="/preview"
+      />
+
+      {/* Top reading progress hairline */}
+      <div
+        className="fixed inset-x-0 top-0 z-50 h-[2px] pointer-events-none bg-transparent"
+        aria-hidden="true"
+      >
+        <div
+          className="h-full bg-gold-hi transition-[width] duration-100 ease-linear"
+          style={{ width: `${Math.round(scrollProgress * 1000) / 10}%` }}
+        />
+      </div>
+
+      {/* 3-Zone Maison Header (compact on mobile, refined 64px on desktop) */}
+      <header
+        className={`sticky top-0 z-30 border-b transition-colors duration-300 ${
+          scrolled
+            ? 'border-gold/25 bg-obsidian/95 backdrop-blur-md'
+            : 'border-gold/10 bg-obsidian/75 backdrop-blur-sm'
+        }`}
+      >
+        <div className="mx-auto flex h-[56px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-[64px] sm:px-8 lg:gap-8">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex shrink-0 items-center gap-3 whitespace-nowrap"
+          >
+            <BrandLogo variant="badge" width={34} height={34} className="h-[34px] w-[34px]" eager />
+            <span className="font-display text-lg font-bold text-obsidian-foreground whitespace-nowrap shrink-0">
+              {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
+            </span>
+          </button>
+
+          <nav
+            className="hidden items-center gap-7 text-[13px] font-medium text-obsidian-muted md:flex"
+            aria-label={isAr ? 'أقسام المعاينة' : 'Preview sections'}
+          >
+            <button
+              type="button"
+              onClick={() => scrollTo('beta-film')}
+              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+            >
+              {isAr ? 'الفيلم' : 'Film'}
+              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('beta-gallery')}
+              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+            >
+              {isAr ? 'المعرض' : 'Gallery'}
+              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('beta-about')}
+              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+            >
+              {isAr ? 'الدار' : 'House'}
+              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('beta-trademarks')}
+              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+            >
+              {isAr ? 'العلامات' : 'Trademarks'}
+              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+            </button>
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 text-xs font-semibold text-obsidian-muted transition-colors hover:text-gold-hi"
+              aria-label={isAr ? 'تبديل اللغة إلى الإنجليزية' : 'Switch language to Arabic'}
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAr ? 'EN' : 'عربي'}
+            </button>
+            <button
+              type="button"
+              onClick={onEnter}
+              data-beta-enter-btn="header"
+              className="btn-gold min-h-[40px] px-4 py-2 text-xs sm:px-5 sm:text-[13px] whitespace-nowrap shrink-0"
+            >
+              {isAr ? 'دخول الموقع' : 'Enter Website'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* 1. Theatrical Chiaroscuro Hero Stage */}
+        <section className="relative flex min-h-[calc(100dvh-56px)] flex-col justify-between overflow-hidden border-b border-gold/20 sm:min-h-[calc(100dvh-64px)]">
+          {/* Full-bleed parallax chiaroscuro backdrop (mirrored in RTL so the mabkhara sits on the left) */}
+          <div className="absolute inset-0 overflow-hidden">
+            <img
+              src={luxuryHeroMonolith}
+              alt={
+                isAr
+                  ? 'مبخرة نحاسية مطروقة يدوياً تتوهج بداخلها مكعبات فحم جوز الهند مع خيط دخان عود هادئ'
+                  : 'Hand-hammered brass mabkhara with glowing coconut charcoal cubes and delicate oud smoke'
+              }
+              referrerPolicy="no-referrer"
+              style={{
+                transform: `translate3d(0, ${heroShift}px, 0) ${isAr ? 'scaleX(-1)' : ''}`,
+              }}
+              className="h-[112%] w-full object-cover object-center will-change-transform"
+            />
+            {/* Directional obsidian vignette protecting headline legibility */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: isAr
+                  ? 'linear-gradient(270deg, hsl(155 24% 6% / 0.90) 0%, hsl(155 24% 6% / 0.72) 44%, hsl(155 24% 6% / 0.14) 76%, hsl(155 24% 6% / 0.35) 100%)'
+                  : 'linear-gradient(90deg, hsl(155 24% 6% / 0.90) 0%, hsl(155 24% 6% / 0.72) 44%, hsl(155 24% 6% / 0.14) 76%, hsl(155 24% 6% / 0.35) 100%)',
+              }}
+              aria-hidden="true"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, hsl(155 24% 6% / 0.42) 0%, transparent 28%, transparent 72%, hsl(155 24% 6% / 0.94) 100%)',
+              }}
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Subtle architectural top inset spacer */}
+          <div className="relative mx-auto flex w-full max-w-[1320px] items-center justify-between px-4 pt-8 text-xs text-gold-hi/90 sm:px-8 sm:pt-10">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span>{isAr ? 'إصدار المعاينة التجريبي' : 'Private Preview Edition'}</span>
+              <span aria-hidden="true" className="text-gold/50">·</span>
+              <span className="text-obsidian-muted">
+                {isAr ? 'سوق الفحم، جدة البلد' : 'Charcoal Souq, Jeddah Al-Balad'}
+              </span>
+            </div>
+            <span className="hidden font-mono text-[11px] tabular-nums text-obsidian-muted sm:inline" dir="ltr">
+              {trademarks.length} SAIP MARKS · 750°C
+            </span>
+          </div>
+
+          {/* Main hero focal lockup */}
+          <div className="relative mx-auto flex w-full max-w-[1320px] flex-1 flex-col items-start justify-center px-4 py-12 sm:px-8 sm:py-16">
+            <h1 className="max-w-2xl font-display text-[clamp(2.5rem,5.2vw,4.5rem)] font-bold leading-[1.18] text-obsidian-foreground">
+              {isAr ? 'جمرةُ وقار، وهويةٌ تليق بمجلسك' : 'Quiet ember, heritage shaped for the majlis'}
+            </h1>
+
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-obsidian-muted sm:text-[17px]">
+              {isAr
+                ? 'نستعرض هنا النموذج الفاخر لموقع فحم النخلة قبل الإطلاق الرسمي: الفيلم التعريفي، ست لوحات مصوّرة، نبذة الدار، وخزانة العلامات التجارية المسجلة. لا يفتح الموقع تلقائياً — اضغط زر الدخول متى شئت.'
+                : 'A curated preview of Palm Charcoal before public launch: brand film, six exhibition plates, house overview, and our SAIP-registered trademark vault. Entry is manual only.'}
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={onEnter}
+                data-beta-enter-btn="hero"
+                className="btn-gold min-h-[52px] px-8 py-3.5 text-sm sm:text-base whitespace-nowrap"
+              >
+                <span>{isAr ? 'دخول الموقع' : 'Enter Website'}</span>
+                <EnterArrow className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollTo('beta-film')}
+                className="inline-flex min-h-[52px] items-center gap-2.5 border border-gold/45 bg-obsidian/55 px-7 py-3.5 text-sm font-semibold text-gold-hi whitespace-nowrap transition-colors duration-200 hover:border-gold hover:bg-obsidian-2"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                <span>{isAr ? 'شاهد الفيلم التعريفي' : 'Screen the Film'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quiet lower monograph ledger + vertical scroll cue */}
+          <div className="relative mx-auto flex w-full max-w-[1320px] items-end justify-between gap-6 border-t border-gold/15 px-4 py-5 text-xs text-obsidian-muted sm:px-8">
+            <p className="max-w-lg text-[12px] text-obsidian-dim">
+              {isAr
+                ? 'الدخول إلى المتجر لا يتم تلقائياً؛ تبقى في هذه الصفحة حتى تضغط زر «دخول الموقع».'
+                : 'The storefront never opens automatically. Proceed strictly by clicking Enter Website.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => scrollTo('beta-film')}
+              aria-label={isAr ? 'التمرير إلى الفيلم التعريفي' : 'Scroll to brand film'}
+              className="hidden shrink-0 items-center gap-3 text-gold-hi transition-colors hover:text-ivory sm:inline-flex"
+            >
+              <span className="whitespace-nowrap">{isAr ? 'تصفّح المعرض' : 'Scroll to explore'}</span>
+              <span className="scroll-cue-line block h-7 w-px bg-gold-hi" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+
+        {/* 2. Gallery Screening Room (Brand Film) */}
+        <section id="beta-film" className="scroll-mt-20 border-b border-gold/15 bg-obsidian py-20 sm:py-28">
+          <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
+            <div className="mb-10 flex flex-col gap-4 border-b border-gold/15 pb-8 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="text-xs font-medium text-gold-hi">
+                  {isAr ? '01 · صالة العرض المرئي' : '01 · Screening Room'}
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                  {isAr ? 'من الجمرة إلى الضيافة' : 'From Ember to Hospitality'}
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-obsidian-muted">
+                {isAr
+                  ? 'أربعة فصول سينمائية بانتقالات هادئة وإيقاع جمر ذهبي، مع أشرطة تقدّم تفاعلية تتيح القفز إلى أي فصل أو المشاهدة بملء الشاشة.'
+                  : 'Four motion chapters with serene crossfades, floating embers, and live segmented progress rails for instant chapter navigation.'}
+              </p>
+            </div>
+
+            <BetaFilmPlayer images={FILM_IMAGES} isAr={isAr} />
+          </div>
+        </section>
+
+        {/* 3. Curatorial 6-Plate Exhibition Gallery */}
+        <section id="beta-gallery" className="scroll-mt-20 border-b border-gold/15 bg-obsidian-2/35 py-20 sm:py-28">
+          <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
+            <div className="mb-10 flex flex-col gap-6 border-b border-gold/15 pb-8 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="text-xs font-medium text-gold-hi">
+                  {isAr ? '02 · معرض اللوحات الفوتوغرافية' : '02 · Exhibition Gallery'}
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                  {isAr ? 'ست دراسات بصرية للهوية الجديدة' : 'Six Studies in Material & Heritage'}
+                </h2>
+              </div>
+
+              {/* Interactive discipline filter tabs */}
+              <div
+                className="flex flex-wrap items-center gap-1 border border-gold/20 bg-obsidian p-1"
+                role="tablist"
+                aria-label={isAr ? 'تصفية لوحات المعرض' : 'Filter gallery plates'}
+              >
+                {GALLERY_CATEGORIES.map((cat) => {
+                  const active = galleryCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setGalleryCategory(cat.id)}
+                      className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                        active
+                          ? 'bg-gold text-obsidian'
+                          : 'text-obsidian-muted hover:text-obsidian-foreground'
+                      }`}
+                    >
+                      {isAr ? cat.labelAr : cat.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-12">
+              {filteredPlates.map((item) => {
+                const fullIdx = BETA_GALLERY_ITEMS.findIndex((p) => p.id === item.id);
+                const useWide = galleryCategory === 'all' ? Boolean(item.wide) : false;
+                return (
+                  <figure
+                    key={item.id}
+                    className={
+                      galleryCategory === 'all'
+                        ? useWide
+                          ? 'md:col-span-7'
+                          : 'md:col-span-5'
+                        : 'md:col-span-6'
+                    }
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx(fullIdx)}
+                      className="group relative block w-full overflow-hidden border border-gold/20 bg-obsidian p-2 text-start transition-colors duration-300 hover:border-gold/60 sm:p-2.5"
+                    >
+                      <div className="h-[270px] w-full overflow-hidden bg-obsidian-2 sm:h-[330px] lg:h-[380px]">
+                        <img
+                          src={FILM_IMAGES[item.imageIndex]}
+                          alt={isAr ? item.titleAr : item.titleEn}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                        />
+                      </div>
+                    </button>
+
+                    <figcaption className="mt-4 flex flex-col gap-1.5 border-b border-gold/15 pb-4">
+                      <div className="flex items-center justify-between gap-3 text-[11px] text-gold-hi">
+                        <span>{isAr ? item.metaAr : item.metaEn}</span>
+                        <span className="text-obsidian-dim tabular-nums">
+                          {isAr ? item.noteAr : item.noteEn}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-xl font-bold text-obsidian-foreground sm:text-2xl">
+                        {isAr ? item.titleAr : item.titleEn}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-obsidian-muted">
+                        {isAr ? item.captionAr : item.captionEn}
+                      </p>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Editorial Manifesto & Accession Specification Ledger */}
+        <section id="beta-about" className="scroll-mt-20 border-b border-gold/15 bg-obsidian py-20 sm:py-28">
+          <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
+            {/* Monumental pull-quote framed by whisper-thin top/bottom hairlines */}
+            <blockquote className="mb-16 border-y border-gold/20 py-10 text-center sm:mb-20 sm:py-14">
+              <p className="mx-auto max-w-3xl font-display text-2xl font-bold leading-relaxed text-obsidian-foreground sm:text-4xl">
+                {isAr
+                  ? '«الجمرةُ الجيدة لا تُرى بلهبها، بل بثبات حرارتها وصفاء رمادها واحترامها لرائحة العود.»'
+                  : '“Fine charcoal is measured not by flame, but by quiet heat, pale ash, and respect for pure oud.”'}
+              </p>
+              <footer className="mt-5 text-xs text-gold-hi">
+                {isAr ? 'ميثاق الجودة · دار فحم النخلة — جدة البلد' : 'Quality Charter · Palm Charcoal — Jeddah Al-Balad'}
+              </footer>
+            </blockquote>
+
+            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-5">
+                <p className="text-xs font-medium text-gold-hi">
+                  {isAr ? '03 · عن الدار والمنصة' : '03 · House & Platform'}
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-4xl">
+                  {isAr
+                    ? 'منصة موحّدة للتجزئة والضيافة والجملة والتصدير'
+                    : 'One house serving retail, lounges, wholesale, and export'}
+                </h2>
+                <div className="mt-6 space-y-4 text-sm leading-relaxed text-obsidian-muted sm:text-[15px]">
+                  <p>
+                    {isAr
+                      ? 'تجمع منصة فحم النخلة خطوط فحم جوز الهند، وفحم البخور سريع الاشتعال، وفحم المعسل، وفحم الشواء، مع مسارات مباشرة لطلبات الجملة وعروض أسعار الحاويات التصديرية.'
+                      : 'Our platform brings together coconut shell cubes, quick-light incense discs, hookah charcoal, and BBQ lines alongside direct wholesale quotes and export container inquiries.'}
+                  </p>
+                  <p>
+                    {isAr
+                      ? 'صُمّم الإصدار الجديد ليكون سريعاً وثنائي اللغة بالكامل، مع أدلة فنية موثّقة واستوديو تفاعلي ثلاثي الأبعاد لفحص المكعب والعبوة قبل إتمام الطلب.'
+                      : 'Built bilingual from the ground up with verified buying guides and an interactive 3D studio to inspect cube geometry and packaging prior to ordering.'}
+                  </p>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-gold/15 pt-6 text-sm">
+                  <Link
+                    to="/studio-3d"
+                    className="inline-flex min-h-[42px] items-center gap-2 border border-gold/40 px-4 py-2 font-semibold text-gold-hi transition-colors hover:border-gold hover:bg-obsidian-2"
+                  >
+                    <Box className="h-4 w-4" aria-hidden="true" />
+                    <span>{isAr ? 'دخول استوديو الفحم 3D' : 'Open 3D Charcoal Studio'}</span>
+                  </Link>
+                  <span className="text-xs text-obsidian-muted tabular-nums">
+                    {isAr
+                      ? `ذروة الحرارة ${BENCHMARK_SPECS.heat.valueAr}`
+                      : `Peak heat ${BENCHMARK_SPECS.heat.valueEn}`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Museum-style accession specification ledger */}
+              <div className="lg:col-span-7">
+                <dl className="grid grid-cols-1 border-t border-gold/25 sm:grid-cols-2">
+                  {facts.map((fact, idx) => (
+                    <div
+                      key={fact.id}
+                      className="flex flex-col justify-between border-b border-gold/15 py-6 sm:px-6"
+                    >
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-xs font-medium text-obsidian-muted">
+                          {isAr ? fact.labelAr : fact.labelEn}
+                        </dt>
+                        <span className="font-mono text-[11px] tabular-nums text-obsidian-dim" dir="ltr">
+                          {formatPlateNumber(idx)}
+                        </span>
+                      </div>
+                      <dd
+                        className="mt-3 font-display text-4xl font-bold text-gold-hi tabular-nums sm:text-5xl"
+                        dir={fact.ltr ? 'ltr' : undefined}
+                      >
+                        {fact.value}
+                      </dd>
+                      <span className="mt-2 text-xs text-obsidian-dim">
+                        {isAr ? fact.noteAr : fact.noteEn}
+                      </span>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Interactive SAIP Trademark Heritage Vault */}
+        <section id="beta-trademarks" className="scroll-mt-20 border-b border-gold/15 bg-obsidian-2/40 py-20 sm:py-28">
+          <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
+            <div className="mb-10 flex flex-col gap-4 border-b border-gold/15 pb-8 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="text-xs font-medium text-gold-hi">
+                  {isAr ? '04 · خزانة العلامات التجارية' : '04 · Trademark Vault'}
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                  {isAr
+                    ? 'خمس علامات رسمية مسجّلة'
+                    : 'Five SAIP-Registered Trademarks'}
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-obsidian-muted">
+                {isAr
+                  ? 'اختر أي علامة من الفهرس لعرض لوحتها الرسمية وبيانات التسجيل لدى الهيئة السعودية للملكية الفكرية (SAIP).'
+                  : 'Select any mark in the ledger to inspect its official artwork and registration dossier from SAIP.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              {/* Numbered ledger selector */}
+              <div
+                className="divide-y divide-gold/15 border-y border-gold/25 lg:col-span-5"
+                role="tablist"
+                aria-label={isAr ? 'قائمة العلامات التجارية' : 'Registered trademark list'}
+              >
+                {trademarks.map((tm, idx) => {
+                  const active = tm.id === selectedTm.id;
+                  return (
+                    <button
+                      key={tm.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSelectedTmId(tm.id)}
+                      className={`flex w-full items-center justify-between gap-4 px-4 py-5 text-start transition-colors duration-200 ${
+                        active
+                          ? 'bg-obsidian-2 text-obsidian-foreground'
+                          : 'text-obsidian-muted hover:bg-obsidian-2/50 hover:text-obsidian-foreground'
+                      }`}
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span
+                          className={`font-mono text-xs tabular-nums ${
+                            active ? 'text-gold-hi' : 'text-obsidian-dim'
+                          }`}
+                          dir="ltr"
+                        >
+                          {formatPlateNumber(idx)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className={`font-display text-xl font-bold truncate ${active ? 'text-gold-hi' : ''}`}>
+                            {isAr ? tm.nameAr : tm.nameEn}
+                          </div>
+                          <div className="text-xs text-obsidian-dim truncate">
+                            {isAr ? tm.nameEn : tm.nameAr}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className="shrink-0 font-mono text-xs tabular-nums text-obsidian-muted"
+                        dir="ltr"
+                      >
+                        #{tm.registrationNo}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active trademark archival plaque */}
+              <article
+                className="relative border border-gold/25 bg-obsidian p-6 sm:p-10 lg:col-span-7"
+                data-testid="active-trademark-plaque"
+              >
+                <span className="pointer-events-none absolute start-3 top-3 h-4 w-4 border-s border-t border-gold/55" aria-hidden="true" />
+                <span className="pointer-events-none absolute bottom-3 end-3 h-4 w-4 border-b border-e border-gold/55" aria-hidden="true" />
+
+                <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                  <div className="flex h-36 w-36 shrink-0 items-center justify-center border border-gold/30 bg-ivory p-3.5 sm:h-44 sm:w-44">
+                    <img
+                      src={selectedTm.image}
+                      alt={isAr ? selectedTm.nameAr : selectedTm.nameEn}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs text-gold-hi">
+                      {selectedTm.niceClass} · {isAr ? 'مسجّلة لدى SAIP' : 'Registered with SAIP'}
+                    </div>
+                    <h3 className="mt-1.5 font-display text-3xl font-bold text-obsidian-foreground sm:text-4xl">
+                      {isAr ? selectedTm.nameAr : selectedTm.nameEn}
+                    </h3>
+                    <div className="mt-1 text-sm text-obsidian-muted">
+                      {isAr ? selectedTm.nameEn : selectedTm.nameAr}
+                    </div>
+                    <div className="mt-4 flex items-center gap-2.5">
+                      <span className="text-[11px] text-obsidian-dim">
+                        {isAr ? 'ألوان العلامة:' : 'Official colors:'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {selectedTm.colors.map((c) => (
+                          <span
+                            key={c}
+                            className="h-4 w-4 border border-gold/35"
+                            style={{ backgroundColor: c }}
+                            title={c}
+                            aria-label={c}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-7 border-t border-gold/15 pt-6 text-sm leading-relaxed text-obsidian-muted">
+                  {selectedTm.descriptionAr}
+                </p>
+
+                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gold/15 pt-6 text-xs sm:grid-cols-3">
+                  <div>
+                    <dt className="text-obsidian-dim">{isAr ? 'رقم التسجيل' : 'Registration No.'}</dt>
+                    <dd className="mt-1 font-mono text-sm font-semibold text-gold-hi tabular-nums" dir="ltr">
+                      #{selectedTm.registrationNo}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-obsidian-dim">{isAr ? 'تاريخ التسجيل' : 'Registered (AH)'}</dt>
+                    <dd className="mt-1 font-mono text-sm text-obsidian-foreground tabular-nums" dir="ltr">
+                      {selectedTm.registeredHijri}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-obsidian-dim">{isAr ? 'تاريخ الانتهاء' : 'Expires (AH)'}</dt>
+                    <dd className="mt-1 font-mono text-sm text-obsidian-foreground tabular-nums" dir="ltr">
+                      {selectedTm.expiresHijri}
+                    </dd>
+                  </div>
+                  <div className="col-span-2 sm:col-span-3">
+                    <dt className="text-obsidian-dim">{isAr ? 'المالك المسجّل والعنوان' : 'Registered Owner'}</dt>
+                    <dd className="mt-1 text-sm text-obsidian-foreground">
+                      {selectedTm.ownerAr} — {selectedTm.addressAr}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Quiet Closing Chamber — Explicit Manual Entry */}
+        <section className="bg-obsidian py-24 sm:py-32">
+          <div className="relative mx-auto flex max-w-[780px] flex-col items-center border border-gold/20 bg-obsidian-2/30 px-6 py-16 text-center sm:px-12 sm:py-20">
+            <span className="pointer-events-none absolute start-3 top-3 h-5 w-5 border-s border-t border-gold/55" aria-hidden="true" />
+            <span className="pointer-events-none absolute end-3 top-3 h-5 w-5 border-e border-t border-gold/55" aria-hidden="true" />
+            <span className="pointer-events-none absolute bottom-3 start-3 h-5 w-5 border-b border-s border-gold/55" aria-hidden="true" />
+            <span className="pointer-events-none absolute bottom-3 end-3 h-5 w-5 border-b border-e border-gold/55" aria-hidden="true" />
+
+            <BrandLogo variant="badge" width={68} height={68} className="h-[68px] w-[68px]" />
+            <h2 className="mt-7 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+              {isAr ? 'تفضّل بدخول المتجر الكامل' : 'Step inside the full storefront'}
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-obsidian-muted sm:text-base">
+              {isAr
+                ? 'بالضغط على الزر أدناه تنتقل مباشرة إلى الصفحة الرئيسية لمتجر فحم النخلة بكل تفاصيل المنتجات وطلبات الجملة والتصدير.'
+                : 'Click below to enter the complete Palm Charcoal storefront with product specifications, wholesale inquiries, and export guides.'}
+            </p>
+            <button
+              type="button"
+              onClick={onEnter}
+              data-beta-enter-btn="footer"
+              className="btn-gold mt-9 min-h-[54px] px-10 py-3.5 text-base whitespace-nowrap"
+            >
+              <span>{isAr ? 'دخول الموقع' : 'Enter Website'}</span>
+              <EnterArrow className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-gold/15 bg-obsidian py-8">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-3 px-4 text-xs text-obsidian-dim sm:flex-row sm:px-8">
+          <span>
+            {isAr
+              ? `© ${new Date().getFullYear()} فحم النخلة — جدة البلد، المملكة العربية السعودية`
+              : `© ${new Date().getFullYear()} Palm Charcoal — Jeddah Al-Balad, Saudi Arabia`}
+          </span>
+          <span className="flex items-center gap-3">
+            <Link to="/studio-3d" className="transition-colors hover:text-gold-hi">
+              {isAr ? 'استوديو 3D' : '3D Studio'}
+            </Link>
+            <span aria-hidden="true">·</span>
+            <span>{isAr ? 'نموذج معاينة تجريبي' : 'Preview Edition'}</span>
+          </span>
+        </div>
+      </footer>
+
+      {/* Darkroom Gallery Lightbox */}
+      {activeLightbox && lightboxIdx !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/96 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? activeLightbox.titleAr : activeLightbox.titleEn}
+          onClick={() => setLightboxIdx(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIdx(null)}
+            aria-label={isAr ? 'إغلاق الصورة' : 'Close image'}
+            className="absolute end-4 top-4 inline-flex h-11 w-11 items-center justify-center border border-gold/40 bg-obsidian-2 text-obsidian-foreground transition-colors hover:border-gold hover:text-gold-hi"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIdx((lightboxIdx - 1 + BETA_GALLERY_ITEMS.length) % BETA_GALLERY_ITEMS.length);
+            }}
+            aria-label={isAr ? 'الصورة السابقة' : 'Previous image'}
+            className="absolute start-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center border border-gold/30 bg-obsidian-2 text-obsidian-foreground transition-colors hover:border-gold hover:text-gold-hi"
+          >
+            {isAr ? <ChevronRight className="h-5 w-5" aria-hidden="true" /> : <ChevronLeft className="h-5 w-5" aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIdx((lightboxIdx + 1) % BETA_GALLERY_ITEMS.length);
+            }}
+            aria-label={isAr ? 'الصورة التالية' : 'Next image'}
+            className="absolute end-4 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center border border-gold/30 bg-obsidian-2 text-obsidian-foreground transition-colors hover:border-gold hover:text-gold-hi"
+          >
+            {isAr ? <ChevronLeft className="h-5 w-5" aria-hidden="true" /> : <ChevronRight className="h-5 w-5" aria-hidden="true" />}
+          </button>
+
+          <div
+            className="mx-auto flex max-w-4xl flex-col gap-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border border-gold/25 bg-obsidian-2 p-2">
+              <img
+                src={FILM_IMAGES[activeLightbox.imageIndex]}
+                alt={isAr ? activeLightbox.titleAr : activeLightbox.titleEn}
+                referrerPolicy="no-referrer"
+                className="max-h-[70dvh] w-full bg-obsidian object-contain"
+              />
+            </div>
+            <div className="flex flex-col items-center gap-1.5 text-center">
+              <span className="font-mono text-xs tabular-nums text-gold-hi" dir="ltr">
+                {formatPlateNumber(lightboxIdx)} / {formatPlateNumber(BETA_GALLERY_ITEMS.length - 1)} ·{' '}
+                {isAr ? activeLightbox.noteAr : activeLightbox.noteEn}
+              </span>
+              <h3 className="font-display text-2xl font-bold text-obsidian-foreground">
+                {isAr ? activeLightbox.titleAr : activeLightbox.titleEn}
+              </h3>
+              <p className="max-w-xl text-sm text-obsidian-muted">
+                {isAr ? activeLightbox.captionAr : activeLightbox.captionEn}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

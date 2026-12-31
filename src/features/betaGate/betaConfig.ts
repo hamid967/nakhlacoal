@@ -1,0 +1,317 @@
+/**
+ * Pure configuration and session-gate helpers for the "الموقع تحت التجربة"
+ * (Majlis Noir Haute Monograph / Beta Preview Cover) template.
+ *
+ * Strict rule: the gate NEVER auto-enters on a timer. Visitors stay on the
+ * cover experience until they explicitly click "دخول الموقع" / "Enter Website".
+ */
+
+export const BETA_ENTERED_KEY = 'pc-beta-entered-v1';
+
+/** Routes that remain directly accessible for staff, login, or standalone preview tools. */
+const BYPASS_PREFIXES = ['/admin', '/portal', '/auth', '/pos', '/studio-3d', '/studio'];
+
+export type GalleryCategory = 'all' | 'craft' | 'heritage' | 'hospitality';
+
+export const GALLERY_CATEGORIES: { id: GalleryCategory; labelAr: string; labelEn: string }[] = [
+  { id: 'all', labelAr: 'الكل', labelEn: 'All Plates' },
+  { id: 'craft', labelAr: 'الحرفة والجودة', labelEn: 'Craft & Spec' },
+  { id: 'heritage', labelAr: 'إرث جدة', labelEn: 'Heritage' },
+  { id: 'hospitality', labelAr: 'المجلس والضيافة', labelEn: 'Hospitality' },
+];
+
+export interface BetaChapter {
+  id: string;
+  startSec: number;
+  durationSec: number;
+  titleAr: string;
+  titleEn: string;
+  subtitleAr: string;
+  subtitleEn: string;
+  imageIndex: number;
+  /** Ken Burns start/end framing (scale & fractional pan offsets). */
+  fromScale: number;
+  toScale: number;
+  fromX: number;
+  toX: number;
+  fromY: number;
+  toY: number;
+}
+
+export const BETA_FILM_DURATION_SEC = 32;
+
+export const BETA_FILM_CHAPTERS: BetaChapter[] = [
+  {
+    id: 'ember',
+    startSec: 0,
+    durationSec: 8,
+    titleAr: 'الجمرة الأولى',
+    titleEn: 'The First Ember',
+    subtitleAr: 'فحم جوز هند مضغوط بحرارة ثابتة ورماد أبيض ناعم',
+    subtitleEn: 'Pressed coconut shell charcoal with steady heat and fine white ash',
+    imageIndex: 0,
+    fromScale: 1.03,
+    toScale: 1.12,
+    fromX: -0.015,
+    toX: 0.015,
+    fromY: 0.01,
+    toY: -0.015,
+  },
+  {
+    id: 'heritage',
+    startSec: 8,
+    durationSec: 8,
+    titleAr: 'إرث جدة البلد',
+    titleEn: 'Jeddah Al-Balad Heritage',
+    subtitleAr: 'من رواشين جدة التاريخية وسوق الفحم إلى المجالس والأسواق العالمية',
+    subtitleEn: 'From historic Jeddah rawashin and the Charcoal Souq to global markets',
+    imageIndex: 1,
+    fromScale: 1.09,
+    toScale: 1.02,
+    fromX: 0.02,
+    toX: -0.015,
+    fromY: -0.01,
+    toY: 0.015,
+  },
+  {
+    id: 'craft',
+    startSec: 16,
+    durationSec: 8,
+    titleAr: 'تغليف ومعايير جودة',
+    titleEn: 'Packaging & Quality Standards',
+    subtitleAr: 'كربون ثابت ≥ 85% ورطوبة أقل من 6% داخل تغليف محكم الإغلاق',
+    subtitleEn: 'Fixed carbon ≥ 85% and under 6% moisture in protective packs',
+    imageIndex: 3,
+    fromScale: 1.02,
+    toScale: 1.12,
+    fromX: -0.02,
+    toX: 0.02,
+    fromY: 0.015,
+    toY: -0.01,
+  },
+  {
+    id: 'majlis',
+    startSec: 24,
+    durationSec: 8,
+    titleAr: 'ضيافة تليق بمجلسك',
+    titleEn: 'Hospitality Worthy of Your Majlis',
+    subtitleAr: 'احتراق نقي بلا رائحة للبخور الفاخر والقهوة العربية واللقاءات',
+    subtitleEn: 'Clean, odorless burn crafted for incense and Arabic coffee rituals',
+    imageIndex: 4,
+    fromScale: 1.1,
+    toScale: 1.02,
+    fromX: 0.018,
+    toX: -0.018,
+    fromY: -0.015,
+    toY: 0.01,
+  },
+];
+
+export interface BetaGalleryItem {
+  id: string;
+  imageIndex: number;
+  category: Exclude<GalleryCategory, 'all'>;
+  titleAr: string;
+  titleEn: string;
+  captionAr: string;
+  captionEn: string;
+  metaAr: string;
+  metaEn: string;
+  noteAr: string;
+  noteEn: string;
+  wide?: boolean;
+  portrait?: boolean;
+}
+
+/**
+ * Curated 6-plate exhibition monograph.
+ * Image indices map directly to FILM_IMAGES in BetaGate.tsx:
+ * 0 = luxury_hero_monolith (16:9)
+ * 1 = luxury_jeddah_rawashin (16:9)
+ * 2 = luxury_archive_brass_macro (3:4)
+ * 3 = beta_luxury_pack (4:3)
+ * 4 = beta_majlis_incense (4:3)
+ * 5 = beta_hero_ember (16:9)
+ */
+export const BETA_GALLERY_ITEMS: BetaGalleryItem[] = [
+  {
+    id: 'gallery-monolith',
+    imageIndex: 0,
+    category: 'hospitality',
+    titleAr: 'مبخرة النحاس وجمرة العود',
+    titleEn: 'Hammered Brass & Oud Ember',
+    captionAr: 'ثلاثة مكعبات متماسكة من فحم جوز الهند تمنحك جمراً هادئاً وثابتاً يليق بعود المجلس.',
+    captionEn: 'Three dense coconut charcoal cubes sustaining a serene, long-lasting ember for fine oud.',
+    metaAr: 'الضيافة · لوحة I',
+    metaEn: 'Hospitality · Plate I',
+    noteAr: 'ذروة الحرارة 750°م · بلا شرار',
+    noteEn: 'Peak 750°C · Spark-free',
+    wide: true,
+  },
+  {
+    id: 'gallery-archive-cubes',
+    imageIndex: 2,
+    category: 'craft',
+    titleAr: 'أرشيف المكعب والميزان',
+    titleEn: 'Cube Geometry & Brass Weight',
+    captionAr: 'تجانس هندسي في الكبس والكثافة يضمن سرعة متوازنة في التجمّر وثباتاً في الأداء.',
+    captionEn: 'Architectural compression and uniform density engineered for consistent heat delivery.',
+    metaAr: 'الحرفة · لوحة II',
+    metaEn: 'Craft · Plate II',
+    noteAr: 'كربون ثابت ≥ 85% · رطوبة < 6%',
+    noteEn: 'Fixed carbon ≥ 85% · Moisture < 6%',
+    portrait: true,
+  },
+  {
+    id: 'gallery-rawashin',
+    imageIndex: 1,
+    category: 'heritage',
+    titleAr: 'رواشين جدة البلد عند الغسق',
+    titleEn: 'Al-Balad Rawashin at Dusk',
+    captionAr: 'جذور الدار الممتدة في قلب جدة التاريخية وسوق الفحم حيث بدأت حكاية التوريد المتقن.',
+    captionEn: 'House roots anchored in historic Jeddah and the Charcoal Souq, where our trade began.',
+    metaAr: 'الإرث · لوحة III',
+    metaEn: 'Heritage · Plate III',
+    noteAr: 'جدة البلد · المملكة العربية السعودية',
+    noteEn: 'Jeddah Al-Balad · Saudi Arabia',
+    wide: true,
+  },
+  {
+    id: 'gallery-pack',
+    imageIndex: 3,
+    category: 'craft',
+    titleAr: 'هوية العبوة الجديدة',
+    titleEn: 'Signature Carton Packaging',
+    captionAr: 'تغليف متين يحمي المكعبات من الرطوبة ويحفظ نقاء الكربون من المصنع إلى المجلس.',
+    captionEn: 'Protective carton design engineered to shield cubes from humidity through transit.',
+    metaAr: 'التعبئة · لوحة IV',
+    metaEn: 'Packaging · Plate IV',
+    noteAr: 'جاهز للتجزئة والضيافة والتصدير',
+    noteEn: 'Retail, hospitality & export ready',
+  },
+  {
+    id: 'gallery-ember-study',
+    imageIndex: 5,
+    category: 'craft',
+    titleAr: 'دراسة التوهّج والرماد',
+    titleEn: 'Ember & Clean Ash Study',
+    captionAr: 'احتراق متجانس يخلّف طبقة رماد ناعمة تقل عن 3% دون تغيير رائحة البخور.',
+    captionEn: 'Even combustion yielding under 3% soft ash without masking natural incense notes.',
+    metaAr: 'اختبار معملي · لوحة V',
+    metaEn: 'Lab Study · Plate V',
+    noteAr: 'رماد أبيض < 3%',
+    noteEn: 'Clean ash < 3%',
+    wide: true,
+  },
+  {
+    id: 'gallery-majlis',
+    imageIndex: 4,
+    category: 'hospitality',
+    titleAr: 'جلسة القهوة والبخور',
+    titleEn: 'Coffee & Incense Gathering',
+    captionAr: 'جمرة نقية بلا دخان مزعج تصاحب لحظات الاستقبال والضيافة العربية الأصيلة.',
+    captionEn: 'Pure, smoke-controlled embers tailored for serene Arabian hospitality.',
+    metaAr: 'التجربة · لوحة VI',
+    metaEn: 'Experience · Plate VI',
+    noteAr: 'بلا رائحة نفاذة',
+    noteEn: 'Odorless ignition',
+  },
+];
+
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+export function formatPlateNumber(index: number): string {
+  const safe = Math.max(0, Math.floor(index));
+  return ROMAN_NUMERALS[safe] ?? String(safe + 1);
+}
+
+export function filterGalleryItems(category: GalleryCategory): BetaGalleryItem[] {
+  if (category === 'all') return BETA_GALLERY_ITEMS;
+  return BETA_GALLERY_ITEMS.filter((item) => item.category === category);
+}
+
+export function getChapterProgress(chapterIndex: number, timeSec: number): number {
+  const ch = BETA_FILM_CHAPTERS[chapterIndex];
+  if (!ch) return 0;
+  const clamped = ((timeSec % BETA_FILM_DURATION_SEC) + BETA_FILM_DURATION_SEC) % BETA_FILM_DURATION_SEC;
+  if (clamped < ch.startSec) return 0;
+  if (clamped >= ch.startSec + ch.durationSec) return 1;
+  return Math.min(1, Math.max(0, (clamped - ch.startSec) / ch.durationSec));
+}
+
+export function calculateScrollProgress(scrollY: number, docHeight: number, viewportHeight: number): number {
+  const scrollable = docHeight - viewportHeight;
+  if (!Number.isFinite(scrollable) || scrollable <= 0) return 0;
+  return Math.min(1, Math.max(0, scrollY / scrollable));
+}
+
+export function isBypassRoute(pathname: string): boolean {
+  return BYPASS_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+export function getActiveChapter(timeSec: number): { chapter: BetaChapter; index: number; localProgress: number } {
+  const clamped = ((timeSec % BETA_FILM_DURATION_SEC) + BETA_FILM_DURATION_SEC) % BETA_FILM_DURATION_SEC;
+  for (let i = 0; i < BETA_FILM_CHAPTERS.length; i++) {
+    const ch = BETA_FILM_CHAPTERS[i];
+    if (clamped >= ch.startSec && clamped < ch.startSec + ch.durationSec) {
+      return {
+        chapter: ch,
+        index: i,
+        localProgress: Math.min(1, Math.max(0, (clamped - ch.startSec) / ch.durationSec)),
+      };
+    }
+  }
+  const last = BETA_FILM_CHAPTERS[BETA_FILM_CHAPTERS.length - 1];
+  return { chapter: last, index: BETA_FILM_CHAPTERS.length - 1, localProgress: 1 };
+}
+
+export function formatTimeMMSS(seconds: number): string {
+  const safe = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export function hasEnteredBeta(storage: Storage | null | undefined): boolean {
+  if (!storage) return false;
+  try {
+    return storage.getItem(BETA_ENTERED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pure decision helper: returns true whenever the visitor must see the
+ * "الموقع تحت التجربة" cover before accessing the live site.
+ * Never returns false automatically over time — only after explicit click.
+ */
+export function shouldShowBetaGate(params: {
+  pathname: string;
+  search: string;
+  entered: boolean;
+}): boolean {
+  const { pathname, search, entered } = params;
+  if (pathname === '/preview' || pathname === '/beta') return true;
+  if (new URLSearchParams(search || '').get('preview') === '1') return true;
+  if (isBypassRoute(pathname)) return false;
+  return !entered;
+}
+
+export function markBetaEntered(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(BETA_ENTERED_KEY, '1');
+  } catch {
+    /* ignore restricted storage */
+  }
+}
+
+export function resetBetaGate(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(BETA_ENTERED_KEY);
+  } catch {
+    /* ignore restricted storage */
+  }
+}

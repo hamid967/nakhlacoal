@@ -1,5 +1,5 @@
-import { useEffect, useState, Suspense } from 'react';
-import { Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState, Suspense, type ReactNode } from 'react';
+import { Routes, Route, useLocation, useNavigate, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
@@ -20,6 +20,13 @@ import { SmoothScroll } from '@/components/SmoothScroll';
 // Home is loaded eagerly because it's the LCP route.
 import Home from '@/pages/Home';
 import NotFound from '@/pages/NotFound';
+import BetaGate from '@/features/betaGate/BetaGate';
+import {
+  hasEnteredBeta,
+  markBetaEntered,
+  shouldShowBetaGate,
+} from '@/features/betaGate/betaConfig';
+import { markIntroSeen } from '@/features/intro/shouldPlayIntro';
 
 // Lazy-load everything else for a smaller initial bundle.
 const Products = lazy(() => import('@/pages/Products'));
@@ -182,6 +189,36 @@ function LazyCartDrawer() {
   );
 }
 
+function BetaGateHost({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [entered, setEntered] = useState<boolean>(() =>
+    hasEnteredBeta(typeof window !== 'undefined' ? window.sessionStorage : null),
+  );
+
+  const showGate = shouldShowBetaGate({
+    pathname: location.pathname,
+    search: location.search,
+    entered,
+  });
+
+  const handleEnter = useCallback(() => {
+    markBetaEntered();
+    markIntroSeen();
+    setEntered(true);
+    const params = new URLSearchParams(location.search);
+    if (location.pathname === '/preview' || location.pathname === '/beta' || params.has('preview')) {
+      navigate('/', { replace: true });
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, navigate]);
+
+  if (showGate) {
+    return <BetaGate onEnter={handleEnter} />;
+  }
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -189,16 +226,19 @@ export default function App() {
         <AuthProvider>
           <CompareProvider>
             <CartProvider>
-              <LazyCartDrawer />
-            <SmoothScroll />
-            <AnalyticsTracker />
-            <TrackingLoader />
+              <BetaGateHost>
+                <LazyCartDrawer />
+                <SmoothScroll />
+                <AnalyticsTracker />
+                <TrackingLoader />
 
-            <Toaster />
-            <Sonner />
-            <RouteNoIndex />
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
+                <Toaster />
+                <Sonner />
+                <RouteNoIndex />
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/preview" element={<Navigate to="/" replace />} />
+                    <Route path="/beta" element={<Navigate to="/" replace />} />
                 <Route element={<Layout />}>
                   <Route path="/" element={<Home />} />
                   <Route path="/auth" element={<Auth />} />
@@ -346,6 +386,7 @@ export default function App() {
               </Routes>
             </Suspense>
             <CompareBar />
+              </BetaGateHost>
             </CartProvider>
           </CompareProvider>
         </AuthProvider>
