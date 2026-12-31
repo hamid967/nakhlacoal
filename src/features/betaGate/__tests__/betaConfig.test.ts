@@ -14,10 +14,16 @@ import {
 } from '../betaConfig';
 
 describe('betaConfig', () => {
-  it('shows the beta gate on public routes until explicitly entered', () => {
-    expect(shouldShowBetaGate({ pathname: '/', search: '', entered: false })).toBe(true);
-    expect(shouldShowBetaGate({ pathname: '/products', search: '', entered: false })).toBe(true);
-    expect(shouldShowBetaGate({ pathname: '/', search: '', entered: true })).toBe(false);
+  it('does not block visitors on public routes by default', () => {
+    for (const pathname of ['/', '/products', '/checkout']) {
+      expect(shouldShowBetaGate({ pathname, search: '', entered: false })).toBe(false);
+    }
+  });
+
+  it('when enabled, shows the gate on public routes until explicitly entered', () => {
+    expect(shouldShowBetaGate({ pathname: '/', search: '', entered: false, enabled: true })).toBe(true);
+    expect(shouldShowBetaGate({ pathname: '/products', search: '', entered: false, enabled: true })).toBe(true);
+    expect(shouldShowBetaGate({ pathname: '/', search: '', entered: true, enabled: true })).toBe(false);
   });
 
   it('always shows the beta gate on /preview, /beta, or ?preview=1 even after entering', () => {
@@ -32,7 +38,7 @@ describe('betaConfig', () => {
     expect(isBypassRoute('/portal/orders')).toBe(true);
     expect(isBypassRoute('/studio-3d')).toBe(true);
     expect(isBypassRoute('/auth')).toBe(true);
-    expect(shouldShowBetaGate({ pathname: '/studio-3d', search: '', entered: false })).toBe(false);
+    expect(shouldShowBetaGate({ pathname: '/studio-3d', search: '', entered: false, enabled: true })).toBe(false);
   });
 
   it('maps film timeline seconds to the exact chapter and wraps cleanly on loop', () => {

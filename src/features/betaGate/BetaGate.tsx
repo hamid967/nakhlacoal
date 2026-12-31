@@ -18,13 +18,13 @@ import {
   formatPlateNumber,
 } from './betaConfig';
 
-import luxuryHeroMonolith from '@/assets/images/luxury_hero_monolith_1798749028181.jpg';
 import betaHeroEmber from '@/assets/images/beta_hero_ember_1798748516297.jpg';
 import betaJeddahSouq from '@/assets/images/beta_jeddah_souq_1798748517918.jpg';
 import craftProcessImg from '@/assets/design/craft-process.jpg';
 import journeyKilnImg from '@/assets/journey/03-kiln.jpg';
-import luxuryJeddahRawashin from '@/assets/images/luxury_jeddah_rawashin_1798749030095.jpg';
-import luxuryArchiveBrass from '@/assets/images/luxury_archive_brass_macro_1798749029686.jpg';
+import journeyEmbersImg from '@/assets/journey/04-embers.jpg';
+import journeyLabImg from '@/assets/journey/05-lab.jpg';
+import palmOriginImg from '@/assets/design/palm-origin.webp';
 import betaLuxuryPack from '@/assets/images/beta_luxury_pack_1798748516955.jpg';
 import betaMajlisIncense from '@/assets/images/beta_majlis_incense_1798748516216.jpg';
 import designPackagingImg from '@/assets/design/packaging.jpg';
@@ -32,13 +32,13 @@ import designProductHeroImg from '@/assets/design/product-hero.jpg';
 
 /** 11 unique assets: 0 Hero · 1–4 Film chapters · 5–10 Gallery plates (zero duplicates). */
 const FILM_IMAGES = [
-  luxuryHeroMonolith,
   betaHeroEmber,
-  betaJeddahSouq,
+  journeyEmbersImg,
+  palmOriginImg,
   craftProcessImg,
   journeyKilnImg,
-  luxuryJeddahRawashin,
-  luxuryArchiveBrass,
+  betaJeddahSouq,
+  journeyLabImg,
   betaLuxuryPack,
   betaMajlisIncense,
   designPackagingImg,
@@ -296,7 +296,7 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
           {/* Full-bleed parallax chiaroscuro backdrop (mirrored in RTL so the mabkhara sits on the left) */}
           <div className="absolute inset-0 overflow-hidden">
             <img
-              src={luxuryHeroMonolith}
+              src={betaHeroEmber}
               alt={
                 isAr
                   ? 'مبخرة نحاسية مطروقة يدوياً تتوهج بداخلها مكعبات فحم جوز الهند مع خيط دخان عود هادئ'

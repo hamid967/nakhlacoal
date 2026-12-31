@@ -11,6 +11,12 @@ export const BETA_ENTERED_KEY = 'pc-beta-entered-v1';
 /** Routes that remain directly accessible for staff, login, or standalone preview tools. */
 const BYPASS_PREFIXES = ['/admin', '/portal', '/auth', '/pos', '/studio-3d', '/studio'];
 
+/**
+ * Whether first-time visitors must pass the gate before reaching the store.
+ * Off: the gate is reachable only at /preview, /beta or ?preview=1.
+ */
+export const BETA_GATE_ENABLED: boolean = false;
+
 export type GalleryCategory = 'all' | 'craft' | 'heritage' | 'hospitality';
 
 export const GALLERY_CATEGORIES: { id: GalleryCategory; labelAr: string; labelEn: string }[] = [
@@ -126,13 +132,13 @@ export interface BetaGalleryItem {
 /**
  * Curated 6-plate exhibition monograph — ZERO image overlap with Hero (0) or Film (1–4).
  * Image indices map directly to FILM_IMAGES in BetaGate.tsx:
- * 0  = luxury_hero_monolith (Hero only)
- * 1  = beta_hero_ember (Film ch 1)
- * 2  = beta_jeddah_souq (Film ch 2)
+ * 0  = beta_hero_ember (Hero only)
+ * 1  = journey_embers (Film ch 1)
+ * 2  = palm_origin (Film ch 2)
  * 3  = craft_process (Film ch 3)
  * 4  = journey_kiln (Film ch 4)
- * 5  = luxury_jeddah_rawashin (Gallery I)
- * 6  = luxury_archive_brass_macro (Gallery II)
+ * 5  = beta_jeddah_souq (Gallery I)
+ * 6  = journey_lab (Gallery II)
  * 7  = beta_luxury_pack (Gallery III)
  * 8  = beta_majlis_incense (Gallery IV)
  * 9  = design_packaging (Gallery V)
@@ -287,19 +293,20 @@ export function hasEnteredBeta(storage: Storage | null | undefined): boolean {
 }
 
 /**
- * Pure decision helper: returns true whenever the visitor must see the
- * "الموقع تحت التجربة" cover before accessing the live site.
- * Never returns false automatically over time — only after explicit click.
+ * Pure decision helper: returns true whenever the preview cover must render.
+ * Preview URLs always show it. Other public routes show it only while the gate
+ * is enabled, until the visitor explicitly enters.
  */
 export function shouldShowBetaGate(params: {
   pathname: string;
   search: string;
   entered: boolean;
+  enabled?: boolean;
 }): boolean {
-  const { pathname, search, entered } = params;
+  const { pathname, search, entered, enabled = BETA_GATE_ENABLED } = params;
   if (pathname === '/preview' || pathname === '/beta') return true;
   if (new URLSearchParams(search || '').get('preview') === '1') return true;
-  if (isBypassRoute(pathname)) return false;
+  if (!enabled || isBypassRoute(pathname)) return false;
   return !entered;
 }
 

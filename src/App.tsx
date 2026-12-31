@@ -20,7 +20,6 @@ import { SmoothScroll } from '@/components/SmoothScroll';
 // Home is loaded eagerly because it's the LCP route.
 import Home from '@/pages/Home';
 import NotFound from '@/pages/NotFound';
-import BetaGate from '@/features/betaGate/BetaGate';
 import {
   hasEnteredBeta,
   markBetaEntered,
@@ -29,6 +28,7 @@ import {
 import { markIntroSeen } from '@/features/intro/shouldPlayIntro';
 
 // Lazy-load everything else for a smaller initial bundle.
+const BetaGate = lazy(() => import('@/features/betaGate/BetaGate'));
 const Products = lazy(() => import('@/pages/Products'));
 const ProductDetail = lazy(() => import('@/pages/ProductDetail'));
 const AlNakhlaProduct = lazy(() => import('@/pages/AlNakhlaProduct'));
@@ -213,7 +213,11 @@ function BetaGateHost({ children }: { children: ReactNode }) {
   }, [location.pathname, location.search, navigate]);
 
   if (showGate) {
-    return <BetaGate onEnter={handleEnter} />;
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <BetaGate onEnter={handleEnter} />
+      </Suspense>
+    );
   }
   return <>{children}</>;
 }
