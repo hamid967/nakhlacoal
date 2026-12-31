@@ -1,14 +1,14 @@
 import { COCONUT_ORIGINAL_POSTERS, coconutSrcSet } from '@/data/coconutOriginalGallery';
-import heroCharcoalImg from '@/assets/hero-charcoal.jpg';
-import productCoconutImg from '@/assets/product-coconut.jpg';
-import productHookahImg from '@/assets/product-hookah.jpg';
-import productBbqImg from '@/assets/product-bbq.jpg';
-import productBoxImg from '@/assets/product-box.jpg';
-import lifestyleMajlisImg from '@/assets/design/lifestyle-majlis.jpg';
-import palmOriginImg from '@/assets/design/palm-origin.jpg';
-import emberCloseupImg from '@/assets/quality/ember-closeup.jpg';
-import harvestImg from '@/assets/journey/01-harvest.jpg';
-import textureMacroImg from '@/assets/design/texture-macro.jpg';
+import heroCharcoalImg from '@/assets/hero-charcoal.webp';
+import productCoconutImg from '@/assets/product-coconut.webp';
+import productHookahImg from '@/assets/product-hookah.webp';
+import productBbqImg from '@/assets/product-bbq.webp';
+import productBoxImg from '@/assets/product-box.webp';
+import lifestyleMajlisImg from '@/assets/design/lifestyle-majlis.webp';
+import palmOriginImg from '@/assets/design/palm-origin.webp';
+import emberCloseupImg from '@/assets/quality/ember-closeup.webp';
+import harvestImg from '@/assets/journey/01-harvest.webp';
+import textureMacroImg from '@/assets/design/texture-macro.webp';
 
 /**
  * Home page imagery — zero duplicates across every visible slot.

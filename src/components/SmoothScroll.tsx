@@ -41,10 +41,26 @@ export function SmoothScroll() {
       });
 
       const loop = (time: number) => {
+        if (document.hidden) {
+          raf = 0;
+          return;
+        }
         lenis?.raf(time);
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        } else if (lenis && !raf) {
+          raf = requestAnimationFrame(loop);
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
 
       // Pause smoothing while typing so caret & scroll behave natively
       const onFocusIn = (e: FocusEvent) => {
@@ -58,13 +74,17 @@ export function SmoothScroll() {
 
       // Cleanup handles attached to this activation
       (start as unknown as { _cleanup?: () => void })._cleanup = () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
         document.removeEventListener('focusin', onFocusIn);
         document.removeEventListener('focusout', onFocusOut);
       };
     };
 
     const stop = () => {
-      cancelAnimationFrame(raf);
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
       (start as unknown as { _cleanup?: () => void })._cleanup?.();
       lenis?.destroy();
       lenis = null;

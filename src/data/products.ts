@@ -1,11 +1,11 @@
 import { imgUrl } from '@/data/alNakhlaProduct';
 import { COCONUT_ORIGINAL_LIST, COCONUT_ORIGINAL_POSTERS } from '@/data/coconutOriginalGallery';
 import tm4 from '@/assets/trademarks/trademark-4.webp';
-import productCoconutImg from '@/assets/product-coconut.jpg';
-import productHookahImg from '@/assets/product-hookah.jpg';
-import productBbqImg from '@/assets/product-bbq.jpg';
-import productLumpImg from '@/assets/product-lump.jpg';
-import productBoxImg from '@/assets/product-box.jpg';
+import productCoconutImg from '@/assets/product-coconut.webp';
+import productHookahImg from '@/assets/product-hookah.webp';
+import productBbqImg from '@/assets/product-bbq.webp';
+import productLumpImg from '@/assets/product-lump.webp';
+import productBoxImg from '@/assets/product-box.webp';
 import { PRODUCT_SPECS, type ProductSpec } from '@/data/charcoalSpecs';
 
 export type { ProductSpec };

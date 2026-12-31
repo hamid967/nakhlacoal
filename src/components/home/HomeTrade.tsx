@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { toast } from 'sonner';
 import { CheckCircle2, Loader2, Building2, Globe2, FlaskConical, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
@@ -28,16 +27,50 @@ const UNITS = [
   { v: 'حاوية', en: 'Containers' },
 ];
 
-const schema = z.object({
-  kind: z.enum(['quote', 'sample']),
-  full_name: z.string().trim().min(2).max(120),
-  company_name: z.string().trim().min(2).max(200),
-  phone: z.string().trim().min(7).max(25),
-  product: z.string().min(2),
-  quantity: z.coerce.number().positive().max(1_000_000),
-  unit: z.string(),
-  destination: z.string().trim().max(160).optional(),
-});
+type TradeFormData = {
+  kind: 'quote' | 'sample';
+  full_name: string;
+  company_name: string;
+  phone: string;
+  product: string;
+  quantity: number;
+  unit: string;
+  destination: string;
+};
+
+function validateTradeForm(raw: {
+  kind: string;
+  full_name: string;
+  company_name: string;
+  phone: string;
+  product: string;
+  quantity: string;
+  unit: string;
+  destination: string;
+}): TradeFormData | null {
+  if (raw.kind !== 'quote' && raw.kind !== 'sample') return null;
+  const full_name = raw.full_name.trim();
+  const company_name = raw.company_name.trim();
+  const phone = raw.phone.trim();
+  const destination = raw.destination.trim();
+  const quantity = Number(raw.quantity);
+  if (full_name.length < 2 || full_name.length > 120) return null;
+  if (company_name.length < 2 || company_name.length > 200) return null;
+  if (phone.length < 7 || phone.length > 25) return null;
+  if (raw.product.length < 2) return null;
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000) return null;
+  if (destination.length > 160) return null;
+  return {
+    kind: raw.kind,
+    full_name,
+    company_name,
+    phone,
+    product: raw.product,
+    quantity,
+    unit: raw.unit,
+    destination,
+  };
+}
 
 export function HomeTrade() {
   const { i18n } = useTranslation();
@@ -60,8 +93,8 @@ export function HomeTrade() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse(f);
-    if (!parsed.success) {
+    const d = validateTradeForm(f);
+    if (!d) {
       toast.error(
         ar
           ? 'أكمل الحقول المطلوبة: الاسم، المنشأة، الجوال، الكمية'
@@ -69,7 +102,6 @@ export function HomeTrade() {
       );
       return;
     }
-    const d = parsed.data;
     const id = crypto.randomUUID();
     setBusy(true);
 

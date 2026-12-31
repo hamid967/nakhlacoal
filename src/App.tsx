@@ -1,4 +1,4 @@
-import { useEffect, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -11,8 +11,7 @@ import { lazyWithRetry as lazy } from '@/lib/lazyWithRetry';
 import { Layout } from '@/components/Layout';
 import { CompareBar } from '@/components/CompareBar';
 import { CompareProvider } from '@/contexts/CompareContext';
-import { CartProvider } from '@/contexts/CartContext';
-import { CartDrawer } from '@/components/CartDrawer';
+import { CartProvider, useCart } from '@/contexts/CartContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import TrackingLoader from '@/components/TrackingLoader';
@@ -164,6 +163,24 @@ function RouteFallback() {
   return <div className="min-h-[50vh]" aria-hidden />;
 }
 
+const CartDrawer = lazy(() =>
+  import('@/components/CartDrawer').then((m) => ({ default: m.CartDrawer })),
+);
+
+function LazyCartDrawer() {
+  const { open } = useCart();
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+  if (!mounted) return null;
+  return (
+    <Suspense fallback={null}>
+      <CartDrawer />
+    </Suspense>
+  );
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -171,7 +188,7 @@ export default function App() {
         <AuthProvider>
           <CompareProvider>
             <CartProvider>
-              <CartDrawer />
+              <LazyCartDrawer />
             <SmoothScroll />
             <AnalyticsTracker />
             <TrackingLoader />

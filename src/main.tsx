@@ -5,18 +5,20 @@ import { HelmetProvider } from "react-helmet-async";
 // Typography system (self-hosted, CSP font-src 'self'):
 //   Display  — Amiri (Arabic) + Cormorant Garamond (Latin)
 //   Body/UI  — IBM Plex Sans Arabic + IBM Plex Sans
-// Fontsource CSS uses unicode-range, so only the needed subsets download.
-import "@fontsource/ibm-plex-sans-arabic/400.css";
-import "@fontsource/ibm-plex-sans-arabic/500.css";
-import "@fontsource/ibm-plex-sans-arabic/600.css";
-import "@fontsource/ibm-plex-sans-arabic/700.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/700.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
+// Fontsource subset imports: keep only Arabic + Latin and actively used weights
+// to avoid bundling cyrillic, greek, vietnamese, and unused display weights.
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/amiri/arabic-700.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
 
 import "./i18n";
 import App from "./App.tsx";

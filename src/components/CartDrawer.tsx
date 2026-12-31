@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,10 +19,7 @@ import { bestPrice, UNIT_LABELS } from '@/data/pricing';
 import { buildOrderEmailUrl, buildOrderWhatsAppUrl } from '@/lib/whatsappOrder';
 import { calculateShipping } from '@/lib/checkoutHelpers';
 import { CouponInputBox } from '@/components/commerce/CouponInputBox';
-import {
-  PrintableInvoiceModal,
-  type PrintableInvoiceData,
-} from '@/components/commerce/PrintableInvoiceModal';
+import type { PrintableInvoiceData } from '@/components/commerce/PrintableInvoiceModal';
 import {
   loadRecentOrders,
   RECENT_ORDERS_EVENT,
@@ -30,6 +27,12 @@ import {
   type RecentOrder,
 } from '@/lib/recentOrders';
 import { toast } from 'sonner';
+
+const PrintableInvoiceModal = lazy(() =>
+  import('@/components/commerce/PrintableInvoiceModal').then((m) => ({
+    default: m.PrintableInvoiceModal,
+  })),
+);
 
 export function CartDrawer() {
   const {
@@ -79,15 +82,18 @@ export function CartDrawer() {
   }, [open, setOpen, invoiceOrder]);
 
   if (!open) {
+    if (!invoiceOrder) return null;
     return (
-      <PrintableInvoiceModal
-        open={Boolean(invoiceOrder)}
-        onOpenChange={(v) => {
-          if (!v) setInvoiceOrder(null);
-        }}
-        isAr={isAr}
-        invoice={invoiceOrder}
-      />
+      <Suspense fallback={null}>
+        <PrintableInvoiceModal
+          open={true}
+          onOpenChange={(v) => {
+            if (!v) setInvoiceOrder(null);
+          }}
+          isAr={isAr}
+          invoice={invoiceOrder}
+        />
+      </Suspense>
     );
   }
 
@@ -551,14 +557,18 @@ export function CartDrawer() {
         </aside>
       </div>
 
-      <PrintableInvoiceModal
-        open={Boolean(invoiceOrder)}
-        onOpenChange={(v) => {
-          if (!v) setInvoiceOrder(null);
-        }}
-        isAr={isAr}
-        invoice={invoiceOrder}
-      />
+      {invoiceOrder && (
+        <Suspense fallback={null}>
+          <PrintableInvoiceModal
+            open={true}
+            onOpenChange={(v) => {
+              if (!v) setInvoiceOrder(null);
+            }}
+            isAr={isAr}
+            invoice={invoiceOrder}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

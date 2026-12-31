@@ -17,7 +17,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import guideAvatar from '@/assets/images/palm_guide_icon_v2_1798728112361.jpg';
+import guideAvatar from '@/assets/images/palm_guide_icon_v2_1798728112361.webp';
 import {
   GUIDE_DISCOUNT_LADDER,
   QUICK_GUIDE_TOPICS,
