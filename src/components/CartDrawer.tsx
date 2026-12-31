@@ -158,7 +158,7 @@ export function CartDrawer() {
           <header className="border-b border-[hsl(var(--gold-hi)/0.2)] p-4 pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-[hsl(var(--gold-hi))]" />
+                <ShoppingBag className="h-5 w-5 text-gold-ink" />
                 <h2 className="font-display text-lg">
                   {isAr ? 'سلة طلب عرض السعر' : 'Quote Request Cart'} ({count})
                 </h2>
@@ -181,7 +181,7 @@ export function CartDrawer() {
                 aria-pressed={tab === 'cart'}
                 className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold transition ${
                   tab === 'cart'
-                    ? 'bg-[hsl(var(--gold-hi))] text-[hsl(var(--ink))]'
+                    ? 'btn-gold'
                     : 'text-[hsl(var(--muted-foreground))] hover:text-foreground'
                 }`}
               >
@@ -194,7 +194,7 @@ export function CartDrawer() {
                 aria-pressed={tab === 'history'}
                 className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold transition ${
                   tab === 'history'
-                    ? 'bg-[hsl(var(--gold-hi))] text-[hsl(var(--ink))]'
+                    ? 'btn-gold'
                     : 'text-[hsl(var(--muted-foreground))] hover:text-foreground'
                 }`}
               >
@@ -379,19 +379,28 @@ export function CartDrawer() {
                   <div className="py-12 text-center text-[hsl(var(--muted-foreground))]">
                     <ShoppingBag className="mx-auto mb-3 h-12 w-12 opacity-40" />
                     <p>{isAr ? 'سلتك فارغة' : 'Your cart is empty'}</p>
-                    <Link
-                      to="/products"
-                      onClick={() => setOpen(false)}
-                      className="mt-4 inline-block text-[hsl(var(--gold-hi))] underline underline-offset-4"
-                    >
-                      {isAr ? 'تصفح المنتجات' : 'Browse products'}
-                    </Link>
+                    <div className="mt-4 flex flex-wrap justify-center gap-3">
+                      <Link
+                        to="/products"
+                        onClick={() => setOpen(false)}
+                        className="rounded-xl btn-gold px-4 py-2 text-xs font-bold"
+                      >
+                        {isAr ? 'تصفح المنتجات' : 'Browse products'}
+                      </Link>
+                      <Link
+                        to="/quote"
+                        onClick={() => setOpen(false)}
+                        className="rounded-xl border border-gold/45 px-4 py-2 text-xs font-semibold text-gold-ink hover:bg-gold/10 transition"
+                      >
+                        {isAr ? 'منشئ عرض السعر' : 'Quote Builder'}
+                      </Link>
+                    </div>
                     {recentOrders.length > 0 && (
                       <div className="mt-6">
                         <button
                           type="button"
                           onClick={() => setTab('history')}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[hsl(var(--gold-hi)/0.4)] px-4 py-2 text-xs font-semibold text-[hsl(var(--gold-hi))] hover:bg-[hsl(var(--gold-hi)/0.1)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-gold/45 px-4 py-2 text-xs font-semibold text-gold-ink hover:bg-gold/10"
                         >
                           <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                           <span>
@@ -428,7 +437,7 @@ export function CartDrawer() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <h3 className="truncate font-semibold">{isAr ? it.nameAr : it.nameEn}</h3>
-                            <span className="shrink-0 text-sm font-bold tabular-nums text-[hsl(var(--gold-hi))]">
+                            <span className="shrink-0 text-sm font-bold tabular-nums text-gold-ink">
                               {fmt(lineTotal)} {isAr ? 'ر.س' : 'SAR'}
                             </span>
                           </div>
@@ -500,9 +509,9 @@ export function CartDrawer() {
                         {fmt(vat)} {isAr ? 'ر.س' : 'SAR'}
                       </span>
                     </div>
-                    <div className="flex justify-between border-t border-[hsl(var(--gold-hi)/0.2)] pt-2 text-lg font-bold">
+                    <div className="flex justify-between border-t border-gold/25 pt-2 text-lg font-bold">
                       <span>{isAr ? 'الإجمالي' : 'Total'}</span>
-                      <span className="tabular-nums text-[hsl(var(--gold-hi))]">
+                      <span className="tabular-nums text-gold-ink">
                         {fmt(total)} {isAr ? 'ر.س' : 'SAR'}
                       </span>
                     </div>
@@ -510,11 +519,11 @@ export function CartDrawer() {
 
                   <div className="grid gap-2 pt-1">
                     <Link
-                      to="/checkout"
+                      to="/quote/request"
                       onClick={() => setOpen(false)}
-                      className="block w-full rounded-xl bg-[hsl(var(--gold-hi))] py-3 text-center font-bold text-[hsl(var(--ink))] transition hover:opacity-90"
+                      className="btn-gold block w-full rounded-xl py-3 text-center font-bold transition"
                     >
-                      {isAr ? 'إرسال طلب عرض سعر / تنسيق الطلب' : 'Submit Quote Request'}
+                      {isAr ? 'إرسال طلب عرض سعر رسمي' : 'Submit Quote Request'}
                     </Link>
                     <a
                       href={whatsappUrl}

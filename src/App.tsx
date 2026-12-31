@@ -56,8 +56,6 @@ const OrderTracking = lazy(() => import('@/pages/OrderTracking'));
 const Catalog = lazy(() => import('@/pages/Catalog'));
 const CampaignLanding = lazy(() => import('@/pages/CampaignLanding'));
 const Checkout = lazy(() => import('@/pages/Checkout'));
-const CheckoutSuccess = lazy(() => import('@/pages/CheckoutSuccess'));
-const CheckoutFailed = lazy(() => import('@/pages/CheckoutFailed'));
 const Privacy = lazy(() => import('@/pages/legal/Privacy'));
 const Terms = lazy(() => import('@/pages/legal/Terms'));
 const RefundPolicy = lazy(() => import('@/pages/legal/RefundPolicy'));
@@ -312,9 +310,10 @@ export default function App() {
                   <Route path="/orders/new" element={<ProtectedRoute><NewOrder /></ProtectedRoute>} />
                   <Route path="/orders/:id" element={<ProtectedRoute><OrderTracking /></ProtectedRoute>} />
                   <Route path="/catalog" element={<Catalog />} />
-                  <Route path="/checkout" element={<Checkout />} />
-                  <Route path="/checkout/success" element={<CheckoutSuccess />} />
-                  <Route path="/checkout/failed" element={<CheckoutFailed />} />
+                  <Route path="/quote/request" element={<Checkout />} />
+                  <Route path="/checkout" element={<Navigate to="/quote/request" replace />} />
+                  <Route path="/checkout/success" element={<Navigate to="/quote" replace />} />
+                  <Route path="/checkout/failed" element={<Navigate to="/quote" replace />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/refund-policy" element={<RefundPolicy />} />

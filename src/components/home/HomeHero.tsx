@@ -113,12 +113,12 @@ export function HomeHero() {
                 {ar ? (
                   <>
                     فحم المعسل والبخور والشواء وجوز الهند بمواصفات ثابتة: رطوبة{' '}
-                    <bdi dir="ltr">{BENCHMARK_SPECS.moisture.value}</bdi>، ورماد{' '}
-                    <bdi dir="ltr">{BENCHMARK_SPECS.ash.value}</bdi>، واحتراق{' '}
-                    {BENCHMARK_SPECS.burn.valueAr}.
+                    <span dir="ltr" className="inline-block whitespace-nowrap tabular-nums" style={{ unicodeBidi: 'isolate' }}>{BENCHMARK_SPECS.moisture.value}</span>، ورماد{' '}
+                    <span dir="ltr" className="inline-block whitespace-nowrap tabular-nums" style={{ unicodeBidi: 'isolate' }}>{BENCHMARK_SPECS.ash.value}</span>، واحتراق{' '}
+                    {BENCHMARK_SPECS.burn.valueAr} عبر تشكيلتنا.
                   </>
                 ) : (
-                  `Hookah, incense, BBQ and coconut charcoal with consistent specs: ${BENCHMARK_SPECS.moisture.value} moisture, ${BENCHMARK_SPECS.ash.value} ash, and ${BENCHMARK_SPECS.burn.valueEn.toLowerCase()} burn.`
+                  `Hookah, incense, BBQ and coconut charcoal with consistent specs: ${BENCHMARK_SPECS.moisture.value} moisture, ${BENCHMARK_SPECS.ash.value} ash, and ${BENCHMARK_SPECS.burn.valueEn.toLowerCase()} burn across our range.`
                 )}
               </p>
 
@@ -130,7 +130,7 @@ export function HomeHero() {
               >
                 <span className="tabular-nums">
                   {ar ? (
-                    <>كربون ثابت <bdi dir="ltr">{BENCHMARK_SPECS.carbon.value}</bdi></>
+                    <>كربون ثابت <span dir="ltr" className="inline-block whitespace-nowrap" style={{ unicodeBidi: 'isolate' }}>{BENCHMARK_SPECS.carbon.value}</span></>
                   ) : (
                     `${BENCHMARK_SPECS.carbon.value} Fixed Carbon`
                   )}
@@ -138,7 +138,7 @@ export function HomeHero() {
                 <span aria-hidden>·</span>
                 <span className="tabular-nums">
                   {ar ? (
-                    <>رماد <bdi dir="ltr">{BENCHMARK_SPECS.ash.value}</bdi></>
+                    <>رماد <span dir="ltr" className="inline-block whitespace-nowrap" style={{ unicodeBidi: 'isolate' }}>{BENCHMARK_SPECS.ash.value}</span></>
                   ) : (
                     `${BENCHMARK_SPECS.ash.value} Ash`
                   )}

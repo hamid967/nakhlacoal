@@ -116,7 +116,23 @@ function buildStaticProduct(slug: string): Product | null {
     base_price: tiers[0]?.sar ?? null,
     currency: 'SAR',
     is_active: true,
-    categories: { slug: staticP.category, name_ar: staticP.category, name_en: staticP.category },
+    categories: (() => {
+      if (staticP.slug === 'coconut') {
+        return {
+          slug: staticP.category,
+          name_ar: 'جوز الهند متعدد الاستخدامات',
+          name_en: 'All-Purpose Coconut',
+        };
+      }
+      const labels: Record<string, { ar: string; en: string }> = {
+        bbq: { ar: 'شواء', en: 'BBQ' },
+        shisha: { ar: 'معسل وبخور', en: 'Shisha & Incense' },
+        commercial: { ar: 'تجاري ومطاعم', en: 'Commercial' },
+        export: { ar: 'تصدير', en: 'Export' },
+      };
+      const lbl = labels[staticP.category] ?? { ar: staticP.category, en: staticP.category };
+      return { slug: staticP.category, name_ar: lbl.ar, name_en: lbl.en };
+    })(),
     product_variants: variants,
     product_images: (staticP.gallery && staticP.gallery.length > 0 ? staticP.gallery : staticP.image ? [staticP.image] : []).map(
       (url, i) => ({ id: `${slug}-${i}`, url, alt_ar: staticP.nameAr, alt_en: staticP.nameEn, position: i }),
@@ -407,7 +423,7 @@ export default function ProductDetail() {
                 )}
 
                 {product.product_images.length > 1 ? (
-                  <ul role="list" className="mt-3 grid grid-cols-5 sm:grid-cols-7 gap-1.5">
+                  <ul role="list" className="mt-3 grid grid-cols-4 gap-2">
                     {product.product_images.map((img) => {
                       const thumbIsMark = /trademark-\d/i.test(img.url);
                       return (

@@ -697,11 +697,11 @@
   .section-dark .border-luxe { border-color: hsl(var(--gold) / 0.18); }
 
 
-  /* Primary CTA — metallic gold, coal label (8.9:1) */
+  /* Primary CTA — metallic gold, deep palm ink (8.9:1 on both light and dark skins) */
   .btn-gold {
     @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden px-8 py-3.5 text-[15px] font-semibold transition-transform duration-300;
     background: var(--gradient-gold);
-    color: hsl(var(--palm-deep));
+    color: hsl(158 38% 10%);
     border-radius: 2px;
     box-shadow: 0 10px 30px -12px hsl(var(--gold) / 0.55);
   }

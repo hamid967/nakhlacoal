@@ -76,7 +76,7 @@ export function TemplateCustomizerDrawer() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={ar ? 'تخصيص قالب الموقع' : 'Customize site template'}
-        className="print:hidden fixed bottom-[76px] start-3 lg:bottom-6 lg:start-5 z-40 inline-flex items-center gap-2 rounded-brand-md border border-gold/40 bg-surface/95 px-3 py-2 text-xs font-semibold text-foreground shadow-card backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:border-gold"
+        className="print:hidden fixed bottom-[70px] start-3 h-10 w-10 p-0 justify-center sm:w-auto sm:h-auto sm:px-3 sm:py-2 lg:bottom-6 lg:start-5 z-40 inline-flex items-center gap-2 rounded-brand-md border border-gold/40 bg-surface/95 text-xs font-semibold text-foreground shadow-card backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:border-gold"
       >
         <SlidersHorizontal className="h-3.5 w-3.5 text-gold-ink" aria-hidden />
         <span className="hidden sm:inline">{ar ? 'تخصيص القالب' : 'Customize'}</span>

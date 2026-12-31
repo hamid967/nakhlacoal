@@ -429,19 +429,35 @@ export default function Checkout() {
     return (
       <div className="container max-w-2xl px-4 py-14" dir={isAr ? 'rtl' : 'ltr'}>
         <SeoHead
-          title={isAr ? 'إتمام الطلب' : 'Checkout'}
-          description={isAr ? 'أكمل شراء منتجات فحم النخلة بأمان وسرعة.' : 'Complete your Palm Charcoal order quickly and securely.'}
+          title={isAr ? 'طلب عرض سعر من السلة | فحم النخلة' : 'Quote Request | Palm Charcoal'}
+          description={isAr ? 'أضف منتجات فحم النخلة إلى السلة أو استخدم منشئ عرض السعر لإصدار طلب رسمي.' : 'Add Palm Charcoal products to your cart or use the quote builder to submit a formal quote request.'}
           noindex
         />
         <div className="text-center">
-          <h1 className="mb-2 font-display text-2xl">{isAr ? 'سلتك فارغة' : 'Your cart is empty'}</h1>
-          <button
-            type="button"
-            onClick={() => navigate('/products')}
-            className="mt-4 rounded-xl bg-[hsl(var(--gold-hi))] px-6 py-3 font-bold text-[hsl(var(--ink))]"
-          >
-            {isAr ? 'تصفح المنتجات' : 'Browse products'}
-          </button>
+          <h1 className="mb-2 font-display text-2xl font-bold">
+            {isAr ? 'سلة طلب عرض السعر فارغة' : 'Your quote cart is empty'}
+          </h1>
+          <p className="text-sm text-muted-foreground mb-5">
+            {isAr
+              ? 'أضف المنتجات من المتجر أو احسب الكميات مباشرة في منشئ عرض السعر الرسمي.'
+              : 'Add products from the store or calculate quantities directly in the Quote Builder.'}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/products')}
+              className="btn-gold rounded-xl px-6 py-3 font-bold"
+            >
+              {isAr ? 'تصفح المنتجات' : 'Browse products'}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/quote')}
+              className="rounded-xl border border-gold/45 px-6 py-3 font-semibold text-gold-ink hover:bg-gold/10 transition"
+            >
+              {isAr ? 'منشئ عرض السعر' : 'Quote Builder'}
+            </button>
+          </div>
         </div>
 
         {recentOrders.length > 0 && (
@@ -746,7 +762,7 @@ export default function Checkout() {
       />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--gold-hi))]">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">
             {isAr ? 'نظام عروض الأسعار — بدون دفع إلكتروني' : 'Quote-Only — No Online Payment'}
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold">
@@ -1043,7 +1059,7 @@ export default function Checkout() {
           <button
             type="submit"
             disabled={loading || !legalAccepted}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--gold-hi))] py-3.5 text-base font-bold text-[hsl(var(--ink))] transition hover:opacity-90 disabled:opacity-60"
+            className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-base font-bold transition disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{isAr ? 'إرسال طلب عرض السعر وإصدار PDF' : 'Submit Quote Request & Issue PDF'}</span>
@@ -1152,7 +1168,7 @@ export default function Checkout() {
             </div>
             <div className="flex justify-between border-t border-[hsl(var(--border))] pt-2 text-lg font-bold">
               <span>{isAr ? 'الإجمالي' : 'Total'}</span>
-              <span className="tabular-nums text-[hsl(var(--gold-hi))]">
+              <span className="tabular-nums text-gold-ink">
                 {fmt(grandTotal)} {isAr ? 'ر.س' : 'SAR'}
               </span>
             </div>

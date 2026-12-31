@@ -17,6 +17,7 @@ const NOINDEX_PREFIXES = [
   '/studio',
   '/compare',
   '/quotes',
+  '/quote/request',
   '/checkout',
 ];
 

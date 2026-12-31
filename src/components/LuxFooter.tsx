@@ -42,7 +42,7 @@ export function LuxFooter() {
 
   return (
     <footer
-      className="relative bg-dark text-dark-foreground pt-20 pb-24 md:pb-10 overflow-hidden"
+      className="relative bg-dark text-dark-foreground pt-20 pb-28 lg:pb-24 overflow-hidden"
       role="contentinfo"
     >
       <div
