@@ -12,6 +12,7 @@ import {
 interface BetaFilmPlayerProps {
   images: string[];
   isAr: boolean;
+  isDark?: boolean;
 }
 
 interface EmberMote {
@@ -78,7 +79,7 @@ function drawCoverKenBurns(
  * 60fps Canvas 2D brand film with Ken Burns motion, ambient golden ember drift,
  * live-filling segmented chapter rails, and keyboard shortcuts.
  */
-export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
+export function BetaFilmPlayer({ images, isAr, isDark = true }: BetaFilmPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loadedImgsRef = useRef<HTMLImageElement[]>([]);
@@ -339,7 +340,9 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
       ref={containerRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="relative overflow-hidden border border-gold/25 bg-obsidian-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+      className={`relative overflow-hidden border focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${
+        isDark ? 'border-gold/25 bg-obsidian-2' : 'border-gold/35 bg-card shadow-card'
+      }`}
     >
       {/* Architectural corner hairline ticks */}
       <span className="pointer-events-none absolute start-3 top-3 z-10 h-4 w-4 border-s border-t border-gold/55" aria-hidden="true" />
@@ -394,7 +397,7 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
 
       {/* Live segmented chapter progress rails */}
       <div
-        className="grid grid-cols-2 gap-px bg-gold/15 sm:grid-cols-4"
+        className={`grid grid-cols-2 gap-px sm:grid-cols-4 ${isDark ? 'bg-gold/15' : 'bg-gold/25'}`}
         role="tablist"
         aria-label={isAr ? 'فصول الفيلم' : 'Film chapters'}
       >
@@ -408,21 +411,27 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
               role="tab"
               aria-selected={isCurrent}
               onClick={() => handleChapterJump(ch.startSec)}
-              className={`group relative flex flex-col gap-2.5 bg-obsidian px-4 py-3.5 text-start transition-colors sm:px-5 sm:py-4 ${
-                isCurrent ? 'bg-obsidian-2 text-obsidian-foreground' : 'text-obsidian-muted hover:bg-obsidian-2/60 hover:text-obsidian-foreground'
+              className={`group relative flex flex-col gap-2.5 px-4 py-3.5 text-start transition-colors sm:px-5 sm:py-4 ${
+                isDark
+                  ? isCurrent
+                    ? 'bg-obsidian-2 text-obsidian-foreground'
+                    : 'bg-obsidian text-obsidian-muted hover:bg-obsidian-2/60 hover:text-obsidian-foreground'
+                  : isCurrent
+                    ? 'bg-muted/80 text-foreground'
+                    : 'bg-card text-muted-foreground hover:bg-muted/50 hover:text-foreground'
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className={`font-medium whitespace-nowrap truncate ${isCurrent ? 'text-gold-hi' : ''}`}>
+                <span className={`font-medium whitespace-nowrap truncate ${isCurrent ? (isDark ? 'text-gold-hi' : 'text-gold-ink') : ''}`}>
                   {isAr ? ch.titleAr : ch.titleEn}
                 </span>
                 <span className="font-mono text-[11px] tabular-nums opacity-65" dir="ltr">
                   {formatPlateNumber(idx)}
                 </span>
               </div>
-              <span className="relative h-[2px] w-full overflow-hidden bg-gold/15" aria-hidden="true">
+              <span className={`relative h-[2px] w-full overflow-hidden ${isDark ? 'bg-gold/15' : 'bg-gold/25'}`} aria-hidden="true">
                 <span
-                  className="absolute inset-y-0 start-0 bg-gold-hi transition-[width] duration-150 ease-linear"
+                  className={`absolute inset-y-0 start-0 transition-[width] duration-150 ease-linear ${isDark ? 'bg-gold-hi' : 'bg-gold'}`}
                   style={{ width: `${Math.round(progress * 100)}%` }}
                 />
               </span>
@@ -432,12 +441,20 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
       </div>
 
       {/* Quiet minimalist screening transport bar */}
-      <div className="flex items-center gap-3 border-t border-gold/15 bg-obsidian px-4 py-3 sm:px-6">
+      <div
+        className={`flex items-center gap-3 border-t px-4 py-3 sm:px-6 ${
+          isDark ? 'border-gold/15 bg-obsidian' : 'border-gold/25 bg-card'
+        }`}
+      >
         <button
           type="button"
           onClick={togglePlay}
           aria-label={playing ? (isAr ? 'إيقاف مؤقت' : 'Pause') : isAr ? 'تشغيل' : 'Play'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-gold/30 text-gold-hi transition-colors hover:border-gold hover:bg-obsidian-2"
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center border transition-colors ${
+            isDark
+              ? 'border-gold/30 text-gold-hi hover:border-gold hover:bg-obsidian-2'
+              : 'border-gold/45 text-gold-ink hover:border-gold hover:bg-muted'
+          }`}
         >
           {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
         </button>
@@ -446,7 +463,11 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
           type="button"
           onClick={handleRestart}
           aria-label={isAr ? 'إعادة التشغيل' : 'Restart film'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-gold/15 text-obsidian-muted transition-colors hover:border-gold/45 hover:text-obsidian-foreground"
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center border transition-colors ${
+            isDark
+              ? 'border-gold/15 text-obsidian-muted hover:border-gold/45 hover:text-obsidian-foreground'
+              : 'border-border text-muted-foreground hover:border-gold/60 hover:text-foreground'
+          }`}
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -465,7 +486,7 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
             onChange={(e) => handleScrub(Number(e.target.value))}
             className="h-1 w-full cursor-pointer accent-gold"
           />
-          <span className="hidden shrink-0 text-[11px] text-obsidian-dim md:inline whitespace-nowrap">
+          <span className={`hidden shrink-0 text-[11px] md:inline whitespace-nowrap ${isDark ? 'text-obsidian-dim' : 'text-muted-foreground'}`}>
             {isAr ? 'مسافة للتشغيل · الأسهم للفصول' : 'Space to play · Arrows for chapters'}
           </span>
         </div>
@@ -474,7 +495,11 @@ export function BetaFilmPlayer({ images, isAr }: BetaFilmPlayerProps) {
           type="button"
           onClick={toggleFullscreen}
           aria-label={isFullscreen ? (isAr ? 'إنهاء ملء الشاشة' : 'Exit fullscreen') : isAr ? 'ملء الشاشة' : 'Fullscreen'}
-          className="hidden h-10 w-10 shrink-0 items-center justify-center border border-gold/15 text-obsidian-muted transition-colors hover:border-gold/45 hover:text-obsidian-foreground sm:inline-flex"
+          className={`hidden h-10 w-10 shrink-0 items-center justify-center border transition-colors sm:inline-flex ${
+            isDark
+              ? 'border-gold/15 text-obsidian-muted hover:border-gold/45 hover:text-obsidian-foreground'
+              : 'border-border text-muted-foreground hover:border-gold/60 hover:text-foreground'
+          }`}
         >
           {isFullscreen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
         </button>

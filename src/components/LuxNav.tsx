@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck, Moon, Sun, Pause, Play } from 'lucide-react';
+import { Menu, X, ShoppingCart, User, LogOut, ChevronDown, Search, Truck, Moon, Sun, Pause, Play, SlidersHorizontal } from 'lucide-react';
 import { LanguageToggle } from './LanguageToggle';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
@@ -57,11 +57,13 @@ export function LuxNav() {
   const [orderOpen, setOrderOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<string | null>(null);
   const tpl = useSiteTemplate();
   const isDarkSkin = tpl.skin === 'majlis-obsidian';
   const { reduceMotion, toggleReduceMotion, isLargeText, toggleLargeText } = useReadingPreferences();
   const closeTimer = useRef<number | null>(null);
+  const prefsRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -85,7 +87,26 @@ export function LuxNav() {
   useEffect(() => {
     setOpen(false);
     setActiveMega(null);
+    setPrefsOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!prefsOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (prefsRef.current && !prefsRef.current.contains(e.target as Node)) {
+        setPrefsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPrefsOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [prefsOpen]);
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -194,64 +215,96 @@ export function LuxNav() {
             >
               <Search className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={toggleReduceMotion}
-              aria-pressed={reduceMotion}
-              data-testid="toggle-motion"
-              aria-label={
-                reduceMotion
-                  ? isAr ? 'تشغيل الحركات' : 'Resume animations'
-                  : isAr ? 'إيقاف الحركات' : 'Pause animations'
-              }
-              title={
-                reduceMotion
-                  ? isAr ? 'تشغيل الحركات' : 'Resume animations'
-                  : isAr ? 'إيقاف الحركات' : 'Pause animations'
-              }
-              className={`hidden md:inline-flex lux-emerald-icon-btn w-10 h-10 ${
-                reduceMotion ? 'text-gold-ink bg-gold/15' : ''
-              }`}
-            >
-              {reduceMotion ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={toggleLargeText}
-              aria-pressed={isLargeText}
-              data-testid="toggle-font-size"
-              aria-label={
-                isLargeText
-                  ? isAr ? 'إعادة حجم الخط الافتراضي' : 'Reset text size'
-                  : isAr ? 'تكبير حجم الخط' : 'Increase text size'
-              }
-              title={
-                isLargeText
-                  ? isAr ? 'حجم الخط الافتراضي' : 'Default text size'
-                  : isAr ? 'تكبير الخط A+' : 'Larger text A+'
-              }
-              className={`hidden md:inline-flex lux-emerald-icon-btn w-10 h-10 font-mono text-xs font-bold whitespace-nowrap shrink-0 ${
-                isLargeText ? 'text-gold-ink bg-gold/15' : ''
-              }`}
-            >
-              <span dir="ltr">{isLargeText ? 'A−' : 'A+'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })
-              }
-              aria-label={
-                isDarkSkin
-                  ? isAr ? 'التبديل للوضع النهاري' : 'Switch to light theme'
-                  : isAr ? 'التبديل للوضع الليلي الفاخر' : 'Switch to luxury dark theme'
-              }
-              title={isDarkSkin ? (isAr ? 'الوضع النهاري' : 'Light Mode') : (isAr ? 'الوضع الليلي الفاخر' : 'Dark Mode')}
-              className="lux-emerald-icon-btn w-10 h-10"
-            >
-              {isDarkSkin ? <Sun className="w-4 h-4 text-gold-hi" /> : <Moon className="w-4 h-4" />}
-            </button>
-            <PWAInstallButton variant="header" />
+            <div className="relative hidden md:block" ref={prefsRef}>
+              <button
+                type="button"
+                onClick={() => setPrefsOpen((v) => !v)}
+                aria-expanded={prefsOpen}
+                aria-haspopup="true"
+                data-testid="toggle-display-prefs"
+                aria-label={isAr ? 'تفضيلات العرض والقراءة' : 'Display & reading preferences'}
+                title={isAr ? 'تفضيلات العرض' : 'Display preferences'}
+                className={`lux-emerald-icon-btn w-11 h-11 ${
+                  prefsOpen || reduceMotion || isLargeText ? 'text-gold-ink border-gold/50' : ''
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+              </button>
+
+              {prefsOpen && (
+                <div
+                  role="menu"
+                  aria-label={isAr ? 'تفضيلات العرض والقراءة' : 'Display & reading preferences'}
+                  className="surface-dark absolute end-0 top-full mt-3 w-64 rounded-xl border border-gold/30 bg-dark p-3 text-dark-foreground shadow-2xl z-[70]"
+                >
+                  <div className="mb-2 px-2 pb-2 border-b border-gold/20 text-[11px] font-semibold text-gold-ink font-arabic">
+                    {isAr ? 'تفضيلات العرض والقراءة' : 'Display Preferences'}
+                  </div>
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="toggle-theme"
+                      onClick={() =>
+                        patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })
+                      }
+                      className="flex w-full min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition-colors font-arabic"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {isDarkSkin ? <Sun className="w-4 h-4 text-gold-ink" /> : <Moon className="w-4 h-4 text-gold-ink" />}
+                        {isAr ? 'مظهر الموقع' : 'Theme'}
+                      </span>
+                      <span className="text-[11px] text-dark-muted">
+                        {isDarkSkin ? (isAr ? 'داكن' : 'Dark') : (isAr ? 'فاتح' : 'Light')}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="toggle-font-size"
+                      aria-pressed={isLargeText}
+                      onClick={toggleLargeText}
+                      className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors font-arabic ${
+                        isLargeText ? 'bg-gold/15 text-gold-ink' : 'text-dark-foreground hover:bg-gold/10'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <span dir="ltr" className="w-4 text-center font-mono font-bold text-gold-ink">
+                          {isLargeText ? 'A−' : 'A+'}
+                        </span>
+                        {isAr ? 'حجم النص' : 'Text size'}
+                      </span>
+                      <span className="text-[11px] text-dark-muted">
+                        {isLargeText ? (isAr ? 'كبير' : 'Large') : (isAr ? 'عادي' : 'Default')}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="toggle-motion"
+                      aria-pressed={reduceMotion}
+                      onClick={toggleReduceMotion}
+                      className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors font-arabic ${
+                        reduceMotion ? 'bg-gold/15 text-gold-ink' : 'text-dark-foreground hover:bg-gold/10'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {reduceMotion ? <Play className="w-4 h-4 text-gold-ink" /> : <Pause className="w-4 h-4 text-gold-ink" />}
+                        {isAr ? 'الحركة البصرية' : 'Motion'}
+                      </span>
+                      <span className="text-[11px] text-dark-muted">
+                        {reduceMotion ? (isAr ? 'هادئة' : 'Paused') : (isAr ? 'مفعّلة' : 'Active')}
+                      </span>
+                    </button>
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-gold/20 empty:hidden empty:mt-0 empty:pt-0 empty:border-0">
+                    <PWAInstallButton variant="drawer" onActionDone={() => setPrefsOpen(false)} />
+                  </div>
+                </div>
+              )}
+            </div>
             <AccountButton />
             <CartButton />
 
@@ -432,6 +485,16 @@ export function LuxNav() {
             ))}
           </ul>
           <div className="mt-auto space-y-2.5 pt-6 pb-4">
+            <button
+              type="button"
+              onClick={() =>
+                patchSiteTemplate({ skin: isDarkSkin ? 'palm-ivory' : 'majlis-obsidian' })
+              }
+              className="flex w-full items-center justify-center gap-2 min-h-11 rounded-lg border border-gold/30 text-xs font-medium text-dark-foreground hover:bg-gold/10 transition"
+            >
+              {isDarkSkin ? <Sun className="w-4 h-4 text-gold-hi" /> : <Moon className="w-4 h-4 text-gold-hi" />}
+              {isDarkSkin ? (isAr ? 'التبديل إلى الوضع الفاتح' : 'Switch to Light Mode') : (isAr ? 'التبديل إلى الوضع الداكن الفاخر' : 'Switch to Dark Mode')}
+            </button>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"

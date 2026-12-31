@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Box, ChevronLeft, ChevronRight, Globe, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Box, ChevronLeft, ChevronRight, Globe, Moon, Play, Sun, X } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { SEO } from '@/components/SEO';
 import { trademarks } from '@/data/trademarks';
 import { getVerifiedFacts } from '@/data/verifiedFacts';
 import { BENCHMARK_SPECS } from '@/data/charcoalSpecs';
+import { patchSiteTemplate, useSiteTemplate } from '@/lib/siteTemplate';
 import { BetaFilmPlayer } from './BetaFilmPlayer';
 import {
   BETA_GALLERY_ITEMS,
@@ -64,6 +65,8 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
   const { i18n } = useTranslation();
   const isAr = !(i18n?.language || 'ar').toLowerCase().startsWith('en');
   const EnterArrow = isAr ? ArrowLeft : ArrowRight;
+  const tpl = useSiteTemplate();
+  const isDark = tpl.skin === 'majlis-obsidian';
 
   const [galleryCategory, setGalleryCategory] = useState<GalleryCategory>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -84,6 +87,23 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
     document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = next;
   }, [i18n, isAr]);
+
+  const toggleTheme = useCallback(() => {
+    patchSiteTemplate({ skin: isDark ? 'palm-ivory' : 'majlis-obsidian' });
+  }, [isDark]);
+
+  // Semantic theme tokens derived strictly from design tokens (zero hardcoded hex)
+  const pageSurface = isDark
+    ? 'bg-obsidian text-obsidian-foreground'
+    : 'bg-background text-foreground';
+  const sectionBase = isDark ? 'bg-obsidian border-gold/15' : 'bg-background border-gold/25';
+  const sectionAlt = isDark ? 'bg-obsidian-2/35 border-gold/15' : 'bg-muted/45 border-gold/25';
+  const headingInk = isDark ? 'text-obsidian-foreground' : 'text-foreground';
+  const bodyInk = isDark ? 'text-obsidian-muted' : 'text-muted-foreground';
+  const dimInk = isDark ? 'text-obsidian-dim' : 'text-muted-foreground/85';
+  const accentInk = isDark ? 'text-gold-hi' : 'text-gold-ink';
+  const cardSurface = isDark ? 'bg-obsidian border-gold/25' : 'bg-card border-gold/30 shadow-card';
+  const panelSurface = isDark ? 'bg-obsidian border-gold/20' : 'bg-card border-gold/30';
 
   // Passive scroll listener for hairline reading progress & gentle hero parallax
   useEffect(() => {
@@ -144,7 +164,8 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
     <div
       dir={isAr ? 'rtl' : 'ltr'}
       data-beta-gate="true"
-      className="min-h-dvh bg-obsidian text-obsidian-foreground selection:bg-gold/30 selection:text-ivory"
+      data-beta-theme={isDark ? 'dark' : 'light'}
+      className={`min-h-dvh selection:bg-gold/30 ${pageSurface}`}
     >
       <SEO
         title={
@@ -166,7 +187,7 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         aria-hidden="true"
       >
         <div
-          className="h-full bg-gold-hi transition-[width] duration-100 ease-linear"
+          className={`h-full transition-[width] duration-100 ease-linear ${isDark ? 'bg-gold-hi' : 'bg-gold'}`}
           style={{ width: `${Math.round(scrollProgress * 1000) / 10}%` }}
         />
       </div>
@@ -174,9 +195,13 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
       {/* 3-Zone Maison Header (compact on mobile, refined 64px on desktop) */}
       <header
         className={`sticky top-0 z-30 border-b transition-colors duration-300 ${
-          scrolled
-            ? 'border-gold/25 bg-obsidian/95 backdrop-blur-md'
-            : 'border-gold/10 bg-obsidian/75 backdrop-blur-sm'
+          isDark
+            ? scrolled
+              ? 'border-gold/25 bg-obsidian/95 backdrop-blur-md'
+              : 'border-gold/10 bg-obsidian/75 backdrop-blur-sm'
+            : scrolled
+              ? 'border-gold/30 bg-background/95 backdrop-blur-md'
+              : 'border-gold/20 bg-background/85 backdrop-blur-sm'
         }`}
       >
         <div className="mx-auto flex h-[56px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-[64px] sm:px-8 lg:gap-8">
@@ -186,54 +211,68 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
             className="flex shrink-0 items-center gap-3 whitespace-nowrap"
           >
             <BrandLogo variant="badge" width={34} height={34} className="h-[34px] w-[34px]" eager />
-            <span className="font-display text-lg font-bold text-obsidian-foreground whitespace-nowrap shrink-0">
+            <span className={`font-display text-lg font-bold whitespace-nowrap shrink-0 ${headingInk}`}>
               {isAr ? 'فحم النخلة' : 'Palm Charcoal'}
             </span>
           </button>
 
           <nav
-            className="hidden items-center gap-7 text-[13px] font-medium text-obsidian-muted md:flex"
+            className={`hidden items-center gap-7 text-[13px] font-medium md:flex ${bodyInk}`}
             aria-label={isAr ? 'أقسام المعاينة' : 'Preview sections'}
           >
             <button
               type="button"
               onClick={() => scrollTo('beta-film')}
-              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${isDark ? 'hover:text-gold-hi' : 'hover:text-gold-ink'}`}
             >
               {isAr ? 'الفيلم' : 'Film'}
-              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+              <span className={`absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 transition-transform duration-200 group-hover:scale-x-100 ${isDark ? 'bg-gold-hi' : 'bg-gold'}`} />
             </button>
             <button
               type="button"
               onClick={() => scrollTo('beta-gallery')}
-              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${isDark ? 'hover:text-gold-hi' : 'hover:text-gold-ink'}`}
             >
               {isAr ? 'المعرض' : 'Gallery'}
-              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+              <span className={`absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 transition-transform duration-200 group-hover:scale-x-100 ${isDark ? 'bg-gold-hi' : 'bg-gold'}`} />
             </button>
             <button
               type="button"
               onClick={() => scrollTo('beta-about')}
-              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${isDark ? 'hover:text-gold-hi' : 'hover:text-gold-ink'}`}
             >
               {isAr ? 'الدار' : 'House'}
-              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+              <span className={`absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 transition-transform duration-200 group-hover:scale-x-100 ${isDark ? 'bg-gold-hi' : 'bg-gold'}`} />
             </button>
             <button
               type="button"
               onClick={() => scrollTo('beta-trademarks')}
-              className="group relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-gold-hi"
+              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${isDark ? 'hover:text-gold-hi' : 'hover:text-gold-ink'}`}
             >
               {isAr ? 'العلامات' : 'Trademarks'}
-              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-gold-hi transition-transform duration-200 group-hover:scale-x-100" />
+              <span className={`absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 transition-transform duration-200 group-hover:scale-x-100 ${isDark ? 'bg-gold-hi' : 'bg-gold'}`} />
             </button>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              data-beta-theme-toggle="true"
+              aria-label={isDark ? (isAr ? 'التبديل إلى الوضع الفاتح' : 'Switch to light mode') : (isAr ? 'التبديل إلى الوضع الداكن' : 'Switch to dark mode')}
+              title={isDark ? (isAr ? 'الوضع الفاتح' : 'Light Mode') : (isAr ? 'الوضع الداكن' : 'Dark Mode')}
+              className={`inline-flex h-10 w-10 items-center justify-center border transition-colors ${
+                isDark
+                  ? 'border-gold/25 text-gold-hi hover:border-gold/60 hover:bg-obsidian-2'
+                  : 'border-gold/35 text-gold-ink hover:border-gold hover:bg-muted'
+              }`}
+            >
+              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            </button>
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 text-xs font-semibold text-obsidian-muted transition-colors hover:text-gold-hi"
+              className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 text-xs font-semibold transition-colors ${bodyInk} hover:${accentInk}`}
               aria-label={isAr ? 'تبديل اللغة إلى الإنجليزية' : 'Switch language to Arabic'}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
@@ -357,44 +396,44 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         </section>
 
         {/* 2. Gallery Screening Room (Brand Film) */}
-        <section id="beta-film" className="scroll-mt-20 border-b border-gold/15 bg-obsidian py-20 sm:py-28">
+        <section id="beta-film" className={`scroll-mt-20 border-b py-20 sm:py-28 ${sectionBase}`}>
           <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
-            <div className="mb-10 flex flex-col gap-4 border-b border-gold/15 pb-8 md:flex-row md:items-end md:justify-between">
+            <div className={`mb-10 flex flex-col gap-4 border-b pb-8 md:flex-row md:items-end md:justify-between ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
               <div>
-                <p className="text-xs font-medium text-gold-hi">
+                <p className={`text-xs font-medium ${accentInk}`}>
                   {isAr ? '01 · صالة العرض المرئي' : '01 · Screening Room'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                <h2 className={`mt-2 font-display text-3xl font-bold sm:text-5xl ${headingInk}`}>
                   {isAr ? 'من الجمرة إلى الضيافة' : 'From Ember to Hospitality'}
                 </h2>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-obsidian-muted">
+              <p className={`max-w-md text-sm leading-relaxed ${bodyInk}`}>
                 {isAr
                   ? 'أربعة فصول سينمائية بانتقالات هادئة وإيقاع جمر ذهبي، مع أشرطة تقدّم تفاعلية تتيح القفز إلى أي فصل أو المشاهدة بملء الشاشة.'
                   : 'Four motion chapters with serene crossfades, floating embers, and live segmented progress rails for instant chapter navigation.'}
               </p>
             </div>
 
-            <BetaFilmPlayer images={FILM_IMAGES} isAr={isAr} />
+            <BetaFilmPlayer images={FILM_IMAGES} isAr={isAr} isDark={isDark} />
           </div>
         </section>
 
         {/* 3. Curatorial 6-Plate Exhibition Gallery */}
-        <section id="beta-gallery" className="scroll-mt-20 border-b border-gold/15 bg-obsidian-2/35 py-20 sm:py-28">
+        <section id="beta-gallery" className={`scroll-mt-20 border-b py-20 sm:py-28 ${sectionAlt}`}>
           <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
-            <div className="mb-10 flex flex-col gap-6 border-b border-gold/15 pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className={`mb-10 flex flex-col gap-6 border-b pb-8 lg:flex-row lg:items-end lg:justify-between ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
               <div>
-                <p className="text-xs font-medium text-gold-hi">
+                <p className={`text-xs font-medium ${accentInk}`}>
                   {isAr ? '02 · معرض اللوحات الفوتوغرافية' : '02 · Exhibition Gallery'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                <h2 className={`mt-2 font-display text-3xl font-bold sm:text-5xl ${headingInk}`}>
                   {isAr ? 'ست دراسات بصرية للهوية الجديدة' : 'Six Studies in Material & Heritage'}
                 </h2>
               </div>
 
               {/* Interactive discipline filter tabs */}
               <div
-                className="flex flex-wrap items-center gap-1 border border-gold/20 bg-obsidian p-1"
+                className={`flex flex-wrap items-center gap-1 border p-1 ${panelSurface}`}
                 role="tablist"
                 aria-label={isAr ? 'تصفية لوحات المعرض' : 'Filter gallery plates'}
               >
@@ -410,7 +449,9 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                       className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         active
                           ? 'bg-gold text-obsidian'
-                          : 'text-obsidian-muted hover:text-obsidian-foreground'
+                          : isDark
+                            ? 'text-obsidian-muted hover:text-obsidian-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {isAr ? cat.labelAr : cat.labelEn}
@@ -438,9 +479,9 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                     <button
                       type="button"
                       onClick={() => setLightboxIdx(fullIdx)}
-                      className="group relative block w-full overflow-hidden border border-gold/20 bg-obsidian p-2 text-start transition-colors duration-300 hover:border-gold/60 sm:p-2.5"
+                      className={`group relative block w-full overflow-hidden border p-2 text-start transition-colors duration-300 hover:border-gold/60 sm:p-2.5 ${panelSurface}`}
                     >
-                      <div className="h-[270px] w-full overflow-hidden bg-obsidian-2 sm:h-[330px] lg:h-[380px]">
+                      <div className={`h-[270px] w-full overflow-hidden sm:h-[330px] lg:h-[380px] ${isDark ? 'bg-obsidian-2' : 'bg-muted'}`}>
                         <img
                           src={FILM_IMAGES[item.imageIndex]}
                           alt={isAr ? item.titleAr : item.titleEn}
@@ -451,17 +492,17 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                       </div>
                     </button>
 
-                    <figcaption className="mt-4 flex flex-col gap-1.5 border-b border-gold/15 pb-4">
-                      <div className="flex items-center justify-between gap-3 text-[11px] text-gold-hi">
+                    <figcaption className={`mt-4 flex flex-col gap-1.5 border-b pb-4 ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
+                      <div className={`flex items-center justify-between gap-3 text-[11px] ${accentInk}`}>
                         <span>{isAr ? item.metaAr : item.metaEn}</span>
-                        <span className="text-obsidian-dim tabular-nums">
+                        <span className={`tabular-nums ${dimInk}`}>
                           {isAr ? item.noteAr : item.noteEn}
                         </span>
                       </div>
-                      <h3 className="font-display text-xl font-bold text-obsidian-foreground sm:text-2xl">
+                      <h3 className={`font-display text-xl font-bold sm:text-2xl ${headingInk}`}>
                         {isAr ? item.titleAr : item.titleEn}
                       </h3>
-                      <p className="text-sm leading-relaxed text-obsidian-muted">
+                      <p className={`text-sm leading-relaxed ${bodyInk}`}>
                         {isAr ? item.captionAr : item.captionEn}
                       </p>
                     </figcaption>
@@ -473,31 +514,31 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         </section>
 
         {/* 4. Editorial Manifesto & Accession Specification Ledger */}
-        <section id="beta-about" className="scroll-mt-20 border-b border-gold/15 bg-obsidian py-20 sm:py-28">
+        <section id="beta-about" className={`scroll-mt-20 border-b py-20 sm:py-28 ${sectionBase}`}>
           <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
             {/* Monumental pull-quote framed by whisper-thin top/bottom hairlines */}
-            <blockquote className="mb-16 border-y border-gold/20 py-10 text-center sm:mb-20 sm:py-14">
-              <p className="mx-auto max-w-3xl font-display text-2xl font-bold leading-relaxed text-obsidian-foreground sm:text-4xl">
+            <blockquote className={`mb-16 border-y py-10 text-center sm:mb-20 sm:py-14 ${isDark ? 'border-gold/20' : 'border-gold/30'}`}>
+              <p className={`mx-auto max-w-3xl font-display text-2xl font-bold leading-relaxed sm:text-4xl ${headingInk}`}>
                 {isAr
                   ? '«الجمرةُ الجيدة لا تُرى بلهبها، بل بثبات حرارتها وصفاء رمادها واحترامها لرائحة العود.»'
                   : '“Fine charcoal is measured not by flame, but by quiet heat, pale ash, and respect for pure oud.”'}
               </p>
-              <footer className="mt-5 text-xs text-gold-hi">
+              <footer className={`mt-5 text-xs ${accentInk}`}>
                 {isAr ? 'ميثاق الجودة · دار فحم النخلة — جدة البلد' : 'Quality Charter · Palm Charcoal — Jeddah Al-Balad'}
               </footer>
             </blockquote>
 
             <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="text-xs font-medium text-gold-hi">
+                <p className={`text-xs font-medium ${accentInk}`}>
                   {isAr ? '03 · عن الدار والمنصة' : '03 · House & Platform'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-4xl">
+                <h2 className={`mt-2 font-display text-3xl font-bold sm:text-4xl ${headingInk}`}>
                   {isAr
                     ? 'منصة موحّدة للتجزئة والضيافة والجملة والتصدير'
                     : 'One house serving retail, lounges, wholesale, and export'}
                 </h2>
-                <div className="mt-6 space-y-4 text-sm leading-relaxed text-obsidian-muted sm:text-[15px]">
+                <div className={`mt-6 space-y-4 text-sm leading-relaxed sm:text-[15px] ${bodyInk}`}>
                   <p>
                     {isAr
                       ? 'تجمع منصة فحم النخلة خطوط فحم جوز الهند، وفحم البخور سريع الاشتعال، وفحم المعسل، وفحم الشواء، مع مسارات مباشرة لطلبات الجملة وعروض أسعار الحاويات التصديرية.'
@@ -510,15 +551,19 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                   </p>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-5 border-t border-gold/15 pt-6 text-sm">
+                <div className={`mt-8 flex flex-wrap items-center gap-5 border-t pt-6 text-sm ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
                   <Link
                     to="/studio-3d"
-                    className="inline-flex min-h-[42px] items-center gap-2 border border-gold/40 px-4 py-2 font-semibold text-gold-hi transition-colors hover:border-gold hover:bg-obsidian-2"
+                    className={`inline-flex min-h-[42px] items-center gap-2 border px-4 py-2 font-semibold transition-colors ${
+                      isDark
+                        ? 'border-gold/40 text-gold-hi hover:border-gold hover:bg-obsidian-2'
+                        : 'border-gold/55 text-gold-ink hover:border-gold hover:bg-muted'
+                    }`}
                   >
                     <Box className="h-4 w-4" aria-hidden="true" />
                     <span>{isAr ? 'دخول استوديو الفحم 3D' : 'Open 3D Charcoal Studio'}</span>
                   </Link>
-                  <span className="text-xs text-obsidian-muted tabular-nums">
+                  <span className={`text-xs tabular-nums ${bodyInk}`}>
                     {isAr
                       ? `ذروة الحرارة ${BENCHMARK_SPECS.heat.valueAr}`
                       : `Peak heat ${BENCHMARK_SPECS.heat.valueEn}`}
@@ -528,27 +573,27 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
 
               {/* Museum-style accession specification ledger */}
               <div className="lg:col-span-7">
-                <dl className="grid grid-cols-1 border-t border-gold/25 sm:grid-cols-2">
+                <dl className={`grid grid-cols-1 border-t sm:grid-cols-2 ${isDark ? 'border-gold/25' : 'border-gold/35'}`}>
                   {facts.map((fact, idx) => (
                     <div
                       key={fact.id}
-                      className="flex flex-col justify-between border-b border-gold/15 py-6 sm:px-6"
+                      className={`flex flex-col justify-between border-b py-6 sm:px-6 ${isDark ? 'border-gold/15' : 'border-gold/25'}`}
                     >
                       <div className="flex items-baseline justify-between gap-4">
-                        <dt className="text-xs font-medium text-obsidian-muted">
+                        <dt className={`text-xs font-medium ${bodyInk}`}>
                           {isAr ? fact.labelAr : fact.labelEn}
                         </dt>
-                        <span className="font-mono text-[11px] tabular-nums text-obsidian-dim" dir="ltr">
+                        <span className={`font-mono text-[11px] tabular-nums ${dimInk}`} dir="ltr">
                           {formatPlateNumber(idx)}
                         </span>
                       </div>
                       <dd
-                        className="mt-3 font-display text-4xl font-bold text-gold-hi tabular-nums sm:text-5xl"
+                        className={`mt-3 font-display text-4xl font-bold tabular-nums sm:text-5xl ${accentInk}`}
                         dir={fact.ltr ? 'ltr' : undefined}
                       >
                         {fact.value}
                       </dd>
-                      <span className="mt-2 text-xs text-obsidian-dim">
+                      <span className={`mt-2 text-xs ${dimInk}`}>
                         {isAr ? fact.noteAr : fact.noteEn}
                       </span>
                     </div>
@@ -560,20 +605,20 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         </section>
 
         {/* 5. Interactive SAIP Trademark Heritage Vault */}
-        <section id="beta-trademarks" className="scroll-mt-20 border-b border-gold/15 bg-obsidian-2/40 py-20 sm:py-28">
+        <section id="beta-trademarks" className={`scroll-mt-20 border-b py-20 sm:py-28 ${sectionAlt}`}>
           <div className="mx-auto max-w-[1220px] px-4 sm:px-8">
-            <div className="mb-10 flex flex-col gap-4 border-b border-gold/15 pb-8 md:flex-row md:items-end md:justify-between">
+            <div className={`mb-10 flex flex-col gap-4 border-b pb-8 md:flex-row md:items-end md:justify-between ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
               <div>
-                <p className="text-xs font-medium text-gold-hi">
+                <p className={`text-xs font-medium ${accentInk}`}>
                   {isAr ? '04 · خزانة العلامات التجارية' : '04 · Trademark Vault'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+                <h2 className={`mt-2 font-display text-3xl font-bold sm:text-5xl ${headingInk}`}>
                   {isAr
                     ? 'خمس علامات رسمية مسجّلة'
                     : 'Five SAIP-Registered Trademarks'}
                 </h2>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-obsidian-muted">
+              <p className={`max-w-md text-sm leading-relaxed ${bodyInk}`}>
                 {isAr
                   ? 'اختر أي علامة من الفهرس لعرض لوحتها الرسمية وبيانات التسجيل لدى الهيئة السعودية للملكية الفكرية (SAIP).'
                   : 'Select any mark in the ledger to inspect its official artwork and registration dossier from SAIP.'}
@@ -583,7 +628,9 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               {/* Numbered ledger selector */}
               <div
-                className="divide-y divide-gold/15 border-y border-gold/25 lg:col-span-5"
+                className={`divide-y border-y lg:col-span-5 ${
+                  isDark ? 'divide-gold/15 border-gold/25' : 'divide-gold/20 border-gold/35'
+                }`}
                 role="tablist"
                 aria-label={isAr ? 'قائمة العلامات التجارية' : 'Registered trademark list'}
               >
@@ -597,31 +644,33 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                       aria-selected={active}
                       onClick={() => setSelectedTmId(tm.id)}
                       className={`flex w-full items-center justify-between gap-4 px-4 py-5 text-start transition-colors duration-200 ${
-                        active
-                          ? 'bg-obsidian-2 text-obsidian-foreground'
-                          : 'text-obsidian-muted hover:bg-obsidian-2/50 hover:text-obsidian-foreground'
+                        isDark
+                          ? active
+                            ? 'bg-obsidian-2 text-obsidian-foreground'
+                            : 'text-obsidian-muted hover:bg-obsidian-2/50 hover:text-obsidian-foreground'
+                          : active
+                            ? 'bg-card text-foreground shadow-sm'
+                            : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
                       }`}
                     >
                       <div className="flex items-center gap-4 min-w-0">
                         <span
-                          className={`font-mono text-xs tabular-nums ${
-                            active ? 'text-gold-hi' : 'text-obsidian-dim'
-                          }`}
+                          className={`font-mono text-xs tabular-nums ${active ? accentInk : dimInk}`}
                           dir="ltr"
                         >
                           {formatPlateNumber(idx)}
                         </span>
                         <div className="min-w-0">
-                          <div className={`font-display text-xl font-bold truncate ${active ? 'text-gold-hi' : ''}`}>
+                          <div className={`font-display text-xl font-bold truncate ${active ? accentInk : ''}`}>
                             {isAr ? tm.nameAr : tm.nameEn}
                           </div>
-                          <div className="text-xs text-obsidian-dim truncate">
+                          <div className={`text-xs truncate ${dimInk}`}>
                             {isAr ? tm.nameEn : tm.nameAr}
                           </div>
                         </div>
                       </div>
                       <span
-                        className="shrink-0 font-mono text-xs tabular-nums text-obsidian-muted"
+                        className={`shrink-0 font-mono text-xs tabular-nums ${bodyInk}`}
                         dir="ltr"
                       >
                         #{tm.registrationNo}
@@ -633,7 +682,7 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
 
               {/* Active trademark archival plaque */}
               <article
-                className="relative border border-gold/25 bg-obsidian p-6 sm:p-10 lg:col-span-7"
+                className={`relative border p-6 sm:p-10 lg:col-span-7 ${cardSurface}`}
                 data-testid="active-trademark-plaque"
               >
                 <span className="pointer-events-none absolute start-3 top-3 h-4 w-4 border-s border-t border-gold/55" aria-hidden="true" />
@@ -648,17 +697,17 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs text-gold-hi">
+                    <div className={`text-xs ${accentInk}`}>
                       {selectedTm.niceClass} · {isAr ? 'مسجّلة لدى SAIP' : 'Registered with SAIP'}
                     </div>
-                    <h3 className="mt-1.5 font-display text-3xl font-bold text-obsidian-foreground sm:text-4xl">
+                    <h3 className={`mt-1.5 font-display text-3xl font-bold sm:text-4xl ${headingInk}`}>
                       {isAr ? selectedTm.nameAr : selectedTm.nameEn}
                     </h3>
-                    <div className="mt-1 text-sm text-obsidian-muted">
+                    <div className={`mt-1 text-sm ${bodyInk}`}>
                       {isAr ? selectedTm.nameEn : selectedTm.nameAr}
                     </div>
                     <div className="mt-4 flex items-center gap-2.5">
-                      <span className="text-[11px] text-obsidian-dim">
+                      <span className={`text-[11px] ${dimInk}`}>
                         {isAr ? 'ألوان العلامة:' : 'Official colors:'}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -676,32 +725,32 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
                   </div>
                 </div>
 
-                <p className="mt-7 border-t border-gold/15 pt-6 text-sm leading-relaxed text-obsidian-muted">
+                <p className={`mt-7 border-t pt-6 text-sm leading-relaxed ${isDark ? 'border-gold/15' : 'border-gold/25'} ${bodyInk}`}>
                   {selectedTm.descriptionAr}
                 </p>
 
-                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gold/15 pt-6 text-xs sm:grid-cols-3">
+                <dl className={`mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 text-xs sm:grid-cols-3 ${isDark ? 'border-gold/15' : 'border-gold/25'}`}>
                   <div>
-                    <dt className="text-obsidian-dim">{isAr ? 'رقم التسجيل' : 'Registration No.'}</dt>
-                    <dd className="mt-1 font-mono text-sm font-semibold text-gold-hi tabular-nums" dir="ltr">
+                    <dt className={dimInk}>{isAr ? 'رقم التسجيل' : 'Registration No.'}</dt>
+                    <dd className={`mt-1 font-mono text-sm font-semibold tabular-nums ${accentInk}`} dir="ltr">
                       #{selectedTm.registrationNo}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-obsidian-dim">{isAr ? 'تاريخ التسجيل' : 'Registered (AH)'}</dt>
-                    <dd className="mt-1 font-mono text-sm text-obsidian-foreground tabular-nums" dir="ltr">
+                    <dt className={dimInk}>{isAr ? 'تاريخ التسجيل' : 'Registered (AH)'}</dt>
+                    <dd className={`mt-1 font-mono text-sm tabular-nums ${headingInk}`} dir="ltr">
                       {selectedTm.registeredHijri}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-obsidian-dim">{isAr ? 'تاريخ الانتهاء' : 'Expires (AH)'}</dt>
-                    <dd className="mt-1 font-mono text-sm text-obsidian-foreground tabular-nums" dir="ltr">
+                    <dt className={dimInk}>{isAr ? 'تاريخ الانتهاء' : 'Expires (AH)'}</dt>
+                    <dd className={`mt-1 font-mono text-sm tabular-nums ${headingInk}`} dir="ltr">
                       {selectedTm.expiresHijri}
                     </dd>
                   </div>
                   <div className="col-span-2 sm:col-span-3">
-                    <dt className="text-obsidian-dim">{isAr ? 'المالك المسجّل والعنوان' : 'Registered Owner'}</dt>
-                    <dd className="mt-1 text-sm text-obsidian-foreground">
+                    <dt className={dimInk}>{isAr ? 'المالك المسجّل والعنوان' : 'Registered Owner'}</dt>
+                    <dd className={`mt-1 text-sm ${headingInk}`}>
                       {selectedTm.ownerAr} — {selectedTm.addressAr}
                     </dd>
                   </div>
@@ -712,18 +761,22 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         </section>
 
         {/* 6. Quiet Closing Chamber — Explicit Manual Entry */}
-        <section className="bg-obsidian py-24 sm:py-32">
-          <div className="relative mx-auto flex max-w-[780px] flex-col items-center border border-gold/20 bg-obsidian-2/30 px-6 py-16 text-center sm:px-12 sm:py-20">
+        <section className={`py-24 sm:py-32 ${isDark ? 'bg-obsidian' : 'bg-background'}`}>
+          <div
+            className={`relative mx-auto flex max-w-[780px] flex-col items-center border px-6 py-16 text-center sm:px-12 sm:py-20 ${
+              isDark ? 'border-gold/20 bg-obsidian-2/30' : 'border-gold/30 bg-card shadow-card'
+            }`}
+          >
             <span className="pointer-events-none absolute start-3 top-3 h-5 w-5 border-s border-t border-gold/55" aria-hidden="true" />
             <span className="pointer-events-none absolute end-3 top-3 h-5 w-5 border-e border-t border-gold/55" aria-hidden="true" />
             <span className="pointer-events-none absolute bottom-3 start-3 h-5 w-5 border-b border-s border-gold/55" aria-hidden="true" />
             <span className="pointer-events-none absolute bottom-3 end-3 h-5 w-5 border-b border-e border-gold/55" aria-hidden="true" />
 
             <BrandLogo variant="badge" width={68} height={68} className="h-[68px] w-[68px]" />
-            <h2 className="mt-7 font-display text-3xl font-bold text-obsidian-foreground sm:text-5xl">
+            <h2 className={`mt-7 font-display text-3xl font-bold sm:text-5xl ${headingInk}`}>
               {isAr ? 'تفضّل بدخول المتجر الكامل' : 'Step inside the full storefront'}
             </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-obsidian-muted sm:text-base">
+            <p className={`mt-4 max-w-lg text-sm leading-relaxed sm:text-base ${bodyInk}`}>
               {isAr
                 ? 'بالضغط على الزر أدناه تنتقل مباشرة إلى الصفحة الرئيسية لمتجر فحم النخلة بكل تفاصيل المنتجات وطلبات الجملة والتصدير.'
                 : 'Click below to enter the complete Palm Charcoal storefront with product specifications, wholesale inquiries, and export guides.'}
@@ -741,15 +794,15 @@ export default function BetaGate({ onEnter }: BetaGateProps) {
         </section>
       </main>
 
-      <footer className="border-t border-gold/15 bg-obsidian py-8">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-3 px-4 text-xs text-obsidian-dim sm:flex-row sm:px-8">
+      <footer className={`border-t py-8 ${sectionBase}`}>
+        <div className={`mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-3 px-4 text-xs sm:flex-row sm:px-8 ${dimInk}`}>
           <span>
             {isAr
               ? `© ${new Date().getFullYear()} فحم النخلة — جدة البلد، المملكة العربية السعودية`
               : `© ${new Date().getFullYear()} Palm Charcoal — Jeddah Al-Balad, Saudi Arabia`}
           </span>
           <span className="flex items-center gap-3">
-            <Link to="/studio-3d" className="transition-colors hover:text-gold-hi">
+            <Link to="/studio-3d" className={`transition-colors ${isDark ? 'hover:text-gold-hi' : 'hover:text-gold-ink'}`}>
               {isAr ? 'استوديو 3D' : '3D Studio'}
             </Link>
             <span aria-hidden="true">·</span>
