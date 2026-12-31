@@ -209,43 +209,6 @@
     "packaging": "Packaging Options",
     "requestQuote": "Request Export Quote"
   },
-  "knowledge": {
-    "eyebrow": "Knowledge Center",
-    "title": "Learn the craft of charcoal",
-    "subtitle": "Guides, comparisons, and expert tips for chefs, lounge owners, and importers.",
-    "articles": [
-      {
-        "title": "How to Identify Premium Charcoal",
-        "tag": "Buying Guide",
-        "read": "8 min read"
-      },
-      {
-        "title": "Palm vs Coconut vs Hardwood — A Complete Comparison",
-        "tag": "Comparison",
-        "read": "12 min read"
-      },
-      {
-        "title": "The Chef's Guide to Charcoal Grilling Temperatures",
-        "tag": "Cooking Tips",
-        "read": "6 min read"
-      },
-      {
-        "title": "Hookah Charcoal: Cube, Flat, or Quick-Light?",
-        "tag": "Hookah Tips",
-        "read": "9 min read"
-      },
-      {
-        "title": "Reading a Charcoal Lab Report (Carbon, Ash, Moisture)",
-        "tag": "Quality",
-        "read": "10 min read"
-      },
-      {
-        "title": "Importing Saudi Charcoal: Customs & Documentation",
-        "tag": "Export",
-        "read": "14 min read"
-      }
-    ]
-  },
   "contact": {
     "eyebrow": "Contact",
     "title": "Let's talk charcoal",

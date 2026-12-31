@@ -49,7 +49,7 @@ export const BETA_FILM_CHAPTERS: BetaChapter[] = [
     titleEn: 'The First Ember',
     subtitleAr: 'فحم جوز هند مضغوط بحرارة ثابتة ورماد أبيض ناعم',
     subtitleEn: 'Pressed coconut shell charcoal with steady heat and fine white ash',
-    imageIndex: 0,
+    imageIndex: 1,
     fromScale: 1.03,
     toScale: 1.12,
     fromX: -0.015,
@@ -63,9 +63,9 @@ export const BETA_FILM_CHAPTERS: BetaChapter[] = [
     durationSec: 8,
     titleAr: 'إرث جدة البلد',
     titleEn: 'Jeddah Al-Balad Heritage',
-    subtitleAr: 'من رواشين جدة التاريخية وسوق الفحم إلى المجالس والأسواق العالمية',
-    subtitleEn: 'From historic Jeddah rawashin and the Charcoal Souq to global markets',
-    imageIndex: 1,
+    subtitleAr: 'من سوق الفحم التاريخي وأزقّة جدة القديمة إلى المجالس والأسواق العالمية',
+    subtitleEn: 'From the historic Charcoal Souq and old Jeddah alleys to global markets',
+    imageIndex: 2,
     fromScale: 1.09,
     toScale: 1.02,
     fromX: 0.02,
@@ -77,10 +77,10 @@ export const BETA_FILM_CHAPTERS: BetaChapter[] = [
     id: 'craft',
     startSec: 16,
     durationSec: 8,
-    titleAr: 'تغليف ومعايير جودة',
-    titleEn: 'Packaging & Quality Standards',
-    subtitleAr: 'كربون ثابت ≥ 85% ورطوبة أقل من 6% داخل تغليف محكم الإغلاق',
-    subtitleEn: 'Fixed carbon ≥ 85% and under 6% moisture in protective packs',
+    titleAr: 'صناعة الأفران والكبس',
+    titleEn: 'Kiln Mastery & Pressing',
+    subtitleAr: 'كربون ثابت ≥ 85% ورطوبة أقل من 6% بفرز ومعالجة حرارية متقنة',
+    subtitleEn: 'Fixed carbon ≥ 85% and under 6% moisture through disciplined firing',
     imageIndex: 3,
     fromScale: 1.02,
     toScale: 1.12,
@@ -95,8 +95,8 @@ export const BETA_FILM_CHAPTERS: BetaChapter[] = [
     durationSec: 8,
     titleAr: 'ضيافة تليق بمجلسك',
     titleEn: 'Hospitality Worthy of Your Majlis',
-    subtitleAr: 'احتراق نقي بلا رائحة للبخور الفاخر والقهوة العربية واللقاءات',
-    subtitleEn: 'Clean, odorless burn crafted for incense and Arabic coffee rituals',
+    subtitleAr: 'احتراق نقي بلا رائحة من جذور النخيل حتى لحظة إيقاد الجمر',
+    subtitleEn: 'Clean, odorless burn from palm heritage to the evening ember ritual',
     imageIndex: 4,
     fromScale: 1.1,
     toScale: 1.02,
@@ -124,33 +124,38 @@ export interface BetaGalleryItem {
 }
 
 /**
- * Curated 6-plate exhibition monograph.
+ * Curated 6-plate exhibition monograph — ZERO image overlap with Hero (0) or Film (1–4).
  * Image indices map directly to FILM_IMAGES in BetaGate.tsx:
- * 0 = luxury_hero_monolith (16:9)
- * 1 = luxury_jeddah_rawashin (16:9)
- * 2 = luxury_archive_brass_macro (3:4)
- * 3 = beta_luxury_pack (4:3)
- * 4 = beta_majlis_incense (4:3)
- * 5 = beta_hero_ember (16:9)
+ * 0  = luxury_hero_monolith (Hero only)
+ * 1  = beta_hero_ember (Film ch 1)
+ * 2  = beta_jeddah_souq (Film ch 2)
+ * 3  = craft_process (Film ch 3)
+ * 4  = journey_kiln (Film ch 4)
+ * 5  = luxury_jeddah_rawashin (Gallery I)
+ * 6  = luxury_archive_brass_macro (Gallery II)
+ * 7  = beta_luxury_pack (Gallery III)
+ * 8  = beta_majlis_incense (Gallery IV)
+ * 9  = design_packaging (Gallery V)
+ * 10 = design_product_hero (Gallery VI)
  */
 export const BETA_GALLERY_ITEMS: BetaGalleryItem[] = [
   {
-    id: 'gallery-monolith',
-    imageIndex: 0,
-    category: 'hospitality',
-    titleAr: 'مبخرة النحاس وجمرة العود',
-    titleEn: 'Hammered Brass & Oud Ember',
-    captionAr: 'ثلاثة مكعبات متماسكة من فحم جوز الهند تمنحك جمراً هادئاً وثابتاً يليق بعود المجلس.',
-    captionEn: 'Three dense coconut charcoal cubes sustaining a serene, long-lasting ember for fine oud.',
-    metaAr: 'الضيافة · لوحة I',
-    metaEn: 'Hospitality · Plate I',
-    noteAr: 'ذروة الحرارة 750°م · بلا شرار',
-    noteEn: 'Peak 750°C · Spark-free',
+    id: 'gallery-rawashin',
+    imageIndex: 5,
+    category: 'heritage',
+    titleAr: 'رواشين جدة البلد عند الغسق',
+    titleEn: 'Al-Balad Rawashin at Dusk',
+    captionAr: 'جذور الدار الممتدة في قلب جدة التاريخية وسوق الفحم حيث بدأت حكاية التوريد المتقن.',
+    captionEn: 'House roots anchored in historic Jeddah and the Charcoal Souq, where our trade began.',
+    metaAr: 'الإرث · لوحة I',
+    metaEn: 'Heritage · Plate I',
+    noteAr: 'جدة البلد · المملكة العربية السعودية',
+    noteEn: 'Jeddah Al-Balad · Saudi Arabia',
     wide: true,
   },
   {
     id: 'gallery-archive-cubes',
-    imageIndex: 2,
+    imageIndex: 6,
     category: 'craft',
     titleAr: 'أرشيف المكعب والميزان',
     titleEn: 'Cube Geometry & Brass Weight',
@@ -163,58 +168,58 @@ export const BETA_GALLERY_ITEMS: BetaGalleryItem[] = [
     portrait: true,
   },
   {
-    id: 'gallery-rawashin',
-    imageIndex: 1,
-    category: 'heritage',
-    titleAr: 'رواشين جدة البلد عند الغسق',
-    titleEn: 'Al-Balad Rawashin at Dusk',
-    captionAr: 'جذور الدار الممتدة في قلب جدة التاريخية وسوق الفحم حيث بدأت حكاية التوريد المتقن.',
-    captionEn: 'House roots anchored in historic Jeddah and the Charcoal Souq, where our trade began.',
-    metaAr: 'الإرث · لوحة III',
-    metaEn: 'Heritage · Plate III',
-    noteAr: 'جدة البلد · المملكة العربية السعودية',
-    noteEn: 'Jeddah Al-Balad · Saudi Arabia',
-    wide: true,
-  },
-  {
     id: 'gallery-pack',
-    imageIndex: 3,
+    imageIndex: 7,
     category: 'craft',
     titleAr: 'هوية العبوة الجديدة',
     titleEn: 'Signature Carton Packaging',
     captionAr: 'تغليف متين يحمي المكعبات من الرطوبة ويحفظ نقاء الكربون من المصنع إلى المجلس.',
     captionEn: 'Protective carton design engineered to shield cubes from humidity through transit.',
-    metaAr: 'التعبئة · لوحة IV',
-    metaEn: 'Packaging · Plate IV',
+    metaAr: 'التعبئة · لوحة III',
+    metaEn: 'Packaging · Plate III',
     noteAr: 'جاهز للتجزئة والضيافة والتصدير',
     noteEn: 'Retail, hospitality & export ready',
-  },
-  {
-    id: 'gallery-ember-study',
-    imageIndex: 5,
-    category: 'craft',
-    titleAr: 'دراسة التوهّج والرماد',
-    titleEn: 'Ember & Clean Ash Study',
-    captionAr: 'احتراق متجانس يخلّف طبقة رماد ناعمة تقل عن 3% دون تغيير رائحة البخور.',
-    captionEn: 'Even combustion yielding under 3% soft ash without masking natural incense notes.',
-    metaAr: 'اختبار معملي · لوحة V',
-    metaEn: 'Lab Study · Plate V',
-    noteAr: 'رماد أبيض < 3%',
-    noteEn: 'Clean ash < 3%',
     wide: true,
   },
   {
     id: 'gallery-majlis',
-    imageIndex: 4,
+    imageIndex: 8,
     category: 'hospitality',
     titleAr: 'جلسة القهوة والبخور',
     titleEn: 'Coffee & Incense Gathering',
     captionAr: 'جمرة نقية بلا دخان مزعج تصاحب لحظات الاستقبال والضيافة العربية الأصيلة.',
     captionEn: 'Pure, smoke-controlled embers tailored for serene Arabian hospitality.',
-    metaAr: 'التجربة · لوحة VI',
-    metaEn: 'Experience · Plate VI',
+    metaAr: 'الضيافة · لوحة IV',
+    metaEn: 'Hospitality · Plate IV',
     noteAr: 'بلا رائحة نفاذة',
     noteEn: 'Odorless ignition',
+  },
+  {
+    id: 'gallery-gift-box',
+    imageIndex: 9,
+    category: 'craft',
+    titleAr: 'علبة الإهداء والتصدير الفاخرة',
+    titleEn: 'Signature Gift & Export Box',
+    captionAr: 'إصدار أسود مذهّب بشعار فحم النخلة يحفظ الجودة ويمنح الضيافة حضوراً يليق بها.',
+    captionEn: 'Gold-embossed presentation box crafted for luxury gifting and international retail.',
+    metaAr: 'الإصدار الخاص · لوحة V',
+    metaEn: 'Edition · Plate V',
+    noteAr: 'طباعة مذهّبة · تغليف محكم',
+    noteEn: 'Gold foil · Moisture-sealed',
+    wide: true,
+  },
+  {
+    id: 'gallery-pyramid-plinth',
+    imageIndex: 10,
+    category: 'hospitality',
+    titleAr: 'هرم المكعبات على قاعدة الرخام',
+    titleEn: 'Charcoal Monolith on Emerald Marble',
+    captionAr: 'تماسك واضح في حواف المكعب وتوزيع متساوٍ للحرارة في جلسات البخور والشيشة والضيافة.',
+    captionEn: 'Crisp cube edges and dense structure sustaining even heat for oud and lounge sessions.',
+    metaAr: 'المنتج · لوحة VI',
+    metaEn: 'Product · Plate VI',
+    noteAr: 'ذروة الحرارة 750°م · رماد < 3%',
+    noteEn: 'Peak 750°C · Ash < 3%',
   },
 ];
 

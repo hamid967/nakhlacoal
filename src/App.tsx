@@ -38,7 +38,6 @@ const Quality = lazy(() => import('@/pages/Quality'));
 const Wholesale = lazy(() => import('@/pages/Wholesale'));
 const ExportPage = lazy(() => import('@/pages/Export'));
 const ExportGuide = lazy(() => import('@/pages/ExportGuide'));
-const Knowledge = lazy(() => import('@/pages/Knowledge'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const Faq = lazy(() => import('@/pages/Faq'));
 const Location = lazy(() => import('@/pages/Location'));
@@ -252,7 +251,7 @@ export default function App() {
                   <Route path="/wholesale" element={<Wholesale />} />
                   <Route path="/export" element={<ExportPage />} />
                   <Route path="/export/guide" element={<ExportGuide />} />
-                  <Route path="/knowledge" element={<Knowledge />} />
+                  <Route path="/knowledge" element={<Navigate to="/articles" replace />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/faq" element={<Faq />} />
                   <Route path="/quote" element={<Quote />} />
@@ -262,6 +261,8 @@ export default function App() {
                   <Route path="/trademarks" element={<Trademarks />} />
                   <Route path="/uses" element={<Uses />} />
                   <Route path="/articles" element={<Articles />} />
+                  <Route path="/articles/why-natural-charcoal" element={<Navigate to="/articles/natural-vs-pressed" replace />} />
+                  <Route path="/articles/oud-incense" element={<Navigate to="/articles/incense-charcoal-guide" replace />} />
                   <Route path="/articles/:slug" element={<ArticleDetail />} />
                   {/* Legacy / mistyped paths → canonical pages (server 301s live in public/_redirects) */}
                   <Route path="/blog" element={<Navigate to="/articles" replace />} />

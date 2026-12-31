@@ -29,7 +29,6 @@
   <url><loc>https://alnakhlacoal.com/quality</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://alnakhlacoal.com/export</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://alnakhlacoal.com/export/guide</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://alnakhlacoal.com/knowledge</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url>
     <loc>https://alnakhlacoal.com/trademarks</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://alnakhlacoal.com/trademarks?lang=ar"/>
@@ -44,10 +43,8 @@
   <url><loc>https://alnakhlacoal.com/articles/natural-vs-pressed</loc><lastmod>2025-04-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://alnakhlacoal.com/articles/wholesale-charcoal-jeddah</loc><lastmod>2026-06-12</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://alnakhlacoal.com/articles/coconut-charcoal-export</loc><lastmod>2026-06-18</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://alnakhlacoal.com/articles/why-natural-charcoal</loc><lastmod>2025-01-12</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://alnakhlacoal.com/articles/bbq-tips</loc><lastmod>2025-03-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://alnakhlacoal.com/articles/export-quality</loc><lastmod>2025-04-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://alnakhlacoal.com/articles/oud-incense</loc><lastmod>2025-05-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://alnakhlacoal.com/articles/storage</loc><lastmod>2025-06-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
   <url><loc>https://alnakhlacoal.com/wholesale</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

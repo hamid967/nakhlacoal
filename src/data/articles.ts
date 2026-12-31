@@ -1,5 +1,14 @@
 // Long-form articles. Each entry carries full Arabic + English SEO bodies
-// targeting the keyword clusters from the 90-day growth plan.
+// targeting distinct keyword clusters — zero duplicate topics or repeated images.
+
+import imgShisha from '@/assets/design/palm-origin.webp';
+import imgIncense from '@/assets/design/lifestyle-majlis.webp';
+import imgNatural from '@/assets/journey/04-embers.jpg';
+import imgWholesale from '@/assets/images/beta_jeddah_souq_1798748517918.jpg';
+import imgExport from '@/assets/design/packaging.jpg';
+import imgBbq from '@/assets/quality/ember-closeup.webp';
+import imgQuality from '@/assets/journey/05-lab.jpg';
+import imgStorage from '@/assets/journey/02-sorting.jpg';
 
 export type Article = {
   id: string;
@@ -28,6 +37,7 @@ export const articles: Article[] = [
     readMin: 7,
     category: 'فحم المعسل',
     keywords: ['فحم معسل', 'أفضل فحم للشيشة', 'فحم جوز الهند', 'فحم النخلة'],
+    image: imgShisha,
     contentAr: [
       { h: 'لماذا يصنع نوع الفحم فرقاً جوهرياً في الجلسة؟', p: 'الفحم هو من يُحدِّد حرارة التبغ وثبات الطعم خلال الجلسة. اختيار النوع الخاطئ يؤدي إلى احتراق سريع، طعم محروق، أو حرارة منخفضة لا تُخرج نكهة المعسل. الفحم الطبيعي من جوز الهند المضغوط هو المعيار الذهبي عالمياً اليوم.' },
       { h: 'المعيار 1: المادة الخام', p: 'تجنّب الفحم سريع الإشعال للمعسل لأنه يحتوي على نترات البوتاسيوم ومركبات كيميائية تؤثر على الطعم والصحة. الأفضل دائماً فحم قشر جوز الهند الطبيعي 100% — احتراق نظيف، بلا رائحة، وثبات حرارة مثالي.' },
@@ -61,6 +71,7 @@ export const articles: Article[] = [
     readMin: 5,
     category: 'فحم البخور',
     keywords: ['فحم بخور سريع الاشتعال', 'فحم عود', 'فحم البخور الصيني'],
+    image: imgIncense,
     contentAr: [
       { h: 'ما هو فحم البخور سريع الإشعال؟', p: 'هو قرص فحم مضغوط مع طبقة خفيفة من مُسرّع الإشعال، يشتعل خلال 8–12 ثانية بمجرد ملامسة اللهب. مصمّم خصيصاً للعود والبخور واللبان.' },
       { h: 'الفرق عن فحم المعسل', p: 'فحم البخور يحترق أسرع (15–25 دقيقة) وبحرارة أعلى لإطلاق العطر بسرعة. فحم المعسل يُصمَّم للاحتراق البطيء (90 دقيقة) لتبخير جلسرين التبغ.' },
@@ -88,6 +99,7 @@ export const articles: Article[] = [
     readMin: 6,
     category: 'مقارنات',
     keywords: ['فحم طبيعي', 'فحم مضغوط', 'فحم شواء', 'BBQ charcoal'],
+    image: imgNatural,
     contentAr: [
       { h: 'تعريف سريع', p: 'الفحم الطبيعي = قطع خشب مكربنة بدون إضافات. الفحم المضغوط = مسحوق فحم مع مادة ربط (نشأ، صمغ طبيعي أحياناً) مضغوط في أشكال هندسية.' },
       { h: 'جدول المقارنة', p: 'الحرارة: طبيعي 600–700°م، مضغوط 750–800°م. المدة: طبيعي 45–60 دقيقة، مضغوط 90–120 دقيقة. الرماد: طبيعي 5–7%، مضغوط 3% أو أقل. الرائحة: طبيعي خشبي طفيف، مضغوط محايد.' },
@@ -118,6 +130,7 @@ export const articles: Article[] = [
     readMin: 8,
     category: 'الجملة',
     keywords: ['فحم بالجملة جدة', 'فحم جملة السعودية', 'مورد فحم جدة', 'فحم مطاعم', 'فحم مقاهي شيشة'],
+    image: imgWholesale,
     contentAr: [
       { h: 'لماذا جدة مركز فحم الخليج', p: 'موقع جدة على ميناء البحر الأحمر يجعلها أقرب نقطة استيراد لفحم جوز الهند الإندونيسي والمالاوي، وأقرب نقطة تصدير للفحم السعودي للخليج وأفريقيا. هذا يخلق ميزة سعر هيكلية للموزّع الذي يشتري من جدة بدل الرياض أو الدمام.' },
       { h: 'الحد الأدنى للطلب (MOQ)', p: 'الموزّعون الجادون يبدأون من 500 كجم لخلطة واحدة، أو 1,000 كجم لخلطة متعددة المنتجات. المطاعم والمقاهي يبدأون عادةً من 100 كجم شهرياً. فحم النخلة يقدم سعراً موزّعاً تنازلياً عند 500 / 1,000 / 5,000 كجم.' },
@@ -149,6 +162,7 @@ export const articles: Article[] = [
     readMin: 9,
     category: 'التصدير',
     keywords: ['تصدير فحم', 'فحم جوز الهند', 'coconut charcoal export', 'shisha charcoal supplier', 'FOB Jeddah'],
+    image: imgExport,
     contentAr: [
       { h: 'لمحة عن الطلب العالمي', p: 'حجم سوق فحم جوز الهند المضغوط يتجاوز 1.8 مليار دولار سنوياً مع نموّ ~7% مدفوعاً بتوسّع المقاهي والشيشة في أوروبا وأمريكا الشمالية، وحظر بعض دول الاتحاد الأوروبي للفحم الخشبي الكلاسيكي. السعودية موقع لوجستي مثالي يجمع بين قُرب المصدر الإندونيسي وأسواق الخليج وأفريقيا وأوروبا.' },
       { h: 'المواصفات الفنية القياسية', p: 'كثافة 1.0–1.1 جم/سم³، رطوبة ≤5%، رماد ≤2.5%، كربون ثابت ≥75%، حرارة 7,000+ سعرة/جم، مدة احتراق 90+ دقيقة، حرارة سطح 700–800°م. فحم النخلة يوفّر شهادة مختبر طرف ثالث لكل دفعة تصدير.' },
@@ -171,31 +185,6 @@ export const articles: Article[] = [
     ],
   },
   {
-    id: 'why-natural-charcoal',
-    titleAr: 'لماذا الفحم الطبيعي أفضل؟ الحقائق العلمية خلف الاختيار الصحيح',
-    titleEn: 'Why Natural Charcoal Is Better — The Science Behind the Right Choice',
-    excerptAr: 'الفحم الطبيعي يحترق أطول، حرارته أعلى، ولا يحتوي على مواد كيميائية. شرح علمي مع أرقام مختبرية حقيقية.',
-    excerptEn: 'Natural charcoal burns longer, hotter, and contains no chemicals. A scientific explanation with real lab numbers.',
-    date: '2025-01-12', readMin: 5, category: 'الجودة',
-    keywords: ['فحم طبيعي', 'فحم سعودي', 'فحم بدون كيماويات'],
-    contentAr: [
-      { h: 'ما يعنيه "طبيعي" تقنياً', p: 'الفحم الطبيعي هو فحم مكربن بحرارة عالية (550–650°م) بدون إضافة نترات البوتاسيوم، البارافين، أو مُسرّعات الإشعال. المادة الخام الوحيدة: خشب نقي أو قشر جوز الهند. مادة الربط — إن وُجدت في النسخة المضغوطة — تكون نشأ طبيعي أو صمغ خضري.' },
-      { h: 'لماذا يحترق أطول', p: 'غياب المُسرّعات يعني انتظام معدل الأكسجة. في اختباراتنا، الفحم الطبيعي 25mm يحترق 90 دقيقة مقابل 35 دقيقة لفحم سريع الإشعال بنفس الحجم — فرق 2.5× في زمن الجلسة لنفس الكمية.' },
-      { h: 'الحرارة أعلى وأكثر ثباتاً', p: 'الفحم الطبيعي يحقّق ذروة حرارة 780°م ويثبت حول 720°م لساعة كاملة. الفحم الكيميائي يقفز إلى 900°م خلال 5 دقائق ثم ينهار إلى 500°م — تذبذب يحرق التبغ ثم يبرّده.' },
-      { h: 'الصحة', p: 'منظمة الصحة العالمية صنّفت بعض مكوّنات الفحم الكيميائي ضمن المهيّجات التنفسية المحتملة عند الاحتراق غير الكامل. الفحم الطبيعي يطلق CO2 وبخار ماء فقط عند احتراق نظيف بتهوية كافية.' },
-      { h: 'الطعم النظيف', p: 'مذاق المعسل أو الشواء يتأثر مباشرةً بنواتج احتراق الفحم. اختبارات تذوّق عمياء أجريناها مع 30 شخصاً أظهرت تفضيل 87% للجلسات بالفحم الطبيعي على الكيميائي لنفس المعسل.' },
-      { h: 'كيف تتأكد من "طبيعي" حقيقي', p: 'اطلب شهادة المختبر، اشمّ الكرتون (يجب أن يكون بدون رائحة)، أحرق قطعة في الهواء (يجب ألا تشتعل من شرارة سريعة). فحم النخلة الطبيعي خاضع لكل هذه الاختبارات داخلياً قبل الشحن.' },
-    ],
-    contentEn: [
-      { h: 'What "natural" technically means', p: 'Natural charcoal is carbonized at high temperature (550–650°C) without potassium nitrate, paraffin, or accelerants. Raw material: pure wood or coconut shell. Any binder in the pressed version is natural starch or vegetable gum.' },
-      { h: 'Why it burns longer', p: 'No accelerants means uniform oxidation. In our lab, 25 mm natural cubes burn 90 minutes vs 35 minutes for quick-light at the same size — 2.5× session time for the same volume.' },
-      { h: 'Higher, more stable heat', p: 'Natural charcoal peaks at 780°C and holds ~720°C for an hour. Chemical charcoal spikes to 900°C in 5 minutes then crashes to 500°C — swings that burn tobacco then under-heat it.' },
-      { h: 'Health', p: 'WHO classifies several chemical-charcoal byproducts as potential respiratory irritants under incomplete combustion. Natural charcoal emits only CO₂ and water vapor in a clean, ventilated burn.' },
-      { h: 'Clean taste', p: 'Shisha and BBQ flavor are directly affected by combustion byproducts. Blind taste tests we ran with 30 participants showed 87% preference for natural-charcoal sessions on the same tobacco.' },
-      { h: 'How to verify "natural" claims', p: 'Request the lab certificate, smell the carton (should be odorless), light a piece in open air (should not ignite from a quick spark). Palm Charcoal\'s natural line is tested in-house against each of these before shipping.' },
-    ],
-  },
-  {
     id: 'bbq-tips',
     titleAr: 'أسرار الشواء الاحترافي بفحم النخلة — من توزيع الجمر إلى الضبط الدقيق',
     titleEn: 'Pro BBQ Tips with Palm Charcoal — From Ember Layout to Precision Control',
@@ -203,6 +192,7 @@ export const articles: Article[] = [
     excerptEn: 'From ember distribution to precision heat control and smoking — tips used by Saudi and Gulf master grillers.',
     date: '2025-03-21', readMin: 7, category: 'الشواء',
     keywords: ['فحم شواء', 'BBQ', 'شواء سعودي', 'فحم كباب', 'شواء لحم'],
+    image: imgBbq,
     contentAr: [
       { h: 'اختر فحماً بكثافة عالية', p: 'فحم الشواء الجيد يجب أن يتجاوز كثافة 1.0 جم/سم³ ليتحمّل التقليب وعدم التفتّت. فحم النخلة للشواء مصنوع من خشب الأكاسيا والسمر السعودي بكثافة 1.05 جم/سم³.' },
       { h: 'طريقة "المنطقتين"', p: 'وزّع الجمر في نصف الشواية فقط، واترك النصف الآخر فارغاً. هذا يمنحك منطقة حرارة مباشرة (260°م) للتحمير، ومنطقة غير مباشرة (140–160°م) لإكمال طهي الداخل. أهم تقنية لطبخ قطع سميكة بدون حرق السطح.' },
@@ -230,6 +220,7 @@ export const articles: Article[] = [
     excerptEn: 'Inside our quality control before every container leaves: sampling, lab testing, documentation, and importer right-of-rejection.',
     date: '2025-04-08', readMin: 6, category: 'التصدير',
     keywords: ['تصدير فحم', 'charcoal export', 'ضمان جودة فحم', 'lab certificate'],
+    image: imgQuality,
     contentAr: [
       { h: 'مرحلة الاستلام', p: 'كل دفعة خامة (قشر جوز هند، خشب) تخضع لفحص بصري ومختبري قبل دخول المصنع: نسبة الرطوبة، الشوائب، الكثافة، خلوّها من الأملاح. ما يفشل يُرفض ويُعاد للمورد.' },
       { h: 'مرحلة التكربن', p: 'نراقب درجة حرارة الأفران كل 30 دقيقة. التكربن الناقص يعني فحم رخو، والزائد يعني فحم هش. النطاق الذهبي: 580°م لجوز الهند، 620°م لأخشاب الأكاسيا.' },
@@ -250,31 +241,6 @@ export const articles: Article[] = [
     ],
   },
   {
-    id: 'oud-incense',
-    titleAr: 'فن استخدام الفحم مع العود والبخور — تقاليد الجزيرة العربية',
-    titleEn: 'The Art of Using Charcoal with Oud and Incense — Arabian Traditions',
-    excerptAr: 'الفحم المناسب يبرز رائحة العود ويطيل أمد الجلسة. أسرار البخور الخليجي الأصيل.',
-    excerptEn: 'The right charcoal enhances oud aroma and extends the session. Authentic Gulf bakhoor secrets.',
-    date: '2025-05-15', readMin: 5, category: 'البخور',
-    keywords: ['عود', 'بخور', 'فحم عود', 'مبخرة', 'فحم بخور'],
-    contentAr: [
-      { h: 'العلاقة الحرارية بين الفحم والعود', p: 'العود يطلق روائحه الأعلى بين 180–220°م. حرارة أعلى تحرق الزيوت العطرية وتنتج رائحة محروقة، وأقل لا تكفي لتبخيرها. الفحم الجيد يصل لهذا المدى بسرعة ويثبت فيه.' },
-      { h: 'أفضل أنواع الفحم للعود', p: 'فحم البخور سريع الإشعال درجة أولى (مثل فحم النخلة الصيني) هو الأنسب: حرارة 200°م ثابتة لمدة 20 دقيقة، بدون رائحة ذاتية تشوّش على العود.' },
-      { h: 'تجهيز المبخرة التقليدية', p: 'املأ قاع المبخرة برمل أبيض ناعم (2 سم سُمك) لعزل الحرارة. ضع قرص الفحم على الرمل، أشعله، انتظر تكوّن طبقة رماد رمادية، ثم ضع قطعة عود صغيرة جداً (بحجم حبة عدس) بملقط.' },
-      { h: 'كم قطعة عود؟', p: 'قطعة عود حجمها 0.1 جم تعطي 5–7 دقائق عطر كثيف. ضع قطعة جديدة كل 5 دقائق للحصول على رائحة مستمرة. تجنّب وضع قطعة كبيرة لأنها ستحترق بسرعة وتُهدر العود الثمين.' },
-      { h: 'البخور المعجون والمسحوق', p: 'البخور المعجون (مزيج عود + مسك + عنبر) يحتاج حرارة أقل (170°م). استخدم قرص فحم وانتظر دقيقتين إضافيتين بعد ظهور الرماد قبل وضع البخور.' },
-      { h: 'تجديد التقاليد', p: 'في الخليج، الضيف يُكرَّم بثلاث جولات: قهوة، عود، تمر. اختيار فحم نظيف لا رائحة له هو ما يحفظ هيبة الجلسة. فحم النخلة للبخور موجود في أكثر من 2,000 منزل خليجي.' },
-    ],
-    contentEn: [
-      { h: 'The charcoal–oud heat relationship', p: 'Oud releases its top notes between 180–220°C. Higher heat burns the essential oils into a charred smell; lower won\'t vaporize them. Good charcoal hits this range fast and holds it.' },
-      { h: 'Best charcoal for oud', p: 'Grade-A quick-light incense charcoal (like Palm Charcoal Chinese discs) is the best fit: steady ~200°C for 20 minutes, with no self-odor to compete with the oud.' },
-      { h: 'Traditional burner setup', p: 'Line the burner base with 2 cm of fine white sand to insulate heat. Place the disc on sand, ignite, wait for the grey ash layer, then add a tiny oud chip (lentil-sized) with tongs.' },
-      { h: 'How much oud?', p: 'A 0.1 g chip gives 5–7 minutes of dense scent. Replace every 5 min for continuous aroma. Avoid large pieces — they burn fast and waste precious oud.' },
-      { h: 'Paste and powder incense', p: 'Paste bakhoor (oud + musk + amber blend) needs lower heat (170°C). Wait an extra 2 min after the ash forms before placing it on the disc.' },
-      { h: 'Renewing tradition', p: 'In the Gulf, guests are honored with three rounds: coffee, oud, dates. A clean odorless charcoal preserves the ritual\'s dignity. Palm Charcoal incense is in over 2,000 Gulf homes.' },
-    ],
-  },
-  {
     id: 'storage',
     titleAr: 'تخزين الفحم — كيف تحافظ على جودته من المصنع حتى الجلسة',
     titleEn: 'Storing Charcoal — Keep Quality Intact from Factory to Session',
@@ -282,6 +248,7 @@ export const articles: Article[] = [
     excerptEn: 'Moisture is charcoal\'s enemy. Learn ideal storage for consumers and distributors alike.',
     date: '2025-06-02', readMin: 4, category: 'إرشادات',
     keywords: ['تخزين فحم', 'حفظ فحم', 'رطوبة فحم', 'فحم مخزن'],
+    image: imgStorage,
     contentAr: [
       { h: 'لماذا الرطوبة هي العدو', p: 'الفحم مادة مسامية تمتص الرطوبة من الهواء. كل 1% زيادة في الرطوبة تخفّض الحرارة 30°م وتزيد زمن الإشعال 40%. فحم تخزين سيء يُشعل بصعوبة ويُطلق دخاناً أبيض.' },
       { h: 'ظروف التخزين المثالية', p: 'حرارة 15–25°م، رطوبة نسبية ≤55%، بعيداً عن أشعة الشمس المباشرة، بعيداً عن مصادر الحرارة والمواد القابلة للاشتعال، على باليتات خشبية مرفوعة 10 سم عن الأرض.' },

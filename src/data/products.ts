@@ -42,7 +42,6 @@ const INCENSE_GALLERY = [
   imgUrl('al-nakhla-03-lifestyle', 800, 'webp'),
   imgUrl('al-nakhla-04-collection', 800, 'webp'),
   imgUrl('al-nakhla-06-features', 800, 'webp'),
-  COCONUT_ORIGINAL_POSTERS.incense.src,
 ];
 
 const ALL_COCONUT_POSTERS = [productCoconutImg, ...COCONUT_ORIGINAL_LIST.map((p) => p.src)];
@@ -89,11 +88,7 @@ export const products: Product[] = [
   {
     slug: 'hookah',
     image: productHookahImg,
-    gallery: [
-      productHookahImg,
-      COCONUT_ORIGINAL_POSTERS.hookah.src,
-      COCONUT_ORIGINAL_POSTERS.restaurants.src,
-    ],
+    gallery: [productHookahImg, COCONUT_ORIGINAL_POSTERS.hookah.src],
     isPosterImage: false,
     category: 'shisha',
     useCases: ['lounge', 'home'],
@@ -136,11 +131,7 @@ export const products: Product[] = [
   {
     slug: 'compressed',
     image: productLumpImg,
-    gallery: [
-      productLumpImg,
-      COCONUT_ORIGINAL_POSTERS.restaurants.src,
-      COCONUT_ORIGINAL_POSTERS.cooking.src,
-    ],
+    gallery: [productLumpImg, COCONUT_ORIGINAL_POSTERS.restaurants.src],
     isPosterImage: false,
     category: 'commercial',
     useCases: ['restaurant'],
@@ -159,7 +150,7 @@ export const products: Product[] = [
   {
     slug: 'export',
     image: productBoxImg,
-    gallery: [productBoxImg, tm4, COCONUT_ORIGINAL_POSTERS.main.src],
+    gallery: [productBoxImg, tm4],
     isTrademarkImage: false,
     category: 'export',
     useCases: ['export'],

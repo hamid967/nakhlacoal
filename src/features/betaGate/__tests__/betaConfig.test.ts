@@ -73,4 +73,13 @@ describe('betaConfig', () => {
     expect(formatTimeMMSS(32)).toBe('0:32');
     expect(formatTimeMMSS(-5)).toBe('0:00');
   });
+
+  it('never repeats images across the hero (0), film chapters, and gallery plates', () => {
+    const used = [
+      0,
+      ...BETA_FILM_CHAPTERS.map((ch) => ch.imageIndex),
+      ...BETA_GALLERY_ITEMS.map((item) => item.imageIndex),
+    ];
+    expect(new Set(used).size).toBe(used.length);
+  });
 });

@@ -24,8 +24,8 @@ export function HomeJournal() {
           <li key={a.id}>
             <Link to={`/articles/${a.id}`} className="group flex h-full flex-col overflow-hidden rounded-brand-lg border border-border bg-card transition-shadow hover:shadow-card">
               <HomeImg
-                image={ARTICLE_IMAGES[i % ARTICLE_IMAGES.length]}
-                alt=""
+                image={a.image ? { src: a.image, w: 1200, h: 675, fit: 'cover' } : ARTICLE_IMAGES[i % ARTICLE_IMAGES.length]}
+                alt={ar ? a.titleAr : a.titleEn}
                 sizes="(min-width: 1280px) 400px, (min-width: 768px) 32vw, 100vw"
                 className="aspect-video"
                 imgClassName="transition-transform duration-500 group-hover:scale-105"
