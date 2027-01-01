@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Palm Charcoal — "From ember to palm" 4-second single-scene intro.
+   Palm Charcoal — home intro: 15 s 3D film, or 4 s light version.
    Always dark obsidian, opaque from frame 0, tokens from src/index.css.
    No hex colors. Only transform, opacity, and clip-path are animated.
    ───────────────────────────────────────────────────────────── */
@@ -100,6 +100,96 @@
 .pc-intro__skip:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
+}
+
+/* Sound toggle: opposite corner from Skip */
+.pc-intro__sound {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--gold) / 0.42);
+  background: hsl(var(--obsidian-2) / 0.78);
+  color: hsl(var(--obsidian-foreground));
+  cursor: pointer;
+}
+
+.pc-intro[dir='ltr'] .pc-intro__sound {
+  right: auto;
+  left: max(1rem, env(safe-area-inset-left));
+}
+
+.pc-intro__sound:hover {
+  border-color: hsl(var(--gold-hi) / 0.85);
+}
+
+.pc-intro__sound:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* 3D film: canvas fades in over a breathing ember while the scene loads */
+.pc-intro[data-cinematic='true'] .pc-intro__canvas {
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.pc-intro[data-cinematic='true'][data-ready='true'] .pc-intro__canvas {
+  opacity: 1;
+}
+
+.pc-intro__glow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--ember) / 0.75), hsl(var(--ember) / 0.16) 45%, transparent 70%);
+  animation: pc-breathe 1800ms ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.pc-intro[data-ready='true'] .pc-intro__glow {
+  animation: none;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.pc-intro[data-cinematic='true'] .pc-intro__logo-wrap {
+  width: clamp(150px, min(50vh, 76vw), 460px);
+}
+
+/* The 3D medallion already sits exactly here, so the official logo only fades in. */
+.pc-intro[data-cinematic='true'][data-phase='logo'] .pc-intro__logo-wrap {
+  animation: pc-logo-settle 500ms ease-out forwards;
+}
+
+@keyframes pc-breathe {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes pc-logo-settle {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Centered emblem + single tagline stage */

@@ -56,6 +56,8 @@ const handleChunkError = (msg: string) => {
   window.location.reload();
 };
 window.addEventListener("vite:preloadError", (e) => {
+  // The home intro falls back to its light version; reloading would only loop.
+  if ((e as Event & { payload?: Error }).payload?.message?.includes("IntroScene3D")) return;
   e.preventDefault();
   handleChunkError(String((e as Event & { payload?: Error }).payload?.message ?? "preloadError"));
 });
