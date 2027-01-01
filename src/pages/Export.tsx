@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Ship,
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import { SEO } from '@/components/SEO';
 import { PageHero } from '@/components/PageHero';
 import { ScrollReveal } from '@/components/ScrollReveal';
@@ -109,6 +110,7 @@ export default function ExportPage() {
     email: '',
     notes: '',
   });
+  const { user } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmittedExport | null>(null);
 
@@ -152,9 +154,13 @@ export default function ExportPage() {
 
     if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase
+        // Visitors may INSERT but not SELECT quote_requests, so the id is made
+        // here rather than read back with .select() (which fails for anon).
+        const id = crypto.randomUUID();
+        const { error } = await supabase
           .from('quote_requests')
           .insert({
+            id,
             full_name: form.fullName.trim() || form.company.trim(),
             company_name: form.company.trim(),
             phone: form.phone.trim(),
@@ -164,13 +170,13 @@ export default function ExportPage() {
             unit: 'kg',
             destination: destinationText,
             notes: detailsNote,
-            status: 'new',
-          })
-          .select('id')
-          .single();
+            user_id: user?.id ?? null,
+          });
 
-        if (!error && data?.id) {
-          ref = `EXP-${String(data.id).slice(0, 8).toUpperCase()}`;
+        if (error) {
+          console.error('[Export] quote insert failed', error);
+        } else {
+          ref = `EXP-${id.slice(0, 8).toUpperCase()}`;
           savedToDb = true;
         }
       } catch {
@@ -215,11 +221,19 @@ export default function ExportPage() {
 
     setSubmitted({ ref, savedToDb, waUrl, mailtoUrl });
     setSubmitting(false);
-    toast.success(
-      isAr
-        ? 'تم حفظ طلب التصدير بنجاح — يمكنك إرساله فوراً لفريق التصدير عبر واتساب'
-        : 'Export inquiry saved — tap WhatsApp below to connect directly with our export desk',
-    );
+    if (savedToDb) {
+      toast.success(
+        isAr
+          ? 'تم حفظ طلب التصدير بنجاح — يمكنك إرساله فوراً لفريق التصدير عبر واتساب'
+          : 'Export inquiry saved — tap WhatsApp below to connect directly with our export desk',
+      );
+    } else {
+      toast.warning(
+        isAr
+          ? 'تعذّر حفظ الطلب في الموقع — أرسله الآن عبر واتساب أو البريد ليصل إلى فريق التصدير'
+          : 'We could not save your inquiry — please send it via WhatsApp or email below',
+      );
+    }
   };
 
   return (
